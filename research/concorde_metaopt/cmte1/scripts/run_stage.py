@@ -1,9 +1,12 @@
-"""CLI: run the P2 sealed-query stage and, once M1 exists, P3/P4.
+"""CLI: run one frozen CMTE1 stage matrix.
 
 Usage (from the worktree root, with the RCAIDE conda python):
     python research/concorde_metaopt/cmte1/scripts/run_stage.py P2
     python research/concorde_metaopt/cmte1/scripts/run_stage.py P3
     python research/concorde_metaopt/cmte1/scripts/run_stage.py P4
+    python research/concorde_metaopt/cmte1/scripts/run_stage.py P5
+    python research/concorde_metaopt/cmte1/scripts/run_stage.py P6
+    python research/concorde_metaopt/cmte1/scripts/run_stage.py P7
 
 The script refuses to run a stage whose frozen cap it cannot fill exactly, and
 it re-reads the ledger after the stage so the reported charge is the real one.
@@ -40,7 +43,7 @@ _normalise_temp()
 if REPO_ROOT not in sys.path:
     sys.path.insert(0, REPO_ROOT)
 
-from research.concorde_metaopt.cmte1 import contract, evaluator as evaluator_mod, ledger as ledger_mod, m1 as m1_mod, stages
+from research.concorde_metaopt.cmte1 import contract, evaluator as evaluator_mod, ledger as ledger_mod, m1 as m1_mod, p5_backends, p6 as p6_mod, p7 as p7_mod, stages
 from research.concorde_metaopt.cmte1 import tasks as task_mod
 
 RESULTS = os.path.join(REPO_ROOT, "results", "cmte1")
@@ -54,8 +57,8 @@ def _stage_dir(stage):
 
 def main(argv):
     stage = (argv[1] if len(argv) > 1 else "").upper()
-    if stage not in ("P2", "P3", "P4"):
-        raise SystemExit("usage: run_stage.py P2|P3|P4")
+    if stage not in ("P2", "P3", "P4", "P5", "P6", "P7"):
+        raise SystemExit("usage: run_stage.py P2|P3|P4|P5|P6|P7")
     started = time.perf_counter()
     split = task_mod.build_split()
     ledger = ledger_mod.CMTE1Ledger(LEDGER_DIR)
@@ -66,12 +69,35 @@ def main(argv):
     progress = stages.make_stage_progress(stage)
     if stage == "P2":
         summary = stages.run_p2(split, ledger, root, evaluator, progress=progress)
+    elif stage == "P7":
+        verification = evaluator_mod.FixedAlphaEvaluator(
+            REPO_ROOT, DESIGN_CONFIG, lattice=p7_mod.VERIFICATION_LATTICE
+        )
+        summary = p7_mod.run_p7(
+            split,
+            ledger,
+            root,
+            {
+                p7_mod.PRODUCTION_LATTICE: evaluator,
+                p7_mod.VERIFICATION_LATTICE: verification,
+            },
+            p4_root=_stage_dir("P4"),
+            progress=progress,
+        )
     else:
         m1_dir = os.path.join(RESULTS, "m1")
         if not os.path.exists(os.path.join(m1_dir, "m1_bundle.pkl")):
             raise SystemExit("M1 bundle missing: run scripts/run_m1.py first (%s)" % m1_dir)
         bundle = m1_mod.load_bundle(m1_dir)
-        if stage == "P3":
+        if stage == "P5":
+            summary = p5_backends.run_p5(split, ledger, root, evaluator, bundle, progress=progress)
+        elif stage == "P6":
+            p1_root = os.path.join(RESULTS, "p1")
+            corpus = m1_mod.load_corpus(split, p1_root, splits=("source",))
+            summary = p6_mod.run_p6(
+                split, ledger, root, evaluator, corpus, bundle, progress=progress
+            )
+        elif stage == "P3":
             summary = stages.run_arm_matrix(
                 split,
                 ledger,

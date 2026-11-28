@@ -119,21 +119,6 @@ class AcquisitionPolicy:
     def select(self, features: np.ndarray) -> int:
         return int(np.argmax(self.score(features)))
 
-    def policy_gradient_step(
-        self,
-        features: np.ndarray,
-        chosen: int,
-        advantage: float,
-        *,
-        learning_rate: float = LEARNING_RATE,
-    ) -> None:
-        """One REINFORCE step on a decision this policy actually made."""
-        values = np.asarray(features, dtype=float).reshape(-1)
-        if values.size == 0:
-            return
-        scores = np.atleast_2d(values)[0] @ np.zeros(0) if False else None
-        return
-
     def update(
         self,
         features: np.ndarray,
@@ -296,6 +281,11 @@ def run_rollout(
     lattice_seed: int = 20261129,
     prefix_fraction: float = PREFIX_FRACTION,
     allow_adaptation: Optional[bool] = None,
+    lattice: Optional[np.ndarray] = None,
+    bonus: Optional[np.ndarray] = None,
+    bonus_fn: Optional[
+        Callable[[int, Sequence[Mapping[str, Any]]], Optional[np.ndarray]]
+    ] = None,
 ) -> RolloutResult:
     """One route-B episode: prefix adapts the policy, suffix measures return.
 
@@ -310,7 +300,15 @@ def run_rollout(
     if int(budget) < 4:
         raise RouteBError("route-B budget %d is too small for a prefix/suffix split" % (budget,))
 
-    lattice = candidate_lattice(task, lattice_seed)
+    lattice = candidate_lattice(task, lattice_seed) if lattice is None else np.asarray(lattice, dtype=float)
+    if lattice.ndim != 2 or lattice.shape[1] != 4:
+        raise RouteBError("candidate lattice must be (n, 4), got %r" % (lattice.shape,))
+    if bonus is not None:
+        bonus = np.asarray(bonus, dtype=float).reshape(-1)
+        if bonus.size != lattice.shape[0]:
+            raise RouteBError("bonus must have one entry per lattice candidate")
+    if bonus_fn is not None and bonus is not None:
+        raise RouteBError("pass either a fixed bonus or a bonus_fn, not both")
     prefix_steps = max(1, int(round(float(budget) * float(prefix_fraction))))
     if prefix_steps >= int(budget):
         raise RouteBError("prefix of %d steps leaves no suffix to measure" % (prefix_steps,))
@@ -336,7 +334,19 @@ def run_rollout(
             ],
             dtype=float,
         )
-        local = policy.select(rows)
+        step_bonus = None
+        if bonus is not None:
+            step_bonus = bonus
+        elif bonus_fn is not None:
+            step_bonus = bonus_fn(step, visible)
+        if step_bonus is None:
+            local = policy.select(rows)
+        else:
+            values = np.asarray(step_bonus, dtype=float).reshape(-1)
+            if values.size != lattice.shape[0]:
+                raise RouteBError("bonus must have one entry per lattice candidate")
+            scores = policy.score(rows) + values[np.asarray(available, dtype=int)]
+            local = int(np.argmax(scores))
         chosen = int(available[local])
         record = lookup(task_mod.design_from_feature(lattice[chosen]))
         valid = record.get("status") == contract.STATUS_VALID and record.get("cl") is not None
@@ -382,6 +392,7 @@ def supervised_fit(
     source_scale: float = 1.0,
     lattice_seed: int = 20261129,
     rounds: int = 2,
+    lattice: Optional[np.ndarray] = None,
 ) -> int:
     """Behaviour-cloning flavoured fit: regress the best prefix design.
 
@@ -399,6 +410,7 @@ def supervised_fit(
             source_scale=source_scale,
             lattice_seed=lattice_seed,
             allow_adaptation=False,
+            lattice=lattice,
         )
         evaluated = [row for row in rollout.history if row.get("cl") is not None]
         if not evaluated:

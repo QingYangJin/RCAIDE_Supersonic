@@ -289,8 +289,8 @@ def build_m1(
     stacker_report = choose_stacker(predictions, corpus)
     final_model = crossfit_mod.train_pooled_model(
         source_ids,
-        corpus.task_designs,
-        corpus.task_labels,
+        {task_id: corpus.task_designs[task_id] for task_id in source_ids},
+        {task_id: corpus.task_labels[task_id] for task_id in source_ids},
         corpus.tasks,
         config,
         fold=-1,
