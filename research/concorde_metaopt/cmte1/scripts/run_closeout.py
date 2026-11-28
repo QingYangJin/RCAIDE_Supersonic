@@ -1,0 +1,69 @@
+"""CLI: close out the frozen CMTE1 matrix once P7 has finished.
+
+Waits for the P7 stage summary, then runs, in order:
+  1. the pre-registered R batches (third lattice, replication, gap fill)
+  2. the editable .vsp3 geometry delivery for every reported arm best
+  3. the Chinese figures plus CSV tables
+  4. the A5 independent review over the real result tree
+
+Every step is skipped when its output already exists, so a rerun after a crash
+resumes instead of double-spending budget.
+
+Usage (from the worktree root, with the RCAIDE conda python):
+    python research/concorde_metaopt/cmte1/scripts/run_closeout.py
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
+RESULTS = os.path.join(REPO_ROOT, "results", "cmte1")
+PYTHON = sys.executable
+POLL_SECONDS = 60.0
+
+
+def _path(*parts):
+    return os.path.join(RESULTS, *parts)
+
+
+def _run(script, *args):
+    command = [PYTHON, os.path.join(HERE, script)] + list(args)
+    print("[closeout] running " + " ".join(command[1:]), flush=True)
+    started = time.perf_counter()
+    completed = subprocess.run(command, cwd=REPO_ROOT)
+    elapsed = time.perf_counter() - started
+    print("[closeout] %s exit=%d elapsed=%.1f s" % (script, completed.returncode, elapsed), flush=True)
+    if completed.returncode != 0:
+        raise SystemExit("%s failed with exit %d" % (script, completed.returncode))
+
+
+def wait_for(name, path):
+    started = time.time()
+    while not os.path.exists(path):
+        print("[closeout] waiting for %s (%.1f min elapsed)" % (name, (time.time() - started) / 60.0), flush=True)
+        time.sleep(POLL_SECONDS)
+    print("[closeout] %s found: %s" % (name, path), flush=True)
+
+
+def main():
+    wait_for("P7", _path("p7", "p7_stage_summary.json"))
+    if not os.path.exists(_path("r", "r_stage_summary.json")):
+        _run("run_r.py", "ALL")
+    else:
+        print("[closeout] R summary already present, skipping", flush=True)
+    if not os.path.exists(_path("geometry", "geometry_index.json")):
+        _run("export_geometry.py")
+    else:
+        print("[closeout] geometry index already present, skipping", flush=True)
+    _run("build_report.py")
+    print("[closeout] done", flush=True)
+
+
+if __name__ == "__main__":
+    main()
