@@ -96,6 +96,18 @@ PHASE_CONFIGS = {
         "status": "s4_run_status.json",
         "lock": "s4_run.lock",
     },
+    "s5": {
+        "stage": "S5",
+        "data_dir": "s5",
+        "designs_per_task": 128,
+        "fit_designs": 5,
+        "splits": ("test",),
+        "budget": 9216,
+        "manifest": "s5_trial_plan.json",
+        "ledger": "s5_ledger.json",
+        "status": "s5_run_status.json",
+        "lock": "s5_run.lock",
+    },
 }
 
 
