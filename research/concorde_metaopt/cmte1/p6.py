@@ -224,9 +224,13 @@ def train_policy(
         for task in trainable:
             lookup = source_bank_lookup(corpus, task.task_id)
             source_scale = float(scales.get(task.task_id, 1.0))
+            # One frozen training lattice per source task, shared by the policy
+            # and the model bonus. Passing the lattice explicitly keeps the
+            # bonus aligned with the candidates the rollout can actually pick.
+            lattice = cell_lattice(task, 7, size=int(budget))
             bonus_fn = None
             if uses_model_bonus(group) and bundle is not None and not config.supervised_training:
-                bonus_fn = PrefixScorer(bundle, task, cell_lattice(task, 7))
+                bonus_fn = PrefixScorer(bundle, task, lattice)
             if config.supervised_training:
                 route_b.supervised_fit(
                     policy,
@@ -235,6 +239,7 @@ def train_policy(
                     budget=budget,
                     source_scale=source_scale,
                     rounds=1,
+                    lattice=lattice,
                 )
             else:
                 result = route_b.run_rollout(
@@ -245,6 +250,7 @@ def train_policy(
                     budget=budget,
                     source_scale=source_scale,
                     allow_adaptation=bool(config.adaptation_in_training),
+                    lattice=lattice,
                     bonus_fn=bonus_fn,
                 )
                 returns.append(float(result.prefix_return))
