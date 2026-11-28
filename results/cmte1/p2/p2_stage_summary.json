@@ -1,0 +1,332 @@
+{
+ "charged": 3072,
+ "elapsed_seconds": 379.475,
+ "evaluator_provenance": {
+  "alpha_solver_used": false,
+  "altitude_m": 0.0,
+  "backing_backend": {
+   "alpha_tolerance": 1e-07,
+   "altitude_m": 0.0,
+   "atmosphere": {
+    "density_kg_m3": 1.2250000002007604,
+    "dynamic_pressure_Pa": 2837.099999999999,
+    "dynamic_viscosity_Pa_s": 1.789380278077583e-05,
+    "kinematic_viscosity_m2_s": 1.4607185941096561e-05,
+    "pressure_Pa": 101325.0,
+    "speed_of_sound_m_s": 340.29399051558636,
+    "temperature_K": 288.15,
+    "velocity_m_s": 68.05879810311727
+   },
+   "backend": "RCAIDE.Vortex_Lattice_Method",
+   "backend_version": "2.0.0",
+   "cl_target": 0.0,
+   "cl_target_mode": "coefficient",
+   "design_names": [
+    "wing_area",
+    "aspect_ratio",
+    "sweep_1",
+    "sweep_2",
+    "sweep_3",
+    "span_location_2",
+    "span_location_3",
+    "chord_ratio_2",
+    "chord_ratio_3",
+    "tip_twist",
+    "vertical_tail_area",
+    "vertical_tail_sweep_delta"
+   ],
+   "design_space": {
+    "bounds_status": "frozen_for_dreal001_20261110",
+    "config_path": "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\research\\concorde_metaopt\\configs\\design_space_12d_lifting_surfaces.yaml",
+    "design_set": "12d_lifting_surfaces",
+    "fingerprint": "8812a337383d64d9",
+    "frozen": true
+   },
+   "held_at_baseline": [],
+   "lattice": {
+    "chordwise": 10,
+    "spanwise": 20
+   },
+   "lift_residual_tolerance": 1e-06,
+   "lift_target_n": null,
+   "mach": 0.2,
+   "max_alpha_steps": 30,
+   "objective_is_total_drag": false,
+   "objective_name": "CDi_trefftz",
+   "rcaide_version": "1.5.0",
+   "reference": {
+    "baseline_BREF_m": 25.604638,
+    "baseline_CREF_m": 18.489893,
+    "baseline_SREF_m2": 358.25,
+    "basis": "per-design wing planform"
+   },
+   "reference_mode": "geometry",
+   "schema": "dreal006.rcaide_vlm_backend.v2",
+   "task_fingerprint": "unset",
+   "template_expected_sha256": "4c633e485a915151faaa8104e6647f9dc02bd08ae1436c22845e5917b3d735bd",
+   "template_hash_verified": true,
+   "template_path": "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\tutorials\\Simulation_Turbojet_Supersonic_Aircraft_4500nmi_Mission\\Concorde.py",
+   "template_sha256": "4c633e485a915151faaa8104e6647f9dc02bd08ae1436c22845e5917b3d735bd",
+   "use_surrogate": false,
+   "wave_drag_included": false
+  },
+  "build_count": 3072,
+  "cache_hits": 0,
+  "evaluator_version": "1.0.0",
+  "failed_attempts": 0,
+  "fixed_alpha_direct": true,
+  "lattice": [
+   20,
+   10
+  ],
+  "mach": 0.2,
+  "objective_name": "-CL",
+  "objective_sign": -1.0,
+  "reference_area_contract_m2": 358.25,
+  "reference_mode": "geometry",
+  "schema": "cmte1.evaluator.v1",
+  "solve_count": 3072,
+  "wall_seconds": 371.855
+ },
+ "ledger": {
+  "counters": {
+   "adaptation_wall_seconds": 0,
+   "cache_hits": 0,
+   "evaluation_attempts_charged": 13344,
+   "failed_attempts": 0,
+   "fresh_solver_evaluations": 13344,
+   "offline_bank_lookups": 0,
+   "solver_internal_calls": 0,
+   "total_wall_seconds": 0,
+   "training_wall_seconds": 0,
+   "unique_task_design_lattice_attempts": 0,
+   "valid_unique_labels": 0
+  },
+  "last_hash": "c83694bf0d9642d0eb260ac75ac9c1984cd79a80f2dd576c4e7219c3800db3b8",
+  "rows": 26688,
+  "schema": "cmte1.ledger.v1",
+  "stage_caps": {
+   "P0": 1024,
+   "P1": 10240,
+   "P2": 3072,
+   "P3": 3584,
+   "P4": 53760,
+   "P5": 9216,
+   "P6": 13824,
+   "P7": 1536,
+   "R": 3744
+  },
+  "stage_remaining": {
+   "P0": 992,
+   "P1": 0,
+   "P2": 0,
+   "P3": 3584,
+   "P4": 53760,
+   "P5": 9216,
+   "P6": 13824,
+   "P7": 1536,
+   "R": 3744
+  },
+  "stage_used": {
+   "P0": 32,
+   "P1": 10240,
+   "P2": 3072,
+   "P3": 0,
+   "P4": 0,
+   "P5": 0,
+   "P6": 0,
+   "P7": 0,
+   "R": 0
+  },
+  "total_cap": 100000,
+  "total_remaining": 86656,
+  "total_used": 13344,
+  "wall_seconds": {
+   "adaptation": 0.0,
+   "solver": 1649.584,
+   "total": 1649.584,
+   "training": 0.0
+  }
+ },
+ "ledger_consistency": {
+  "campaign_cap": 100000,
+  "charged": 13344,
+  "problems": [],
+  "stage_sum": 13344
+ },
+ "n_tasks": 24,
+ "rows_total": 3072,
+ "schema": "cmte1.stages.v1",
+ "stage": "P2",
+ "summary_sha256": "bcdd09a6d2e163f8485fa620c5711d1a2c79dbb4bf73ef63354634724ca917b3",
+ "tasks": [
+  {
+   "rows": 128,
+   "sha256": "db094228d6514f09006a967e24044e9d2ea05231b2a73405304b4fe6713bda5c",
+   "stratum": "in_domain",
+   "task_id": "tst_01",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "5c0ea2a9257536abced48a1869a163cbdfe2427de360b76786a9267e222cb606",
+   "stratum": "in_domain",
+   "task_id": "tst_02",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "1f12f0a12a46347ebf00307d297fb817a2ff4f6238947e8b5d1388f91a9490fd",
+   "stratum": "in_domain",
+   "task_id": "tst_03",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "72fb1c8d08493ee8b0ca2c9684474844b70776111c39f633d465a16bb44db091",
+   "stratum": "in_domain",
+   "task_id": "tst_04",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "f4d580bb7112b41fdda39f28da0b5b1283a9750d7d7bb099da2d0a5bf0acc2b7",
+   "stratum": "in_domain",
+   "task_id": "tst_05",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "5b5e7a819f037021526c480062c2f05e2fa2dea7ad7911186e8cb41ab5816a66",
+   "stratum": "in_domain",
+   "task_id": "tst_06",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "33a5ba83f39e164e0b5ba10ec9c6a84df9d3040dc78cd264ac48caf575c0c014",
+   "stratum": "in_domain",
+   "task_id": "tst_07",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "9f5a304ab1c71b1725194cb25aa321b643ce299239b81ab4a6ad571ae0443231",
+   "stratum": "in_domain",
+   "task_id": "tst_08",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "837e040defccc6362e6522742972b1ca90034744cf569af7eea4f906553bbafd",
+   "stratum": "near_offset",
+   "task_id": "tst_09",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "a052c331c7b3d0dade45b844eac49831de85f012216132c3270648b9ebdb1afe",
+   "stratum": "near_offset",
+   "task_id": "tst_10",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "c26cec3cea3b138f365fd4bcb05e0d0eb8493d98f4f1f0fdaf9ce75ff4bb8414",
+   "stratum": "near_offset",
+   "task_id": "tst_11",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "cc9d2002f391ca1524d787f69cc6937534582c15ded95c5b03f14e120695f220",
+   "stratum": "near_offset",
+   "task_id": "tst_12",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "48f80ec28d2faf4c156a898847a209dbc2c90bfcbed86bd5439a7e42aa317405",
+   "stratum": "near_offset",
+   "task_id": "tst_13",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "8a0f5894832d7cd32fd8b084008b7e0f37b84e43530fab03820c1581190c1b5b",
+   "stratum": "near_offset",
+   "task_id": "tst_14",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "529e6d2e0be1b321b81ea3495485e721f614c23446f666f32253b995462560c5",
+   "stratum": "near_offset",
+   "task_id": "tst_15",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "155ffdb4ad5ba5e4da02120d4b6b7087067cbb8769b067a6561bd05dae68dc65",
+   "stratum": "near_offset",
+   "task_id": "tst_16",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "529aff5727b55b2552d894ff83a9b86b2bf6c02727397f2fed629b6ef590b475",
+   "stratum": "far_offset",
+   "task_id": "tst_17",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "5a38064469f8f765042f860582d3f03fe1549c0f1b7d4bc255e56811545877f5",
+   "stratum": "far_offset",
+   "task_id": "tst_18",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "bbc0844469b8932c66121045f9a932c193d768b98d543f72598cc59ef465fe13",
+   "stratum": "far_offset",
+   "task_id": "tst_19",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "54b6ae1815bcb0066ff7d44c55e10b23df64ac663b955f92eb6073352bec30e9",
+   "stratum": "far_offset",
+   "task_id": "tst_20",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "443a31831a77d8243f25cadfbc89e52362a00aed3f666aa72373c8b07bac7341",
+   "stratum": "far_offset",
+   "task_id": "tst_21",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "0baa16301b31bd4dca81972d9cfa5438c85400959b81e3b1d969c5bd27a8f1a4",
+   "stratum": "far_offset",
+   "task_id": "tst_22",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "225271217d115478b46767f8f9ceaa69aa104a72c6800ae4178b004d0a1e2ec0",
+   "stratum": "far_offset",
+   "task_id": "tst_23",
+   "valid": 128
+  },
+  {
+   "rows": 128,
+   "sha256": "978cbfcfea6280b15b098da371ae371ec5e920c9a2337a0445961e8d016c805e",
+   "stratum": "far_offset",
+   "task_id": "tst_24",
+   "valid": 128
+  }
+ ]
+}

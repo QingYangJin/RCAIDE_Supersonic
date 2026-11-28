@@ -102,6 +102,12 @@
 | `cmte1/p7.py` | P7 独立数值复验（20x10 vs 28x14） | `test_cmte1_p7.py` |
 | `cmte1/report.py` | 中文图 + CSV + 任务级配对统计 | `test_cmte1_report.py` |
 | `cmte1/r_stage.py` | R 预留额度的事前登记与哈希链提款账本 | `test_cmte1_r_stage.py` |
+| `cmte1/r_plan.py` | R 三批事前计划（三点格架 / 复制 / 间隙补采）与执行器 | `test_cmte1_r_plan.py` |
+| `cmte1/kshot.py` | 离线 K=1/3/5/10/20 诊断（一次交叉拟合服务全部 K） | `test_cmte1_kshot.py` |
+| `cmte1/p2_eval.py` | 用已付费的 P2 封存 query 评各臂的 test 集预测精度（不新增气动预算） | `test_cmte1_p2_eval.py` |
+| `cmte1/geometry_export.py` | 各臂最优构型的可编辑 `.vsp3` 交付与 OpenVSP 回读复核 | `test_cmte1_geometry_export.py` |
+| `cmte1/independent_review.py` | A5 独立复核：重走哈希链、重算配对、拒绝把缺失当通过 | `test_cmte1_independent_review.py` |
+| `cmte1/scripts/` | P0/P1/M1/各阶段/R/几何/报告/复核/收口命令行入口 | 由各阶段实跑验证 |
 
 ## 5. 里程碑与当前状态
 
@@ -110,7 +116,7 @@
 | M0 | 新源码/预算/几何与任务合同 + CMTE 核心与正弦复现可运行 + P0 低速评价通过必要验证 | COMPLETED（P0 32 次真评价，6 项检查全过） |
 | M1 | 真实低速 source 子集上训练 JT/MAML 及交叉拟合融合器，输出支持校准与强对照 | COMPLETED（32 source × 4 折，结果见 7.1 节） |
 | M2 | 32/8 数据完成，P1 全部落地 | COMPLETED（P1 10,240 次全 VALID；P2 3,072 已封存） |
-| M3 | 路线 A 全部 7 臂 × 5 种子 × 24 任务完成（P4） | RUNNING（840 格已完成 340 格，charged 21,760/53,760） |
+| M3 | 路线 A 全部 7 臂 × 5 种子 × 24 任务完成（P4） | RUNNING（见 7.4 节的实时进度；840 格全部落盘后才改写为 COMPLETED） |
 | M4 | 路线 B 全部 6 组完成（P6）与独立复验（P7） | NOT_STARTED |
 
 M0–M2 的具体验收证据见第 7 节；M3 在 P4 的 840 格全部落盘前不写任何完成声明。

@@ -145,5 +145,7 @@ def test_build_report_reports_missing_stages_instead_of_faking_them():
     output = os.path.join(results, "report")
     built = report.build_report(results_root=results, output_dir=output)
     assert built["files"] == []
-    assert set(built["missing"]) == {"P3", "P4", "P5", "P6", "P7", "KSHOT", "R", "GEOMETRY"}
+    assert set(built["missing"]) == {
+        "P3", "P4", "P5", "P6", "P7", "KSHOT", "R", "GEOMETRY", "P2_EVAL"
+    }
     assert built["stages"] == {}

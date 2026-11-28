@@ -594,6 +594,42 @@ def build_report(
     else:
         report["missing"].append("R")
 
+    p2_eval_path = os.path.join(results_root, "p2_eval", "p2_eval_report.json")
+    if os.path.exists(p2_eval_path):
+        with open(p2_eval_path, "r", encoding="utf-8") as handle:
+            p2_eval = json.load(handle)
+        summary = p2_eval.get("summary") or {}
+        rows = []
+        for arm, entry in (summary.get("per_arm") or {}).items():
+            rows.append(
+                {
+                    "arm": arm,
+                    "n_tasks": entry.get("n_tasks"),
+                    "mean_task_mse": entry.get("mean_task_mse"),
+                    "median_task_mse": entry.get("median_task_mse"),
+                    "mean_task_mae": entry.get("mean_task_mae"),
+                    "max_task_mse": entry.get("max_task_mse"),
+                }
+            )
+        rows.sort(key=lambda item: item["mean_task_mse"] if item["mean_task_mse"] is not None else float("inf"))
+        report["stages"]["P2_EVAL"] = {
+            "n_tasks": summary.get("n_tasks"),
+            "n_rows": summary.get("n_rows"),
+            "support_k": p2_eval.get("support_k"),
+            "structural_baseline": p2_eval.get("structural_baseline"),
+            "per_arm": rows,
+            "by_stratum": summary.get("by_stratum"),
+        }
+        report["files"].append(
+            write_csv(
+                os.path.join(output_dir, "p2_eval_table.csv"),
+                rows,
+                ["arm", "n_tasks", "mean_task_mse", "median_task_mse", "mean_task_mae", "max_task_mse"],
+            )
+        )
+    else:
+        report["missing"].append("P2_EVAL")
+
     geometry_index = os.path.join(results_root, "geometry", "geometry_index.json")
     if os.path.exists(geometry_index):
         with open(geometry_index, "r", encoding="utf-8") as handle:

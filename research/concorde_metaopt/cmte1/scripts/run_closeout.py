@@ -2,9 +2,10 @@
 
 Waits for the P7 stage summary, then runs, in order:
   1. the pre-registered R batches (third lattice, replication, gap fill)
-  2. the editable .vsp3 geometry delivery for every reported arm best
-  3. the Chinese figures plus CSV tables
-  4. the A5 independent review over the real result tree
+  2. the sealed-query predictive table from the already-paid P2 labels
+  3. the editable .vsp3 geometry delivery for every reported arm best
+  4. the Chinese figures plus CSV tables
+  5. the A5 independent review over the real result tree
 
 Every step is skipped when its output already exists, so a rerun after a crash
 resumes instead of double-spending budget.
@@ -57,6 +58,10 @@ def main():
         _run("run_r.py", "ALL")
     else:
         print("[closeout] R summary already present, skipping", flush=True)
+    if not os.path.exists(_path("p2_eval", "p2_eval_report.json")):
+        _run("run_p2_eval.py")
+    else:
+        print("[closeout] sealed-query evaluation already present, skipping", flush=True)
     if not os.path.exists(_path("geometry", "geometry_index.json")):
         _run("export_geometry.py")
     else:
