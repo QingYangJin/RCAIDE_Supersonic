@@ -1,0 +1,517 @@
+"""CMTE1 reporting: paired statistics, CSV tables and Chinese result figures.
+
+The report layer never decides anything; it only formats what the frozen stages
+already produced.  Everything it writes is derived from the recorded trajectories
+so a later reader can recompute it from the stage artefacts.
+
+Deliverables produced here (issue section 11):
+
+* per-task, per-arm CSV tables with the task-level mean over paired seeds;
+* paired metrics against each control arm with bootstrap intervals and Holm
+  correction, so the report never claims a win from an unpaired comparison;
+* Chinese-labelled figures with the plotting script next to them.
+
+The task stays the unit of replication: seeds are averaged inside a task before
+any difference is formed, and the bootstrap resamples tasks, not seeds.
+"""
+
+from __future__ import annotations
+
+import csv
+import glob
+import json
+import os
+from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+
+import numpy as np
+
+from research.concorde_metaopt.cmte1 import contract
+from research.concorde_metaopt.cmte1 import stats as stats_mod
+
+SCHEMA = "cmte1.report.v1"
+REPORT_VERSION = "1.0.0"
+CJK_FONT_CANDIDATES = ("Microsoft YaHei", "SimHei", "SimSun", "DejaVu Sans")
+FIG_DPI = 160
+
+
+class ReportError(RuntimeError):
+    """Raised when an artefact the report needs is missing or malformed."""
+
+
+def configure_matplotlib():
+    """Import pyplot lazily and make Chinese labels render on this host."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib import font_manager
+
+    available = {font.name for font in font_manager.fontManager.ttflist}
+    chosen = next((name for name in CJK_FONT_CANDIDATES if name in available), None)
+    if chosen is not None:
+        matplotlib.rcParams["font.sans-serif"] = [chosen]
+    matplotlib.rcParams["axes.unicode_minus"] = False
+    return plt
+
+
+def load_trajectories(
+    root_dir: str,
+    *,
+    split_name: str,
+    arms: Sequence[str] = contract.ROUTE_A_ARMS,
+) -> List[Dict[str, Any]]:
+    """Read every recorded arm trajectory of one stage matrix."""
+    pattern = os.path.join(root_dir, "trajectories", "*.json")
+    paths = sorted(glob.glob(pattern))
+    if not paths:
+        raise ReportError("no trajectories under %s" % (root_dir,))
+    rows: List[Dict[str, Any]] = []
+    for path in paths:
+        with open(path, "r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+        arm = payload.get("arm")
+        if arm not in arms:
+            continue
+        rows.append(
+            {
+                "split": split_name,
+                "task_id": payload["task_id"],
+                "arm": arm,
+                "seed": int(payload["seed"]),
+                "budget": int(payload.get("budget") or 0),
+                "best_cl": payload.get("best_cl"),
+                "anytime": payload.get("anytime_best_cl") or {},
+                "n_valid": int(payload.get("n_valid") or 0),
+                "n_failed": int(payload.get("n_failed") or 0),
+                "guided_kind": payload.get("initial_guided_kind"),
+                "path": path,
+            }
+        )
+    if not rows:
+        raise ReportError("no trajectory rows for the requested arms under %s" % (root_dir,))
+    return rows
+
+
+def add_anytime_area(rows: Sequence[Mapping[str, Any]]) -> List[Dict[str, Any]]:
+    """Attach the pre-registered anytime area to every trajectory row."""
+    out: List[Dict[str, Any]] = []
+    for row in rows:
+        item = dict(row)
+        anytime = row.get("anytime") or {}
+        item["anytime_area"] = stats_mod.anytime_area(
+            {str(key): value for key, value in anytime.items()},
+            int(row.get("budget") or contract.ROUTE_A_BUDGET),
+        )
+        out.append(item)
+    return out
+
+
+def task_level_table(rows: Sequence[Mapping[str, Any]]) -> List[Dict[str, Any]]:
+    """Average the paired seeds inside a task, then keep one row per (task, arm)."""
+    grouped: Dict[Tuple[str, str], List[Mapping[str, Any]]] = {}
+    for row in rows:
+        grouped.setdefault((str(row["task_id"]), str(row["arm"])), []).append(row)
+    table: List[Dict[str, Any]] = []
+    for (task_id, arm), bucket in sorted(grouped.items()):
+        best = [float(row["best_cl"]) for row in bucket if row.get("best_cl") is not None]
+        area = [
+            float(row["anytime_area"])
+            for row in bucket
+            if row.get("anytime_area") is not None
+        ]
+        table.append(
+            {
+                "task_id": task_id,
+                "arm": arm,
+                "n_seeds": len(bucket),
+                "best_cl_mean": float(np.mean(best)) if best else None,
+                "best_cl_max": float(np.max(best)) if best else None,
+                "best_cl_min": float(np.min(best)) if best else None,
+                "anytime_area_mean": float(np.mean(area)) if area else None,
+                "n_failed": int(sum(int(row.get("n_failed") or 0) for row in bucket)),
+            }
+        )
+    return table
+
+
+def write_csv(path: str, rows: Sequence[Mapping[str, Any]], columns: Sequence[str]) -> str:
+    """Write a deterministic UTF-8 CSV (a BOM keeps Excel honest about Chinese)."""
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(columns), extrasaction="ignore")
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({key: row.get(key) for key in columns})
+    return path
+
+
+def paired_report(
+    table: Sequence[Mapping[str, Any]],
+    *,
+    control: str = contract.ARM_SOBOL,
+    resamples: int = stats_mod.BOOTSTRAP_RESAMPLES,
+    seed: int = 20261129,
+) -> Dict[str, Any]:
+    """Paired metrics of every arm against one control, at both pre-registered endpoints."""
+    rows = [
+        {
+            "task_id": row["task_id"],
+            "arm": row["arm"],
+            "best_cl": row["best_cl_mean"],
+            "anytime_area": row["anytime_area_mean"],
+        }
+        for row in table
+    ]
+    best = stats_mod.compare_arms(
+        rows,
+        value_key="best_cl",
+        control=control,
+        resamples=resamples,
+        seed=seed,
+    )
+    area_rows = [row for row in rows if row.get("anytime_area") is not None]
+    if area_rows:
+        area = stats_mod.compare_arms(
+            area_rows,
+            value_key="anytime_area",
+            control=control,
+            resamples=resamples,
+            seed=seed,
+        )
+    else:
+        area = None
+    return {"schema": stats_mod.SCHEMA, "best_cl": best, "anytime_area": area}
+
+
+def _arm_order(arms: Iterable[str]) -> List[str]:
+    known = [arm for arm in contract.ROUTE_A_ARMS if arm in set(arms)]
+    extra = sorted(set(arms) - set(known))
+    return known + extra
+
+
+def figure_best_cl(table: Sequence[Mapping[str, Any]], path: str) -> str:
+    """Box plot of the task-level best CL per arm."""
+    plt = configure_matplotlib()
+    by_arm: Dict[str, List[float]] = {}
+    for row in table:
+        if row.get("best_cl_mean") is None:
+            continue
+        by_arm.setdefault(str(row["arm"]), []).append(float(row["best_cl_mean"]))
+    arms = _arm_order(by_arm)
+    data = [by_arm[arm] for arm in arms]
+    figure, axes = plt.subplots(figsize=(max(7.0, 1.15 * len(arms) + 3.0), 4.4))
+    axes.boxplot(data, tick_labels=arms, showmeans=True)
+    axes.set_ylabel("任务级最好可行 CL（每个任务先对配对种子取均值）")
+    axes.set_title("路线A：各臂在 24 个测试任务上的最好 CL")
+    axes.grid(True, axis="y", alpha=0.3)
+    for tick in axes.get_xticklabels():
+        tick.set_rotation(20)
+        tick.set_horizontalalignment("right")
+    figure.tight_layout()
+    figure.savefig(path, dpi=FIG_DPI)
+    plt.close(figure)
+    return path
+
+
+def figure_anytime_curves(rows: Sequence[Mapping[str, Any]], path: str) -> str:
+    """Mean anytime best CL against the evaluation budget."""
+    plt = configure_matplotlib()
+    checkpoints = [point for point in contract.ROUTE_A_CHECKPOINTS]
+    by_arm: Dict[str, List[List[float]]] = {}
+    for row in rows:
+        anytime = row.get("anytime") or {}
+        series: List[float] = []
+        for point in checkpoints:
+            value = anytime.get(str(point))
+            series.append(float(value) if value is not None else float("nan"))
+        by_arm.setdefault(str(row["arm"]), []).append(series)
+    arms = _arm_order(by_arm)
+    figure, axes = plt.subplots(figsize=(7.6, 4.6))
+    for arm in arms:
+        matrix = np.asarray(by_arm[arm], dtype=float)
+        with np.errstate(invalid="ignore"):
+            mean = np.nanmean(matrix, axis=0)
+        axes.plot(checkpoints, mean, marker="o", linewidth=1.6, label=arm)
+    axes.set_xlabel("已用评价预算 B")
+    axes.set_ylabel("平均 anytime 最好可行 CL")
+    axes.set_title("路线A：anytime 曲线（24 个测试任务）")
+    axes.set_xscale("log", base=2)
+    axes.set_xticks(checkpoints)
+    axes.set_xticklabels([str(point) for point in checkpoints])
+    axes.grid(True, alpha=0.3)
+    axes.legend(fontsize=7, ncol=2)
+    figure.tight_layout()
+    figure.savefig(path, dpi=FIG_DPI)
+    plt.close(figure)
+    return path
+
+
+def figure_paired_differences(
+    comparison: Mapping[str, Any],
+    path: str,
+    *,
+    value_key: str = "best_cl",
+    title: str = "路线A：相对 SOBOL 的任务级配对差（最好 CL）",
+) -> str:
+    """Forest plot of paired differences with the bootstrap interval."""
+    plt = configure_matplotlib()
+    entries = comparison.get("comparisons") or {}
+    arms = [arm for arm in entries if arm != comparison.get("control")]
+    means: List[float] = []
+    lows: List[float] = []
+    highs: List[float] = []
+    labels: List[str] = []
+    for arm in arms:
+        item = entries[arm]
+        interval = item.get("bootstrap") or {}
+        mean = item.get("mean_difference")
+        if mean is None or not np.isfinite(float(mean)):
+            continue
+        labels.append(arm)
+        means.append(float(mean))
+        lows.append(float(interval.get("lower", mean)))
+        highs.append(float(interval.get("upper", mean)))
+    if not labels:
+        raise ReportError("no paired comparison entries to plot")
+    positions = np.arange(len(labels))
+    figure, axes = plt.subplots(figsize=(7.4, 0.5 * len(labels) + 2.2))
+    axes.errorbar(
+        means,
+        positions,
+        xerr=[np.asarray(means) - np.asarray(lows), np.asarray(highs) - np.asarray(means)],
+        fmt="o",
+        capsize=4,
+        linewidth=1.4,
+    )
+    axes.axvline(0.0, color="black", linewidth=1.0, linestyle="--")
+    axes.set_yticks(positions)
+    axes.set_yticklabels(labels)
+    axes.set_xlabel("配对差（处理臂 - 对照臂），95% 任务级 bootstrap 区间")
+    axes.set_title(title)
+    axes.grid(True, axis="x", alpha=0.3)
+    figure.tight_layout()
+    figure.savefig(path, dpi=FIG_DPI)
+    plt.close(figure)
+    return path
+
+
+def figure_p5_backends(p5_root: str, path: str) -> str:
+    """Initialiser effect under DE and PSO - the P5 question in one panel."""
+    plt = configure_matplotlib()
+    pattern = os.path.join(p5_root, "cells", "*.json")
+    paths = sorted(glob.glob(pattern))
+    if not paths:
+        raise ReportError("no P5 cells under %s" % (p5_root,))
+    buckets: Dict[Tuple[str, str], List[float]] = {}
+    for item in paths:
+        with open(item, "r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+        key = (str(payload["backend"]), str(payload["method"]))
+        value = payload.get("best_cl")
+        if value is None:
+            continue
+        buckets.setdefault(key, []).append(float(value))
+    backends = sorted({key[0] for key in buckets})
+    methods = [method for method in contract.P5_METHODS if any(key[1] == method for key in buckets)]
+    width = 0.8 / max(1, len(methods))
+    figure, axes = plt.subplots(figsize=(7.4, 4.4))
+    positions = np.arange(len(backends))
+    for index, method in enumerate(methods):
+        means = [float(np.mean(buckets.get((backend, method), [np.nan]))) for backend in backends]
+        errors = [
+            float(np.std(buckets.get((backend, method), [0.0]))) for backend in backends
+        ]
+        axes.bar(positions + index * width, means, width, yerr=errors, label=method, capsize=3)
+    axes.set_xticks(positions + width * (len(methods) - 1) / 2.0)
+    axes.set_xticklabels(backends)
+    axes.set_ylabel("最好可行 CL")
+    axes.set_title("P5：DE / PSO 下不同初始化方式的最好 CL")
+    axes.grid(True, axis="y", alpha=0.3)
+    axes.legend(fontsize=8)
+    figure.tight_layout()
+    figure.savefig(path, dpi=FIG_DPI)
+    plt.close(figure)
+    return path
+
+
+def figure_p6_groups(p6_summary: Mapping[str, Any], path: str) -> str:
+    """Route-B group comparison: best CL and held-out suffix return."""
+    plt = configure_matplotlib()
+    groups = p6_summary.get("groups") or {}
+    if not groups:
+        raise ReportError("no P6 group summary to plot")
+    names = [name for name in contract.ROUTE_B_GROUPS if name in groups]
+    best = [groups[name].get("mean_best_cl") for name in names]
+    suffix = [groups[name].get("mean_suffix_return") for name in names]
+    positions = np.arange(len(names))
+    figure, axes = plt.subplots(1, 2, figsize=(11.0, 4.4))
+    axes[0].bar(positions, [0.0 if value is None else value for value in best])
+    axes[0].set_title("P6：各组的平均最好可行 CL")
+    axes[0].set_ylabel("CL")
+    axes[1].bar(positions, [0.0 if value is None else value for value in suffix], color="tab:orange")
+    axes[1].set_title("P6：各组后缀（held-out）回报")
+    axes[1].set_ylabel("后缀回报")
+    for axis in axes:
+        axis.set_xticks(positions)
+        axis.set_xticklabels(names, rotation=25, ha="right", fontsize=7)
+        axis.grid(True, axis="y", alpha=0.3)
+    figure.tight_layout()
+    figure.savefig(path, dpi=FIG_DPI)
+    plt.close(figure)
+    return path
+
+
+def figure_p7_resolution(p7_root: str, path: str) -> str:
+    """Production vs verification lattice: is the ranking an artefact of the grid?"""
+    plt = configure_matplotlib()
+    paths = sorted(glob.glob(os.path.join(p7_root, "tasks", "*.json")))
+    if not paths:
+        raise ReportError("no P7 task tables under %s" % (p7_root,))
+    production: List[float] = []
+    verification: List[float] = []
+    for item in paths:
+        with open(item, "r", encoding="utf-8") as handle:
+            table = json.load(handle)
+        for label, entry in table.items():
+            if label == "BASELINE":
+                continue
+            values = entry.get("cl_by_lattice") or {}
+            first = values.get("20x10")
+            second = values.get("28x14")
+            if first is None or second is None:
+                continue
+            production.append(float(first))
+            verification.append(float(second))
+    if not production:
+        raise ReportError("no paired lattice solutions to compare")
+    figure, axes = plt.subplots(figsize=(5.4, 5.0))
+    axes.scatter(production, verification, s=14, alpha=0.65)
+    low = float(min(min(production), min(verification)))
+    high = float(max(max(production), max(verification)))
+    axes.plot([low, high], [low, high], color="black", linewidth=1.0, linestyle="--")
+    axes.set_xlabel("生产格架 20x10 的 CL")
+    axes.set_ylabel("复核格架 28x14 的 CL")
+    axes.set_title("P7：格架数值分辨率（各臂最好构型）")
+    axes.grid(True, alpha=0.3)
+    figure.tight_layout()
+    figure.savefig(path, dpi=FIG_DPI)
+    plt.close(figure)
+    return path
+
+
+def build_report(
+    *,
+    results_root: str,
+    output_dir: str,
+    control: str = contract.ARM_SOBOL,
+) -> Dict[str, Any]:
+    """Assemble every available table and figure; missing stages are reported, not faked."""
+    os.makedirs(output_dir, exist_ok=True)
+    report: Dict[str, Any] = {
+        "schema": SCHEMA,
+        "report_version": REPORT_VERSION,
+        "campaign_id": contract.CAMPAIGN_ID,
+        "issue_number": contract.ISSUE_NUMBER,
+        "control": control,
+        "stages": {},
+        "files": [],
+        "missing": [],
+    }
+    p4_root = os.path.join(results_root, "p4")
+    if os.path.isdir(p4_root):
+        rows = add_anytime_area(load_trajectories(p4_root, split_name="test"))
+        table = task_level_table(rows)
+        csv_path = write_csv(
+            os.path.join(output_dir, "p4_task_level.csv"),
+            table,
+            [
+                "task_id",
+                "arm",
+                "n_seeds",
+                "best_cl_mean",
+                "best_cl_max",
+                "best_cl_min",
+                "anytime_area_mean",
+                "n_failed",
+            ],
+        )
+        comparison = paired_report(table, control=control)
+        report["stages"]["P4"] = {
+            "n_trajectories": len(rows),
+            "n_task_arm_rows": len(table),
+            "comparison": comparison,
+        }
+        report["files"].append(csv_path)
+        report["files"].append(
+            write_csv(
+                os.path.join(output_dir, "p4_trajectories.csv"),
+                rows,
+                ["task_id", "arm", "seed", "budget", "best_cl", "anytime_area", "n_valid", "n_failed", "guided_kind"],
+            )
+        )
+        report["files"].append(figure_best_cl(table, os.path.join(output_dir, "fig_p4_best_cl.png")))
+        report["files"].append(
+            figure_anytime_curves(rows, os.path.join(output_dir, "fig_p4_anytime.png"))
+        )
+        report["files"].append(
+            figure_paired_differences(
+                comparison["best_cl"],
+                os.path.join(output_dir, "fig_p4_paired_best_cl.png"),
+            )
+        )
+    else:
+        report["missing"].append("P4")
+
+    p3_root = os.path.join(results_root, "p3")
+    if os.path.isdir(p3_root):
+        rows = add_anytime_area(load_trajectories(p3_root, split_name="val"))
+        table = task_level_table(rows)
+        report["stages"]["P3"] = {
+            "n_trajectories": len(rows),
+            "n_task_arm_rows": len(table),
+            "comparison": paired_report(table, control=control),
+        }
+        report["files"].append(
+            write_csv(
+                os.path.join(output_dir, "p3_task_level.csv"),
+                table,
+                ["task_id", "arm", "n_seeds", "best_cl_mean", "anytime_area_mean", "n_failed"],
+            )
+        )
+    else:
+        report["missing"].append("P3")
+
+    p5_root = os.path.join(results_root, "p5")
+    if os.path.isdir(os.path.join(p5_root, "cells")):
+        report["files"].append(
+            figure_p5_backends(p5_root, os.path.join(output_dir, "fig_p5_backends.png"))
+        )
+    else:
+        report["missing"].append("P5")
+
+    p6_summary_path = os.path.join(results_root, "p6", "p6_summary.json")
+    if os.path.exists(p6_summary_path):
+        with open(p6_summary_path, "r", encoding="utf-8") as handle:
+            p6_summary = json.load(handle)
+        report["stages"]["P6"] = p6_summary.get("summary")
+        report["files"].append(
+            figure_p6_groups(p6_summary.get("summary") or {}, os.path.join(output_dir, "fig_p6_groups.png"))
+        )
+    else:
+        report["missing"].append("P6")
+
+    p7_root = os.path.join(results_root, "p7")
+    if os.path.isdir(os.path.join(p7_root, "tasks")):
+        report["files"].append(
+            figure_p7_resolution(p7_root, os.path.join(output_dir, "fig_p7_resolution.png"))
+        )
+    else:
+        report["missing"].append("P7")
+
+    with open(os.path.join(output_dir, "report.json"), "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(report, indent=1, sort_keys=True, ensure_ascii=False, allow_nan=False))
+        handle.write("\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+    report["report_path"] = os.path.join(output_dir, "report.json")
+    return report
