@@ -146,6 +146,96 @@ def test_build_report_reports_missing_stages_instead_of_faking_them():
     built = report.build_report(results_root=results, output_dir=output)
     assert built["files"] == []
     assert set(built["missing"]) == {
-        "P3", "P4", "P5", "P6", "P7", "KSHOT", "R", "GEOMETRY", "P2_EVAL"
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "KSHOT",
+        "R",
+        "GEOMETRY",
+        "P2_EVAL",
+        "ROUTE_A_PROVENANCE",
     }
     assert built["stages"] == {}
+
+
+def _write_route_a_analysis(output_dir, stage, *, shared, searched):
+    """Write a route-A provenance artefact in the shape analyse_route_a.py emits."""
+    arms = ["CMTE", "COND_JT", "SOBOL"]
+    total = shared + searched
+    provenance = {
+        "CMTE": {"initial": shared, "search": searched},
+        "COND_JT": {"initial": shared, "search": searched},
+        "SOBOL": {"initial": 0, "search": total},
+    }
+    payload = {
+        "schema": "cmte1.route_a_analysis.v1",
+        "stage": stage,
+        "split": "test" if stage == "P4" else "val",
+        "n_trajectories": len(arms) * total,
+        "n_tasks": total,
+        "budget": [contract.ROUTE_A_BUDGET],
+        "arms": arms,
+        "per_arm": {
+            arm: {"n_tasks": total, "best_cl_mean": 0.28, "anytime_area_mean": 0.27}
+            for arm in arms
+        },
+        "paired_vs_sobol": {},
+        "by_stratum": {},
+        "best_index_provenance": provenance,
+        "best_index_histogram": {},
+        "best_design_agreement_with_sobol": {
+            arm: {"same_as_control": 0, "n_paired_tasks": total}
+            for arm in ("CMTE", "COND_JT")
+        },
+    }
+    os.makedirs(output_dir, exist_ok=True)
+    path = os.path.join(output_dir, "%s_route_a_analysis.json" % stage.lower())
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle)
+    return path
+
+
+def test_route_a_provenance_table_splits_initial_and_search():
+    analysis = {
+        "best_index_provenance": {
+            "CMTE": {"initial": 3, "search": 1},
+            "COND_JT": {"initial": 4},
+            "SOBOL": {"search": 4},
+        },
+        "per_arm": {"CMTE": {"best_cl_mean": 0.30, "anytime_area_mean": 0.29}},
+        "best_design_agreement_with_sobol": {
+            "CMTE": {"same_as_control": 1, "n_paired_tasks": 4}
+        },
+    }
+    rows = report.route_a_provenance_table(analysis, stage="P3")
+    by_arm = {row["arm"]: row for row in rows}
+    assert by_arm["CMTE"]["n_trajectories"] == 4
+    assert by_arm["CMTE"]["best_in_initial"] == 3
+    assert by_arm["CMTE"]["initial_fraction"] == 0.75
+    assert by_arm["CMTE"]["best_cl_mean"] == 0.30
+    assert by_arm["CMTE"]["same_best_design_as_control"] == 1
+    assert by_arm["SOBOL"]["initial_fraction"] == 0.0
+    assert by_arm["COND_JT"]["best_in_search"] == 0
+
+
+def test_build_report_consumes_route_a_provenance():
+    split = _split()
+    tasks = list(split["test"])[:4]
+    results = _fresh_dir("routea")
+    _write_trajectories(
+        os.path.join(results, "p4"), tasks, contract.ROUTE_A_ARMS[:2], (7,), scale=1.0
+    )
+    output = os.path.join(results, "report")
+    _write_route_a_analysis(output, "P4", shared=3, searched=1)
+    built = report.build_report(results_root=results, output_dir=output)
+    section = built["stages"]["ROUTE_A_PROVENANCE"]["P4"]
+    assert section["n_trajectories"] == 12
+    assert section["best_in_initial"] == 6
+    assert section["shared_init_points"] == contract.INIT_BUDGET_POINTS
+    assert section["initial_fraction"] == 0.5
+    assert "P3" not in built["stages"]["ROUTE_A_PROVENANCE"]
+    assert "ROUTE_A_PROVENANCE" not in built["missing"]
+    assert any(path.endswith("route_a_provenance.csv") for path in built["files"])
+    assert any(path.endswith("fig_p4_provenance.png") for path in built["files"])

@@ -66,6 +66,14 @@ def main():
         _run("export_geometry.py")
     else:
         print("[closeout] geometry index already present, skipping", flush=True)
+    if not os.path.exists(_path("report", "p4_route_a_analysis.json")):
+        _run("analyse_route_a.py", "P4", "test")
+    else:
+        print("[closeout] P4 route-A analysis already present, skipping", flush=True)
+    if not os.path.exists(_path("report", "p3_route_a_analysis.json")):
+        _run("analyse_route_a.py", "P3", "val")
+    else:
+        print("[closeout] P3 route-A analysis already present, skipping", flush=True)
     _run("build_report.py")
     if not os.path.exists(_path("review", "independent_review.json")):
         _run("run_review.py")

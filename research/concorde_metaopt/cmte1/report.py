@@ -443,6 +443,66 @@ def figure_kshot(table: Sequence[Mapping[str, Any]], path: str) -> str:
     plt.close(figure)
     return path
 
+def figure_route_a_provenance(
+    analysis: Mapping[str, Any],
+    path: str,
+    *,
+    stage: str = "P4",
+) -> str:
+    """Stacked bars: was each arm's best design bought in the shared init or in BO?"""
+    plt = configure_matplotlib()
+    provenance = analysis.get("best_index_provenance") or {}
+    if not provenance:
+        raise ReportError("no route-A provenance to plot for %s" % (stage,))
+    arms = _arm_order(provenance)
+    initial = [int((provenance[arm] or {}).get("initial", 0)) for arm in arms]
+    search = [int((provenance[arm] or {}).get("search", 0)) for arm in arms]
+    positions = np.arange(len(arms))
+    figure, axes = plt.subplots(figsize=(max(7.4, 1.15 * len(arms) + 3.0), 4.4))
+    axes.bar(positions, initial, label="共享初始化段（前 16 点）", color="tab:blue")
+    axes.bar(positions, search, bottom=initial, label="BO 搜索段（第 17 点后）", color="tab:orange")
+    axes.set_xticks(positions)
+    axes.set_xticklabels(arms, rotation=20, ha="right")
+    axes.set_ylabel("轨迹条数")
+    axes.set_title("%s：各臂最好构型出现在预算的哪一段" % (stage,))
+    axes.grid(True, axis="y", alpha=0.3)
+    axes.legend(fontsize=8)
+    figure.tight_layout()
+    figure.savefig(path, dpi=FIG_DPI)
+    plt.close(figure)
+    return path
+
+
+def route_a_provenance_table(analysis: Mapping[str, Any], *, stage: str) -> List[Dict[str, Any]]:
+    """One row per arm: where its best design came from and how it scored."""
+    provenance = analysis.get("best_index_provenance") or {}
+    per_arm = analysis.get("per_arm") or {}
+    agreement = analysis.get("best_design_agreement_with_sobol") or {}
+    rows: List[Dict[str, Any]] = []
+    for arm in _arm_order(provenance):
+        counter = provenance[arm] or {}
+        initial = int(counter.get("initial", 0))
+        search = int(counter.get("search", 0))
+        total = initial + search
+        scored = per_arm.get(arm) or {}
+        same = agreement.get(arm) or {}
+        rows.append(
+            {
+                "stage": stage,
+                "arm": arm,
+                "n_trajectories": total,
+                "best_in_initial": initial,
+                "best_in_search": search,
+                "initial_fraction": (float(initial) / total) if total else None,
+                "best_cl_mean": scored.get("best_cl_mean"),
+                "anytime_area_mean": scored.get("anytime_area_mean"),
+                "same_best_design_as_control": same.get("same_as_control"),
+                "n_paired_tasks": same.get("n_paired_tasks"),
+            }
+        )
+    return rows
+
+
 def build_report(
     *,
     results_root: str,
@@ -524,6 +584,57 @@ def build_report(
         )
     else:
         report["missing"].append("P3")
+
+    route_a_sections: Dict[str, Any] = {}
+    route_a_rows: List[Dict[str, Any]] = []
+    for stage_name in ("P4", "P3"):
+        analysis_path = os.path.join(output_dir, "%s_route_a_analysis.json" % stage_name.lower())
+        if not os.path.exists(analysis_path):
+            continue
+        with open(analysis_path, "r", encoding="utf-8") as handle:
+            analysis = json.load(handle)
+        table = route_a_provenance_table(analysis, stage=stage_name)
+        shared = sum(row["best_in_initial"] for row in table)
+        total = sum(row["n_trajectories"] for row in table)
+        route_a_sections[stage_name] = {
+            "n_trajectories": analysis.get("n_trajectories"),
+            "n_tasks": analysis.get("n_tasks"),
+            "budget": analysis.get("budget"),
+            "shared_init_points": contract.INIT_BUDGET_POINTS,
+            "best_in_initial": shared,
+            "best_in_search": total - shared,
+            "initial_fraction": (float(shared) / total) if total else None,
+            "by_arm": table,
+            "by_stratum": analysis.get("by_stratum"),
+        }
+        route_a_rows.extend(table)
+        report["files"].append(
+            figure_route_a_provenance(
+                analysis, os.path.join(output_dir, "fig_%s_provenance.png" % stage_name.lower()), stage=stage_name
+            )
+        )
+    if route_a_rows:
+        report["stages"]["ROUTE_A_PROVENANCE"] = route_a_sections
+        report["files"].append(
+            write_csv(
+                os.path.join(output_dir, "route_a_provenance.csv"),
+                route_a_rows,
+                [
+                    "stage",
+                    "arm",
+                    "n_trajectories",
+                    "best_in_initial",
+                    "best_in_search",
+                    "initial_fraction",
+                    "best_cl_mean",
+                    "anytime_area_mean",
+                    "same_best_design_as_control",
+                    "n_paired_tasks",
+                ],
+            )
+        )
+    else:
+        report["missing"].append("ROUTE_A_PROVENANCE")
 
     p5_root = os.path.join(results_root, "p5")
     if os.path.isdir(os.path.join(p5_root, "cells")):
