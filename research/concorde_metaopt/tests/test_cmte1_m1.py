@@ -22,6 +22,13 @@ _TMP_ROOT = os.environ.get("CMTE1_TEST_TMP") or os.path.join(REPO_ROOT, "_pytmp"
 _COUNTER = [0]
 
 
+class _PickleStub:
+    """Module level so the bundle pickle round trip is realistic."""
+
+    def save(self):
+        return {"kind": "stub"}
+
+
 def _fresh_dir(tag):
     _COUNTER[0] += 1
     path = os.path.join(_TMP_ROOT, "m1_%s_%03d" % (tag, _COUNTER[0]))
@@ -210,6 +217,31 @@ def test_bundle_serialisation_is_json_safe():
     text = json.dumps(payload, allow_nan=False)
     assert "test" in text
     assert payload["schema"] == arms.SCHEMA
+
+
+def test_bundle_pickle_round_trip_preserves_predictors():
+    from research.concorde_metaopt.cmte1 import crossfit as crossfit_mod
+
+    directory = _fresh_dir("pickle")
+    bundle = arms.ArmsBundle(
+        model=crossfit_mod.FoldModel(
+            fold=-1,
+            normalizer=crossfit_mod.FoldNormalizer(0, 0.3, 0.1, 8),
+            jt=_PickleStub(),
+            maml=_PickleStub(),
+        ),
+        metadata={"note": "pickle"},
+    )
+    paths = m1.write_bundle(bundle, {"schema": m1.SCHEMA}, directory)
+    assert os.path.exists(paths["bundle_pickle"])
+    reloaded = m1.load_bundle(directory)
+    assert reloaded.metadata["note"] == "pickle"
+    assert reloaded.model.fold == -1
+
+
+def test_load_bundle_refuses_a_missing_directory():
+    with pytest.raises(m1.M1Error):
+        m1.load_bundle(os.path.join(_fresh_dir("nobundle"), "absent"))
 
 
 def test_stacker_choice_requires_enough_tasks():

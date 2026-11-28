@@ -18,6 +18,7 @@ from __future__ import annotations
 import dataclasses
 import json
 import os
+import pickle
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
@@ -358,4 +359,22 @@ def write_bundle(bundle: ArmsBundle, report: Mapping[str, Any], directory: str) 
         handle.flush()
         os.fsync(handle.fileno())
     paths["report"] = report_path
+    bundle_pickle = os.path.join(directory, "m1_bundle.pkl")
+    with open(bundle_pickle, "wb") as handle:
+        pickle.dump(bundle, handle, protocol=pickle.HIGHEST_PROTOCOL)
+        handle.flush()
+        os.fsync(handle.fileno())
+    paths["bundle_pickle"] = bundle_pickle
     return paths
+
+
+def load_bundle(directory: str) -> ArmsBundle:
+    """Reload the fitted predictors from disk for a stage run."""
+    path = os.path.join(directory, "m1_bundle.pkl")
+    if not os.path.exists(path):
+        raise M1Error("bundle pickle missing: %s" % path)
+    with open(path, "rb") as handle:
+        bundle = pickle.load(handle)
+    if not isinstance(bundle, arms_mod.ArmsBundle):
+        raise M1Error("bundle pickle does not hold an ArmsBundle")
+    return bundle
