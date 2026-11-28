@@ -1,4 +1,4 @@
-"""CMTE1 support-set leave-one-out calibration and shrinkage gate weight.
+r"""CMTE1 support-set leave-one-out calibration and shrinkage gate weight.
 
 Contract (§2.2):
 
@@ -84,7 +84,7 @@ def loo_predictions(
     support_designs: Sequence[Mapping[str, float]],
     support_labels: Sequence[float],
 ) -> Dict[str, Any]:
-    """Both experts, each re-adapted from frozen init on S\{i}, predicting point i.
+    r"""Both experts, each re-adapted from frozen init on S\{i}, predicting point i.
 
     Returns a dict with per-point predictions, the frozen-initialisation
     fingerprints used, and the number of successful refits.  A failed refit is
@@ -157,7 +157,15 @@ def _tensor_fingerprint(tensors: Sequence[np.ndarray]) -> str:
 
 
 def _parameter_fingerprint(parameters: Any) -> str:
-    return _tensor_fingerprint(parameters.tensors)
+    """Fingerprint a frozen initialisation, whatever shape the expert hands back.
+
+    A MAML expert returns a ParameterSet while a plain tensor list is what the
+    JT experts produce, and the two-JT control arm feeds the second JT through
+    this same calibration path.  Both must hash identically when the numbers are
+    identical, so the accessor is duck-typed rather than a hard attribute read.
+    """
+    tensors = getattr(parameters, "tensors", parameters)
+    return _tensor_fingerprint(list(tensors))
 
 
 def calibrate(
