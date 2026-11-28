@@ -502,6 +502,120 @@ def route_a_provenance_table(analysis: Mapping[str, Any], *, stage: str) -> List
         )
     return rows
 
+def factor_analysis_table(payload: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    """Flatten the P5/P6/P7 contrasts into one long table, one row per contrast."""
+    rows: List[Dict[str, Any]] = []
+    p5 = payload.get("P5") or {}
+    for backend, block in (p5.get("backends") or {}).items():
+        for metric, key in (
+            ("best_cl", "paired_best_cl_vs_sobol"),
+            ("anytime_area", "paired_anytime_area_vs_sobol"),
+        ):
+            for arm, entry in (block.get(key) or {}).items():
+                rows.append(
+                    {
+                        "stage": "P5",
+                        "unit": backend,
+                        "contrast": "%s_MINUS_SOBOL" % (arm,),
+                        "metric": metric,
+                        "mean_difference": entry.get("mean_difference"),
+                        "ci_lower": entry.get("ci_lower"),
+                        "ci_upper": entry.get("ci_upper"),
+                        "n_positive": entry.get("n_positive"),
+                        "n_negative": entry.get("n_negative"),
+                        "p_value_holm": entry.get("p_value_holm"),
+                        "n_tasks": entry.get("n_tasks"),
+                    }
+                )
+    for name, entry in (p5.get("optimizer_consistency", {}).get("contrasts") or {}).items():
+        rows.append(
+            {
+                "stage": "P5",
+                "unit": "sign_agreement",
+                "contrast": name,
+                "metric": "best_cl",
+                "mean_difference": entry.get("mean_by_backend", {}).get("DE"),
+                "ci_lower": None,
+                "ci_upper": None,
+                "n_positive": entry.get("n_same_sign"),
+                "n_negative": entry.get("n_tasks"),
+                "p_value_holm": None,
+                "n_tasks": entry.get("n_tasks"),
+            }
+        )
+    p6 = payload.get("P6") or {}
+    for name, entry in (p6.get("paired_contrasts") or {}).items():
+        if entry is None:
+            continue
+        rows.append(
+            {
+                "stage": "P6",
+                "unit": "factorial",
+                "contrast": name,
+                "metric": "best_cl",
+                "mean_difference": entry.get("mean_difference"),
+                "ci_lower": (entry.get("bootstrap") or {}).get("lower"),
+                "ci_upper": (entry.get("bootstrap") or {}).get("upper"),
+                "n_positive": entry.get("n_positive"),
+                "n_negative": entry.get("n_negative"),
+                "p_value_holm": entry.get("p_value_holm"),
+                "n_tasks": entry.get("n_tasks"),
+            }
+        )
+    for metric, entry in (p6.get("interaction") or {}).items():
+        if entry is None:
+            continue
+        rows.append(
+            {
+                "stage": "P6",
+                "unit": "interaction",
+                "contrast": "AB_interaction",
+                "metric": metric,
+                "mean_difference": entry.get("mean_difference"),
+                "ci_lower": (entry.get("bootstrap") or {}).get("lower"),
+                "ci_upper": (entry.get("bootstrap") or {}).get("upper"),
+                "n_positive": entry.get("n_positive"),
+                "n_negative": entry.get("n_negative"),
+                "p_value_holm": None,
+                "n_tasks": entry.get("n_tasks"),
+            }
+        )
+    p7 = payload.get("P7") or {}
+    resolution = p7.get("paired_lattice_delta")
+    if resolution is not None:
+        rows.append(
+            {
+                "stage": "P7",
+                "unit": "lattice_resolution",
+                "contrast": "28x14_MINUS_20x10",
+                "metric": "best_cl",
+                "mean_difference": resolution.get("mean_difference"),
+                "ci_lower": (resolution.get("bootstrap") or {}).get("lower"),
+                "ci_upper": (resolution.get("bootstrap") or {}).get("upper"),
+                "n_positive": resolution.get("n_positive"),
+                "n_negative": resolution.get("n_negative"),
+                "p_value_holm": None,
+                "n_tasks": resolution.get("n_tasks"),
+            }
+        )
+    for kind, entry in (p7.get("controls") or {}).items():
+        rows.append(
+            {
+                "stage": "P7",
+                "unit": "control",
+                "contrast": kind,
+                "metric": "best_cl_mean",
+                "mean_difference": entry.get("mean_best_cl"),
+                "ci_lower": None,
+                "ci_upper": None,
+                "n_positive": None,
+                "n_negative": None,
+                "p_value_holm": None,
+                "n_tasks": entry.get("n_tasks"),
+            }
+        )
+    return rows
+
 
 def build_report(
     *,
@@ -662,6 +776,40 @@ def build_report(
         )
     else:
         report["missing"].append("P7")
+
+    factor_path = os.path.join(output_dir, "factor_analysis.json")
+    if os.path.exists(factor_path):
+        with open(factor_path, "r", encoding="utf-8") as handle:
+            factor_payload = json.load(handle)
+        table = factor_analysis_table(factor_payload)
+        report["stages"]["FACTOR_ANALYSIS"] = {
+            "P5": (factor_payload.get("P5") or {}).get("n_cells"),
+            "P6": (factor_payload.get("P6") or {}).get("n_cells"),
+            "P7": (factor_payload.get("P7") or {}).get("n_tasks"),
+            "n_contrasts": len(table),
+        }
+        if table:
+            report["files"].append(
+                write_csv(
+                    os.path.join(output_dir, "factor_analysis.csv"),
+                    table,
+                    [
+                        "stage",
+                        "unit",
+                        "contrast",
+                        "metric",
+                        "mean_difference",
+                        "ci_lower",
+                        "ci_upper",
+                        "n_positive",
+                        "n_negative",
+                        "p_value_holm",
+                        "n_tasks",
+                    ],
+                )
+            )
+    else:
+        report["missing"].append("FACTOR_ANALYSIS")
 
     kshot_path = os.path.join(results_root, "kshot", "kshot_report.json")
     if os.path.exists(kshot_path):
