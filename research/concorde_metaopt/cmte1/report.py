@@ -216,7 +216,10 @@ def figure_best_cl(table: Sequence[Mapping[str, Any]], path: str) -> str:
 def figure_anytime_curves(rows: Sequence[Mapping[str, Any]], path: str) -> str:
     """Mean anytime best CL against the evaluation budget."""
     plt = configure_matplotlib()
-    checkpoints = [point for point in contract.ROUTE_A_CHECKPOINTS]
+    budget = max(int(row.get("budget") or contract.ROUTE_A_BUDGET) for row in rows)
+    checkpoints = [point for point in contract.ROUTE_A_CHECKPOINTS if point <= budget]
+    if not checkpoints:
+        raise ReportError("no pre-registered anytime checkpoint fits budget %d" % budget)
     by_arm: Dict[str, List[List[float]]] = {}
     for row in rows:
         anytime = row.get("anytime") or {}
