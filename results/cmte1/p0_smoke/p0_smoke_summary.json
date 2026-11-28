@@ -1,0 +1,217 @@
+{
+  "altitude_m": 0.0,
+  "baseline_cl_by_condition": {
+    "p0_a30_t-10": 0.13849843302641582,
+    "p0_a50_t-10": 0.21246706712438637,
+    "p0_a70_t10": 0.36530399816565196,
+    "p0_a80_t20": 0.4433675181011794
+  },
+  "checks": {
+    "all_rows_valid": true,
+    "alpha_increases_lift": true,
+    "alpha_not_resolved": true,
+    "lift_identity_holds": true,
+    "reference_area_held": true,
+    "twist_uniform_across_sections": true
+  },
+  "cl_max": 0.4748772336041835,
+  "cl_min": 0.11572671068175337,
+  "conditions": {
+    "p0_a30_t-10": {
+      "alpha_deg": 3.0,
+      "cl_max": 0.14590896684681245,
+      "cl_mean": 0.13255034648274422,
+      "cl_min": 0.11572671068175337,
+      "fixed_spanwise_twist_deg": -1.0,
+      "n_valid": 8
+    },
+    "p0_a50_t-10": {
+      "alpha_deg": 5.0,
+      "cl_max": 0.22557365453736228,
+      "cl_mean": 0.2048571924853893,
+      "cl_min": 0.18072779058588054,
+      "fixed_spanwise_twist_deg": -1.0,
+      "n_valid": 8
+    },
+    "p0_a70_t10": {
+      "alpha_deg": 7.0,
+      "cl_max": 0.3899639202902057,
+      "cl_mean": 0.35446618854813094,
+      "cl_min": 0.31374715704332495,
+      "fixed_spanwise_twist_deg": 1.0,
+      "n_valid": 8
+    },
+    "p0_a80_t20": {
+      "alpha_deg": 8.0,
+      "cl_max": 0.4748772336041835,
+      "cl_mean": 0.43120590546726373,
+      "cl_min": 0.3806229671816068,
+      "fixed_spanwise_twist_deg": 2.0,
+      "n_valid": 8
+    }
+  },
+  "elapsed_wall_seconds": 5.733851671218872,
+  "evaluations": 32,
+  "evaluator_provenance": {
+    "alpha_solver_used": false,
+    "altitude_m": 0.0,
+    "backing_backend": {
+      "alpha_tolerance": 1e-07,
+      "altitude_m": 0.0,
+      "atmosphere": {
+        "density_kg_m3": 1.2250000002007604,
+        "dynamic_pressure_Pa": 2837.099999999999,
+        "dynamic_viscosity_Pa_s": 1.789380278077583e-05,
+        "kinematic_viscosity_m2_s": 1.4607185941096561e-05,
+        "pressure_Pa": 101325.0,
+        "speed_of_sound_m_s": 340.29399051558636,
+        "temperature_K": 288.15,
+        "velocity_m_s": 68.05879810311727
+      },
+      "backend": "RCAIDE.Vortex_Lattice_Method",
+      "backend_version": "2.0.0",
+      "cl_target": 0.0,
+      "cl_target_mode": "coefficient",
+      "design_names": [
+        "wing_area",
+        "aspect_ratio",
+        "sweep_1",
+        "sweep_2",
+        "sweep_3",
+        "span_location_2",
+        "span_location_3",
+        "chord_ratio_2",
+        "chord_ratio_3",
+        "tip_twist",
+        "vertical_tail_area",
+        "vertical_tail_sweep_delta"
+      ],
+      "design_space": {
+        "bounds_status": "frozen_for_dreal001_20261110",
+        "config_path": "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\research\\concorde_metaopt\\configs\\design_space_12d_lifting_surfaces.yaml",
+        "design_set": "12d_lifting_surfaces",
+        "fingerprint": "8812a337383d64d9",
+        "frozen": true
+      },
+      "held_at_baseline": [],
+      "lattice": {
+        "chordwise": 10,
+        "spanwise": 20
+      },
+      "lift_residual_tolerance": 1e-06,
+      "lift_target_n": null,
+      "mach": 0.2,
+      "max_alpha_steps": 30,
+      "objective_is_total_drag": false,
+      "objective_name": "CDi_trefftz",
+      "rcaide_version": "1.5.0",
+      "reference": {
+        "baseline_BREF_m": 25.604638,
+        "baseline_CREF_m": 18.489893,
+        "baseline_SREF_m2": 358.25,
+        "basis": "per-design wing planform"
+      },
+      "reference_mode": "geometry",
+      "schema": "dreal006.rcaide_vlm_backend.v2",
+      "task_fingerprint": "unset",
+      "template_expected_sha256": "4c633e485a915151faaa8104e6647f9dc02bd08ae1436c22845e5917b3d735bd",
+      "template_hash_verified": true,
+      "template_path": "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\tutorials\\Simulation_Turbojet_Supersonic_Aircraft_4500nmi_Mission\\Concorde.py",
+      "template_sha256": "4c633e485a915151faaa8104e6647f9dc02bd08ae1436c22845e5917b3d735bd",
+      "use_surrogate": false,
+      "wave_drag_included": false
+    },
+    "build_count": 24,
+    "cache_hits": 0,
+    "evaluator_version": "1.0.0",
+    "failed_attempts": 0,
+    "fixed_alpha_direct": true,
+    "lattice": [
+      20,
+      10
+    ],
+    "mach": 0.2,
+    "objective_name": "-CL",
+    "objective_sign": -1.0,
+    "reference_area_contract_m2": 358.25,
+    "reference_mode": "geometry",
+    "schema": "cmte1.evaluator.v1",
+    "solve_count": 32,
+    "wall_seconds": 3.658
+  },
+  "failed_task_ids": [],
+  "ledger": {
+    "counters": {
+      "adaptation_wall_seconds": 0,
+      "cache_hits": 0,
+      "evaluation_attempts_charged": 32,
+      "failed_attempts": 0,
+      "fresh_solver_evaluations": 32,
+      "offline_bank_lookups": 0,
+      "solver_internal_calls": 0,
+      "total_wall_seconds": 0,
+      "training_wall_seconds": 0,
+      "unique_task_design_lattice_attempts": 0,
+      "valid_unique_labels": 0
+    },
+    "last_hash": "1bffdd4079177e2400ca1f14a4496e9871b3362fd0170ecca3909148b8536413",
+    "rows": 64,
+    "schema": "cmte1.ledger.v1",
+    "stage_caps": {
+      "P0": 1024,
+      "P1": 10240,
+      "P2": 3072,
+      "P3": 3584,
+      "P4": 53760,
+      "P5": 9216,
+      "P6": 13824,
+      "P7": 1536,
+      "R": 3744
+    },
+    "stage_remaining": {
+      "P0": 992,
+      "P1": 10240,
+      "P2": 3072,
+      "P3": 3584,
+      "P4": 53760,
+      "P5": 9216,
+      "P6": 13824,
+      "P7": 1536,
+      "R": 3744
+    },
+    "stage_used": {
+      "P0": 32,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0,
+      "P4": 0,
+      "P5": 0,
+      "P6": 0,
+      "P7": 0,
+      "R": 0
+    },
+    "total_cap": 100000,
+    "total_remaining": 99968,
+    "total_used": 32,
+    "wall_seconds": {
+      "adaptation": 0.0,
+      "solver": 3.658,
+      "total": 3.658,
+      "training": 0.0
+    }
+  },
+  "ledger_consistent": {
+    "campaign_cap": 100000,
+    "charged": 32,
+    "problems": [],
+    "stage_sum": 32
+  },
+  "mach": 0.2,
+  "n_failed": 0,
+  "n_valid": 32,
+  "passed": true,
+  "reference_area_m2": 358.25,
+  "schema": "cmte1.p0_smoke.v1",
+  "version": "1.0.0",
+  "wall_seconds": 3.7009408473968506
+}

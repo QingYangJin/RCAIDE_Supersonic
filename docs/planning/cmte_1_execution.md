@@ -1,0 +1,168 @@
+# CMTE#1 执行计划（低速机翼条件化元学习集成）
+
+| 字段 | 值 |
+| --- | --- |
+| 任务编号 | `CMTE#1`（GitHub issue #17） |
+| 议题链接 | https://github.com/QingYangJin/RCAIDE_Supersonic/issues/17 |
+| campaign_id | `CMTE1` |
+| 分支 | `research/cmte-1-low-speed-wing` |
+| base commit | `e60f481bc0c796aeddb6dc6838761169f7e5dcd4` |
+| 独立工作树 | `D:/RCAIDE/.worktrees/cmte1-20261129` |
+| 实现目录 | `research/concorde_metaopt/cmte1/` |
+| 总计费评价上限 | 100,000 |
+| 状态 | RUNNING（P0 冒烟进行中） |
+
+状态纪律：本文件描述的是工作机已经产生证据的部分。发布动作本身只代表 DISPATCHED；
+未真正跑过的阶段一律写 NOT_STARTED，不得写成 RUNNING 或 COMPLETED。
+
+## 1. 目标与不变量
+
+在 Ma = 0.2 海平面的低速机翼设计问题上，回答两个问题：
+
+- 路线 A：把「条件化监督专家（JT）」与「条件化元学习专家（MAML）」做成共同条件化双专家集成，
+  用支持集留一校准的收缩权重与排序外层门控融合，能否在 B = 64 的同等计费预算下
+  稳定胜过两个单专家、双 JT 对照与 stacking 对照？
+- 路线 B：把「前缀轨迹适应」训练成序贯采集策略，能否在 B = 96 的 anytime 面积上
+  胜过不带元目标的监督策略？
+
+不变量（全部由代码断言，不靠口头承诺）：
+
+1. 飞行条件固定：`mach = 0.2`、`altitude_m = 0.0`、`beta_deg = 0.0`。
+2. 参考面积固定 358.25 m2：每个几何在评价时断言 `|Sref - 358.25| <= 1e-6`，
+   越界直接抛 `EvaluatorError`，不允许静默继续。
+3. alpha 是任务输入：新增固定 alpha 直接评价入口，禁止复用旧的升力反解 `_alpha_for_lift`；
+   记录里 `alpha_solver_used` 恒为 `False`。
+4. 目标 = -CL：最小化 `objective` 等价于最大化 `CL`；升力恒等式 `L = q * Sref * CL` 每次复算。
+5. 主搜索 4 维：`aspect_ratio`、`sweep_1`、`span_location_2`、`chord_ratio_2`；
+   其余 10 个变量钉死在基准值。
+6. 任务条件 = (alpha_deg, fixed_spanwise_twist_deg)；源域 `alpha 3–7 deg / twist -1–1 deg`，
+   全域 `alpha 2–8 deg / twist -2–2 deg`。
+
+## 2. 阶段矩阵与预算
+
+| 阶段 | 上限 | 计算式 | 内容 |
+| --- | ---: | --- | --- |
+| P0 | 1,024 | solver+geometry+lattice+tasks pilot | 冒烟与标定（含首批 32–64 次受控冒烟） |
+| P1 | 10,240 | 32*256+8*256 | 32 源任务 + 8 验证任务，每任务 256 预注册设计 |
+| P2 | 3,072 | 24*128 | 24 测试任务，每任务 128 封存 query |
+| P3 | 3,584 | 8*7*2*32 | 8 验证任务 × 7 臂 × 2 重复 × 32 评价（门控模型选择） |
+| P4 | 53,760 | 24*7*5*64 | 24 测试任务 × 7 臂 × 5 主种子 × B=64（路线 A 主终点） |
+| P5 | 9,216 | 6*2*3*2*128 | 6 任务 × DE/PSO × 3 方法 × 2 重复 × B=128 |
+| P6 | 13,824 | 12*6*2*96 | 12 任务 × 6 策略组 × 2 重复 × B=96（路线 B 主终点） |
+| P7 | 1,536 | 独立数值复验（预注册） | 各任务各臂最佳构型独立复验 |
+| R | 3,744 | 预注册修补与失败重跑 | 机制开发与失败补偿 |
+| 合计 | 100,000 | | |
+
+预算由 `contract.validate_budget()` 双重校验：九个阶段求和等于 100,000，
+且六个可分解阶段的因子乘积等于各自上限。账本 `ledger.assert_consistent()` 再次校验
+「逐阶段求和 = 已计费总数」与「任何阶段都不超上限」。
+
+计数项（11 个，与 issue §11 一致）：`evaluation_attempts_charged`、`fresh_solver_evaluations`、
+`unique_task_design_lattice_attempts`、`valid_unique_labels`、`solver_internal_calls`、`cache_hits`、
+`failed_attempts`、`offline_bank_lookups`、`training_wall_seconds`、`adaptation_wall_seconds`、
+`total_wall_seconds`。
+
+## 3. 数据划分（冻结）
+
+| 划分 | 任务数 | 说明 |
+| --- | ---: | --- |
+| source | 32 | 折内训练专家与门控；4 折交叉拟合，每折 24 训 8 估 |
+| val | 8 | 门控模型选择与超参选择 |
+| test | 24 | 8 域内 + 8 近偏移 + 8 更远偏移，每任务 128 封存 query |
+
+主种子 `7/19/43/71/101`；离线诊断 K ∈ {1, 3, 5, 10, 20}；门控主 K = 5。
+划分由 `tasks.build_split(seed=20261129)` 确定性生成，`task_fingerprint` 记录每个任务的
+`task_id | alpha | twist | split | stratum`。
+
+## 4. 模块与职责
+
+| 模块 | 作用 | 测试 |
+| --- | --- | --- |
+| `cmte1/contract.py` | 常量、阶段预算、状态词表、预算双重校验 | `test_cmte1_contract.py` |
+| `cmte1/geometry.py` | 四段同值扭转的几何构建（VLM 真实使用 segment.twist） | `test_cmte1_contract.py` |
+| `cmte1/ledger.py` | 先登记后结算的统一总账、哈希链、500 次不可变数据片 | `test_cmte1_contract.py` |
+| `cmte1/evaluator.py` | 固定 alpha 直接评价，返回 `-CL`，断言 358.25 与 `L = q Sref CL` | `test_cmte1_evaluator.py` |
+| `cmte1/tasks.py` | 32/8/24 划分、任务条件、4 维设计特征、Sobol/LHS 采样、折分配 | `test_cmte1_core.py` |
+| `cmte1/experts.py` | JT 监督专家与 Full MAML 专家（共用 6 维特征） | `test_cmte1_core.py` |
+| `cmte1/crossfit.py` | 4 折交叉拟合、折内归一化、折外预测 | `test_cmte1_core.py` |
+| `cmte1/support_calibration.py` | 支持集留一（每点从冻结初始化重启）+ `w*` 收缩 | `test_cmte1_core.py` |
+| `cmte1/gate.py` | 9 维白名单门控特征 + 回归/排序损失先验 | `test_cmte1_core.py` |
+| `cmte1/route_a.py` | 7 臂初始化、16 点预算、BO 交接、anytime 检查点 | `test_cmte1_route_a.py` |
+| `cmte1/route_b.py` | 6 组策略、前缀/后缀隔离、奖励加权 | `test_cmte1_route_b.py` |
+| `cmte1/stats.py` | 任务级配对、Holm 校正、bootstrap、anytime 面积 | `test_cmte1_stats.py` |
+| `cmte1/sine.py` | 正弦族复现（M0 要求） | `test_cmte1_sine.py` |
+
+## 5. 里程碑与当前状态
+
+| 里程碑 | 定义 | 状态 |
+| --- | --- | --- |
+| M0 | 新源码/预算/几何与任务合同 + CMTE 核心与正弦复现可运行 + P0 低速评价通过必要验证 | 进行中 |
+| M1 | 真实低速 source 子集上训练 JT/MAML 及交叉拟合融合器，输出支持校准与强对照 | NOT_STARTED |
+| M2 | 32/8 数据完成，P1 全部落地 | NOT_STARTED |
+| M3 | 路线 A 全部 7 臂 × 5 种子 × 24 任务完成（P4） | NOT_STARTED |
+| M4 | 路线 B 全部 6 组完成（P6）与独立复验（P7） | NOT_STARTED |
+
+M0 的具体验收证据见第 7 节；M1–M4 在对应阶段真实跑完之前不写任何完成声明。
+
+## 6. 必过检查（issue §9 九条）与代码落点
+
+| # | 检查 | 落点 |
+| --- | --- | --- |
+| 1 | Full MAML 二阶梯度真实可达且与 JT 监督路径不同 | `test_cmte1_core.py::test_full_maml_second_order_gradient_is_reachable`（`finite_difference_gradient_check(mode="full")`）+ FOMAML/Full 指纹不同 |
+| 2 | 留一从冻结初始化重启、门控看不到留出点标签、退化安全 | `support_calibration.loo_predictions` 每点 `initial=frozen` 重启；`gate.gate_features` 白名单无标签入参；退化分派 `DEGENERATE_EXPERTS_IDENTICAL` / `PRIOR_ONLY_*` |
+| 3 | 折外预测 / 折内归一化 / val 选择 / test 封存的可运行泄漏拒绝测试 | `crossfit.SourceFold.assert_task_is_oof` 抛 `leakage refused`；`train_fold_model` 拒绝非训练任务 designs；`FoldNormalizer` 只用该折 24 任务 |
+| 4 | 条件与 4 维变量确实改变几何/求解输入、固定面积保持、基准哈希不是下界角点 | `test_cmte1_evaluator.py` 扭转改变 CL 但面积不变；`route_a.baseline_design_feature()` 是真实基准 `[0.471, 0.500, 0.567, 0.541]` |
+| 5 | alpha 是任务输入不被旧反解覆盖、目标字段/符号/单位与 `L = q S C_L` 可复算 | `alpha_solver_used=False`；`objective_name="CL"`、`objective_sign=-1.0`；`lift_identity_deviation` 相对偏差 <= 1e-9 |
+| 6 | 缓存含 task/geometry/solver/lattice/reference/修正开关、进程隔离、同候选不得跨臂提前泄漏 | 缓存键 = 12 维设计摘要 + twist + alpha；记录含 lattice/mach/altitude/design_space 指纹；每臂只回放自己的 history |
+| 7 | 反馈反事实能改变后续候选、A 在第 16 点后不再做 CMTE 决策、B 只访问自身合法历史 | `route_a` 16 点后完全交给 BO；`route_b.policy_features` 只用已发生 history |
+| 8 | 所有求解/失败/超时/复验先登记、异常也结算、阶段/总预算原子检查 | `ledger.reserve()` 先计费且永不退款；失败 `settle({"failed_attempts": 1})`；`StageBudgetExceeded` |
+| 9 | 不删轨迹、不造 global regret | `ArmTrajectory.history` 全量保留；`stats` 只做任务级配对差 |
+
+## 7. M0 已产生的实际证据
+
+- 低速 VLM 直接可用：`SupersonicVLMBackend` 换成 `mach=0.2, altitude_m=0.0` 后可正常求解，
+  不需要旧升力反解；12D 基准设计在 `cl_target=0.5` 下解出 `alpha = 11.6456 deg`、`Sref = 358.25 m2`、
+  单次 wall 约 0.62 s。
+- 固定 alpha 评价入口：`FixedAlphaEvaluator.evaluate(design, alpha_deg=..., fixed_spanwise_twist_deg=...)`
+  返回有限 `CL`、`objective = -CL`，并写成 `alpha_solver_used = False`；`Sref` 恒为 358.25；
+  升力恒等式相对偏差 <= 1e-9。
+- 固定扭转真的进求解器：四段扭转同值写进 `segment.twist`，RCAIDE VLM 的
+  `generate_wing_vortex_distribution.py:151-159` 据此线性插值，扭转改变 CL 而面积不变。
+- 正弦族复现可运行：`sine.reproduce` 在 in_domain / near_offset / far_offset 三档都跑通，
+  融合权重落在 (0, 1) 内，且凸组合的 MSE 不劣于两个单专家中较差者。
+- 路线 A 端到端可跑：解析曲面上 64 次评价的 BO 交接链路完整
+  （16 点初始化 + `run_search` + `EI_TIMES_FEASIBILITY`），`termination_reason = MAX_DESIGN_EVALUATIONS`。
+- 路线 B 端到端可跑：96 步 rollout 前缀/后缀各半，前缀是唯一梯度源，后缀只累计元回报。
+
+## 8. 执行顺序
+
+1. 冻结几何/任务/划分合同与预算 JSON（本文件 + `cmte_1_budget_and_protocol.json`）。
+2. 跑 P0 受控冒烟 32–64 次真实评价（计入 1,024），检查 CL 量级、扭转有效性、面积与账本一致性。
+3. P1：32 源任务 + 8 验证任务各 256 预注册设计（10,240）。
+4. M1：在合格 source 子集上训练 JT / MAML 与交叉拟合融合器，产出支持校准与强对照。
+5. P2：24 测试任务 × 128 封存 query（3,072）。
+6. P3：门控模型选择（3,584）。
+7. P4：路线 A 全部 7 臂 × 5 种子 × B=64（53,760）。
+8. P5：DE/PSO 后端一致性（9,216）；P6：路线 B 六组（13,824）；P7：独立复验（1,536）。
+
+每 500 次评价或 30 分钟封一个不可变数据片；每 2,000 次评价或 60 分钟向远端同步并回读；
+未同步积压超过 2,000 时暂停派发。
+
+## 9. 角色分工（issue §8.2）
+
+| 角色 | 职责 | 独立性要求 |
+| --- | --- | --- |
+| Lead | 合同冻结、路线 A/B 实现、总账、对外报告 | - |
+| A1 气动几何 | 几何构建、扭转映射、面积与参考量断言 | - |
+| A2 元学习 | JT/MAML 专家、二阶梯度门禁、交叉拟合 | - |
+| A3 优化策略 | 路线 A 臂设计、BO/DE/PSO 对接、路线 B 策略 | - |
+| A4 数据算力 | 预算调度、数据片封存、远端同步与回读 | - |
+| A5 独立审查 | 独立复算与审查记录 | 不得自审；独立于 A1–A4 与 Lead |
+
+## 10. 风险与回退
+
+- 若低速 VLM 在某设计上失败或超时：仍计费，记 `failed_attempts`，禁止免费补 K。
+- 若两专家在支持集上输出相同：`w*` 退化，走 `DEGENERATE_EXPERTS_IDENTICAL` 回退到先验 `w0`。
+- 若有效支持点数 < 3：不做留一校准，走 `PRIOR_ONLY_*`，只用不依赖留一误差的特征。
+- 若某阶段预算耗尽：`StageBudgetExceeded` 立即中断该阶段，绝不借用其他阶段额度。
+- 若数值分辨率 `1e-4` 内的 CL 差：排序损失中该 pair 直接丢弃，不计为确定排序。

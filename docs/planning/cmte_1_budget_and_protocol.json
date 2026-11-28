@@ -1,0 +1,310 @@
+{
+  "schema": "cmte1.budget_and_protocol.v1",
+  "campaign_id": "CMTE1",
+  "issue_number": 17,
+  "issue_url": "https://github.com/QingYangJin/RCAIDE_Supersonic/issues/17",
+  "status": "RUNNING",
+  "status_note_zh": "已认领并开始执行；P0 冒烟进行中。发布时为 DISPATCHED，只有工作机有实际证据才报 RUNNING/COMPLETED。",
+  "branch": "research/cmte-1-low-speed-wing",
+  "base_commit": "e60f481bc0c796aeddb6dc6838761169f7e5dcd4",
+  "total_charged_evaluation_cap": 100000,
+  "stages": [
+    {
+      "id": "P0",
+      "cap": 1024,
+      "factor": null,
+      "formula": "solver+geometry+lattice+tasks pilot (smoke and calibration included)"
+    },
+    {
+      "id": "P1",
+      "cap": 10240,
+      "factor": [
+        40,
+        256
+      ],
+      "formula": "32*256+8*256"
+    },
+    {
+      "id": "P2",
+      "cap": 3072,
+      "factor": [
+        24,
+        128
+      ],
+      "formula": "24*128"
+    },
+    {
+      "id": "P3",
+      "cap": 3584,
+      "factor": [
+        8,
+        7,
+        2,
+        32
+      ],
+      "formula": "8*7*2*32"
+    },
+    {
+      "id": "P4",
+      "cap": 53760,
+      "factor": [
+        24,
+        7,
+        5,
+        64
+      ],
+      "formula": "24*7*5*64"
+    },
+    {
+      "id": "P5",
+      "cap": 9216,
+      "factor": [
+        6,
+        2,
+        3,
+        2,
+        128
+      ],
+      "formula": "6*2*3*2*128"
+    },
+    {
+      "id": "P6",
+      "cap": 13824,
+      "factor": [
+        12,
+        6,
+        2,
+        96
+      ],
+      "formula": "12*6*2*96"
+    },
+    {
+      "id": "P7",
+      "cap": 1536,
+      "factor": null,
+      "formula": "independent numeric re-verification (pre-registered)"
+    },
+    {
+      "id": "R",
+      "cap": 3744,
+      "factor": null,
+      "formula": "pre-registered repairs, failed-attempt replacement, mechanism development"
+    }
+  ],
+  "budget_check": {
+    "stages": {
+      "P0": 1024,
+      "P1": 10240,
+      "P2": 3072,
+      "P3": 3584,
+      "P4": 53760,
+      "P5": 9216,
+      "P6": 13824,
+      "P7": 1536,
+      "R": 3744
+    },
+    "factors": {
+      "P1": [
+        40,
+        256
+      ],
+      "P2": [
+        24,
+        128
+      ],
+      "P3": [
+        8,
+        7,
+        2,
+        32
+      ],
+      "P4": [
+        24,
+        7,
+        5,
+        64
+      ],
+      "P5": [
+        6,
+        2,
+        3,
+        2,
+        128
+      ],
+      "P6": [
+        12,
+        6,
+        2,
+        96
+      ]
+    },
+    "total": 100000,
+    "sum_ok": true,
+    "formulas_ok": true
+  },
+  "task_counts": {
+    "source_tasks": 32,
+    "val_tasks": 8,
+    "test_tasks": 24,
+    "test_strata_per_stratum": 8,
+    "designs_per_task_p1": 256,
+    "test_queries_per_task_p2": 128,
+    "folds": 4
+  },
+  "flight_condition": {
+    "mach": 0.2,
+    "altitude_m": 0.0,
+    "beta_deg": 0.0,
+    "reference_area_m2": 358.25,
+    "objective_name": "CL",
+    "objective_sign": -1.0,
+    "objective_note_zh": "最小化 objective = -CL，等价于最大化 CL；参考面积锁定 358.25 m2，alpha 为任务输入不做升力反解。"
+  },
+  "design_space": {
+    "active_dimensions": [
+      "aspect_ratio",
+      "sweep_1",
+      "span_location_2",
+      "chord_ratio_2"
+    ],
+    "bounds": {
+      "aspect_ratio": {
+        "lower": 1.5,
+        "upper": 2.2,
+        "baseline": 1.83
+      },
+      "sweep_1": {
+        "lower": 62.0,
+        "upper": 72.0,
+        "baseline": 67.0
+      },
+      "span_location_2": {
+        "lower": 0.35,
+        "upper": 0.58,
+        "baseline": 0.480469
+      },
+      "chord_ratio_2": {
+        "lower": 0.3,
+        "upper": 0.5,
+        "baseline": 0.408284
+      }
+    },
+    "held_at_baseline": {
+      "wing_area": 358.25,
+      "sweep_2": 48.0,
+      "sweep_3": 71.0,
+      "span_location_3": 0.945313,
+      "chord_ratio_3": 0.130178,
+      "vertical_tail_area": 33.91,
+      "vertical_tail_sweep_delta": 0.0,
+      "fuselage_length": 61.66,
+      "fuselage_fineness": 4.3,
+      "fuselage_height_width_ratio": 1.152778
+    },
+    "twist_variable": "fixed_spanwise_twist_deg",
+    "task_condition_space": {
+      "source_alpha_deg": [
+        3.0,
+        7.0
+      ],
+      "source_twist_deg": [
+        -1.0,
+        1.0
+      ],
+      "full_alpha_deg": [
+        2.0,
+        8.0
+      ],
+      "full_twist_deg": [
+        -2.0,
+        2.0
+      ],
+      "note_zh": "候选任务条件域，待 P0 数值与响应验证后冻结；不是已证实物理包线。"
+    }
+  },
+  "primary_arms": {
+    "route_a": [
+      "SOBOL",
+      "COND_JT",
+      "COND_MAML",
+      "EQUAL_JT_MAML",
+      "PAPER_INSPIRED_STACKING",
+      "TWO_JT_GATED_RANK",
+      "CMTE"
+    ],
+    "route_b_groups": [
+      "A0_B0",
+      "A1_B0",
+      "A0_B1",
+      "A1_B1",
+      "A1_B1_NO_TARGET_POLICY_ADAPTATION",
+      "A1_SUPERVISED_POLICY_WITHOUT_META_OBJECTIVE"
+    ],
+    "p5_backends": [
+      "DE",
+      "PSO"
+    ],
+    "p5_methods": [
+      "SOBOL",
+      "COND_JT",
+      "CMTE"
+    ],
+    "support_k_main": 5,
+    "init_budget_points": 16,
+    "route_a_budget": 64,
+    "route_b_budget": 96,
+    "de_pso_budget": 128,
+    "route_a_checkpoints": [
+      5,
+      8,
+      16,
+      32,
+      64
+    ],
+    "offline_k_diagnostics": [
+      1,
+      3,
+      5,
+      10,
+      20
+    ]
+  },
+  "model_seeds": [
+    7,
+    19,
+    43,
+    71,
+    101
+  ],
+  "ledger_fields": [
+    "evaluation_attempts_charged",
+    "fresh_solver_evaluations",
+    "unique_task_design_lattice_attempts",
+    "valid_unique_labels",
+    "solver_internal_calls",
+    "cache_hits",
+    "failed_attempts",
+    "offline_bank_lookups",
+    "training_wall_seconds",
+    "adaptation_wall_seconds",
+    "total_wall_seconds"
+  ],
+  "storage": {
+    "immutable_shard_every_evaluations": 500,
+    "immutable_shard_every_minutes": 30,
+    "remote_sync_every_evaluations": 2000,
+    "remote_sync_every_minutes": 60,
+    "pause_dispatch_when_unsynced_over": 2000
+  },
+  "statistics": {
+    "unit_of_replication": "task",
+    "repeat_handling": "平均到任务内，种子不是独立任务",
+    "multiplicity": "Holm",
+    "interval": "任务级 bootstrap",
+    "primary_endpoint_a": "B=64 最好可行 CL 的任务级配对差",
+    "primary_endpoint_b": "B=96 内 anytime 面积"
+  },
+  "physics_validated": false,
+  "fuel_burn_kg": null,
+  "note_zh": "P0-P7 与 R 共 9 个阶段，合计 100,000 次计费评价；每次评价先登记后结算，失败与超时同样计费且不得免费补齐 K。"
+}
