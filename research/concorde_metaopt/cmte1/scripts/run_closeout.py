@@ -4,8 +4,9 @@ Waits for the P7 stage summary, then runs, in order:
   1. the pre-registered R batches (third lattice, replication, gap fill)
   2. the sealed-query predictive table from the already-paid P2 labels
   3. the editable .vsp3 geometry delivery for every reported arm best
-  4. the Chinese figures plus CSV tables
-  5. the A5 independent review over the real result tree
+  4. the secondary factor analysis of P5/P6/P7
+  5. the Chinese figures plus CSV tables
+  6. the A5 independent review over the real result tree
 
 Every step is skipped when its output already exists, so a rerun after a crash
 resumes instead of double-spending budget.
@@ -74,6 +75,10 @@ def main():
         _run("analyse_route_a.py", "P3", "val")
     else:
         print("[closeout] P3 route-A analysis already present, skipping", flush=True)
+    if not os.path.exists(_path("report", "factor_analysis.json")):
+        _run("analyse_factors.py")
+    else:
+        print("[closeout] factor analysis already present, skipping", flush=True)
     _run("build_report.py")
     if not os.path.exists(_path("review", "independent_review.json")):
         _run("run_review.py")
