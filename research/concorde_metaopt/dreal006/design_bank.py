@@ -45,8 +45,14 @@ def build_task_designs(task: dict, active_names: list[str], bounds: dict,
     upper = np.array([bounds[name]["upper"] for name in active_names], dtype=float)
     baseline = np.array([bounds[name]["baseline"] for name in active_names], dtype=float)
 
+    # The design-space baseline is generally NOT the centre of the frozen box, so its
+    # unit-box coordinate must be computed.  Before 2026-11-28 this anchor used
+    # np.zeros(5), i.e. the all-lower-bound corner, which silently made every
+    # `j_ref` in the S1/S2 label manifests a corner reference instead of the
+    # frozen baseline; see data/s6/jref_correction.md.
+    base_unit = (baseline - lower) / (upper - lower)
     anchors = [
-        ("anchor-baseline", np.zeros(5)),
+        ("anchor-baseline", base_unit),
         ("anchor-low", np.array([0.10, 0.10, 0.10, 0.10, 0.10])),
         ("anchor-high", np.array([0.90, 0.90, 0.90, 0.90, 0.90])),
         ("anchor-mixed", np.array([0.20, 0.80, 0.20, 0.80, 0.20])),

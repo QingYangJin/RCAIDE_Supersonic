@@ -1,0 +1,1847 @@
+{
+  "all_checks_passed": true,
+  "created_utc": "2026-11-28T13:52:40Z",
+  "file_count": 24,
+  "phase": "s6",
+  "plan_sha256": "343eaafe4235a18c",
+  "schema": "dreal006.s6_geometry.v1",
+  "solver_scope": {
+    "components": [
+      "main_wing",
+      "vertical_tail"
+    ],
+    "note": "VSPAERO runs LIFTING_SURFACE_ONLY; the fuselage is a fixed, excluded body, so the wing+vertical-tail model is the complete solver geometry.",
+    "solver_includes_fuselage": false
+  },
+  "task_count": 12,
+  "tasks": [
+    {
+      "altitude_m": 18288.0,
+      "files": [
+        {
+          "bytes": 158021,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "baseline",
+          "design_label": "baseline",
+          "design_source": {
+            "note": "all 12 variables at their frozen baseline",
+            "phase": "s2"
+          },
+          "label": "baseline",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                31.49534375886453,
+                25.604638251691824,
+                0.8984129035295588
+              ],
+              "name": "main_wing",
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                13.15761606842186,
+                0.5270820690619678,
+                5.009331292697659
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M160-L0085/baseline.vsp3",
+          "reference": {
+            "bref_m": 25.604638251691824,
+            "cref_m": 18.489892944055953,
+            "sref_m2": 358.25000000000006
+          },
+          "sha256": "1c88ad5c3ed87966301da24414655989bbb36208ad1a54406d9bcdfae89f9d51",
+          "x12": {
+            "aspect_ratio": 1.83,
+            "chord_ratio_2": 0.408284,
+            "chord_ratio_3": 0.130178,
+            "span_location_2": 0.480469,
+            "span_location_3": 0.945313,
+            "sweep_1": 67.0,
+            "sweep_2": 48.0,
+            "sweep_3": 71.0,
+            "tip_twist": 0.0,
+            "vertical_tail_area": 33.91,
+            "vertical_tail_sweep_delta": 0.0,
+            "wing_area": 358.25
+          }
+        },
+        {
+          "bytes": 158014,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "bo_best",
+          "design_label": "bo_best:COND_SUPERVISED_KSHOT_BO",
+          "design_source": {
+            "phase": "s4",
+            "repeat": 6,
+            "stored_cdi": 0.0006571925153240318,
+            "stored_status": "VALID",
+            "trial_id": "DREAL006-TEST-M160-L0085__COND_SUPERVISED_KSHOT_BO__m19__e20261126"
+          },
+          "label": "optimized",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                37.79152278791599,
+                28.918393009358653,
+                1.1354624368548722
+              ],
+              "name": "main_wing",
+              "total_area_m2": 401.1880889162421,
+              "total_span_m": 28.918393009358653
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                14.830039789959372,
+                0.5456645741186015,
+                5.185937422066791
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 36.343171548098326,
+              "total_span_m": 5.185937422066791
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 401.1880889162421,
+              "total_span_m": 28.918393009358653
+            },
+            "vertical_tail": {
+              "total_area_m2": 36.343171548098326,
+              "total_span_m": 5.185937422066791
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M160-L0085/optimized.vsp3",
+          "reference": {
+            "bref_m": 28.918393009358653,
+            "cref_m": 20.11207486040462,
+            "sref_m2": 401.1880889162421
+          },
+          "sha256": "50877fdc30a4e241c699130d40dc6316d71ec287da6e9808e8bec76dc18e25ff",
+          "x12": {
+            "aspect_ratio": 2.084492230322212,
+            "chord_ratio_2": 0.3012144863605499,
+            "chord_ratio_3": 0.17640834975987674,
+            "span_location_2": 0.351672649635002,
+            "span_location_3": 0.8769279527198524,
+            "sweep_1": 62.34708649851382,
+            "sweep_2": 41.71821245551109,
+            "sweep_3": 70.5320906303823,
+            "tip_twist": 0.18419957160949707,
+            "vertical_tail_area": 36.343171548098326,
+            "vertical_tail_sweep_delta": 8.090802133083344,
+            "wing_area": 401.1880889162421
+          }
+        }
+      ],
+      "j_ref": 0.016970678237015317,
+      "lift_target_n": 1143061.7,
+      "mach": 1.6,
+      "task_id": "DREAL006-TEST-M160-L0085"
+    },
+    {
+      "altitude_m": 18288.0,
+      "files": [
+        {
+          "bytes": 158021,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "baseline",
+          "design_label": "baseline",
+          "design_source": {
+            "note": "all 12 variables at their frozen baseline",
+            "phase": "s2"
+          },
+          "label": "baseline",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                31.49534375886453,
+                25.604638251691824,
+                0.8984129035295588
+              ],
+              "name": "main_wing",
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                13.15761606842186,
+                0.5270820690619678,
+                5.009331292697659
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M160-L0115/baseline.vsp3",
+          "reference": {
+            "bref_m": 25.604638251691824,
+            "cref_m": 18.489892944055953,
+            "sref_m2": 358.25000000000006
+          },
+          "sha256": "05f6fb0c8b0155d90fded495fe2228593164cba4d4fb420646149728237907ee",
+          "x12": {
+            "aspect_ratio": 1.83,
+            "chord_ratio_2": 0.408284,
+            "chord_ratio_3": 0.130178,
+            "span_location_2": 0.480469,
+            "span_location_3": 0.945313,
+            "sweep_1": 67.0,
+            "sweep_2": 48.0,
+            "sweep_3": 71.0,
+            "tip_twist": 0.0,
+            "vertical_tail_area": 33.91,
+            "vertical_tail_sweep_delta": 0.0,
+            "wing_area": 358.25
+          }
+        },
+        {
+          "bytes": 158014,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "bo_best",
+          "design_label": "bo_best:COND_SUPERVISED_KSHOT_BO",
+          "design_source": {
+            "phase": "s4",
+            "repeat": 9,
+            "stored_cdi": 0.0026754214080577407,
+            "stored_status": "VALID",
+            "trial_id": "DREAL006-TEST-M160-L0115__COND_SUPERVISED_KSHOT_BO__m101__e20261126"
+          },
+          "label": "optimized",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                37.79152278791599,
+                28.918393009358653,
+                1.1354624368548722
+              ],
+              "name": "main_wing",
+              "total_area_m2": 401.1880889162421,
+              "total_span_m": 28.918393009358653
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                14.830039789959372,
+                0.5456645741186015,
+                5.185937422066791
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 36.343171548098326,
+              "total_span_m": 5.185937422066791
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 401.1880889162421,
+              "total_span_m": 28.918393009358653
+            },
+            "vertical_tail": {
+              "total_area_m2": 36.343171548098326,
+              "total_span_m": 5.185937422066791
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M160-L0115/optimized.vsp3",
+          "reference": {
+            "bref_m": 28.918393009358653,
+            "cref_m": 20.11207486040462,
+            "sref_m2": 401.1880889162421
+          },
+          "sha256": "b14fd4f28ef73277900126d529bdb7994079e2138ee60a7ae5ae4ad2e4cebe10",
+          "x12": {
+            "aspect_ratio": 2.084492230322212,
+            "chord_ratio_2": 0.3012144863605499,
+            "chord_ratio_3": 0.17640834975987674,
+            "span_location_2": 0.351672649635002,
+            "span_location_3": 0.8769279527198524,
+            "sweep_1": 62.34708649851382,
+            "sweep_2": 41.71821245551109,
+            "sweep_3": 70.5320906303823,
+            "tip_twist": 0.18419957160949707,
+            "vertical_tail_area": 36.343171548098326,
+            "vertical_tail_sweep_delta": 8.090802133083344,
+            "wing_area": 401.1880889162421
+          }
+        }
+      ],
+      "j_ref": 0.03235099855973868,
+      "lift_target_n": 1546495.2,
+      "mach": 1.6,
+      "task_id": "DREAL006-TEST-M160-L0115"
+    },
+    {
+      "altitude_m": 18288.0,
+      "files": [
+        {
+          "bytes": 158021,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "baseline",
+          "design_label": "baseline",
+          "design_source": {
+            "note": "all 12 variables at their frozen baseline",
+            "phase": "s2"
+          },
+          "label": "baseline",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                31.49534375886453,
+                25.604638251691824,
+                0.8984129035295588
+              ],
+              "name": "main_wing",
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                13.15761606842186,
+                0.5270820690619678,
+                5.009331292697659
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M166-L0088/baseline.vsp3",
+          "reference": {
+            "bref_m": 25.604638251691824,
+            "cref_m": 18.489892944055953,
+            "sref_m2": 358.25000000000006
+          },
+          "sha256": "59ac5b58c5b47a9bf305c9ba7304bb5a4da89701b268a42b40644094cfde6599",
+          "x12": {
+            "aspect_ratio": 1.83,
+            "chord_ratio_2": 0.408284,
+            "chord_ratio_3": 0.130178,
+            "span_location_2": 0.480469,
+            "span_location_3": 0.945313,
+            "sweep_1": 67.0,
+            "sweep_2": 48.0,
+            "sweep_3": 71.0,
+            "tip_twist": 0.0,
+            "vertical_tail_area": 33.91,
+            "vertical_tail_sweep_delta": 0.0,
+            "wing_area": 358.25
+          }
+        },
+        {
+          "bytes": 158022,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "bo_best",
+          "design_label": "bo_best:SOBOL_BO",
+          "design_source": {
+            "phase": "s4",
+            "repeat": 9,
+            "stored_cdi": 0.00021982945529729794,
+            "stored_status": "VALID",
+            "trial_id": "DREAL006-TEST-M166-L0088__SOBOL_BO__m101__e20261126"
+          },
+          "label": "optimized",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                37.01900107666153,
+                26.881298242590542,
+                1.1122516922202377
+              ],
+              "name": "main_wing",
+              "total_area_m2": 398.09649445116526,
+              "total_span_m": 26.881298242590542
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                13.226875409222657,
+                0.5298565349273128,
+                5.035699517867089
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 34.26793193817139,
+              "total_span_m": 5.035699517867089
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 398.09649445116526,
+              "total_span_m": 26.881298242590542
+            },
+            "vertical_tail": {
+              "total_area_m2": 34.26793193817139,
+              "total_span_m": 5.035699517867089
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M166-L0088/optimized.vsp3",
+          "reference": {
+            "bref_m": 26.881298242590542,
+            "cref_m": 21.133352512310793,
+            "sref_m2": 398.09649445116526
+          },
+          "sha256": "5cb23776f4f7281b99a279881b44717d95512d8bf9526c48c24e4e1f0fa5ba72",
+          "x12": {
+            "aspect_ratio": 1.8151483504101635,
+            "chord_ratio_2": 0.3250116612762213,
+            "chord_ratio_3": 0.1726979273185134,
+            "span_location_2": 0.41631530812941486,
+            "span_location_3": 0.8562927002459765,
+            "sweep_1": 62.25541715323925,
+            "sweep_2": 40.6484105437994,
+            "sweep_3": 75.72597029991448,
+            "tip_twist": 3.1497186049818993,
+            "vertical_tail_area": 34.26793193817139,
+            "vertical_tail_sweep_delta": 2.96604186296463,
+            "wing_area": 398.0964944511652
+          }
+        }
+      ],
+      "j_ref": 0.01564564229251892,
+      "lift_target_n": 1183405.0,
+      "mach": 1.66,
+      "task_id": "DREAL006-TEST-M166-L0088"
+    },
+    {
+      "altitude_m": 18288.0,
+      "files": [
+        {
+          "bytes": 158021,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "baseline",
+          "design_label": "baseline",
+          "design_source": {
+            "note": "all 12 variables at their frozen baseline",
+            "phase": "s2"
+          },
+          "label": "baseline",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                31.49534375886453,
+                25.604638251691824,
+                0.8984129035295588
+              ],
+              "name": "main_wing",
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                13.15761606842186,
+                0.5270820690619678,
+                5.009331292697659
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M166-L0112/baseline.vsp3",
+          "reference": {
+            "bref_m": 25.604638251691824,
+            "cref_m": 18.489892944055953,
+            "sref_m2": 358.25000000000006
+          },
+          "sha256": "c5ef2d41108acba74252802d28ac5531769aabde725dc132c911fc69e237b869",
+          "x12": {
+            "aspect_ratio": 1.83,
+            "chord_ratio_2": 0.408284,
+            "chord_ratio_3": 0.130178,
+            "span_location_2": 0.480469,
+            "span_location_3": 0.945313,
+            "sweep_1": 67.0,
+            "sweep_2": 48.0,
+            "sweep_3": 71.0,
+            "tip_twist": 0.0,
+            "vertical_tail_area": 33.91,
+            "vertical_tail_sweep_delta": 0.0,
+            "wing_area": 358.25
+          }
+        },
+        {
+          "bytes": 158022,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "s5_best",
+          "design_label": "s5_best:DE|COND_SUPERVISED_INIT",
+          "design_source": {
+            "phase": "s5",
+            "repeat": 0,
+            "stored_cdi": 2.5506580372175495e-05,
+            "stored_status": "VALID",
+            "trial_id": "DREAL006-TEST-M166-L0112__DE__COND_SUPERVISED_INIT__m7__e20261125"
+          },
+          "label": "optimized",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                38.714691762981424,
+                28.617358930880393,
+                1.1631994428479668
+              ],
+              "name": "main_wing",
+              "total_area_m2": 405.0253442810476,
+              "total_span_m": 28.617358930880393
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                12.656404584183335,
+                0.5070039952850551,
+                4.818511439070736
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 31.375746606021004,
+              "total_span_m": 4.818511439070736
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 405.0253442810476,
+              "total_span_m": 28.617358930880393
+            },
+            "vertical_tail": {
+              "total_area_m2": 31.375746606021004,
+              "total_span_m": 4.818511439070736
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M166-L0112/optimized.vsp3",
+          "reference": {
+            "bref_m": 28.617358930880393,
+            "cref_m": 21.473390008404163,
+            "sref_m2": 405.0253442810476
+          },
+          "sha256": "3eee3bc463ddf79234e27f154311676ee56e554f0cc2d493f754c59be0dac6dc",
+          "x12": {
+            "aspect_ratio": 2.021980213688966,
+            "chord_ratio_2": 0.3311469183886796,
+            "chord_ratio_3": 0.12857999737376719,
+            "span_location_2": 0.36287216421774265,
+            "span_location_3": 0.85,
+            "sweep_1": 64.36830136489169,
+            "sweep_2": 44.05413689863941,
+            "sweep_3": 68.65484965759329,
+            "tip_twist": 2.317423069179058,
+            "vertical_tail_area": 31.375746606021004,
+            "vertical_tail_sweep_delta": 4.141936419289557,
+            "wing_area": 405.0253442810476
+          }
+        }
+      ],
+      "j_ref": 0.02633509581975995,
+      "lift_target_n": 1506151.9,
+      "mach": 1.66,
+      "task_id": "DREAL006-TEST-M166-L0112"
+    },
+    {
+      "altitude_m": 18288.0,
+      "files": [
+        {
+          "bytes": 158021,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "baseline",
+          "design_label": "baseline",
+          "design_source": {
+            "note": "all 12 variables at their frozen baseline",
+            "phase": "s2"
+          },
+          "label": "baseline",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                31.49534375886453,
+                25.604638251691824,
+                0.8984129035295588
+              ],
+              "name": "main_wing",
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                13.15761606842186,
+                0.5270820690619678,
+                5.009331292697659
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M186-L0088/baseline.vsp3",
+          "reference": {
+            "bref_m": 25.604638251691824,
+            "cref_m": 18.489892944055953,
+            "sref_m2": 358.25000000000006
+          },
+          "sha256": "7f0ca007604f6a465b43f57cfdbea2b325069cd4267ea410da15d59e3d9bb01e",
+          "x12": {
+            "aspect_ratio": 1.83,
+            "chord_ratio_2": 0.408284,
+            "chord_ratio_3": 0.130178,
+            "span_location_2": 0.480469,
+            "span_location_3": 0.945313,
+            "sweep_1": 67.0,
+            "sweep_2": 48.0,
+            "sweep_3": 71.0,
+            "tip_twist": 0.0,
+            "vertical_tail_area": 33.91,
+            "vertical_tail_sweep_delta": 0.0,
+            "wing_area": 358.25
+          }
+        },
+        {
+          "bytes": 158017,
+          "checks": {
+            "bref_rel_diff": 1.4288184179731323e-16,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "s5_best",
+          "design_label": "s5_best:DE|COND_SUPERVISED_INIT",
+          "design_source": {
+            "phase": "s5",
+            "repeat": 1,
+            "stored_cdi": 4.107454087104023e-06,
+            "stored_status": "VALID",
+            "trial_id": "DREAL006-TEST-M186-L0088__DE__COND_SUPERVISED_INIT__m19__e20261126"
+          },
+          "label": "optimized",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                46.84572505567843,
+                24.864696829987995,
+                1.4074998095859272
+              ],
+              "name": "main_wing",
+              "total_area_m2": 412.16876563147673,
+              "total_span_m": 24.864696829987995
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                14.432262545431662,
+                0.5014442361007511,
+                4.765672085777306
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 30.6913924718338,
+              "total_span_m": 4.765672085777306
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 412.16876563147673,
+              "total_span_m": 24.864696829987995
+            },
+            "vertical_tail": {
+              "total_area_m2": 30.6913924718338,
+              "total_span_m": 4.765672085777306
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M186-L0088/optimized.vsp3",
+          "reference": {
+            "bref_m": 24.864696829988,
+            "cref_m": 25.673821838475632,
+            "sref_m2": 412.16876563147673
+          },
+          "sha256": "084a9e8e7b683ae3eefeae19e4cbff27b6cf16c1bcb0a0dc57c6ab8760848eaf",
+          "x12": {
+            "aspect_ratio": 1.5,
+            "chord_ratio_2": 0.3,
+            "chord_ratio_3": 0.13007336557433197,
+            "span_location_2": 0.3652600539486124,
+            "span_location_3": 0.85,
+            "sweep_1": 65.75159780016774,
+            "sweep_2": 40.0,
+            "sweep_3": 76.0,
+            "tip_twist": 4.0,
+            "vertical_tail_area": 30.691392471833804,
+            "vertical_tail_sweep_delta": 9.825759093933364,
+            "wing_area": 412.16876563147673
+          }
+        }
+      ],
+      "j_ref": 0.011017038881322194,
+      "lift_target_n": 1183405.0,
+      "mach": 1.86,
+      "task_id": "DREAL006-TEST-M186-L0088"
+    },
+    {
+      "altitude_m": 18288.0,
+      "files": [
+        {
+          "bytes": 158021,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "baseline",
+          "design_label": "baseline",
+          "design_source": {
+            "note": "all 12 variables at their frozen baseline",
+            "phase": "s2"
+          },
+          "label": "baseline",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                31.49534375886453,
+                25.604638251691824,
+                0.8984129035295588
+              ],
+              "name": "main_wing",
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                13.15761606842186,
+                0.5270820690619678,
+                5.009331292697659
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M186-L0112/baseline.vsp3",
+          "reference": {
+            "bref_m": 25.604638251691824,
+            "cref_m": 18.489892944055953,
+            "sref_m2": 358.25000000000006
+          },
+          "sha256": "a5d1d42d5ea27ab2c87c64b83ba341c4d4746bb9b0688fad0c320fbe159d9e5e",
+          "x12": {
+            "aspect_ratio": 1.83,
+            "chord_ratio_2": 0.408284,
+            "chord_ratio_3": 0.130178,
+            "span_location_2": 0.480469,
+            "span_location_3": 0.945313,
+            "sweep_1": 67.0,
+            "sweep_2": 48.0,
+            "sweep_3": 71.0,
+            "tip_twist": 0.0,
+            "vertical_tail_area": 33.91,
+            "vertical_tail_sweep_delta": 0.0,
+            "wing_area": 358.25
+          }
+        },
+        {
+          "bytes": 158018,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "bo_best",
+          "design_label": "bo_best:COND_SUPERVISED_KSHOT_BO",
+          "design_source": {
+            "phase": "s4",
+            "repeat": 5,
+            "stored_cdi": 0.00046765604253457823,
+            "stored_status": "VALID",
+            "trial_id": "DREAL006-TEST-M186-L0112__COND_SUPERVISED_KSHOT_BO__m7__e20261126"
+          },
+          "label": "optimized",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                41.47661898637462,
+                26.001993425372287,
+                1.246182725450504
+              ],
+              "name": "main_wing",
+              "total_area_m2": 394.739360511303,
+              "total_span_m": 26.001993425372287
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                14.552382913541521,
+                0.5567254313163572,
+                5.291058619195326
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 37.83148825913668,
+              "total_span_m": 5.291058619195326
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 394.739360511303,
+              "total_span_m": 26.001993425372287
+            },
+            "vertical_tail": {
+              "total_area_m2": 37.83148825913668,
+              "total_span_m": 5.291058619195326
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M186-L0112/optimized.vsp3",
+          "reference": {
+            "bref_m": 26.001993425372287,
+            "cref_m": 23.18469637555203,
+            "sref_m2": 394.739360511303
+          },
+          "sha256": "c6d5fd92e8339c7d3f91a094ccddab6c09f212b65490ef82084e2b8faa24c0fc",
+          "x12": {
+            "aspect_ratio": 1.7127850164659322,
+            "chord_ratio_2": 0.30271248072385787,
+            "chord_ratio_3": 0.0947561950236559,
+            "span_location_2": 0.3889382670354098,
+            "span_location_3": 0.9351514617353678,
+            "sweep_1": 64.5741043034941,
+            "sweep_2": 55.927680775523186,
+            "sweep_3": 70.51411130838096,
+            "tip_twist": 1.566695213317871,
+            "vertical_tail_area": 37.83148825913668,
+            "vertical_tail_sweep_delta": 6.586099900305271,
+            "wing_area": 394.73936051130295
+          }
+        }
+      ],
+      "j_ref": 0.018238075952386627,
+      "lift_target_n": 1506151.9,
+      "mach": 1.86,
+      "task_id": "DREAL006-TEST-M186-L0112"
+    },
+    {
+      "altitude_m": 18288.0,
+      "files": [
+        {
+          "bytes": 158021,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "baseline",
+          "design_label": "baseline",
+          "design_source": {
+            "note": "all 12 variables at their frozen baseline",
+            "phase": "s2"
+          },
+          "label": "baseline",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                31.49534375886453,
+                25.604638251691824,
+                0.8984129035295588
+              ],
+              "name": "main_wing",
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                13.15761606842186,
+                0.5270820690619678,
+                5.009331292697659
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M206-L0088/baseline.vsp3",
+          "reference": {
+            "bref_m": 25.604638251691824,
+            "cref_m": 18.489892944055953,
+            "sref_m2": 358.25000000000006
+          },
+          "sha256": "c1ee294c6ca882e5fe7bc8f33d926c0aae891a34b21acfb221033a43655a158c",
+          "x12": {
+            "aspect_ratio": 1.83,
+            "chord_ratio_2": 0.408284,
+            "chord_ratio_3": 0.130178,
+            "span_location_2": 0.480469,
+            "span_location_3": 0.945313,
+            "sweep_1": 67.0,
+            "sweep_2": 48.0,
+            "sweep_3": 71.0,
+            "tip_twist": 0.0,
+            "vertical_tail_area": 33.91,
+            "vertical_tail_sweep_delta": 0.0,
+            "wing_area": 358.25
+          }
+        },
+        {
+          "bytes": 158022,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "bo_best",
+          "design_label": "bo_best:COND_SUPERVISED_KSHOT_BO",
+          "design_source": {
+            "phase": "s4",
+            "repeat": 9,
+            "stored_cdi": 0.0003066118702997305,
+            "stored_status": "VALID",
+            "trial_id": "DREAL006-TEST-M206-L0088__COND_SUPERVISED_KSHOT_BO__m101__e20261126"
+          },
+          "label": "optimized",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                40.96416012328154,
+                24.781330655531775,
+                1.230785680119968
+              ],
+              "name": "main_wing",
+              "total_area_m2": 385.63524764031166,
+              "total_span_m": 24.781330655531775
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                13.985537728899565,
+                0.5602478537722482,
+                5.324535343352908
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 38.31172516569495,
+              "total_span_m": 5.324535343352908
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 385.63524764031166,
+              "total_span_m": 24.781330655531775
+            },
+            "vertical_tail": {
+              "total_area_m2": 38.31172516569495,
+              "total_span_m": 5.324535343352908
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M206-L0088/optimized.vsp3",
+          "reference": {
+            "bref_m": 24.781330655531775,
+            "cref_m": 22.048493390986994,
+            "sref_m2": 385.63524764031166
+          },
+          "sha256": "664a80c6b87b59781867ba58498509d2444db4f455ae1dbad74cd7457d6cf88c",
+          "x12": {
+            "aspect_ratio": 1.5924746319651604,
+            "chord_ratio_2": 0.32647662106901404,
+            "chord_ratio_3": 0.18053954150527718,
+            "span_location_2": 0.3518011130299419,
+            "span_location_3": 0.8790862893871962,
+            "sweep_1": 63.16099744103849,
+            "sweep_2": 50.55627682805061,
+            "sweep_3": 75.8881146684289,
+            "tip_twist": -1.4476250112056732,
+            "vertical_tail_area": 38.31172516569495,
+            "vertical_tail_sweep_delta": -3.9036838710308075,
+            "wing_area": 385.6352476403117
+          }
+        }
+      ],
+      "j_ref": 0.004506235661996732,
+      "lift_target_n": 1183405.0,
+      "mach": 2.06,
+      "task_id": "DREAL006-TEST-M206-L0088"
+    },
+    {
+      "altitude_m": 18288.0,
+      "files": [
+        {
+          "bytes": 158021,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "baseline",
+          "design_label": "baseline",
+          "design_source": {
+            "note": "all 12 variables at their frozen baseline",
+            "phase": "s2"
+          },
+          "label": "baseline",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                31.49534375886453,
+                25.604638251691824,
+                0.8984129035295588
+              ],
+              "name": "main_wing",
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                13.15761606842186,
+                0.5270820690619678,
+                5.009331292697659
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M206-L0112/baseline.vsp3",
+          "reference": {
+            "bref_m": 25.604638251691824,
+            "cref_m": 18.489892944055953,
+            "sref_m2": 358.25000000000006
+          },
+          "sha256": "a7796472250c0b674ad07e2889e444b0c7adc9653319b15311d3206c082226e3",
+          "x12": {
+            "aspect_ratio": 1.83,
+            "chord_ratio_2": 0.408284,
+            "chord_ratio_3": 0.130178,
+            "span_location_2": 0.480469,
+            "span_location_3": 0.945313,
+            "sweep_1": 67.0,
+            "sweep_2": 48.0,
+            "sweep_3": 71.0,
+            "tip_twist": 0.0,
+            "vertical_tail_area": 33.91,
+            "vertical_tail_sweep_delta": 0.0,
+            "wing_area": 358.25
+          }
+        },
+        {
+          "bytes": 158022,
+          "checks": {
+            "bref_rel_diff": 1.4228382732906066e-16,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "bo_best",
+          "design_label": "bo_best:COND_SUPERVISED_KSHOT_BO",
+          "design_source": {
+            "phase": "s4",
+            "repeat": 5,
+            "stored_cdi": 0.0005136026273285652,
+            "stored_status": "VALID",
+            "trial_id": "DREAL006-TEST-M206-L0112__COND_SUPERVISED_KSHOT_BO__m7__e20261126"
+          },
+          "label": "optimized",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                41.439469228159844,
+                24.969202371708192,
+                1.2450665451042435
+              ],
+              "name": "main_wing",
+              "total_area_m2": 378.7014154717326,
+              "total_span_m": 24.969202371708192
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                14.503428557454612,
+                0.5555417589732938,
+                5.279809124559776
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 37.67078971862793,
+              "total_span_m": 5.279809124559776
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 378.7014154717326,
+              "total_span_m": 24.969202371708192
+            },
+            "vertical_tail": {
+              "total_area_m2": 37.67078971862793,
+              "total_span_m": 5.279809124559776
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M206-L0112/optimized.vsp3",
+          "reference": {
+            "bref_m": 24.969202371708196,
+            "cref_m": 22.301854742221114,
+            "sref_m2": 378.7014154717326
+          },
+          "sha256": "c572301927056556fb4bde2a516b7c8dde49013fe71e98f401d6bb4d250fab6a",
+          "x12": {
+            "aspect_ratio": 1.6463130096904934,
+            "chord_ratio_2": 0.3036598009988665,
+            "chord_ratio_3": 0.13117131613194943,
+            "span_location_2": 0.3602184734679758,
+            "span_location_3": 0.9417062546312809,
+            "sweep_1": 64.0600897539407,
+            "sweep_2": 49.60679064691067,
+            "sweep_3": 66.52512752823532,
+            "tip_twist": -0.11236591637134552,
+            "vertical_tail_area": 37.67078971862793,
+            "vertical_tail_sweep_delta": 6.5264760702848434,
+            "wing_area": 378.7014154717326
+          }
+        }
+      ],
+      "j_ref": 0.008086727729270413,
+      "lift_target_n": 1506151.9,
+      "mach": 2.06,
+      "task_id": "DREAL006-TEST-M206-L0112"
+    },
+    {
+      "altitude_m": 18288.0,
+      "files": [
+        {
+          "bytes": 158021,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "baseline",
+          "design_label": "baseline",
+          "design_source": {
+            "note": "all 12 variables at their frozen baseline",
+            "phase": "s2"
+          },
+          "label": "baseline",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                31.49534375886453,
+                25.604638251691824,
+                0.8984129035295588
+              ],
+              "name": "main_wing",
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                13.15761606842186,
+                0.5270820690619678,
+                5.009331292697659
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M226-L0088/baseline.vsp3",
+          "reference": {
+            "bref_m": 25.604638251691824,
+            "cref_m": 18.489892944055953,
+            "sref_m2": 358.25000000000006
+          },
+          "sha256": "7fb00fd0f2ea1acdd2c9108c8dbd431124ec6d9a2954fe5f68ca5599fb5e9413",
+          "x12": {
+            "aspect_ratio": 1.83,
+            "chord_ratio_2": 0.408284,
+            "chord_ratio_3": 0.130178,
+            "span_location_2": 0.480469,
+            "span_location_3": 0.945313,
+            "sweep_1": 67.0,
+            "sweep_2": 48.0,
+            "sweep_3": 71.0,
+            "tip_twist": 0.0,
+            "vertical_tail_area": 33.91,
+            "vertical_tail_sweep_delta": 0.0,
+            "wing_area": 358.25
+          }
+        },
+        {
+          "bytes": 158022,
+          "checks": {
+            "bref_rel_diff": 1.4527448945565e-16,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "bo_best",
+          "design_label": "bo_best:COND_SUPERVISED_KSHOT_BO",
+          "design_source": {
+            "phase": "s4",
+            "repeat": 2,
+            "stored_cdi": 0.0006808096220182415,
+            "stored_status": "VALID",
+            "trial_id": "DREAL006-TEST-M226-L0088__COND_SUPERVISED_KSHOT_BO__m43__e20261125"
+          },
+          "label": "optimized",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                44.010775026209224,
+                24.455179241122636,
+                1.3223225255985196
+              ],
+              "name": "main_wing",
+              "total_area_m2": 393.8376922532916,
+              "total_span_m": 24.455179241122636
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                13.316624418558334,
+                0.533451798179479,
+                5.069868513117893
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 34.73454964905977,
+              "total_span_m": 5.069868513117893
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 393.8376922532916,
+              "total_span_m": 24.455179241122636
+            },
+            "vertical_tail": {
+              "total_area_m2": 34.73454964905977,
+              "total_span_m": 5.069868513117893
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M226-L0088/optimized.vsp3",
+          "reference": {
+            "bref_m": 24.455179241122632,
+            "cref_m": 23.924503094537997,
+            "sref_m2": 393.8376922532916
+          },
+          "sha256": "a7c3799b94e124accafec6d2305141a02db70f179d6c14ae1f3acb59cb18a9cb",
+          "x12": {
+            "aspect_ratio": 1.5185336586087943,
+            "chord_ratio_2": 0.32887667901813983,
+            "chord_ratio_3": 0.1044739818945527,
+            "span_location_2": 0.35117405703291293,
+            "span_location_3": 0.9460266868863254,
+            "sweep_1": 62.623306361958385,
+            "sweep_2": 52.114086508750916,
+            "sweep_3": 75.41484200768173,
+            "tip_twist": -1.787535198032856,
+            "vertical_tail_area": 34.73454964905977,
+            "vertical_tail_sweep_delta": 3.808314185589552,
+            "wing_area": 393.8376922532916
+          }
+        }
+      ],
+      "j_ref": 0.0025483499287807954,
+      "lift_target_n": 1183405.0,
+      "mach": 2.26,
+      "task_id": "DREAL006-TEST-M226-L0088"
+    },
+    {
+      "altitude_m": 18288.0,
+      "files": [
+        {
+          "bytes": 158021,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "baseline",
+          "design_label": "baseline",
+          "design_source": {
+            "note": "all 12 variables at their frozen baseline",
+            "phase": "s2"
+          },
+          "label": "baseline",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                31.49534375886453,
+                25.604638251691824,
+                0.8984129035295588
+              ],
+              "name": "main_wing",
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                13.15761606842186,
+                0.5270820690619678,
+                5.009331292697659
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M226-L0112/baseline.vsp3",
+          "reference": {
+            "bref_m": 25.604638251691824,
+            "cref_m": 18.489892944055953,
+            "sref_m2": 358.25000000000006
+          },
+          "sha256": "f2af65a7e6a7c04c9e94382562a19d529fd141f81655f98a3dd446e517910d60",
+          "x12": {
+            "aspect_ratio": 1.83,
+            "chord_ratio_2": 0.408284,
+            "chord_ratio_3": 0.130178,
+            "span_location_2": 0.480469,
+            "span_location_3": 0.945313,
+            "sweep_1": 67.0,
+            "sweep_2": 48.0,
+            "sweep_3": 71.0,
+            "tip_twist": 0.0,
+            "vertical_tail_area": 33.91,
+            "vertical_tail_sweep_delta": 0.0,
+            "wing_area": 358.25
+          }
+        },
+        {
+          "bytes": 158022,
+          "checks": {
+            "bref_rel_diff": 1.398767398511957e-16,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "s5_best",
+          "design_label": "s5_best:DE|COND_SUPERVISED_INIT",
+          "design_source": {
+            "phase": "s5",
+            "repeat": 2,
+            "stored_cdi": 3.922510259632834e-06,
+            "stored_status": "VALID",
+            "trial_id": "DREAL006-TEST-M226-L0112__DE__COND_SUPERVISED_INIT__m43__e20261127"
+          },
+          "label": "optimized",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                42.617772000328316,
+                25.3988882110061,
+                1.2804691549579827
+              ],
+              "name": "main_wing",
+              "total_area_m2": 415.9751752763987,
+              "total_span_m": 25.3988882110061
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                13.695190401660284,
+                0.5379270944676241,
+                5.112401247688426
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 35.319792591035366,
+              "total_span_m": 5.112401247688426
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 415.9751752763987,
+              "total_span_m": 25.3988882110061
+            },
+            "vertical_tail": {
+              "total_area_m2": 35.319792591035366,
+              "total_span_m": 5.112401247688426
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M226-L0112/optimized.vsp3",
+          "reference": {
+            "bref_m": 25.398888211006096,
+            "cref_m": 22.421443489188846,
+            "sref_m2": 415.9751752763987
+          },
+          "sha256": "719ae5d49ea9f503c9a3d1cf85d47b7c2b599f2dcafc369abfe7c17a10da36aa",
+          "x12": {
+            "aspect_ratio": 1.5508221660740673,
+            "chord_ratio_2": 0.3049913765862584,
+            "chord_ratio_3": 0.19229921072721484,
+            "span_location_2": 0.3508324283361435,
+            "span_location_3": 0.9556863656733184,
+            "sweep_1": 71.14680271409452,
+            "sweep_2": 46.59632709622383,
+            "sweep_3": 72.55642404220998,
+            "tip_twist": 2.1563437655568123,
+            "vertical_tail_area": 35.319792591035366,
+            "vertical_tail_sweep_delta": 5.261921938508749,
+            "wing_area": 415.97517527639866
+          }
+        }
+      ],
+      "j_ref": 0.004721118374047463,
+      "lift_target_n": 1506151.9,
+      "mach": 2.26,
+      "task_id": "DREAL006-TEST-M226-L0112"
+    },
+    {
+      "altitude_m": 18288.0,
+      "files": [
+        {
+          "bytes": 158021,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "baseline",
+          "design_label": "baseline",
+          "design_source": {
+            "note": "all 12 variables at their frozen baseline",
+            "phase": "s2"
+          },
+          "label": "baseline",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                31.49534375886453,
+                25.604638251691824,
+                0.8984129035295588
+              ],
+              "name": "main_wing",
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                13.15761606842186,
+                0.5270820690619678,
+                5.009331292697659
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M240-L0085/baseline.vsp3",
+          "reference": {
+            "bref_m": 25.604638251691824,
+            "cref_m": 18.489892944055953,
+            "sref_m2": 358.25000000000006
+          },
+          "sha256": "f8aca48b313b6482c53cdae4feefc5e240834cf0ba53067e27d00fddbf1bc606",
+          "x12": {
+            "aspect_ratio": 1.83,
+            "chord_ratio_2": 0.408284,
+            "chord_ratio_3": 0.130178,
+            "span_location_2": 0.480469,
+            "span_location_3": 0.945313,
+            "sweep_1": 67.0,
+            "sweep_2": 48.0,
+            "sweep_3": 71.0,
+            "tip_twist": 0.0,
+            "vertical_tail_area": 33.91,
+            "vertical_tail_sweep_delta": 0.0,
+            "wing_area": 358.25
+          }
+        },
+        {
+          "bytes": 158017,
+          "checks": {
+            "bref_rel_diff": 1.470257896808752e-16,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "bo_best",
+          "design_label": "bo_best:COND_SUPERVISED_KSHOT_BO",
+          "design_source": {
+            "phase": "s4",
+            "repeat": 6,
+            "stored_cdi": 0.0008183287691283563,
+            "stored_status": "VALID",
+            "trial_id": "DREAL006-TEST-M240-L0085__COND_SUPERVISED_KSHOT_BO__m19__e20261126"
+          },
+          "label": "optimized",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                42.82759350967639,
+                24.16388095253081,
+                1.2867733317874248
+              ],
+              "name": "main_wing",
+              "total_area_m2": 381.74384370446205,
+              "total_span_m": 24.16388095253081
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                16.22360726498666,
+                0.5683986077727028,
+                5.401999232697922
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 39.43458879739046,
+              "total_span_m": 5.401999232697922
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 381.74384370446205,
+              "total_span_m": 24.16388095253081
+            },
+            "vertical_tail": {
+              "total_area_m2": 39.43458879739046,
+              "total_span_m": 5.401999232697922
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M240-L0085/optimized.vsp3",
+          "reference": {
+            "bref_m": 24.163880952530807,
+            "cref_m": 23.284983232192864,
+            "sref_m2": 381.74384370446205
+          },
+          "sha256": "4f2c2a2c54fdf5584a2c7adaafe8cb80a444ef40746914ea81eb101b7b705181",
+          "x12": {
+            "aspect_ratio": 1.5295417393557726,
+            "chord_ratio_2": 0.3228924065828323,
+            "chord_ratio_3": 0.14013902749866247,
+            "span_location_2": 0.3562681401055306,
+            "span_location_3": 0.8911019829846918,
+            "sweep_1": 63.47034239023924,
+            "sweep_2": 42.08150553703308,
+            "sweep_3": 70.02952340431511,
+            "tip_twist": 3.9569117203354836,
+            "vertical_tail_area": 39.43458879739046,
+            "vertical_tail_sweep_delta": 9.584299754351377,
+            "wing_area": 381.74384370446205
+          }
+        }
+      ],
+      "j_ref": 0.0016287236750589559,
+      "lift_target_n": 1143061.7,
+      "mach": 2.4,
+      "task_id": "DREAL006-TEST-M240-L0085"
+    },
+    {
+      "altitude_m": 18288.0,
+      "files": [
+        {
+          "bytes": 158021,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "baseline",
+          "design_label": "baseline",
+          "design_source": {
+            "note": "all 12 variables at their frozen baseline",
+            "phase": "s2"
+          },
+          "label": "baseline",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                31.49534375886453,
+                25.604638251691824,
+                0.8984129035295588
+              ],
+              "name": "main_wing",
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                13.15761606842186,
+                0.5270820690619678,
+                5.009331292697659
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 358.25000000000006,
+              "total_span_m": 25.604638251691824
+            },
+            "vertical_tail": {
+              "total_area_m2": 33.91,
+              "total_span_m": 5.009331292697659
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M240-L0115/baseline.vsp3",
+          "reference": {
+            "bref_m": 25.604638251691824,
+            "cref_m": 18.489892944055953,
+            "sref_m2": 358.25000000000006
+          },
+          "sha256": "c7ae2d42a19b4661e0a469e3c3c9b47f551ce2254e33fc22c00f527ee701cb56",
+          "x12": {
+            "aspect_ratio": 1.83,
+            "chord_ratio_2": 0.408284,
+            "chord_ratio_3": 0.130178,
+            "span_location_2": 0.480469,
+            "span_location_3": 0.945313,
+            "sweep_1": 67.0,
+            "sweep_2": 48.0,
+            "sweep_3": 71.0,
+            "tip_twist": 0.0,
+            "vertical_tail_area": 33.91,
+            "vertical_tail_sweep_delta": 0.0,
+            "wing_area": 358.25
+          }
+        },
+        {
+          "bytes": 158026,
+          "checks": {
+            "bref_rel_diff": 0.0,
+            "bref_within_tolerance": true,
+            "cref_note": "OpenVSP exposes no MAC parameter; Cref comes from the same ConcordeGeometry object that the evaluator used.",
+            "sref_rel_diff": 0.0,
+            "sref_within_tolerance": true
+          },
+          "design_kind": "s5_best",
+          "design_label": "s5_best:PSO|SOBOL_INIT",
+          "design_source": {
+            "phase": "s5",
+            "repeat": 1,
+            "stored_cdi": 0.00010488842077026558,
+            "stored_status": "VALID",
+            "trial_id": "DREAL006-TEST-M240-L0115__PSO__SOBOL_INIT__m19__e20261126"
+          },
+          "label": "optimized",
+          "openvsp_in_memory": {
+            "main_wing": {
+              "bbox_m": [
+                44.30482320930362,
+                25.012601029771083,
+                1.33115732880036
+              ],
+              "name": "main_wing",
+              "total_area_m2": 417.08680684967044,
+              "total_span_m": 25.012601029771083
+            },
+            "vertical_tail": {
+              "bbox_m": [
+                13.796350458087211,
+                0.5526691846864944,
+                5.252508487505147
+              ],
+              "name": "vertical_tail",
+              "total_area_m2": 37.28222352880218,
+              "total_span_m": 5.252508487505147
+            }
+          },
+          "openvsp_reread": {
+            "main_wing": {
+              "total_area_m2": 417.08680684967044,
+              "total_span_m": 25.012601029771083
+            },
+            "vertical_tail": {
+              "total_area_m2": 37.28222352880218,
+              "total_span_m": 5.252508487505147
+            }
+          },
+          "path": "data/s6/geometry/DREAL006-TEST-M240-L0115/optimized.vsp3",
+          "reference": {
+            "bref_m": 25.012601029771083,
+            "cref_m": 24.14090473198228,
+            "sref_m2": 417.08680684967044
+          },
+          "sha256": "2d5d11f70e16a060e4c97b92cec58bfcb1d1c0ba64f9123a3cad08053e6b394a",
+          "x12": {
+            "aspect_ratio": 1.5,
+            "chord_ratio_2": 0.3,
+            "chord_ratio_3": 0.16392061542129585,
+            "span_location_2": 0.37805574296556926,
+            "span_location_3": 0.8980673030465893,
+            "sweep_1": 70.36487748149221,
+            "sweep_2": 48.56929475266034,
+            "sweep_3": 67.77032891200189,
+            "tip_twist": 2.842919393206559,
+            "vertical_tail_area": 37.28222352880218,
+            "vertical_tail_sweep_delta": 2.4912765091189684,
+            "wing_area": 417.0868068496704
+          }
+        }
+      ],
+      "j_ref": 0.0035639279029736548,
+      "lift_target_n": 1546495.2,
+      "mach": 2.4,
+      "task_id": "DREAL006-TEST-M240-L0115"
+    }
+  ],
+  "tolerances": {
+    "bref_rel": 1e-06,
+    "sref_rel": 1e-06
+  }
+}

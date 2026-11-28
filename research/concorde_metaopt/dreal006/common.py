@@ -108,6 +108,20 @@ PHASE_CONFIGS = {
         "status": "s5_run_status.json",
         "lock": "s5_run.lock",
     },
+    "s6": {
+        # S6 is an audit, not a sweep: every candidate is recomputed on a fresh
+        # backend at the production lattice and re-checked at a denser lattice.
+        "stage": "S6",
+        "data_dir": "s6",
+        "designs_per_task": 20,
+        "fit_designs": 0,
+        "splits": ("test",),
+        "budget": 2000,
+        "manifest": "s6_audit_plan.json",
+        "ledger": "s6_ledger.json",
+        "status": "s6_run_status.json",
+        "lock": "s6_run.lock",
+    },
 }
 
 
