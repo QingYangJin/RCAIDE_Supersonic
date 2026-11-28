@@ -402,6 +402,47 @@ def figure_p7_resolution(p7_root: str, path: str) -> str:
     return path
 
 
+def _stage_summary(results_root: str, stage: str) -> Optional[str]:
+    """Locate a stage summary written either by run_stage or by the module itself."""
+    candidates = [
+        os.path.join(results_root, stage, "%s_stage_summary.json" % stage),
+        os.path.join(results_root, stage, "%s_summary.json" % stage),
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            return path
+    return None
+
+
+def figure_kshot(table: Sequence[Mapping[str, Any]], path: str) -> str:
+    """Offline K-shot diagnostic: both experts and the neutral fusion on one axis."""
+    plt = configure_matplotlib()
+    if not table:
+        raise ReportError("no K-shot table to plot")
+    ks = [int(row["support_k"]) for row in table]
+    figure, axes = plt.subplots(figsize=(7.0, 4.2))
+    for key, label, colour in (
+        ("jt_mse", "JT 监督专家", "tab:blue"),
+        ("maml_mse", "MAML 专家", "tab:red"),
+        ("fused_mse", "等权融合", "tab:green"),
+    ):
+        values = [row.get(key) for row in table]
+        axes.plot(ks, [float("nan") if value is None else float(value) for value in values],
+                  marker="o", label=label, color=colour)
+    axes.set_yscale("log")
+    axes.set_xscale("log", base=2)
+    axes.set_xticks(ks)
+    axes.set_xticklabels([str(k) for k in ks])
+    axes.set_xlabel("支持集大小 K（离线诊断，不额外消耗气动评价）")
+    axes.set_ylabel("折外 query MSE（对数）")
+    axes.set_title("K-shot 折外误差：监督先验与元学习专家")
+    axes.grid(True, which="both", alpha=0.25)
+    axes.legend(fontsize=8)
+    figure.tight_layout()
+    figure.savefig(path, dpi=FIG_DPI)
+    plt.close(figure)
+    return path
+
 def build_report(
     *,
     results_root: str,
@@ -492,8 +533,8 @@ def build_report(
     else:
         report["missing"].append("P5")
 
-    p6_summary_path = os.path.join(results_root, "p6", "p6_summary.json")
-    if os.path.exists(p6_summary_path):
+    p6_summary_path = _stage_summary(results_root, "p6")
+    if p6_summary_path is not None:
         with open(p6_summary_path, "r", encoding="utf-8") as handle:
             p6_summary = json.load(handle)
         report["stages"]["P6"] = p6_summary.get("summary")
@@ -510,6 +551,60 @@ def build_report(
         )
     else:
         report["missing"].append("P7")
+
+    kshot_path = os.path.join(results_root, "kshot", "kshot_report.json")
+    if os.path.exists(kshot_path):
+        with open(kshot_path, "r", encoding="utf-8") as handle:
+            kshot = json.load(handle)
+        table = []
+        for support_k, entry in sorted((kshot.get("table") or {}).items(), key=lambda item: int(item[0])):
+            table.append(
+                {
+                    "support_k": int(support_k),
+                    "jt_mse": entry.get("jt_mse"),
+                    "maml_mse": entry.get("maml_mse"),
+                    "fused_mse": entry.get("fused_mse"),
+                    "maml_wins": entry.get("maml_wins"),
+                    "n_tasks": entry.get("n_tasks"),
+                }
+            )
+        report["stages"]["KSHOT"] = {"n_rows": kshot.get("n_rows"), "table": table}
+        report["files"].append(
+            write_csv(
+                os.path.join(output_dir, "kshot_table.csv"),
+                table,
+                ["support_k", "jt_mse", "maml_mse", "fused_mse", "maml_wins", "n_tasks"],
+            )
+        )
+        report["files"].append(figure_kshot(table, os.path.join(output_dir, "fig_kshot.png")))
+    else:
+        report["missing"].append("KSHOT")
+
+    r_summary_path = os.path.join(results_root, "r", "r_stage_summary.json")
+    if os.path.exists(r_summary_path):
+        with open(r_summary_path, "r", encoding="utf-8") as handle:
+            r_summary = json.load(handle)
+        report["stages"]["R"] = {
+            "withdrawals": r_summary.get("withdrawals"),
+            "batches": {
+                name: {key: value for key, value in batch.items() if key not in ("rows", "cells")}
+                for name, batch in (r_summary.get("batches") or {}).items()
+            },
+        }
+    else:
+        report["missing"].append("R")
+
+    geometry_index = os.path.join(results_root, "geometry", "geometry_index.json")
+    if os.path.exists(geometry_index):
+        with open(geometry_index, "r", encoding="utf-8") as handle:
+            geometry = json.load(handle)
+        report["stages"]["GEOMETRY"] = {
+            "n_entries": geometry.get("n_entries"),
+            "n_failures": geometry.get("n_failures"),
+            "all_checks_passed": geometry.get("all_checks_passed"),
+        }
+    else:
+        report["missing"].append("GEOMETRY")
 
     with open(os.path.join(output_dir, "report.json"), "w", encoding="utf-8", newline="\n") as handle:
         handle.write(json.dumps(report, indent=1, sort_keys=True, ensure_ascii=False, allow_nan=False))

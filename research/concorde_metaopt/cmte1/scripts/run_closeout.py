@@ -62,6 +62,10 @@ def main():
     else:
         print("[closeout] geometry index already present, skipping", flush=True)
     _run("build_report.py")
+    if not os.path.exists(_path("review", "independent_review.json")):
+        _run("run_review.py")
+    else:
+        print("[closeout] independent review already present, skipping", flush=True)
     print("[closeout] done", flush=True)
 
 

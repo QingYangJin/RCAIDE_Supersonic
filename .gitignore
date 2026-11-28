@@ -91,3 +91,14 @@ __pycache__/
 /_addendum*.json
 /_post*.py
 
+# CMTE1 artefacts: the raw hash-chained ledger grows past 100 MB, so the repo
+# carries the gzip of the full chain (ledger_tail.jsonl.gz), the derived
+# ledger_summary.json and the sealed shard anchors instead.  Gunzip the tail to
+# rebuild the raw file byte for byte (see docs/planning/cmte_1_ledger.md).
+/results/cmte1/ledger/ledger.jsonl
+/results/cmte1/closeout_run.log
+/results/cmte1/geometry_probe/
+/_probe_*.py
+/_p4_partial.py
+/_ledger_now.py
+/_msg.txt
