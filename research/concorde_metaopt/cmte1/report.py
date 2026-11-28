@@ -544,24 +544,29 @@ def factor_analysis_table(payload: Mapping[str, Any]) -> List[Dict[str, Any]]:
             }
         )
     p6 = payload.get("P6") or {}
-    for name, entry in (p6.get("paired_contrasts") or {}).items():
-        if entry is None:
-            continue
-        rows.append(
-            {
-                "stage": "P6",
-                "unit": "factorial",
-                "contrast": name,
-                "metric": "best_cl",
-                "mean_difference": entry.get("mean_difference"),
-                "ci_lower": (entry.get("bootstrap") or {}).get("lower"),
-                "ci_upper": (entry.get("bootstrap") or {}).get("upper"),
-                "n_positive": entry.get("n_positive"),
-                "n_negative": entry.get("n_negative"),
-                "p_value_holm": entry.get("p_value_holm"),
-                "n_tasks": entry.get("n_tasks"),
-            }
-        )
+    for metric, key in (
+        ("best_cl", "paired_contrasts"),
+        ("anytime_area", "paired_contrasts_anytime_area"),
+        ("suffix_return", "paired_contrasts_suffix_return"),
+    ):
+        for name, entry in (p6.get(key) or {}).items():
+            if entry is None:
+                continue
+            rows.append(
+                {
+                    "stage": "P6",
+                    "unit": "factorial",
+                    "contrast": name,
+                    "metric": metric,
+                    "mean_difference": entry.get("mean_difference"),
+                    "ci_lower": (entry.get("bootstrap") or {}).get("lower"),
+                    "ci_upper": (entry.get("bootstrap") or {}).get("upper"),
+                    "n_positive": entry.get("n_positive"),
+                    "n_negative": entry.get("n_negative"),
+                    "p_value_holm": entry.get("p_value_holm"),
+                    "n_tasks": entry.get("n_tasks"),
+                }
+            )
     for metric, entry in (p6.get("interaction") or {}).items():
         if entry is None:
             continue

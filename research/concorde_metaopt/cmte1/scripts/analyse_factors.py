@@ -314,17 +314,34 @@ def p6_analysis(summary, root):
             'suffix_return_mean': _mean([cell['suffix_return'] for cell in bucket]),
             'prefix_return_mean': _mean([cell['prefix_return'] for cell in bucket]),
         }
-    holm_names = [name for name, block in factor.items() if block is not None]
-    if holm_names:
-        adjusted = stats_mod.holm_adjust([factor[name]['p_value_raw'] for name in holm_names])
-        for name, p_holm in zip(holm_names, adjusted['adjusted']):
-            factor[name]['p_value_holm'] = float(p_holm)
+    def _factor_block(metric):
+        store = {'best_cl': best, 'anytime_area': area, 'suffix_return': suffix}[metric]
+        return {
+            'A_warm_start_vs_none': _block(groups[1], groups[0], metric),
+            'B_policy_meta_vs_none': _block(groups[2], groups[0], metric),
+            'AB_full_vs_base': _block(groups[3], groups[0], metric),
+            'AB_full_vs_A_only': _block(groups[3], groups[1], metric),
+            'AB_full_vs_B_only': _block(groups[3], groups[2], metric),
+            'AB_full_vs_no_target_adaptation': _block(groups[3], groups[4], metric),
+            'AB_full_vs_supervised_policy': _block(groups[3], groups[5], metric),
+        }
+
+    area_factor = _factor_block('anytime_area')
+    suffix_factor = _factor_block('suffix_return')
+    for block_map in (factor, area_factor):
+        holm_names = [name for name, block in block_map.items() if block is not None]
+        if holm_names:
+            adjusted = stats_mod.holm_adjust([block_map[name]['p_value_raw'] for name in holm_names])
+            for name, p_holm in zip(holm_names, adjusted['adjusted']):
+                block_map[name]['p_value_holm'] = float(p_holm)
     return {
         'n_cells': len(cells),
         'n_tasks': len(tasks),
         'groups': groups,
         'per_group': per_group,
         'paired_contrasts': factor,
+        'paired_contrasts_anytime_area': area_factor,
+        'paired_contrasts_suffix_return': suffix_factor,
         'interaction': interaction,
         'training': (summary or {}).get('training'),
     }

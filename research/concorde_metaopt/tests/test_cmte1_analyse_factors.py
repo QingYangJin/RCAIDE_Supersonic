@@ -140,6 +140,12 @@ def test_p6_analysis_reports_factors_and_interaction(scratch):
     assert out['interaction']['best_cl']['mean_difference'] == pytest.approx(0.01)
     for block in out['paired_contrasts'].values():
         assert 'p_value_holm' in block
+    # the same factorial is repeated on the anytime area and the suffix return,
+    # because the primary endpoint of route B is the anytime area, not best CL.
+    assert set(out['paired_contrasts_anytime_area']) == set(out['paired_contrasts'])
+    assert set(out['paired_contrasts_suffix_return']) == set(out['paired_contrasts'])
+    for block in out['paired_contrasts_anytime_area'].values():
+        assert 'mean_difference' in block
 
 
 def test_p6_analysis_needs_cells(scratch):
