@@ -179,6 +179,18 @@ def test_p7_analysis_measures_resolution_and_determinism(scratch):
     assert set(out['per_arm']) == set(arms)
 
 
+def test_p7_analysis_reports_tied_rank_correlation_as_undefined(scratch):
+    arms = list(contract.ROUTE_A_ARMS)
+    # every arm ties on the production lattice: the rank correlation is undefined
+    # and must be counted rather than leaking a NaN into the JSON artefact.
+    values = {arm: 0.30 for arm in arms}
+    _p7_task(scratch, 'tst_01', values)
+    out = analyse.p7_analysis(scratch)
+    assert out['ranking_agreement']['n_spearman_undefined'] == 1
+    assert out['ranking_agreement']['n_kendall_undefined'] == 1
+    assert out['ranking_agreement']['spearman_mean'] is None
+    assert out['ranking_agreement']['kendall_tau_mean'] is None
+
 def test_p7_analysis_needs_task_tables():
     path = tempfile.mkdtemp(prefix='cmte1_factors_empty_')
     try:

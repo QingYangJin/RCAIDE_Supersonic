@@ -384,7 +384,14 @@ def p7_analysis(root):
     tasks = sorted(tables)
     paired = []
     per_arm = {}
-    ranking = {'n_tasks': 0, 'n_same_order': 0, 'kendall_tau_mean': None, 'spearman_mean': None}
+    ranking = {
+        'n_tasks': 0,
+        'n_same_order': 0,
+        'n_kendall_undefined': 0,
+        'n_spearman_undefined': 0,
+        'kendall_tau_mean': None,
+        'spearman_mean': None,
+    }
     taus = []
     rhos = []
     determinism = {'n_checked': 0, 'n_identical': 0, 'worst_abs_gap': None}
@@ -419,11 +426,21 @@ def p7_analysis(root):
         if len(configs) >= 3:
             ranks_a = _ranks([table[arm]['cl_by_lattice'].get(first) for arm in configs])
             ranks_b = _ranks([table[arm]['cl_by_lattice'].get(second) for arm in configs])
-            taus.append(_kendall(ranks_a, ranks_b))
-            rhos.append(float(np.corrcoef(ranks_a, ranks_b)[0, 1]))
+            tau = _kendall(ranks_a, ranks_b)
+            if tau is None:
+                ranking['n_kendall_undefined'] += 1
+            else:
+                taus.append(tau)
+            if np.std(ranks_a) > 0.0 and np.std(ranks_b) > 0.0:
+                rhos.append(float(np.corrcoef(ranks_a, ranks_b)[0, 1]))
+            else:
+                # all arms tie on one of the two lattices: the rank correlation is
+                # mathematically undefined, so it must not become a NaN in the JSON.
+                ranking['n_spearman_undefined'] += 1
     determinism['worst_abs_gap'] = gap
     if taus:
         ranking['kendall_tau_mean'] = float(np.mean(taus))
+    if rhos:
         ranking['spearman_mean'] = float(np.mean(rhos))
     per_arm_out = {
         arm: {
@@ -511,7 +528,9 @@ def _kendall(ranks_a, ranks_b):
                 discordant += 1.0
     total = concordant + discordant
     if total == 0:
-        return 1.0
+        # every pair is tied on at least one lattice: tau is undefined here, so it
+        # must not be silently reported as a perfect 1.0 agreement.
+        return None
     return float((concordant - discordant) / total)
 
 
