@@ -244,6 +244,8 @@ ROUTE_B_PREFIX_LENGTH = 16      # independent prefix trajectory for the inner up
 ROUTE_B_SUFFIX_LENGTH = 32      # independent suffix trajectory for the outer return
 ROUTE_B_META_TASKS = 24
 ROUTE_B_TEMPERATURE = 1.0
+ROUTE_B_ACTION_SET = 64        # candidates offered to the policy at one step, sampled from the unused pool
+ROUTE_B_MODEL_BONUS = 0.05     # logit scale of the standardised expert score
 
 DE_PSO_BUDGET = 128
 

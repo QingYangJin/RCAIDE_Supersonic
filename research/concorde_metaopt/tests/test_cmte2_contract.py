@@ -9,6 +9,7 @@ any CMTE#2 number existed, so a failure means the protocol drifted.
 from __future__ import annotations
 
 import os
+import subprocess
 import sys
 
 import pytest
@@ -257,7 +258,20 @@ def test_condition_space_helper_reports_the_frozen_boxes():
 
 
 def test_contract_import_is_aerodynamics_free():
-    """Importing the contract must not pull in RCAIDE, OpenVSP or torch."""
-    assert "RCAIDE" not in sys.modules
-    assert "openvsp" not in sys.modules
-    assert "torch" not in sys.modules
+    """Importing the contract must not pull in RCAIDE, OpenVSP or torch.
+
+    Checked in a fresh interpreter: other test modules in the same pytest session
+    legitimately import torch, so an in-process check would only measure import
+    order rather than what the contract itself needs.
+    """
+    probe = (
+        "import sys\n"
+        "import research.concorde_metaopt.cmte2.contract as contract\n"
+        "bad = [name for name in ('RCAIDE', 'openvsp', 'torch') if name in sys.modules]\n"
+        "print(','.join(bad))\n"
+        "raise SystemExit(1 if bad else 0)\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", probe], cwd=REPO_ROOT, capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stdout + result.stderr

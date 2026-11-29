@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 
 import pytest
@@ -35,10 +36,20 @@ def report():
 
 
 def test_split_module_stays_dependency_light():
+    """The split module itself must stay torch/RCAIDE free (fresh interpreter)."""
     assert split.SCHEMA == "cmte2.split.v1"
     assert split.SPLIT_VERSION == "1.0.0"
-    assert "torch" not in sys.modules
-    assert "RCAIDE" not in sys.modules
+    probe = (
+        "import sys\n"
+        "import research.concorde_metaopt.cmte2.split as split\n"
+        "bad = [name for name in ('RCAIDE', 'openvsp', 'torch') if name in sys.modules]\n"
+        "print(','.join(bad))\n"
+        "raise SystemExit(1 if bad else 0)\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", probe], cwd=REPO_ROOT, capture_output=True, text=True
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_source_and_val_are_the_cmte1_tasks_verbatim(built):
