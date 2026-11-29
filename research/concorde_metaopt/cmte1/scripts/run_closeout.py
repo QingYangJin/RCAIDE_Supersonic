@@ -7,6 +7,7 @@ Waits for the P7 stage summary, then runs, in order:
   4. the secondary factor analysis of P5/P6/P7
   5. the Chinese figures plus CSV tables
   6. the A5 independent review over the real result tree
+  7. the A5 second-opinion audit that shares no code with the reviewed stack
 
 Every step is skipped when its output already exists, so a rerun after a crash
 resumes instead of double-spending budget.
@@ -84,6 +85,10 @@ def main():
         _run("run_review.py")
     else:
         print("[closeout] independent review already present, skipping", flush=True)
+    if not os.path.exists(_path("review", "a5_audit.json")):
+        _run("audit_a5.py", "--output", _path("review", "a5_audit.json"))
+    else:
+        print("[closeout] A5 second-opinion audit already present, skipping", flush=True)
     print("[closeout] done", flush=True)
 
 

@@ -107,6 +107,7 @@
 | `cmte1/p2_eval.py` | 用已付费的 P2 封存 query 评各臂的 test 集预测精度（不新增气动预算） | `test_cmte1_p2_eval.py` |
 | `cmte1/geometry_export.py` | 各臂最优构型的可编辑 `.vsp3` 交付与 OpenVSP 回读复核 | `test_cmte1_geometry_export.py` |
 | `cmte1/independent_review.py` | A5 独立复核：重走哈希链、重算配对、拒绝把缺失当通过 | `test_cmte1_independent_review.py` |
+| `cmte1/scripts/audit_a5.py` | A5 第二遍独立审计：不 import 被审代码，裸算哈希链/配对/几何 sha256 | `test_cmte1_audit_a5.py` |
 | `cmte1/scripts/` | P0/P1/M1/各阶段/R/几何/报告/复核/收口命令行入口 | 由各阶段实跑验证 |
 
 ## 5. 里程碑与当前状态
@@ -395,10 +396,12 @@ anytime 面积上的 2x2 因子分析（配对，n = 24 cell，bootstrap 4,000 �
    绝不能拿 P4 的绝对值去和别的论文数字比。
 2. **求解器与流程是可复现的**：168 个重复评价逐位相同（最大差 0.0），说明缓存关闭后 VLM 求解本身确定性成立，
    P4 里看到的臂间差异不是数值噪声。
-3. **P4 选出的构型确实「学到了东西」但也没学够**：它比 16 个角点好（24/24），却比 24 个随机点差（24/24）。
-   24 个任务的最优角点全是同一个 `1.0,0.0,0.0,1.0`（aspect_ratio 2.2 / sweep_1 62 / span_location_2 0.35 / chord_ratio_2 0.5，CL 约 0.4621），
-   这个角点的 CL 远高于任何臂的最优——说明设计空间边界上还有大量未探索的高 CL 区域，
-   而所有条件化先验在 64–96 次预算内都把搜索拉向了域内，而不是拉向边界。
+3. **P4 选出的构型确实「学到了东西」但也没学够**：它稳定赢 24 个随机点（24/24 正，平均 +0.01017），
+   却稳定输给 16 个设计空间角点（24/24 负，平均 −0.00108）。
+   24 个任务上最好的角点全是同一个 `1.0,0.0,0.0,1.0`（aspect_ratio 2.2 / sweep_1 62 / span_location_2 0.35 / chord_ratio_2 0.5，各任务 CL 落在 0.130–0.462），
+   它在每个任务上都比该任务最好的臂高一点点（差值是 0.00057–0.00153 的量级，不是压倒性差距）——
+   说明设计空间边界上还有一点未探索的高 CL 区域，而所有条件化先验在 64–96 次预算内都把搜索拉向了域内，而不是拉向边界。
+   注意这个差距比臂间差距大（1e-03 对 1e-04），但比格架分辨率差距小（1e-02），三者的相对量级必须一起读。
 
 ### 7.8 R 修复批、几何交付与 A5 独立复核
 
@@ -443,6 +446,13 @@ R 阶段只花登记额度，每次提款写进哈希链账本并带原因与审
 | P2_SEALED_QUERIES | 24 任务 / 3,072 条 query / 3,072 个唯一设计，无跨任务复用 |
 | TRAJECTORIES (P3) | 112 个文件，anytime 单调、末点等于 best_cl、history 无重复购买，n_problems = 0 |
 | TRAJECTORIES (P4) | 840 个文件，同口径检查，n_problems = 0 |
+
+在此之上，A5 另建了一套**完全不 import** `independent_review` / `stats` / `report` 的自审脚本做第二轮交叉核验（记录见
+[`docs/planning/cmte_1_a5_independent_review.md`](cmte_1_a5_independent_review.md)）：重走 194,560 行哈希链 0 问题；
+按任务内先对 5 个种子取均值再配对的方式独立重算 P4 主终点，六臂读数与报告一致到 1e-12；
+实测 P6 的 144 个 cell 六组 `mean_best_cl` 全等于 0.27617773845567456（max_spread = 0.0），独立证实"走满 96 点则 best_cl 与顺序无关"；
+逐个重算 192 个 `.vsp3` 的 sha256（n_bad_sha = 0）；独立跑 `finite_difference_gradient_check(mode='full')` 得 PASS、max_relative_error 1.411e-09。
+issue §9 的九条必过检查按 `pytest -k` 分组实跑，**25 个门禁测试全绿**（2/3/2/4/2/1/4/4/3）。同源自审这一限制已在 A5 记录 §0 如实披露。
 
 #### 7.8.4 预算总账
 

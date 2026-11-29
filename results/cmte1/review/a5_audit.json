@@ -1,0 +1,188 @@
+{
+ "schema": "cmte1.a5_audit.v1",
+ "results_root": "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1",
+ "ledger": {
+  "rows": 194560,
+  "charged_by_stage": {
+   "P0": 32,
+   "P1": 10240,
+   "P2": 3072,
+   "P3": 3584,
+   "P4": 53760,
+   "P5": 9216,
+   "P6": 13824,
+   "P7": 1536,
+   "R": 2016
+  },
+  "charged_total": 97280,
+  "counters": {
+   "fresh_solver_evaluations": 55065,
+   "cache_hits": 42215
+  },
+  "chain_head": "b6434523d6eaf334081116659c97cba20e1a8bc9f85a8ae4669b93ab8133366a",
+  "n_problems": 0,
+  "problems": []
+ },
+ "budget": {
+  "stage_caps": {
+   "P0": 1024,
+   "P1": 10240,
+   "P2": 3072,
+   "P3": 3584,
+   "P4": 53760,
+   "P5": 9216,
+   "P6": 13824,
+   "P7": 1536,
+   "R": 3744
+  },
+  "sum_caps": 100000,
+  "campaign_cap": 100000,
+  "charged_total": 97280,
+  "remaining": 2720,
+  "over_cap": {}
+ },
+ "p1": {
+  "n_files": 40,
+  "n_rows": 10240,
+  "n_bad": 0,
+  "bad_sample": [],
+  "worst_reference_area_deviation_m2": 1.7053025658242404e-13,
+  "max_abs_cl": 0.3949335807893252
+ },
+ "lift_identity": {
+  "n_p0_rows": 32,
+  "n_checked": 32,
+  "worst_relative_deviation": 0.0,
+  "n_rows_with_alpha_solver_used": 0,
+  "objective_names": [
+   "-0.11572671068175337",
+   "-0.12563039534441742",
+   "-0.12658652996733666",
+   "-0.13024555726347714",
+   "-0.13223529907561338",
+   "-0.13849843302641582",
+   "-0.14557087965612756",
+   "-0.14590896684681245",
+   "-0.18072779058588054",
+   "-0.19354361785312585",
+   "-0.19540212511593358",
+   "-0.2016405776093127",
+   "-0.20449003721145398",
+   "-0.21246706712438637",
+   "-0.2250126698456591",
+   "-0.22557365453736228",
+   "-0.31374715704332495",
+   "-0.3358543356075796",
+   "-0.33989097351017183",
+   "-0.3481265812030756",
+   "-0.354402619669817",
+   "-0.36530399816565196",
+   "-0.3806229671816068",
+   "-0.3884399228952204",
+   "-0.3899639202902057",
+   "-0.4103320019229713",
+   "-0.4153819210180077",
+   "-0.42195619057874184",
+   "-0.4323955362343681",
+   "-0.4433675181011794",
+   "-0.47071387509705087",
+   "-0.4748772336041835"
+  ]
+ },
+ "p2_sealed": {
+  "n_tasks": 24,
+  "n_queries": 3072,
+  "n_unique_designs": 3072,
+  "n_cross_task_reuse": 0
+ },
+ "trajectories": [
+  {
+   "label": "P3",
+   "n_files": 112,
+   "n_history_rows": 3584,
+   "n_problems": 0,
+   "sample": []
+  },
+  {
+   "label": "P4",
+   "n_files": 840,
+   "n_history_rows": 53760,
+   "n_problems": 0,
+   "sample": []
+  }
+ ],
+ "p4_primary": {
+  "n_tasks": 24,
+  "per_arm": {
+   "CMTE": {
+    "n_tasks": 24,
+    "mean_difference": -0.0002586897395435046,
+    "n_positive": 7,
+    "n_negative": 17
+   },
+   "COND_JT": {
+    "n_tasks": 24,
+    "mean_difference": -0.0003351709690688348,
+    "n_positive": 5,
+    "n_negative": 19
+   },
+   "COND_MAML": {
+    "n_tasks": 24,
+    "mean_difference": -0.0002673792901188241,
+    "n_positive": 6,
+    "n_negative": 18
+   },
+   "EQUAL_JT_MAML": {
+    "n_tasks": 24,
+    "mean_difference": -0.00027467149973784316,
+    "n_positive": 7,
+    "n_negative": 17
+   },
+   "PAPER_INSPIRED_STACKING": {
+    "n_tasks": 24,
+    "mean_difference": -0.0003508054141686835,
+    "n_positive": 5,
+    "n_negative": 19
+   },
+   "TWO_JT_GATED_RANK": {
+    "n_tasks": 24,
+    "mean_difference": -0.00034365618119714764,
+    "n_positive": 5,
+    "n_negative": 19
+   }
+  }
+ },
+ "p6_invariant": {
+  "n_cells": 144,
+  "group_mean_best_cl": {
+   "A0_B0": 0.27617773845567456,
+   "A0_B1": 0.27617773845567456,
+   "A1_B0": 0.27617773845567456,
+   "A1_B1": 0.27617773845567456,
+   "A1_B1_NO_TARGET_POLICY_ADAPTATION": 0.27617773845567456,
+   "A1_SUPERVISED_POLICY_WITHOUT_META_OBJECTIVE": 0.27617773845567456
+  },
+  "max_spread": 0.0
+ },
+ "geometry": {
+  "n_entries": 192,
+  "n_vsp3_on_disk": 192,
+  "n_failures": 0,
+  "all_checks_passed": true,
+  "n_bad_sha": 0,
+  "worst_sref_rel_diff": 0.0,
+  "worst_bref_rel_diff": 1.2698956880076897e-16,
+  "components": [
+   "main_wing",
+   "vertical_tail",
+   "fuselage"
+  ]
+ },
+ "ledger_export": {
+  "rows": 194560,
+  "total_charged": 97280,
+  "n_shards": 389,
+  "chain_head_sha256": "b6434523d6eaf334081116659c97cba20e1a8bc9f85a8ae4669b93ab8133366a",
+  "head_matches_live_chain": true
+ }
+}
