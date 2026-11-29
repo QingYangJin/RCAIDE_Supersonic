@@ -4,7 +4,7 @@
  "budget": 96,
  "campaign_id": "CMTE2",
  "caveat": "the offline replay pool is the already-paid label set of each task, so the 16 warm-start points are drawn from the same suffix bank; the greedy policy therefore cannot be credited with the warm-start maximum. The official B matrix in S3B/S6 uses the 4096-candidate pool and the frozen expert model bonus.",
- "elapsed_seconds": 13.551082611083984,
+ "elapsed_seconds": 13.675108194351196,
  "eval_task_ids": [
   "src_09",
   "src_10",
@@ -96,6 +96,21 @@
  "outer_return_last_window_mean": 596.9978475387807,
  "outer_steps": 60,
  "parameter_delta_norm": 1.5227419645326543,
+ "policy_only_best_cl_trained": [
+  0.21682740461066585,
+  0.27447062205163764,
+  0.21775450936099058,
+  0.31992390042151175
+ ],
+ "policy_only_best_cl_untrained": [
+  0.21951240629308466,
+  0.2758012183214769,
+  0.22675513290913343,
+  0.3228796245716787
+ ],
+ "policy_only_gain_on_held_out": -0.003992986412642008,
+ "policy_only_mean_trained": 0.25724410911120144,
+ "policy_only_mean_untrained": 0.26123709552384344,
  "pool_kind": "LABELLED_OFFLINE_POOL",
  "purpose": "development evidence that the route-B meta outer loop really updates its initialisation; not a confirmatory measurement",
  "records": [

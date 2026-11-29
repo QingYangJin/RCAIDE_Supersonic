@@ -858,6 +858,7 @@ def run_rollout(
     source_scale: float,
     warmup: Optional[np.ndarray] = None,
     predictor: Optional[Any] = None,
+    bonus_fn: Optional[Callable[[Sequence[Dict[str, Any]], np.ndarray], np.ndarray]] = None,
     temperature: float = contract.ROUTE_B_TEMPERATURE,
     action_set: int = contract.ROUTE_B_ACTION_SET,
     behaviour: str = "ON_POLICY_SAMPLING",
@@ -896,6 +897,7 @@ def run_rollout(
             "action_set": int(action_set),
             "temperature": float(temperature),
             "has_predictor": predictor is not None,
+            "has_bonus_fn": bonus_fn is not None,
         },
     );
     used: List[int] = []
@@ -969,7 +971,17 @@ def run_rollout(
         inputs = policy_inputs(
             candidates, task, result.history, total_budget=total, source_scale=source_scale
         )
-        bonus = model_bonus(predictor, task, candidates)
+        if bonus_fn is not None:
+            bonus = np.asarray(bonus_fn(result.history, candidates), dtype=float).reshape(-1)
+            if bonus.size != candidates.shape[0]:
+                raise RouteBError(
+                    "bonus_fn returned %d bonuses for %d candidates"
+                    % (bonus.size, candidates.shape[0])
+                )
+            if not np.all(np.isfinite(bonus)):
+                raise RouteBError("bonus_fn returned non-finite bonuses")
+        else:
+            bonus = model_bonus(predictor, task, candidates)
         step_index = len(result.history) + 1
         cache = forward(parameters, inputs)
         logits = np.asarray(cache["logits"], dtype=float) + bonus
@@ -1175,6 +1187,7 @@ def evaluate_policy(
     adaptation_steps: int = 0,
     adaptation_lr: float = 0.02,
     predictor: Optional[Any] = None,
+    bonus_fn: Optional[Callable[[Sequence[Dict[str, Any]], np.ndarray], np.ndarray]] = None,
     group: str = "EVALUATION",
 ) -> RolloutResult:
     """Greedy evaluation rollout; optionally adapted on the prefix first.
@@ -1203,6 +1216,7 @@ def evaluate_policy(
         source_scale=bank.source_scale,
         warmup=bank.warmup,
         predictor=predictor,
+        bonus_fn=bonus_fn,
         behaviour="GREEDY_EVALUATION",
         seed=int(seed),
     )
@@ -1511,6 +1525,7 @@ def rollout_group(
     *,
     trained: Mapping[str, Mapping[str, Any]],
     predictor: Optional[Any] = None,
+    bonus_fn: Optional[Callable[[Sequence[Dict[str, Any]], np.ndarray], np.ndarray]] = None,
     seed: int = 7,
     budget: int = contract.ROUTE_B_BUDGET,
 ) -> RolloutResult:
@@ -1533,6 +1548,7 @@ def rollout_group(
             source_scale=bank.source_scale,
             warmup=bank.warmup,
             predictor=predictor,
+            bonus_fn=bonus_fn,
             behaviour="GREEDY_EVALUATION",
             seed=int(seed),
         );
@@ -1550,6 +1566,7 @@ def rollout_group(
         seed=int(seed),
         adaptation_steps=int(adapt_steps),
         predictor=predictor,
+        bonus_fn=bonus_fn,
         group=group,
     );
     result.metadata["score_source"] = GROUP_SCORE_SOURCE[group];

@@ -1,0 +1,1530 @@
+{
+ "arms": [
+  "SOBOL_BO",
+  "COND_JT_BO",
+  "COND_MAML_BO",
+  "CMTE_V2_BO"
+ ],
+ "budget": 64,
+ "budget_report": {
+  "campaign_id": "CMTE2",
+  "factors": {
+   "S0": [
+    512
+   ],
+   "S1": [
+    0
+   ],
+   "S2": [
+    24,
+    128
+   ],
+   "S3A": [
+    8,
+    4,
+    2,
+    64
+   ],
+   "S3B": [
+    8,
+    6,
+    2,
+    96
+   ],
+   "S4": [
+    24,
+    4,
+    5,
+    64
+   ],
+   "S5": [
+    6,
+    2,
+    4,
+    2,
+    128
+   ],
+   "S6": [
+    12,
+    6,
+    3,
+    96
+   ],
+   "S7": [
+    12,
+    2,
+    3,
+    96
+   ]
+  },
+  "formulas_ok": true,
+  "issue_number": 18,
+  "r_components": {
+   "FAILED_ATTEMPT_REPLACEMENT": [
+    2048
+   ],
+   "FINAL_REPLICATION": [
+    1184
+   ],
+   "MECHANISM_DEVELOPMENT": [
+    3072
+   ],
+   "NUMERIC_REPAIR_REVERIFICATION": [
+    1536
+   ],
+   "S2_QUERY_GAP_FILL": [
+    1024
+   ],
+   "S4_PAIRING_GAP": [
+    1536
+   ]
+  },
+  "s8_components": {
+   "ARM_BEST_MULTI_LATTICE": [
+    24,
+    4,
+    2
+   ],
+   "BASELINE_MULTI_LATTICE": [
+    24,
+    3
+   ],
+   "BOUNDARY_CORNERS": [
+    24,
+    16
+   ],
+   "CROSS_LATTICE_EXTRA": [
+    24,
+    4,
+    4
+   ],
+   "DETERMINISM_REPEAT": [
+    24,
+    4,
+    2
+   ],
+   "FINAL_CANDIDATE_GEOMETRY": [
+    24,
+    2
+   ],
+   "RANDOM_BOUNDARY": [
+    24,
+    16,
+    2
+   ],
+   "SPOT_CHECK_GEOMETRY": [
+    8
+   ]
+  },
+  "stages": {
+   "R": 10400,
+   "S0": 512,
+   "S1": 0,
+   "S2": 3072,
+   "S3A": 4096,
+   "S3B": 9216,
+   "S4": 30720,
+   "S5": 12288,
+   "S6": 20736,
+   "S7": 6912,
+   "S8": 2048
+  },
+  "sum_ok": true,
+  "total": 100000
+ },
+ "campaign_id": "CMTE2",
+ "charged": 4096,
+ "elapsed_seconds": 679.3330345153809,
+ "evaluator_provenance": {
+  "alpha_solver_used": false,
+  "altitude_m": 0.0,
+  "backing_backend": {
+   "alpha_tolerance": 1e-07,
+   "altitude_m": 0.0,
+   "atmosphere": {
+    "density_kg_m3": 1.2250000002007604,
+    "dynamic_pressure_Pa": 2837.099999999999,
+    "dynamic_viscosity_Pa_s": 1.789380278077583e-05,
+    "kinematic_viscosity_m2_s": 1.4607185941096561e-05,
+    "pressure_Pa": 101325.0,
+    "speed_of_sound_m_s": 340.29399051558636,
+    "temperature_K": 288.15,
+    "velocity_m_s": 68.05879810311727
+   },
+   "backend": "RCAIDE.Vortex_Lattice_Method",
+   "backend_version": "2.0.0",
+   "cl_target": 0.0,
+   "cl_target_mode": "coefficient",
+   "design_names": [
+    "wing_area",
+    "aspect_ratio",
+    "sweep_1",
+    "sweep_2",
+    "sweep_3",
+    "span_location_2",
+    "span_location_3",
+    "chord_ratio_2",
+    "chord_ratio_3",
+    "tip_twist",
+    "vertical_tail_area",
+    "vertical_tail_sweep_delta"
+   ],
+   "design_space": {
+    "bounds_status": "frozen_for_dreal001_20261110",
+    "config_path": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\research\\concorde_metaopt\\configs\\design_space_12d_lifting_surfaces.yaml",
+    "design_set": "12d_lifting_surfaces",
+    "fingerprint": "57cb0f689a39d97b",
+    "frozen": true
+   },
+   "held_at_baseline": [],
+   "lattice": {
+    "chordwise": 10,
+    "spanwise": 20
+   },
+   "lift_residual_tolerance": 1e-06,
+   "lift_target_n": null,
+   "mach": 0.2,
+   "max_alpha_steps": 30,
+   "objective_is_total_drag": false,
+   "objective_name": "CDi_trefftz",
+   "rcaide_version": "1.5.0",
+   "reference": {
+    "baseline_BREF_m": 25.604638,
+    "baseline_CREF_m": 18.489893,
+    "baseline_SREF_m2": 358.25,
+    "basis": "per-design wing planform"
+   },
+   "reference_mode": "geometry",
+   "schema": "dreal006.rcaide_vlm_backend.v2",
+   "task_fingerprint": "unset",
+   "template_expected_sha256": "4c633e485a915151faaa8104e6647f9dc02bd08ae1436c22845e5917b3d735bd",
+   "template_hash_verified": true,
+   "template_path": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\tutorials\\Simulation_Turbojet_Supersonic_Aircraft_4500nmi_Mission\\Concorde.py",
+   "template_sha256": "4c633e485a915151faaa8104e6647f9dc02bd08ae1436c22845e5917b3d735bd",
+   "use_surrogate": false,
+   "wave_drag_included": false
+  },
+  "build_count": 2642,
+  "cache_hits": 1454,
+  "evaluator_version": "1.0.0",
+  "failed_attempts": 0,
+  "fixed_alpha_direct": true,
+  "lattice": [
+   20,
+   10
+  ],
+  "mach": 0.2,
+  "objective_name": "-CL",
+  "objective_sign": -1.0,
+  "reference_area_contract_m2": 358.25,
+  "reference_mode": "geometry",
+  "schema": "cmte1.evaluator.v1",
+  "solve_count": 2642,
+  "wall_seconds": 487.236
+ },
+ "lattice": [
+  20,
+  10
+ ],
+ "ledger": {
+  "counters": {
+   "adaptation_wall_seconds": 0,
+   "cache_hits": 1454,
+   "evaluation_attempts_charged": 7296,
+   "failed_attempts": 0,
+   "fresh_solver_evaluations": 5842,
+   "offline_bank_lookups": 0,
+   "solver_internal_calls": 0,
+   "total_wall_seconds": 0,
+   "training_wall_seconds": 0,
+   "unique_task_design_lattice_attempts": 0,
+   "valid_unique_labels": 0
+  },
+  "last_hash": "f7cd49fa15bafd4ac9eaa55a07ee2316255685c9da96b178b14e7db46d61be21",
+  "rows": 14592,
+  "schema": "cmte2.ledger.v1",
+  "stage_caps": {
+   "R": 10400,
+   "S0": 512,
+   "S1": 0,
+   "S2": 3072,
+   "S3A": 4096,
+   "S3B": 9216,
+   "S4": 30720,
+   "S5": 12288,
+   "S6": 20736,
+   "S7": 6912,
+   "S8": 2048
+  },
+  "stage_remaining": {
+   "R": 10400,
+   "S0": 384,
+   "S1": 0,
+   "S2": 0,
+   "S3A": 0,
+   "S3B": 9216,
+   "S4": 30720,
+   "S5": 12288,
+   "S6": 20736,
+   "S7": 6912,
+   "S8": 2048
+  },
+  "stage_used": {
+   "R": 0,
+   "S0": 128,
+   "S1": 0,
+   "S2": 3072,
+   "S3A": 4096,
+   "S3B": 0,
+   "S4": 0,
+   "S5": 0,
+   "S6": 0,
+   "S7": 0,
+   "S8": 0
+  },
+  "total_cap": 100000,
+  "total_remaining": 92704,
+  "total_used": 7296,
+  "wall_seconds": {
+   "adaptation": 0.0,
+   "solver": 1115.634,
+   "total": 1115.634,
+   "training": 0.0
+  }
+ },
+ "ledger_consistency": {
+  "campaign_cap": 100000,
+  "charged": 7296,
+  "problems": [],
+  "stage_sum": 7296
+ },
+ "n_tasks": 8,
+ "n_trajectories": 64,
+ "rows": [
+  {
+   "anytime_best_cl": {
+    "16": 0.1840758070274545,
+    "32": 0.18757081807046166,
+    "5": 0.1840758070274545,
+    "64": 0.18757081807046166,
+    "8": 0.1840758070274545
+   },
+   "arm": "SOBOL_BO",
+   "best_cl": 0.18757081807046166,
+   "budget": 64,
+   "initial_guided_kind": "NON_LEARNING_POOL",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_01",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 11.66586730000563
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.18207069696277894,
+    "32": 0.18929187138922,
+    "5": 0.18207069696277894,
+    "64": 0.18929187138922,
+    "8": 0.18207069696277894
+   },
+   "arm": "SOBOL_BO",
+   "best_cl": 0.18929187138922,
+   "budget": 64,
+   "initial_guided_kind": "NON_LEARNING_POOL",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_01",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 11.046644999994896
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.18896332872304367,
+    "32": 0.18896332872304367,
+    "5": 0.1840758070274545,
+    "64": 0.18896332872304367,
+    "8": 0.18896332872304367
+   },
+   "arm": "COND_JT_BO",
+   "best_cl": 0.18896332872304367,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_01",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 10.625672599999234
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.1884534289118338,
+    "32": 0.1884534289118338,
+    "5": 0.18207069696277894,
+    "64": 0.1884534289118338,
+    "8": 0.1884534289118338
+   },
+   "arm": "COND_JT_BO",
+   "best_cl": 0.1884534289118338,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_01",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 10.41158740001265
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.1840758070274545,
+    "32": 0.19040262617448722,
+    "5": 0.1840758070274545,
+    "64": 0.19040262617448722,
+    "8": 0.1840758070274545
+   },
+   "arm": "COND_MAML_BO",
+   "best_cl": 0.19040262617448722,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_01",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 12.501376700005494
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.18207069696277894,
+    "32": 0.18940338368031187,
+    "5": 0.18207069696277894,
+    "64": 0.18940338368031187,
+    "8": 0.18207069696277894
+   },
+   "arm": "COND_MAML_BO",
+   "best_cl": 0.18940338368031187,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_01",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 11.676365999970585
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.18896332872304367,
+    "32": 0.18896332872304367,
+    "5": 0.1840758070274545,
+    "64": 0.18896332872304367,
+    "8": 0.18896332872304367
+   },
+   "arm": "CMTE_V2_BO",
+   "best_cl": 0.18896332872304367,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_01",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 2.8947148000006564
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.1884534289118338,
+    "32": 0.1884534289118338,
+    "5": 0.18207069696277894,
+    "64": 0.1884534289118338,
+    "8": 0.1884534289118338
+   },
+   "arm": "CMTE_V2_BO",
+   "best_cl": 0.1884534289118338,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_01",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 2.9167867000214756
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.2752622557253124,
+    "32": 0.28959507863344414,
+    "5": 0.2702312158098558,
+    "64": 0.28959507863344414,
+    "8": 0.2702312158098558
+   },
+   "arm": "SOBOL_BO",
+   "best_cl": 0.28959507863344414,
+   "budget": 64,
+   "initial_guided_kind": "NON_LEARNING_POOL",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_02",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 11.757389599981252
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.2778501084566285,
+    "32": 0.2879401336443307,
+    "5": 0.27514213579120006,
+    "64": 0.2879401336443307,
+    "8": 0.27514213579120006
+   },
+   "arm": "SOBOL_BO",
+   "best_cl": 0.2879401336443307,
+   "budget": 64,
+   "initial_guided_kind": "NON_LEARNING_POOL",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_02",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 11.899115000036545
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.28791555842277494,
+    "32": 0.28791555842277494,
+    "5": 0.2702312158098558,
+    "64": 0.28791555842277494,
+    "8": 0.28791555842277494
+   },
+   "arm": "COND_JT_BO",
+   "best_cl": 0.28791555842277494,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_02",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 9.841544599970803
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.28827975906324727,
+    "32": 0.28827975906324727,
+    "5": 0.27514213579120006,
+    "64": 0.28827975906324727,
+    "8": 0.28827975906324727
+   },
+   "arm": "COND_JT_BO",
+   "best_cl": 0.28827975906324727,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_02",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 9.929316200024914
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.28791555842277494,
+    "32": 0.28791555842277494,
+    "5": 0.2702312158098558,
+    "64": 0.28791555842277494,
+    "8": 0.28791555842277494
+   },
+   "arm": "COND_MAML_BO",
+   "best_cl": 0.28791555842277494,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_02",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 8.912469999981113
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.2778501084566285,
+    "32": 0.2879628917071754,
+    "5": 0.27514213579120006,
+    "64": 0.2879628917071754,
+    "8": 0.27514213579120006
+   },
+   "arm": "COND_MAML_BO",
+   "best_cl": 0.2879628917071754,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_02",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 9.640565100009553
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.28791555842277494,
+    "32": 0.28791555842277494,
+    "5": 0.2702312158098558,
+    "64": 0.28791555842277494,
+    "8": 0.28791555842277494
+   },
+   "arm": "CMTE_V2_BO",
+   "best_cl": 0.28791555842277494,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_02",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 2.8934164000093006
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.28827975906324727,
+    "32": 0.28827975906324727,
+    "5": 0.27514213579120006,
+    "64": 0.28827975906324727,
+    "8": 0.28827975906324727
+   },
+   "arm": "CMTE_V2_BO",
+   "best_cl": 0.28827975906324727,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_02",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 2.879993900016416
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.19745411606656,
+    "32": 0.19907973499480114,
+    "5": 0.18187150434647342,
+    "64": 0.19907973499480114,
+    "8": 0.19745411606656
+   },
+   "arm": "SOBOL_BO",
+   "best_cl": 0.19907973499480114,
+   "budget": 64,
+   "initial_guided_kind": "NON_LEARNING_POOL",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_03",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 11.212399399955757
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.18718500850872224,
+    "32": 0.19801256699760475,
+    "5": 0.18648680122478842,
+    "64": 0.19801256699760475,
+    "8": 0.18648680122478842
+   },
+   "arm": "SOBOL_BO",
+   "best_cl": 0.19801256699760475,
+   "budget": 64,
+   "initial_guided_kind": "NON_LEARNING_POOL",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_03",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 10.67858280002838
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.19755679180737967,
+    "32": 0.19755679180737967,
+    "5": 0.18187150434647342,
+    "64": 0.19755679180737967,
+    "8": 0.19755679180737967
+   },
+   "arm": "COND_JT_BO",
+   "best_cl": 0.19755679180737967,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_03",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 9.711253500019666
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.1984088473402573,
+    "32": 0.1984088473402573,
+    "5": 0.18648680122478842,
+    "64": 0.1984088473402573,
+    "8": 0.1984088473402573
+   },
+   "arm": "COND_JT_BO",
+   "best_cl": 0.1984088473402573,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_03",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 10.834358600026462
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.18673753143454896,
+    "32": 0.19716735076074246,
+    "5": 0.18187150434647342,
+    "64": 0.19716735076074246,
+    "8": 0.18187150434647342
+   },
+   "arm": "COND_MAML_BO",
+   "best_cl": 0.19716735076074246,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_03",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 9.5007798000006
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.18648680122478842,
+    "32": 0.19801256699760475,
+    "5": 0.18648680122478842,
+    "64": 0.19801256699760475,
+    "8": 0.18648680122478842
+   },
+   "arm": "COND_MAML_BO",
+   "best_cl": 0.19801256699760475,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_03",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 8.921001099981368
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.19755679180737967,
+    "32": 0.19755679180737967,
+    "5": 0.18187150434647342,
+    "64": 0.19755679180737967,
+    "8": 0.19755679180737967
+   },
+   "arm": "CMTE_V2_BO",
+   "best_cl": 0.19755679180737967,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_03",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 2.8633880999987014
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.1984088473402573,
+    "32": 0.1984088473402573,
+    "5": 0.18648680122478842,
+    "64": 0.1984088473402573,
+    "8": 0.1984088473402573
+   },
+   "arm": "CMTE_V2_BO",
+   "best_cl": 0.1984088473402573,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_03",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 2.828244899981655
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.33975766459085094,
+    "32": 0.34988675882225456,
+    "5": 0.3165274005855233,
+    "64": 0.34988675882225456,
+    "8": 0.3165274005855233
+   },
+   "arm": "SOBOL_BO",
+   "best_cl": 0.34988675882225456,
+   "budget": 64,
+   "initial_guided_kind": "NON_LEARNING_POOL",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_04",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 11.113972699968144
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.3380635395689054,
+    "32": 0.34794569767546707,
+    "5": 0.3213650714521913,
+    "64": 0.34794569767546707,
+    "8": 0.3213650714521913
+   },
+   "arm": "SOBOL_BO",
+   "best_cl": 0.34794569767546707,
+   "budget": 64,
+   "initial_guided_kind": "NON_LEARNING_POOL",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_04",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 10.927729699993506
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.34759441852519746,
+    "32": 0.34759441852519746,
+    "5": 0.3165274005855233,
+    "64": 0.34759441852519746,
+    "8": 0.34759441852519746
+   },
+   "arm": "COND_JT_BO",
+   "best_cl": 0.34759441852519746,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_04",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 10.797000299964566
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.3490405505112675,
+    "32": 0.3490405505112675,
+    "5": 0.3213650714521913,
+    "64": 0.3490405505112675,
+    "8": 0.3490405505112675
+   },
+   "arm": "COND_JT_BO",
+   "best_cl": 0.3490405505112675,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_04",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 9.752142400015146
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.33705201534840984,
+    "32": 0.3461923281066242,
+    "5": 0.3165274005855233,
+    "64": 0.3461923281066242,
+    "8": 0.33705201534840984
+   },
+   "arm": "COND_MAML_BO",
+   "best_cl": 0.3461923281066242,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_04",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 9.599157499964349
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.3213650714521913,
+    "32": 0.34784870079495445,
+    "5": 0.3213650714521913,
+    "64": 0.34784870079495445,
+    "8": 0.3213650714521913
+   },
+   "arm": "COND_MAML_BO",
+   "best_cl": 0.34784870079495445,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_04",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 9.563175200019032
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.34759441852519746,
+    "32": 0.34759441852519746,
+    "5": 0.3165274005855233,
+    "64": 0.34759441852519746,
+    "8": 0.34759441852519746
+   },
+   "arm": "CMTE_V2_BO",
+   "best_cl": 0.34759441852519746,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_04",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 2.8486538999713957
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.3490405505112675,
+    "32": 0.3490405505112675,
+    "5": 0.3213650714521913,
+    "64": 0.3490405505112675,
+    "8": 0.3490405505112675
+   },
+   "arm": "CMTE_V2_BO",
+   "best_cl": 0.3490405505112675,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_04",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 2.8757963000098243
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.21634870165430878,
+    "32": 0.2286424766578226,
+    "5": 0.21504120017547806,
+    "64": 0.2286424766578226,
+    "8": 0.21634870165430878
+   },
+   "arm": "SOBOL_BO",
+   "best_cl": 0.2286424766578226,
+   "budget": 64,
+   "initial_guided_kind": "NON_LEARNING_POOL",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_05",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 11.078624000016134
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.21526447280211594,
+    "32": 0.22729693959775793,
+    "5": 0.21253900499839873,
+    "64": 0.22729693959775793,
+    "8": 0.21399308497054761
+   },
+   "arm": "SOBOL_BO",
+   "best_cl": 0.22729693959775793,
+   "budget": 64,
+   "initial_guided_kind": "NON_LEARNING_POOL",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_05",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 10.862070899980608
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.22754777469947057,
+    "32": 0.22754777469947057,
+    "5": 0.21504120017547806,
+    "64": 0.22754777469947057,
+    "8": 0.22754777469947057
+   },
+   "arm": "COND_JT_BO",
+   "best_cl": 0.22754777469947057,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_05",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 10.111736899998505
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.22910904321241887,
+    "32": 0.22910904321241887,
+    "5": 0.21253900499839873,
+    "64": 0.22910904321241887,
+    "8": 0.22910904321241887
+   },
+   "arm": "COND_JT_BO",
+   "best_cl": 0.22910904321241887,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_05",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 11.464195700013079
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.22754777469947057,
+    "32": 0.22754777469947057,
+    "5": 0.21504120017547806,
+    "64": 0.22754777469947057,
+    "8": 0.21504120017547806
+   },
+   "arm": "COND_MAML_BO",
+   "best_cl": 0.22754777469947057,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_05",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 11.212400900025386
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.21526447280211594,
+    "32": 0.22776628081754582,
+    "5": 0.21253900499839873,
+    "64": 0.22776628081754582,
+    "8": 0.21253900499839873
+   },
+   "arm": "COND_MAML_BO",
+   "best_cl": 0.22776628081754582,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_05",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 9.69951000000583
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.22754777469947057,
+    "32": 0.22754777469947057,
+    "5": 0.21504120017547806,
+    "64": 0.22754777469947057,
+    "8": 0.22754777469947057
+   },
+   "arm": "CMTE_V2_BO",
+   "best_cl": 0.22754777469947057,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_05",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 2.8394145000493154
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.22910904321241887,
+    "32": 0.22910904321241887,
+    "5": 0.21253900499839873,
+    "64": 0.22910904321241887,
+    "8": 0.22910904321241887
+   },
+   "arm": "CMTE_V2_BO",
+   "best_cl": 0.22910904321241887,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_05",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 2.8523849000339396
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.35090447152984117,
+    "32": 0.3548236293884826,
+    "5": 0.33841233609086663,
+    "64": 0.3548236293884826,
+    "8": 0.35090447152984117
+   },
+   "arm": "SOBOL_BO",
+   "best_cl": 0.3548236293884826,
+   "budget": 64,
+   "initial_guided_kind": "NON_LEARNING_POOL",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_06",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 11.106955999974161
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.34688405724193483,
+    "32": 0.35565364280336803,
+    "5": 0.3413575224592308,
+    "64": 0.35565364280336803,
+    "8": 0.3413575224592308
+   },
+   "arm": "SOBOL_BO",
+   "best_cl": 0.35565364280336803,
+   "budget": 64,
+   "initial_guided_kind": "NON_LEARNING_POOL",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_06",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 10.948245099978521
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.3558037256714915,
+    "32": 0.3558037256714915,
+    "5": 0.33841233609086663,
+    "64": 0.3558037256714915,
+    "8": 0.3558037256714915
+   },
+   "arm": "COND_JT_BO",
+   "best_cl": 0.3558037256714915,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_06",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 9.953643299988471
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.3569297361853218,
+    "32": 0.3569297361853218,
+    "5": 0.3413575224592308,
+    "64": 0.3569297361853218,
+    "8": 0.3569297361853218
+   },
+   "arm": "COND_JT_BO",
+   "best_cl": 0.3569297361853218,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_06",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 10.004203999997117
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.3418182782856862,
+    "32": 0.35770065718387445,
+    "5": 0.33841233609086663,
+    "64": 0.35770065718387445,
+    "8": 0.3418182782856862
+   },
+   "arm": "COND_MAML_BO",
+   "best_cl": 0.35770065718387445,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_06",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 9.76626349997241
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.34688405724193483,
+    "32": 0.35565364280336803,
+    "5": 0.3413575224592308,
+    "64": 0.35565364280336803,
+    "8": 0.3413575224592308
+   },
+   "arm": "COND_MAML_BO",
+   "best_cl": 0.35565364280336803,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_06",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 10.46908169996459
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.3558037256714915,
+    "32": 0.3558037256714915,
+    "5": 0.33841233609086663,
+    "64": 0.3558037256714915,
+    "8": 0.3558037256714915
+   },
+   "arm": "CMTE_V2_BO",
+   "best_cl": 0.3558037256714915,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_06",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 2.867516099999193
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.3569297361853218,
+    "32": 0.3569297361853218,
+    "5": 0.3413575224592308,
+    "64": 0.3569297361853218,
+    "8": 0.3569297361853218
+   },
+   "arm": "CMTE_V2_BO",
+   "best_cl": 0.3569297361853218,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_06",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 2.870640800043475
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.27276323763701793,
+    "32": 0.2852002099385744,
+    "5": 0.27276323763701793,
+    "64": 0.2852002099385744,
+    "8": 0.27276323763701793
+   },
+   "arm": "SOBOL_BO",
+   "best_cl": 0.2852002099385744,
+   "budget": 64,
+   "initial_guided_kind": "NON_LEARNING_POOL",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_07",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 11.247832000022754
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.27172327723902273,
+    "32": 0.2836320789507904,
+    "5": 0.27172327723902273,
+    "64": 0.2836320789507904,
+    "8": 0.27172327723902273
+   },
+   "arm": "SOBOL_BO",
+   "best_cl": 0.2836320789507904,
+   "budget": 64,
+   "initial_guided_kind": "NON_LEARNING_POOL",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_07",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 11.251108299999032
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.28422756001352084,
+    "32": 0.28422756001352084,
+    "5": 0.27276323763701793,
+    "64": 0.28422756001352084,
+    "8": 0.28422756001352084
+   },
+   "arm": "COND_JT_BO",
+   "best_cl": 0.28422756001352084,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_07",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 10.429732999997213
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.2832992037446938,
+    "32": 0.2832992037446938,
+    "5": 0.27172327723902273,
+    "64": 0.2832992037446938,
+    "8": 0.2832992037446938
+   },
+   "arm": "COND_JT_BO",
+   "best_cl": 0.2832992037446938,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_07",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 9.881338500010315
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.28422756001352084,
+    "32": 0.28422756001352084,
+    "5": 0.27276323763701793,
+    "64": 0.28422756001352084,
+    "8": 0.28422756001352084
+   },
+   "arm": "COND_MAML_BO",
+   "best_cl": 0.28422756001352084,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_07",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 7.831225899979472
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.2762854344961194,
+    "32": 0.2836320789507904,
+    "5": 0.27172327723902273,
+    "64": 0.2836320789507904,
+    "8": 0.27172327723902273
+   },
+   "arm": "COND_MAML_BO",
+   "best_cl": 0.2836320789507904,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_07",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 9.303977100003976
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.28422756001352084,
+    "32": 0.28422756001352084,
+    "5": 0.27276323763701793,
+    "64": 0.28422756001352084,
+    "8": 0.28422756001352084
+   },
+   "arm": "CMTE_V2_BO",
+   "best_cl": 0.28422756001352084,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_07",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 2.874050199985504
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.2832992037446938,
+    "32": 0.2832992037446938,
+    "5": 0.27172327723902273,
+    "64": 0.2832992037446938,
+    "8": 0.2832992037446938
+   },
+   "arm": "CMTE_V2_BO",
+   "best_cl": 0.2832992037446938,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_07",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 2.876604299992323
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.35656130156846955,
+    "32": 0.36886442154446825,
+    "5": 0.33983841274925924,
+    "64": 0.36886442154446825,
+    "8": 0.33983841274925924
+   },
+   "arm": "SOBOL_BO",
+   "best_cl": 0.36886442154446825,
+   "budget": 64,
+   "initial_guided_kind": "NON_LEARNING_POOL",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_08",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 11.139594100008253
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.34937660072523147,
+    "32": 0.3667937486148793,
+    "5": 0.34809936229372485,
+    "64": 0.3667937486148793,
+    "8": 0.34809936229372485
+   },
+   "arm": "SOBOL_BO",
+   "best_cl": 0.3667937486148793,
+   "budget": 64,
+   "initial_guided_kind": "NON_LEARNING_POOL",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_08",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 13.365018700016662
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.3659939613659425,
+    "32": 0.3659939613659425,
+    "5": 0.33983841274925924,
+    "64": 0.3659939613659425,
+    "8": 0.3659939613659425
+   },
+   "arm": "COND_JT_BO",
+   "best_cl": 0.3659939613659425,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_08",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 40.2259677000111
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.3671748370657299,
+    "32": 0.3671748370657299,
+    "5": 0.34809936229372485,
+    "64": 0.3671748370657299,
+    "8": 0.3671748370657299
+   },
+   "arm": "COND_JT_BO",
+   "best_cl": 0.3671748370657299,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_08",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 46.140909100009594
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.35878652037851055,
+    "32": 0.3657549865885714,
+    "5": 0.33983841274925924,
+    "64": 0.3657549865885714,
+    "8": 0.3468824756339175
+   },
+   "arm": "COND_MAML_BO",
+   "best_cl": 0.3657549865885714,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_08",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 41.59579930000473
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.34809936229372485,
+    "32": 0.3667937486148793,
+    "5": 0.34809936229372485,
+    "64": 0.3667937486148793,
+    "8": 0.34809936229372485
+   },
+   "arm": "COND_MAML_BO",
+   "best_cl": 0.3667937486148793,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_08",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 39.824022500019055
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.3659939613659425,
+    "32": 0.3659939613659425,
+    "5": 0.33983841274925924,
+    "64": 0.3659939613659425,
+    "8": 0.3659939613659425
+   },
+   "arm": "CMTE_V2_BO",
+   "best_cl": 0.3659939613659425,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 7,
+   "task_id": "val_08",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 3.8155451000202447
+  },
+  {
+   "anytime_best_cl": {
+    "16": 0.3671748370657299,
+    "32": 0.3671748370657299,
+    "5": 0.34809936229372485,
+    "64": 0.3671748370657299,
+    "8": 0.3671748370657299
+   },
+   "arm": "CMTE_V2_BO",
+   "best_cl": 0.3671748370657299,
+   "budget": 64,
+   "initial_guided_kind": "MODEL_GUIDED_DIVERSE",
+   "n_failed": 0,
+   "n_valid": 64,
+   "seed": 19,
+   "task_id": "val_08",
+   "termination_reason": "MAX_DESIGN_EVALUATIONS",
+   "wall_seconds": 3.7092677000327967
+  }
+ ],
+ "s3a_version": "1.0.0",
+ "schema": "cmte2.s3a.v1",
+ "seeds": [
+  7,
+  19
+ ],
+ "split": "val",
+ "stage": "S3A",
+ "summary_sha256": "c1d0bc94877047297b28c8104a7866361ecbdfd6a6b5d264d1c98fc966dbd09e"
+}

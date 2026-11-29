@@ -1,0 +1,399 @@
+{
+ "charged": 3072,
+ "cl_max": 0.4138253763498382,
+ "cl_min": 0.069557098999294,
+ "elapsed_seconds": 614.8109393119812,
+ "evaluator_provenance": {
+  "alpha_solver_used": false,
+  "altitude_m": 0.0,
+  "backing_backend": {
+   "alpha_tolerance": 1e-07,
+   "altitude_m": 0.0,
+   "atmosphere": {
+    "density_kg_m3": 1.2250000002007604,
+    "dynamic_pressure_Pa": 2837.099999999999,
+    "dynamic_viscosity_Pa_s": 1.789380278077583e-05,
+    "kinematic_viscosity_m2_s": 1.4607185941096561e-05,
+    "pressure_Pa": 101325.0,
+    "speed_of_sound_m_s": 340.29399051558636,
+    "temperature_K": 288.15,
+    "velocity_m_s": 68.05879810311727
+   },
+   "backend": "RCAIDE.Vortex_Lattice_Method",
+   "backend_version": "2.0.0",
+   "cl_target": 0.0,
+   "cl_target_mode": "coefficient",
+   "design_names": [
+    "wing_area",
+    "aspect_ratio",
+    "sweep_1",
+    "sweep_2",
+    "sweep_3",
+    "span_location_2",
+    "span_location_3",
+    "chord_ratio_2",
+    "chord_ratio_3",
+    "tip_twist",
+    "vertical_tail_area",
+    "vertical_tail_sweep_delta"
+   ],
+   "design_space": {
+    "bounds_status": "frozen_for_dreal001_20261110",
+    "config_path": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\research\\concorde_metaopt\\configs\\design_space_12d_lifting_surfaces.yaml",
+    "design_set": "12d_lifting_surfaces",
+    "fingerprint": "57cb0f689a39d97b",
+    "frozen": true
+   },
+   "held_at_baseline": [],
+   "lattice": {
+    "chordwise": 10,
+    "spanwise": 20
+   },
+   "lift_residual_tolerance": 1e-06,
+   "lift_target_n": null,
+   "mach": 0.2,
+   "max_alpha_steps": 30,
+   "objective_is_total_drag": false,
+   "objective_name": "CDi_trefftz",
+   "rcaide_version": "1.5.0",
+   "reference": {
+    "baseline_BREF_m": 25.604638,
+    "baseline_CREF_m": 18.489893,
+    "baseline_SREF_m2": 358.25,
+    "basis": "per-design wing planform"
+   },
+   "reference_mode": "geometry",
+   "schema": "dreal006.rcaide_vlm_backend.v2",
+   "task_fingerprint": "unset",
+   "template_expected_sha256": "4c633e485a915151faaa8104e6647f9dc02bd08ae1436c22845e5917b3d735bd",
+   "template_hash_verified": true,
+   "template_path": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\tutorials\\Simulation_Turbojet_Supersonic_Aircraft_4500nmi_Mission\\Concorde.py",
+   "template_sha256": "4c633e485a915151faaa8104e6647f9dc02bd08ae1436c22845e5917b3d735bd",
+   "use_surrogate": false,
+   "wave_drag_included": false
+  },
+  "build_count": 3072,
+  "cache_hits": 0,
+  "evaluator_version": "1.0.0",
+  "failed_attempts": 0,
+  "fixed_alpha_direct": true,
+  "lattice": [
+   20,
+   10
+  ],
+  "mach": 0.2,
+  "objective_name": "-CL",
+  "objective_sign": -1.0,
+  "reference_area_contract_m2": 358.25,
+  "reference_mode": "geometry",
+  "schema": "cmte1.evaluator.v1",
+  "solve_count": 3072,
+  "wall_seconds": 608.643
+ },
+ "lattice": [
+  20,
+  10
+ ],
+ "ledger": {
+  "counters": {
+   "adaptation_wall_seconds": 0,
+   "cache_hits": 0,
+   "evaluation_attempts_charged": 3200,
+   "failed_attempts": 0,
+   "fresh_solver_evaluations": 3200,
+   "offline_bank_lookups": 0,
+   "solver_internal_calls": 0,
+   "total_wall_seconds": 0,
+   "training_wall_seconds": 0,
+   "unique_task_design_lattice_attempts": 0,
+   "valid_unique_labels": 0
+  },
+  "last_hash": "19b99e9ddf1a0be2ca82fe3f17d880a2d733ab22fc8a69f7dc572e9076384760",
+  "rows": 6400,
+  "schema": "cmte2.ledger.v1",
+  "stage_caps": {
+   "R": 10400,
+   "S0": 512,
+   "S1": 0,
+   "S2": 3072,
+   "S3A": 4096,
+   "S3B": 9216,
+   "S4": 30720,
+   "S5": 12288,
+   "S6": 20736,
+   "S7": 6912,
+   "S8": 2048
+  },
+  "stage_remaining": {
+   "R": 10400,
+   "S0": 384,
+   "S1": 0,
+   "S2": 0,
+   "S3A": 4096,
+   "S3B": 9216,
+   "S4": 30720,
+   "S5": 12288,
+   "S6": 20736,
+   "S7": 6912,
+   "S8": 2048
+  },
+  "stage_used": {
+   "R": 0,
+   "S0": 128,
+   "S1": 0,
+   "S2": 3072,
+   "S3A": 0,
+   "S3B": 0,
+   "S4": 0,
+   "S5": 0,
+   "S6": 0,
+   "S7": 0,
+   "S8": 0
+  },
+  "total_cap": 100000,
+  "total_remaining": 96800,
+  "total_used": 3200,
+  "wall_seconds": {
+   "adaptation": 0.0,
+   "solver": 628.398,
+   "total": 628.398,
+   "training": 0.0
+  }
+ },
+ "ledger_consistency": {
+  "campaign_cap": 100000,
+  "charged": 3200,
+  "problems": [],
+  "stage_sum": 3200
+ },
+ "n_failed": 0,
+ "n_reused_design_keys": 0,
+ "n_tasks": 24,
+ "n_valid": 3072,
+ "queries_per_task": 128,
+ "reused_design_keys": [],
+ "rows_total": 3072,
+ "s2_version": "1.0.0",
+ "schema": "cmte2.s2.v1",
+ "split_fingerprint": "6fc8a3642cdb509896960f115439b8340d2f0b937fabfbbaec57aef092e0a06e",
+ "stage": "S2",
+ "summary_sha256": "01d2ff965fd16202d40319de8dd388398f6fe7a6c9f7f957602f4778965885a0",
+ "tasks": [
+  {
+   "alpha_deg": 3.490545257377769,
+   "fixed_spanwise_twist_deg": 0.6336804430464391,
+   "rows": 128,
+   "sha256": "c095213d91e8b731d032250c5cd21bc0d7b005734de83484584116b2cbf1d710",
+   "stratum": "in_domain",
+   "task_id": "tst2_01",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 5.722287067572659,
+   "fixed_spanwise_twist_deg": -0.28407075877350274,
+   "rows": 128,
+   "sha256": "d771f0ff494d840ad6e2c0ff09534becc7daa1667e91d0416bd5c3604b02bc76",
+   "stratum": "in_domain",
+   "task_id": "tst2_02",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 3.989805104928516,
+   "fixed_spanwise_twist_deg": -0.0995545609517583,
+   "rows": 128,
+   "sha256": "d5d3ec8216e2ea8b76c131683a767975029debc75ab520dfcc2591bf799f1105",
+   "stratum": "in_domain",
+   "task_id": "tst2_03",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 6.891091076383903,
+   "fixed_spanwise_twist_deg": 0.32421919334381233,
+   "rows": 128,
+   "sha256": "dab78a11658d05b2770c151ffa05e5c3ecf3f29261d601a8344aab4c1a0fa3c0",
+   "stratum": "in_domain",
+   "task_id": "tst2_04",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 6.60711621552811,
+   "fixed_spanwise_twist_deg": -0.5857178169007218,
+   "rows": 128,
+   "sha256": "5c2625d846f70d7cb1f603e202e0670926c4ad2dfd06ee1096f8beba55c8c111",
+   "stratum": "in_domain",
+   "task_id": "tst2_05",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 4.4866535597420825,
+   "fixed_spanwise_twist_deg": -0.4267567153942906,
+   "rows": 128,
+   "sha256": "9ca899f85b1b3d21e0b2f2a016b6e1df904ce7a43602ef32592da8c98298cebf",
+   "stratum": "in_domain",
+   "task_id": "tst2_06",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 5.445093045855625,
+   "fixed_spanwise_twist_deg": 0.770316813845914,
+   "rows": 128,
+   "sha256": "b58c5720cfefd3203e44354e327fead68fbce6f2c33c65a44f21ca468ff08b3d",
+   "stratum": "in_domain",
+   "task_id": "tst2_07",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 5.756053264625842,
+   "fixed_spanwise_twist_deg": 1.014756077703769,
+   "rows": 128,
+   "sha256": "a53c9579aae2665b4ebbc2eeac4f10e5a276c4e01a5c6c1083b15b9d7bcc64a4",
+   "stratum": "in_domain",
+   "task_id": "tst2_08",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 7.043722798351563,
+   "fixed_spanwise_twist_deg": -0.7170587089467031,
+   "rows": 128,
+   "sha256": "19772ff741ec8a3fdebd11c8b1b173756782a9051f9c39f4f7320ec202bff4f8",
+   "stratum": "near_offset",
+   "task_id": "tst2_09",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 6.196800923167379,
+   "fixed_spanwise_twist_deg": -1.070529135212864,
+   "rows": 128,
+   "sha256": "23a237bd953418b418eae11d1d8227fb2f67a5eb2bbafa0db54578af66c3333c",
+   "stratum": "near_offset",
+   "task_id": "tst2_10",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 2.778161777327833,
+   "fixed_spanwise_twist_deg": 0.8913655127429423,
+   "rows": 128,
+   "sha256": "f5aae937611cf1c5697fbac2b9e83220876a8d87927ae8c4b6028d97e5a7606b",
+   "stratum": "near_offset",
+   "task_id": "tst2_11",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 4.823815763730625,
+   "fixed_spanwise_twist_deg": 1.1963117582123712,
+   "rows": 128,
+   "sha256": "cb7527081fd545c43d97d6ad0aa25a89179cb5c3c616d7a9a814e4a3d595b0c9",
+   "stratum": "near_offset",
+   "task_id": "tst2_12",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 5.215101119727147,
+   "fixed_spanwise_twist_deg": -1.2203359189159766,
+   "rows": 128,
+   "sha256": "a9e3a12da8489b317e5017a9ef48ec7d577aa1c7e197037115e135552d28c1b9",
+   "stratum": "near_offset",
+   "task_id": "tst2_13",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 7.402146191667348,
+   "fixed_spanwise_twist_deg": -0.9893455127226818,
+   "rows": 128,
+   "sha256": "0295e3db95b5a895e8660f4c41904e127390b09be8360208385381b6d4e5452c",
+   "stratum": "near_offset",
+   "task_id": "tst2_14",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 2.4276732996038453,
+   "fixed_spanwise_twist_deg": 0.08068904808758681,
+   "rows": 128,
+   "sha256": "ee91d3766a3a9898a3e79e42d81155a4b6737ceb12a800d1ff9cc3523c24cbc3",
+   "stratum": "near_offset",
+   "task_id": "tst2_15",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 4.075019083728877,
+   "fixed_spanwise_twist_deg": 1.4496840820135302,
+   "rows": 128,
+   "sha256": "c2510f0b3bece269c851e6a3065200f1a7d2d43dde274f2290b84341538e592f",
+   "stratum": "near_offset",
+   "task_id": "tst2_16",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 3.6050335669590483,
+   "fixed_spanwise_twist_deg": 1.5252620527817338,
+   "rows": 128,
+   "sha256": "dc7ac6e2a069ccf9a9b20daf500cfde47dd9187fc3842f7508af9bc1515c3810",
+   "stratum": "far_offset",
+   "task_id": "tst2_17",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 7.865675273153345,
+   "fixed_spanwise_twist_deg": 0.3863932524456195,
+   "rows": 128,
+   "sha256": "f27e1d724f7e11dee573080429de5288fddf66dcc9743d81d13e31481b88a17b",
+   "stratum": "far_offset",
+   "task_id": "tst2_18",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 4.72028242019348,
+   "fixed_spanwise_twist_deg": -1.6178324751492403,
+   "rows": 128,
+   "sha256": "b1d8170719ecc67138caaf102e48e440d2a067ce2d6c61f3e908bec5c7d14a39",
+   "stratum": "far_offset",
+   "task_id": "tst2_19",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 6.318450496828599,
+   "fixed_spanwise_twist_deg": 1.7914700769673657,
+   "rows": 128,
+   "sha256": "13adb4d2c0aea6ac6862449149b54435a6456d4c976794c6809f39e2eea1774f",
+   "stratum": "far_offset",
+   "task_id": "tst2_20",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 3.111743612974619,
+   "fixed_spanwise_twist_deg": 1.9476199890459505,
+   "rows": 128,
+   "sha256": "3e231f49d345f9d3e1f93149998ccf7760fc664f92c54808a309943779d86a4f",
+   "stratum": "far_offset",
+   "task_id": "tst2_21",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 2.5041273138378015,
+   "fixed_spanwise_twist_deg": -1.7690281664378018,
+   "rows": 128,
+   "sha256": "b602dd2805b7efd2b0f757c783e4a42c44bc6919a79c45b54547177b5f917b47",
+   "stratum": "far_offset",
+   "task_id": "tst2_22",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 2.0528617899848816,
+   "fixed_spanwise_twist_deg": -1.4847344369163933,
+   "rows": 128,
+   "sha256": "941bcf9c02c893226f746092b24ca9f16640b6e0a0220891a8bccb7ae921d2c1",
+   "stratum": "far_offset",
+   "task_id": "tst2_23",
+   "valid": 128
+  },
+  {
+   "alpha_deg": 7.634524435418795,
+   "fixed_spanwise_twist_deg": -1.8392186040486906,
+   "rows": 128,
+   "sha256": "c1309cfcf28c65bb4a04c89067ac4c3ab7a872eef9f9d6b0d55ed0fa1d56e268",
+   "stratum": "far_offset",
+   "task_id": "tst2_24",
+   "valid": 128
+  }
+ ]
+}

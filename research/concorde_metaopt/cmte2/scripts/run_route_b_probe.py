@@ -66,14 +66,35 @@ def main(argv):
     )
     elapsed = time.time() - started
 
-    def _scores(parameters):
-        return [
-            float(route_b.evaluate_policy(parameters, bank, budget=int(args.budget), seed=7, adaptation_steps=0).best_cl)
-            for bank in eval_banks
-        ]
+    def _scores(parameters, *, use_warmup):
+        values = []
+        for bank in eval_banks:
+            if use_warmup:
+                rollout = route_b.evaluate_policy(
+                    parameters, bank, budget=int(args.budget), seed=7, adaptation_steps=0
+                )
+            else:
+                rollout, _ = route_b.run_rollout(
+                    parameters,
+                    bank.task,
+                    bank.suffix.serve,
+                    bank.pool_suffix,
+                    group="PROBE_NO_WARMUP",
+                    budget=int(args.budget),
+                    source_scale=bank.source_scale,
+                    warmup=None,
+                    behaviour="GREEDY_EVALUATION",
+                    seed=7,
+                )
+                rollout.metadata["adaptation_steps"] = 0
+                rollout.metadata["bank_side"] = "suffix"
+            values.append(float(rollout.best_cl))
+        return values
 
-    untrained = _scores(theta0)
-    trained = _scores(theta)
+    untrained = _scores(theta0, use_warmup=True)
+    trained = _scores(theta, use_warmup=True)
+    untrained_only = _scores(theta0, use_warmup=False)
+    trained_only = _scores(theta, use_warmup=False)
     returns = [float(record.outer_return) for record in records]
     window = max(1, len(returns) // 6)
     payload = {
@@ -103,6 +124,11 @@ def main(argv):
         "held_out_mean_untrained": float(np.mean(untrained)),
         "held_out_mean_trained": float(np.mean(trained)),
         "greedy_gain_on_held_out": float(np.mean(trained) - np.mean(untrained)),
+        "policy_only_best_cl_untrained": untrained_only,
+        "policy_only_best_cl_trained": trained_only,
+        "policy_only_mean_untrained": float(np.mean(untrained_only)),
+        "policy_only_mean_trained": float(np.mean(trained_only)),
+        "policy_only_gain_on_held_out": float(np.mean(trained_only) - np.mean(untrained_only)),
         "records": [record.to_dict() for record in records],
         "caveat": (
             "the offline replay pool is the already-paid label set of each task, so the 16 warm-start points are drawn "
@@ -117,6 +143,7 @@ def main(argv):
     print("[route-b-probe] param delta %.6f" % payload["parameter_delta_norm"])
     print("[route-b-probe] outer return %.4f -> %.4f" % (payload["outer_return_first_window_mean"], payload["outer_return_last_window_mean"]))
     print("[route-b-probe] held out best_cl %.6f -> %.6f (gain %+.6f)" % (payload["held_out_mean_untrained"], payload["held_out_mean_trained"], payload["greedy_gain_on_held_out"]))
+    print("[route-b-probe] policy-only best_cl %.6f -> %.6f (gain %+.6f)" % (payload["policy_only_mean_untrained"], payload["policy_only_mean_trained"], payload["policy_only_gain_on_held_out"]))
     print("[route-b-probe] wrote", path)
     return 0
 
