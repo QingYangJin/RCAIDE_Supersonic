@@ -127,7 +127,10 @@ LEDGER_COUNTERS: Tuple[str, ...] = (
     'adaptation_wall_seconds',
     'total_wall_seconds',
 )
-WALL_COUNTERS = ('training_wall_seconds', 'adaptation_wall_seconds', 'total_wall_seconds')
+# Wall clock buckets use the same names the CMTE1 evaluator emits ("solver" and
+# "total" per aerodynamic attempt), so a shared evaluator can settle into this
+# ledger without a translation layer that could silently drop a duration.
+WALL_COUNTERS = ('training', 'adaptation', 'solver', 'total')
 
 # --------------------------------------------------------------------------
 # Aerodynamic carrier: identical to CMTE#1 on purpose (Issue #18 section 1).
