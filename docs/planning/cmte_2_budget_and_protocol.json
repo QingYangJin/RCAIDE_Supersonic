@@ -1,0 +1,500 @@
+{
+  "schema": "cmte2.budget_and_protocol.v1",
+  "campaign_id": "CMTE2",
+  "issue_number": 18,
+  "issue_url": "https://github.com/QingYangJin/RCAIDE_Supersonic/issues/18",
+  "status": "RUNNING",
+  "status_note_zh": "S0/S1/S2/S3A 已完成，S3B 执行中；S4-S8/R 在预注册与 A5 独立复核 GO 之后才启动。",
+  "branch": "research/cmte-2-advantage-validation",
+  "base_commit": "e8aacf780c12763b7ee8709d1ca1774793981f92",
+  "total_charged_evaluation_cap": 100000,
+  "previous_campaign": {
+    "campaign_id": "CMTE1",
+    "total_charged": 97280,
+    "remaining_unused": 2720,
+    "carried_over": false,
+    "note_zh": "CMTE#1 的 2,720 次余量按 issue #18 不结转，本战役独立 100,000 次预算。"
+  },
+  "stages": [
+    {
+      "id": "S0",
+      "cap": 512,
+      "factor": [
+        512
+      ],
+      "formula": "regression + numeric smoke (pre-registered line items)",
+      "description_zh": "原任务/evaluator 回归、必要数值冒烟"
+    },
+    {
+      "id": "S1",
+      "cap": 0,
+      "factor": [
+        0
+      ],
+      "formula": "zero charged evaluations (reuses frozen source/val labels)",
+      "description_zh": "旧 source/val 复用、元训练与融合开发（零气动成本）"
+    },
+    {
+      "id": "S2",
+      "cap": 3072,
+      "factor": [
+        24,
+        128
+      ],
+      "formula": "24*128",
+      "description_zh": "24 个新测试任务 x 128 个封存 query"
+    },
+    {
+      "id": "S3A",
+      "cap": 4096,
+      "factor": [
+        8,
+        4,
+        2,
+        64
+      ],
+      "formula": "8*4*2*64",
+      "description_zh": "8 val x 4 臂 x 2 重复 x 64（路线A 开发验证）"
+    },
+    {
+      "id": "S3B",
+      "cap": 9216,
+      "factor": [
+        8,
+        6,
+        2,
+        96
+      ],
+      "formula": "8*6*2*96",
+      "description_zh": "8 val x 6 组 x 2 重复 x 96（路线B 开发验证）"
+    },
+    {
+      "id": "S4",
+      "cap": 30720,
+      "factor": [
+        24,
+        4,
+        5,
+        64
+      ],
+      "formula": "24*4*5*64",
+      "description_zh": "A 主实验：24 新 test x 4 臂 x 5 配对重复 x 64"
+    },
+    {
+      "id": "S5",
+      "cap": 12288,
+      "factor": [
+        6,
+        2,
+        4,
+        2,
+        128
+      ],
+      "formula": "6*2*4*2*128",
+      "description_zh": "DE/PSO：6 新 test x 2 后端 x 4 臂 x 2 重复 x 128"
+    },
+    {
+      "id": "S6",
+      "cap": 20736,
+      "factor": [
+        12,
+        6,
+        3,
+        96
+      ],
+      "formula": "12*6*3*96",
+      "description_zh": "B 主实验：12 新 test x 6 组 x 3 重复 x 96"
+    },
+    {
+      "id": "S7",
+      "cap": 6912,
+      "factor": [
+        12,
+        2,
+        3,
+        96
+      ],
+      "formula": "12*2*3*96",
+      "description_zh": "A x B 另两组：12 x 2 x 3 x 96（复用 S6 匹配组）"
+    },
+    {
+      "id": "S8",
+      "cap": 2048,
+      "factor": null,
+      "formula": "sum of pre-registered verification components",
+      "description_zh": "基准/最终候选/随机边界，多格架复验及几何"
+    },
+    {
+      "id": "R",
+      "cap": 10400,
+      "factor": null,
+      "formula": "sum of pre-registered repair purposes",
+      "description_zh": "预登记修复、补采与必要复验"
+    }
+  ],
+  "budget_check": {
+    "stages": {
+      "S0": 512,
+      "S1": 0,
+      "S2": 3072,
+      "S3A": 4096,
+      "S3B": 9216,
+      "S4": 30720,
+      "S5": 12288,
+      "S6": 20736,
+      "S7": 6912,
+      "S8": 2048,
+      "R": 10400
+    },
+    "factors": {
+      "S0": [
+        512
+      ],
+      "S1": [
+        0
+      ],
+      "S2": [
+        24,
+        128
+      ],
+      "S3A": [
+        8,
+        4,
+        2,
+        64
+      ],
+      "S3B": [
+        8,
+        6,
+        2,
+        96
+      ],
+      "S4": [
+        24,
+        4,
+        5,
+        64
+      ],
+      "S5": [
+        6,
+        2,
+        4,
+        2,
+        128
+      ],
+      "S6": [
+        12,
+        6,
+        3,
+        96
+      ],
+      "S7": [
+        12,
+        2,
+        3,
+        96
+      ]
+    },
+    "total": 100000,
+    "sum_ok": true,
+    "formulas_ok": true
+  },
+  "s8_components": {
+    "ARM_BEST_MULTI_LATTICE": {
+      "factor": [
+        24,
+        4,
+        2
+      ],
+      "cap": 192
+    },
+    "BASELINE_MULTI_LATTICE": {
+      "factor": [
+        24,
+        3
+      ],
+      "cap": 72
+    },
+    "FINAL_CANDIDATE_GEOMETRY": {
+      "factor": [
+        24,
+        2
+      ],
+      "cap": 48
+    },
+    "RANDOM_BOUNDARY": {
+      "factor": [
+        24,
+        16,
+        2
+      ],
+      "cap": 768
+    },
+    "BOUNDARY_CORNERS": {
+      "factor": [
+        24,
+        16
+      ],
+      "cap": 384
+    },
+    "DETERMINISM_REPEAT": {
+      "factor": [
+        24,
+        4,
+        2
+      ],
+      "cap": 192
+    },
+    "CROSS_LATTICE_EXTRA": {
+      "factor": [
+        24,
+        4,
+        4
+      ],
+      "cap": 384
+    },
+    "SPOT_CHECK_GEOMETRY": {
+      "factor": [
+        8
+      ],
+      "cap": 8
+    }
+  },
+  "r_components": {
+    "FAILED_ATTEMPT_REPLACEMENT": {
+      "factor": [
+        2048
+      ],
+      "cap": 2048
+    },
+    "MECHANISM_DEVELOPMENT": {
+      "factor": [
+        3072
+      ],
+      "cap": 3072
+    },
+    "NUMERIC_REPAIR_REVERIFICATION": {
+      "factor": [
+        1536
+      ],
+      "cap": 1536
+    },
+    "S2_QUERY_GAP_FILL": {
+      "factor": [
+        1024
+      ],
+      "cap": 1024
+    },
+    "S4_PAIRING_GAP": {
+      "factor": [
+        1536
+      ],
+      "cap": 1536
+    },
+    "FINAL_REPLICATION": {
+      "factor": [
+        1184
+      ],
+      "cap": 1184
+    }
+  },
+  "task_counts": {
+    "source_tasks": 32,
+    "val_tasks": 8,
+    "test_tasks": 24,
+    "test_strata_per_stratum": 8,
+    "designs_per_task_p1": 256,
+    "test_queries_per_task": 128,
+    "folds": 4
+  },
+  "flight_condition": {
+    "mach": 0.2,
+    "altitude_m": 0.0,
+    "beta_deg": 0.0,
+    "reference_area_m2": 358.25,
+    "objective_name": "CL",
+    "objective_sign": -1.0,
+    "objective_zh": "最大化升力系数 CL（记账目标 = -CL）",
+    "active_design_variables": [
+      "aspect_ratio",
+      "sweep_1",
+      "span_location_2",
+      "chord_ratio_2"
+    ],
+    "held_at_baseline": [
+      "wing_area",
+      "sweep_2",
+      "sweep_3",
+      "span_location_3",
+      "chord_ratio_3",
+      "vertical_tail_area",
+      "vertical_tail_sweep_delta",
+      "fuselage_length",
+      "fuselage_fineness",
+      "fuselage_height_width_ratio"
+    ]
+  },
+  "preregistration": {
+    "document": "docs/planning/cmte_2_preregistration.md",
+    "document_id": "cmte2.preregistration.v1",
+    "sha256": "5c20dd0c756e8fd263aece3887644f89c9aa525e871d5967a868e11e4e1d84bc",
+    "frozen_at": "2026-11-30T00:20+08:00",
+    "subsets": {
+      "S4": "all 24 new test tasks",
+      "S5": [
+        "tst2_06",
+        "tst2_02",
+        "tst2_05",
+        "tst2_07",
+        "tst2_12",
+        "tst2_13"
+      ],
+      "S6": [
+        "tst2_01",
+        "tst2_02",
+        "tst2_03",
+        "tst2_04",
+        "tst2_05",
+        "tst2_06",
+        "tst2_07",
+        "tst2_08",
+        "tst2_12",
+        "tst2_13",
+        "tst2_16",
+        "tst2_10"
+      ],
+      "S7": [
+        "tst2_01",
+        "tst2_02",
+        "tst2_03",
+        "tst2_04",
+        "tst2_05",
+        "tst2_06",
+        "tst2_07",
+        "tst2_08",
+        "tst2_12",
+        "tst2_13",
+        "tst2_16",
+        "tst2_10"
+      ],
+      "containment": "S5 subset of S6 subset of S4"
+    },
+    "seeds": {
+      "S4_model_seeds": [
+        7,
+        19,
+        43,
+        71,
+        101
+      ],
+      "S4_optimisation_seed": 20261129,
+      "S5_model_seeds": [
+        7,
+        19
+      ],
+      "S5_optimisation_seed": 20261129,
+      "S6_model_seeds": [
+        7,
+        19,
+        43
+      ],
+      "S6_policy_seed": 7,
+      "S6_bank_seed": 20261129,
+      "S7_reuses_S6_policy_and_bank_seeds": true
+    },
+    "metrics": {
+      "route_a_checkpoints": [
+        5,
+        8,
+        16,
+        32,
+        64
+      ],
+      "route_a_area_rule": "trapezoid-free step integral divided by (last-first checkpoint) = 59",
+      "route_b_checkpoints": [
+        16,
+        32,
+        48,
+        64,
+        80,
+        96
+      ],
+      "route_b_area_rule": "equal-weight mean of the six checkpoint best-CL values",
+      "statistical_unit": "task; repeats averaged within task before comparison",
+      "bootstrap_resamples": 4000,
+      "permutation_resamples": 4000,
+      "resample_seed": 20261129
+    },
+    "primary_contrasts": {
+      "S4": [
+        "CMTE_V2_BO - COND_JT_BO",
+        "CMTE_V2_BO - COND_MAML_BO"
+      ],
+      "S6": [
+        "B3_CMTE_SCORE_META - B1_JT_SCORE_META",
+        "B3_CMTE_SCORE_META - B2_MAML_SCORE_META"
+      ],
+      "S7": [
+        "A1B0 - A0B0",
+        "A1B1 - A0B1",
+        "interaction (A1B1-A0B1)-(A1B0-A0B0)"
+      ],
+      "multiplicity": "Holm within each pre-registered family"
+    },
+    "thresholds": {
+      "meaningful_anytime_area": 0.002,
+      "noninferiority_margin_best_cl": 0.0005,
+      "alpha_level": 0.05,
+      "frozen_from_development_data_only": true
+    },
+    "conclusion_cascade": [
+      "POSITIVE",
+      "PARTIAL",
+      "NO_EVIDENCE",
+      "NEGATIVE_TRANSFER",
+      "IMPLEMENTATION_INCOMPLETE"
+    ]
+  },
+  "routes": {
+    "route_a": {
+      "arms": [
+        "SOBOL_BO",
+        "COND_JT_BO",
+        "COND_MAML_BO",
+        "CMTE_V2_BO"
+      ],
+      "budget": 64,
+      "initial_points": 16,
+      "candidate_pool": 2048
+    },
+    "route_b": {
+      "groups": [
+        "B0_GP_EI_REFERENCE",
+        "B1_JT_SCORE_META",
+        "B2_MAML_SCORE_META",
+        "B3_CMTE_SCORE_META",
+        "B4_CMTE_SCORE_SUPERVISED",
+        "B5_CMTE_SCORE_FROZEN_META"
+      ],
+      "budget": 96,
+      "candidate_pool": 4096,
+      "prefix_length": 16,
+      "suffix_length": 32,
+      "action_set": 64,
+      "warmup_steps": 8
+    },
+    "de_pso": {
+      "budget": 128,
+      "backends": [
+        "DE",
+        "PSO"
+      ]
+    }
+  },
+  "evaluation_unit": {
+    "unit": "one design x one task condition x one lattice evaluation attempt",
+    "unit_zh": "一个设计 - 一个任务 - 一个格架 的一次评价尝试；失败/重试/换格架/基准补测均计费；每条 raw 评价有唯一阶段与唯一全局 attempt 编号。"
+  },
+  "evidence_scope": "RCAIDE_VLM_INTERNAL_ONLY",
+  "physics_validated": false
+}

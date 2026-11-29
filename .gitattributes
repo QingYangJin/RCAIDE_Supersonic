@@ -9,3 +9,10 @@ docs/evidence/dreal004/** -text
 # (core.autocrlf=true would otherwise rewrite LF->CRLF on checkout and break
 # the design-space / template hash contract).
 tutorials/Simulation_Turbojet_Supersonic_Aircraft_4500nmi_Mission/Concorde.py -text
+
+# CMTE2 artefacts record byte-level SHA-256 (preregistration digest in the protocol
+# JSON, gzip digest in the ledger export); keep them byte-identical on checkout.
+results/cmte2/** -text
+docs/planning/cmte_2_preregistration.md -text
+docs/planning/cmte_2_budget_and_protocol.json -text
+docs/planning/cmte_2_a5_independent_review.md -text

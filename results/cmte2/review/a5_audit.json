@@ -1,0 +1,515 @@
+{
+ "aerodynamic_evaluations": 0,
+ "audit_version": "1.0.0",
+ "base_sha": "e8aacf780c12763b7ee8709d1ca1774793981f92",
+ "budget_json": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\docs\\planning\\cmte_2_budget_and_protocol.json",
+ "campaign_id": "CMTE2",
+ "checks": [
+  {
+   "charged": {
+    "S0": 128,
+    "S2": 3072,
+    "S3A": 4096,
+    "S3B": 9216
+   },
+   "charged_total": 16512,
+   "check": "LEDGER",
+   "head_hash": "9d99a7d7643b690abd535a1ec164d187700645aed52d03cf89280975d326963a",
+   "n_problems": 0,
+   "ok": true,
+   "path": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\ledger\\ledger.jsonl",
+   "problems": [],
+   "remaining_total": 83488,
+   "rows": 33024,
+   "schema": "cmte2.a5_audit.v1",
+   "settled": {
+    "S0": 128,
+    "S2": 3072,
+    "S3A": 4096,
+    "S3B": 9216
+   },
+   "status": "ok"
+  },
+  {
+   "check": "S0_REPRO",
+   "n_problems": 0,
+   "n_rows": 32,
+   "ok": true,
+   "problems": [],
+   "schema": "cmte2.a5_audit.v1",
+   "status": "ok",
+   "worst_abs_delta": 0.0
+  },
+  {
+   "check": "S0_SMOKE",
+   "cl_max": 0.37399440443239956,
+   "cl_min": 0.07769822051602031,
+   "n_problems": 0,
+   "n_rows": 96,
+   "n_tasks": 24,
+   "ok": true,
+   "problems": [],
+   "schema": "cmte2.a5_audit.v1",
+   "status": "ok",
+   "worst_lift_relative_deviation": 4.2886320243096574e-16,
+   "worst_reference_area_deviation_m2": 5.684341886080802e-14
+  },
+  {
+   "check": "S2_SEALED",
+   "conditions": {
+    "tst2_01": [
+     3.490545257377769,
+     0.6336804430464391
+    ],
+    "tst2_02": [
+     5.722287067572659,
+     -0.28407075877350274
+    ],
+    "tst2_03": [
+     3.989805104928516,
+     -0.0995545609517583
+    ],
+    "tst2_04": [
+     6.891091076383903,
+     0.32421919334381233
+    ],
+    "tst2_05": [
+     6.60711621552811,
+     -0.5857178169007218
+    ],
+    "tst2_06": [
+     4.4866535597420825,
+     -0.4267567153942906
+    ],
+    "tst2_07": [
+     5.445093045855625,
+     0.770316813845914
+    ],
+    "tst2_08": [
+     5.756053264625842,
+     1.014756077703769
+    ],
+    "tst2_09": [
+     7.043722798351563,
+     -0.7170587089467031
+    ],
+    "tst2_10": [
+     6.196800923167379,
+     -1.070529135212864
+    ],
+    "tst2_11": [
+     2.778161777327833,
+     0.8913655127429423
+    ],
+    "tst2_12": [
+     4.823815763730625,
+     1.1963117582123712
+    ],
+    "tst2_13": [
+     5.215101119727147,
+     -1.2203359189159766
+    ],
+    "tst2_14": [
+     7.402146191667348,
+     -0.9893455127226818
+    ],
+    "tst2_15": [
+     2.4276732996038453,
+     0.08068904808758681
+    ],
+    "tst2_16": [
+     4.075019083728877,
+     1.4496840820135302
+    ],
+    "tst2_17": [
+     3.6050335669590483,
+     1.5252620527817338
+    ],
+    "tst2_18": [
+     7.865675273153345,
+     0.3863932524456195
+    ],
+    "tst2_19": [
+     4.72028242019348,
+     -1.6178324751492403
+    ],
+    "tst2_20": [
+     6.318450496828599,
+     1.7914700769673657
+    ],
+    "tst2_21": [
+     3.111743612974619,
+     1.9476199890459505
+    ],
+    "tst2_22": [
+     2.5041273138378015,
+     -1.7690281664378018
+    ],
+    "tst2_23": [
+     2.0528617899848816,
+     -1.4847344369163933
+    ],
+    "tst2_24": [
+     7.634524435418795,
+     -1.8392186040486906
+    ]
+   },
+   "n_problems": 0,
+   "n_queries": 3072,
+   "n_tasks": 24,
+   "n_unique_designs": 3072,
+   "ok": true,
+   "problems": [],
+   "schema": "cmte2.a5_audit.v1",
+   "status": "ok"
+  },
+  {
+   "check": "S2_VS_OLD",
+   "n_clashes": 0,
+   "n_new": 24,
+   "n_old": 24,
+   "n_problems": 0,
+   "ok": true,
+   "problems": [],
+   "schema": "cmte2.a5_audit.v1",
+   "status": "ok"
+  },
+  {
+   "budgets": {
+    "64": 64
+   },
+   "check": "S3A_TRAJ",
+   "directory": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\s3a\\trajectories",
+   "n_files": 64,
+   "n_problems": 0,
+   "ok": true,
+   "problems": [],
+   "schema": "cmte2.a5_audit.v1",
+   "status": "ok"
+  },
+  {
+   "budgets": {
+    "96": 96
+   },
+   "check": "S3B_TRAJ",
+   "directory": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\s3b\\trajectories",
+   "n_files": 96,
+   "n_problems": 0,
+   "ok": true,
+   "problems": [],
+   "schema": "cmte2.a5_audit.v1",
+   "status": "ok"
+  },
+  {
+   "check": "S3B_PRIMARY",
+   "n_problems": 0,
+   "ok": true,
+   "problems": [],
+   "recomputed": {
+    "factor_anytime_area": {
+     "B_META_VS_FROZEN": {
+      "abs_delta": 0.0,
+      "left": "B3_CMTE_SCORE_META",
+      "mean_difference": 0.0010511262220262926,
+      "n_negative": 0,
+      "n_positive": 2,
+      "n_tasks": 8,
+      "n_tied": 6,
+      "reported_mean_difference": 0.0010511262220262926,
+      "right": "B5_CMTE_SCORE_FROZEN_META"
+     },
+     "B_META_VS_REFERENCE": {
+      "abs_delta": 0.0,
+      "left": "B3_CMTE_SCORE_META",
+      "mean_difference": -0.00847085542219873,
+      "n_negative": 8,
+      "n_positive": 0,
+      "n_tasks": 8,
+      "n_tied": 0,
+      "reported_mean_difference": -0.00847085542219873,
+      "right": "B0_GP_EI_REFERENCE"
+     },
+     "B_META_VS_SUPERVISED": {
+      "abs_delta": 0.0,
+      "left": "B3_CMTE_SCORE_META",
+      "mean_difference": -0.002766202209546452,
+      "n_negative": 5,
+      "n_positive": 1,
+      "n_tasks": 8,
+      "n_tied": 2,
+      "reported_mean_difference": -0.002766202209546452,
+      "right": "B4_CMTE_SCORE_SUPERVISED"
+     },
+     "B_SCORE_JT_VS_CMTE": {
+      "abs_delta": 0.0,
+      "left": "B1_JT_SCORE_META",
+      "mean_difference": 0.0,
+      "n_negative": 0,
+      "n_positive": 0,
+      "n_tasks": 8,
+      "n_tied": 8,
+      "reported_mean_difference": 0.0,
+      "right": "B3_CMTE_SCORE_META"
+     },
+     "B_SCORE_MAML_VS_CMTE": {
+      "abs_delta": 0.0,
+      "left": "B2_MAML_SCORE_META",
+      "mean_difference": -0.0007801642358739591,
+      "n_negative": 2,
+      "n_positive": 0,
+      "n_tasks": 8,
+      "n_tied": 6,
+      "reported_mean_difference": -0.0007801642358739591,
+      "right": "B3_CMTE_SCORE_META"
+     }
+    },
+    "factor_best_cl": {
+     "B_META_VS_FROZEN": {
+      "abs_delta": 0.0,
+      "left": "B3_CMTE_SCORE_META",
+      "mean_difference": 0.0013405738925901522,
+      "n_negative": 0,
+      "n_positive": 2,
+      "n_tasks": 8,
+      "n_tied": 6,
+      "reported_mean_difference": 0.0013405738925901522,
+      "right": "B5_CMTE_SCORE_FROZEN_META"
+     },
+     "B_META_VS_REFERENCE": {
+      "abs_delta": 0.0,
+      "left": "B3_CMTE_SCORE_META",
+      "mean_difference": -0.010491467234423776,
+      "n_negative": 8,
+      "n_positive": 0,
+      "n_tasks": 8,
+      "n_tied": 0,
+      "reported_mean_difference": -0.010491467234423776,
+      "right": "B0_GP_EI_REFERENCE"
+     },
+     "B_META_VS_SUPERVISED": {
+      "abs_delta": 0.0,
+      "left": "B3_CMTE_SCORE_META",
+      "mean_difference": -0.003412977525744744,
+      "n_negative": 5,
+      "n_positive": 1,
+      "n_tasks": 8,
+      "n_tied": 2,
+      "reported_mean_difference": -0.003412977525744744,
+      "right": "B4_CMTE_SCORE_SUPERVISED"
+     },
+     "B_SCORE_JT_VS_CMTE": {
+      "abs_delta": 0.0,
+      "left": "B1_JT_SCORE_META",
+      "mean_difference": 0.0,
+      "n_negative": 0,
+      "n_positive": 0,
+      "n_tasks": 8,
+      "n_tied": 8,
+      "reported_mean_difference": 0.0,
+      "right": "B3_CMTE_SCORE_META"
+     },
+     "B_SCORE_MAML_VS_CMTE": {
+      "abs_delta": 0.0,
+      "left": "B2_MAML_SCORE_META",
+      "mean_difference": -0.0009712049409029283,
+      "n_negative": 1,
+      "n_positive": 0,
+      "n_tasks": 8,
+      "n_tied": 7,
+      "reported_mean_difference": -0.0009712049409029283,
+      "right": "B3_CMTE_SCORE_META"
+     }
+    },
+    "primary_anytime_area": {
+     "CMTE_MINUS_JT": {
+      "abs_delta": 0.0,
+      "left": "B3_CMTE_SCORE_META",
+      "mean_difference": 0.0,
+      "n_negative": 0,
+      "n_positive": 0,
+      "n_tasks": 8,
+      "n_tied": 8,
+      "reported_mean_difference": 0.0,
+      "right": "B1_JT_SCORE_META"
+     },
+     "CMTE_MINUS_MAML": {
+      "abs_delta": 0.0,
+      "left": "B3_CMTE_SCORE_META",
+      "mean_difference": 0.0007801642358739591,
+      "n_negative": 0,
+      "n_positive": 2,
+      "n_tasks": 8,
+      "n_tied": 6,
+      "reported_mean_difference": 0.0007801642358739591,
+      "right": "B2_MAML_SCORE_META"
+     }
+    },
+    "primary_best_cl": {
+     "CMTE_MINUS_JT": {
+      "abs_delta": 0.0,
+      "left": "B3_CMTE_SCORE_META",
+      "mean_difference": 0.0,
+      "n_negative": 0,
+      "n_positive": 0,
+      "n_tasks": 8,
+      "n_tied": 8,
+      "reported_mean_difference": 0.0,
+      "right": "B1_JT_SCORE_META"
+     },
+     "CMTE_MINUS_MAML": {
+      "abs_delta": 0.0,
+      "left": "B3_CMTE_SCORE_META",
+      "mean_difference": 0.0009712049409029283,
+      "n_negative": 0,
+      "n_positive": 1,
+      "n_tasks": 8,
+      "n_tied": 7,
+      "reported_mean_difference": 0.0009712049409029283,
+      "right": "B2_MAML_SCORE_META"
+     }
+    }
+   },
+   "schema": "cmte2.a5_audit.v1",
+   "status": "ok",
+   "summary_path": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\s3b\\s3b_summary.json",
+   "tolerance": 1e-06,
+   "trajectory_dir": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\s3b\\trajectories",
+   "worst_abs_delta": 0.0
+  },
+  {
+   "analysis_path": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\s3a\\s3a_analysis.json",
+   "check": "S3A_PRIMARY",
+   "n_problems": 0,
+   "ok": true,
+   "problems": [],
+   "recomputed": {
+    "anytime_area": {
+     "COND_JT_BO": {
+      "abs_delta": 0.0,
+      "contrast": "CMTE_V2_BO - COND_JT_BO",
+      "mean_difference": 0.0,
+      "n_negative": 0,
+      "n_positive": 0,
+      "n_tasks": 8,
+      "n_tied": 8,
+      "reported_mean_difference": 0.0
+     },
+     "COND_MAML_BO": {
+      "abs_delta": 0.0,
+      "contrast": "CMTE_V2_BO - COND_MAML_BO",
+      "mean_difference": 0.004369142023915123,
+      "n_negative": 0,
+      "n_positive": 8,
+      "n_tasks": 8,
+      "n_tied": 0,
+      "reported_mean_difference": 0.004369142023915123
+     }
+    },
+    "best_cl": {
+     "COND_JT_BO": {
+      "abs_delta": 0.0,
+      "contrast": "CMTE_V2_BO - COND_JT_BO",
+      "mean_difference": 0.0,
+      "n_negative": 0,
+      "n_positive": 0,
+      "n_tasks": 8,
+      "n_tied": 8,
+      "reported_mean_difference": 0.0
+     },
+     "COND_MAML_BO": {
+      "abs_delta": 0.0,
+      "contrast": "CMTE_V2_BO - COND_MAML_BO",
+      "mean_difference": 0.00014477430918095197,
+      "n_negative": 3,
+      "n_positive": 5,
+      "n_tasks": 8,
+      "n_tied": 0,
+      "reported_mean_difference": 0.00014477430918095197
+     }
+    }
+   },
+   "schema": "cmte2.a5_audit.v1",
+   "status": "ok",
+   "tolerance": 1e-06,
+   "trajectory_dir": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\s3a\\trajectories",
+   "worst_abs_delta": 0.0
+  },
+  {
+   "check": "BUDGET_JSON",
+   "n_problems": 0,
+   "n_stages": 11,
+   "ok": true,
+   "path": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\docs\\planning\\cmte_2_budget_and_protocol.json",
+   "problems": [],
+   "r_components_sum": 10400,
+   "s8_components_sum": 2048,
+   "schema": "cmte2.a5_audit.v1",
+   "status": "ok",
+   "total": 100000
+  },
+  {
+   "allowed_stages": [
+    "S0",
+    "S2",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8"
+   ],
+   "check": "LEAK",
+   "n_condition_compared": 160,
+   "n_ledger_note_hits": 3168,
+   "n_problems": 0,
+   "n_test_conditions": 24,
+   "n_without_condition": 0,
+   "ok": true,
+   "problems": [],
+   "scanned_text_files": [
+    "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\models\\models_index.json",
+    "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\s1\\s1_report.json"
+   ],
+   "scanned_trajectory_dirs": [
+    "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\s3a\\trajectories",
+    "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\s3b\\trajectories"
+   ],
+   "schema": "cmte2.a5_audit.v1",
+   "status": "ok"
+  },
+  {
+   "check": "CASCADE",
+   "n_cases": 288,
+   "n_problems": 0,
+   "ok": true,
+   "problems": [],
+   "schema": "cmte2.a5_audit.v1",
+   "status": "ok",
+   "thresholds": {
+    "alpha": 0.05,
+    "meaningful_anytime_area": 0.002,
+    "noninferiority_margin_best_cl": 0.0005
+   }
+  },
+  {
+   "check": "DISCLOSURE",
+   "n_problems": 0,
+   "n_summaries": 5,
+   "ok": true,
+   "problems": [],
+   "schema": "cmte2.a5_audit.v1",
+   "status": "ok"
+  }
+ ],
+ "evidence_scope": "RCAIDE_VLM_INTERNAL_ONLY",
+ "failed_checks": [],
+ "gate": "GO",
+ "issue_number": 18,
+ "n_checks": 13,
+ "n_failed": 0,
+ "n_passed": 13,
+ "n_skipped": 0,
+ "physics_validated": false,
+ "results_dir": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2",
+ "schema": "cmte2.a5_audit.v1",
+ "skipped_checks": []
+}
