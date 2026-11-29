@@ -474,7 +474,7 @@ issue §9 的九条必过检查按 `pytest -k` 分组实跑，**25 个门禁测�
 | ⑤ | 缺排序一致性图 | `ranking_consistency.{json,csv}` + `fig_ranking_consistency.png` |
 | ⑤ | A/DE/PSO 只有端点柱状图 | `report/fig_p5_anytime.png`（后端各自的 anytime 曲线） |
 | ⑥ | 几何索引无固定提交链接 | `geometry_index.json` 每条 entry 加 `commit_sha` / `source_url` |
-| ⑦ | A4 未从远端新目录回读 | `review/a4_readback.json`（浅克隆 + 全量 sha256，抽查与全量分开陈述） |
+| ⑦ | A4 未从远端新目录回读 | `review/a4_readback.json`（`bare depth-1` 新克隆 + blob 级全量比对，抽查另取字节算 sha256，两类陈述分开） |
 
 补全后的关键读数（均从上述产物直接读出，未做二次加工）：
 
@@ -490,6 +490,10 @@ issue §9 的九条必过检查按 `pytest -k` 分组实跑，**25 个门禁测�
 - **误差互补**（`error_complementarity.json`）：32 个源任务 **JT 全胜 32/32**，MAML 0/32；MAML/JT 误差几何平均比 **28.95 倍**；等权融合在 **0/32** 个任务上同时优于两个单专家，相对最优单专家最坏差 31 倍。
 - **门控景观**（`gate_landscape.json`）：120 条 P4 CMTE 轨迹的 w* 落在 [0.3032, 0.3754]，中位 0.3246，**全部 LOO_SHRINKAGE、无回退**；w* 随归一化攻角单调下降（0.0–0.2 段约 0.36，0.9–1.0 段约 0.31），随域偏移上升但在 0.27 处饱和 —— 门控确实条件化在任务上，只是**权重幅度太窄**（±0.036），不足以改变融合结果。
 - **排序一致性**（`ranking_consistency.json`）：24 个 test 任务内，SOBOL 平均秩 **2.38**（20/24 个任务是第一），其余六臂平均秩 3.79–4.54；换格架（20x10 → 28x14）后 **21/24 个任务排序不变**、Kendall τ 均值 **0.727**、CL 平均 +0.0109（最大 0.0301）。**P4 的臂排序不是格架伪影**。
+- **A4 远端回读**（`review/a4_readback.json`）：从远端**新目录**做 `bare depth-1` 克隆（100.1 s，16,941 个对象 / 370.5 MiB），本地 HEAD 与远端 HEAD 都是 `3a202dcd`（`head_match = true`）。
+  **全量 sweep**：三个前缀下 2,248 个 tracked 文件，逐个比 git blob id，`n_mismatch = 0`、`n_absent_from_remote = 0`；
+  **抽查**：另外取 12 个实质文件（≥512 B、非点文件，横跨 p1/p3/p4/p5/p6/r 与 `.vsp3`、`docs/planning`），把字节真正从新克隆里读出来算 sha256，12/12 与本地 blob 一致。
+  两类陈述在 payload 的 `scope_statement.distinction` 里明确互不代替；`n_modified_tracked_in_worktree = 1`（就是回读脚本自身在验证后被改过），已用 `local_blob_sha256` / `local_worktree_sha256` 两个字段分开记录，不伪装成干净工作树。
 
 #### 7.8.5 预算总账
 

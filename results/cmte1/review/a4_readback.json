@@ -1,0 +1,152 @@
+{
+ "absent_from_remote_sample": [],
+ "branch": "research/cmte-1-low-speed-wing",
+ "caveat": "the read-back runs against the head that is on the remote when it runs; a file committed after it - including this record itself - is not part of the verified set",
+ "clone_kind": "bare depth-1 clone into a fresh temporary directory",
+ "clone_seconds": 100.10150575637817,
+ "head_match": true,
+ "local_head": "3a202dcd6f1d6238da7c1695d62db2711d0c866e",
+ "mismatches": [],
+ "modified_tracked_sample": [
+  "research/concorde_metaopt/cmte1/scripts/a4_readback.py"
+ ],
+ "n_absent_from_remote": 0,
+ "n_compared": 2248,
+ "n_mismatch": 0,
+ "n_modified_tracked_in_worktree": 1,
+ "n_remote_entries": 11119,
+ "n_tracked": 2248,
+ "prefixes": [
+  "results/cmte1",
+  "docs/planning",
+  "research/concorde_metaopt/cmte1"
+ ],
+ "remote_head": "3a202dcd6f1d6238da7c1695d62db2711d0c866e",
+ "schema": "cmte1.a4_readback.v1",
+ "scope_statement": {
+  "distinction": "the spot check is a sample a human can eyeball; the full sweep is the hash statement. Neither is extrapolated to the other.",
+  "full_sweep": {
+   "comparison": "git blob id of HEAD versus the tree the fresh clone received from GitHub",
+   "covers": "every tracked file under the listed prefixes",
+   "n_files": 2248,
+   "truncated": false
+  },
+  "spot_check": {
+   "all_match": true,
+   "comparison": "bytes read out of the fresh clone, sha256 compared with the local blob",
+   "n_files": 12,
+   "selection": "every len//154-th file of the substantive sweep (>=512 bytes, no dotfiles), capped at 12"
+  }
+ },
+ "spot_check": [
+  {
+   "local_blob_sha256": "9184e25de495653af1d97826552177e2d4f7b9d2965243c1368db20fe494e479",
+   "local_worktree_sha256": "2fd16d9cf33e94901706f9a24cc61a39e350a70c3caa1b3ac5b629a630c273a3",
+   "match_blob": true,
+   "match_worktree_bytes": false,
+   "n_bytes": 39495,
+   "path": "docs/planning/agent_team_plan_2026-10-27.md",
+   "remote_blob_sha256": "9184e25de495653af1d97826552177e2d4f7b9d2965243c1368db20fe494e479"
+  },
+  {
+   "local_blob_sha256": "0f0f5be80ce13d80f05042e1bae256b3759180585f0375d18c68b65e240024fc",
+   "local_worktree_sha256": "0f0f5be80ce13d80f05042e1bae256b3759180585f0375d18c68b65e240024fc",
+   "match_blob": true,
+   "match_worktree_bytes": true,
+   "n_bytes": 276367,
+   "path": "results/cmte1/geometry/tst_06/tst_06__paper_inspired_stacking.vsp3",
+   "remote_blob_sha256": "0f0f5be80ce13d80f05042e1bae256b3759180585f0375d18c68b65e240024fc"
+  },
+  {
+   "local_blob_sha256": "70cbedec4df81402bc7b34cecaae297445f6f037117bde7d862e934666ca9c97",
+   "local_worktree_sha256": "1d31d775fb297910c5574562b7e67162d80a370e6f9c7c8ffe4ad6d79c62512d",
+   "match_blob": true,
+   "match_worktree_bytes": false,
+   "n_bytes": 24135,
+   "path": "results/cmte1/p0_smoke/p0_smoke_rows.json",
+   "remote_blob_sha256": "70cbedec4df81402bc7b34cecaae297445f6f037117bde7d862e934666ca9c97"
+  },
+  {
+   "local_blob_sha256": "b5553e40206bab5efd34090098115e3770857073ca2b15760984f12417883f3f",
+   "local_worktree_sha256": "b5553e40206bab5efd34090098115e3770857073ca2b15760984f12417883f3f",
+   "match_blob": true,
+   "match_worktree_bytes": true,
+   "n_bytes": 18070,
+   "path": "results/cmte1/p3/trajectories/val_05__COND_MAML__19.json",
+   "remote_blob_sha256": "b5553e40206bab5efd34090098115e3770857073ca2b15760984f12417883f3f"
+  },
+  {
+   "local_blob_sha256": "f6f511c026e6782ae122342b44a39f40cac7ee31041086fb089e07c6694e791c",
+   "local_worktree_sha256": "f6f511c026e6782ae122342b44a39f40cac7ee31041086fb089e07c6694e791c",
+   "match_blob": true,
+   "match_worktree_bytes": true,
+   "n_bytes": 31853,
+   "path": "results/cmte1/p4/trajectories/tst_03__TWO_JT_GATED_RANK__101.json",
+   "remote_blob_sha256": "f6f511c026e6782ae122342b44a39f40cac7ee31041086fb089e07c6694e791c"
+  },
+  {
+   "local_blob_sha256": "6ec103fb7aebba1cfca63e4c2d67a95d6aeb729b4e4c854bfd360693050b0d65",
+   "local_worktree_sha256": "6ec103fb7aebba1cfca63e4c2d67a95d6aeb729b4e4c854bfd360693050b0d65",
+   "match_blob": true,
+   "match_worktree_bytes": true,
+   "n_bytes": 31998,
+   "path": "results/cmte1/p4/trajectories/tst_08__COND_JT__71.json",
+   "remote_blob_sha256": "6ec103fb7aebba1cfca63e4c2d67a95d6aeb729b4e4c854bfd360693050b0d65"
+  },
+  {
+   "local_blob_sha256": "fe4c65781dfe8d1b26c549b87c5728caa5cdaae3dd52da84da9e8078b07ec339",
+   "local_worktree_sha256": "fe4c65781dfe8d1b26c549b87c5728caa5cdaae3dd52da84da9e8078b07ec339",
+   "match_blob": true,
+   "match_worktree_bytes": true,
+   "n_bytes": 31888,
+   "path": "results/cmte1/p4/trajectories/tst_12__PAPER_INSPIRED_STACKING__7.json",
+   "remote_blob_sha256": "fe4c65781dfe8d1b26c549b87c5728caa5cdaae3dd52da84da9e8078b07ec339"
+  },
+  {
+   "local_blob_sha256": "8f6ea9f879ed2e5a63f837ecf2e31ddefbbca9fe1abad0d76d8f3098092d1bfe",
+   "local_worktree_sha256": "8f6ea9f879ed2e5a63f837ecf2e31ddefbbca9fe1abad0d76d8f3098092d1bfe",
+   "match_blob": true,
+   "match_worktree_bytes": true,
+   "n_bytes": 32748,
+   "path": "results/cmte1/p4/trajectories/tst_17__CMTE__43.json",
+   "remote_blob_sha256": "8f6ea9f879ed2e5a63f837ecf2e31ddefbbca9fe1abad0d76d8f3098092d1bfe"
+  },
+  {
+   "local_blob_sha256": "b332674992d85e87eb8b4f01e7a22d9bca378abf42af837c53baec36f0e1a2b3",
+   "local_worktree_sha256": "b332674992d85e87eb8b4f01e7a22d9bca378abf42af837c53baec36f0e1a2b3",
+   "match_blob": true,
+   "match_worktree_bytes": true,
+   "n_bytes": 31850,
+   "path": "results/cmte1/p4/trajectories/tst_21__EQUAL_JT_MAML__19.json",
+   "remote_blob_sha256": "b332674992d85e87eb8b4f01e7a22d9bca378abf42af837c53baec36f0e1a2b3"
+  },
+  {
+   "local_blob_sha256": "d64b8cfa1f3e170786136d13af87a47385b679c3ccd47c33019c7bd4f817df1c",
+   "local_worktree_sha256": "d64b8cfa1f3e170786136d13af87a47385b679c3ccd47c33019c7bd4f817df1c",
+   "match_blob": true,
+   "match_worktree_bytes": true,
+   "n_bytes": 36175,
+   "path": "results/cmte1/p5/cells/tst_03__PSO__CMTE__19.json",
+   "remote_blob_sha256": "d64b8cfa1f3e170786136d13af87a47385b679c3ccd47c33019c7bd4f817df1c"
+  },
+  {
+   "local_blob_sha256": "ec49703a769a48c783c081143550954be11fbc26a17acbfd24c49f853d7c57f2",
+   "local_worktree_sha256": "ec49703a769a48c783c081143550954be11fbc26a17acbfd24c49f853d7c57f2",
+   "match_blob": true,
+   "match_worktree_bytes": true,
+   "n_bytes": 46541,
+   "path": "results/cmte1/p6/cells/tst_10__A0_B1__19.json",
+   "remote_blob_sha256": "ec49703a769a48c783c081143550954be11fbc26a17acbfd24c49f853d7c57f2"
+  },
+  {
+   "local_blob_sha256": "06475395d8aa3f713a5a4b7ab7af97e45d28e023fab0f2ce2025522a1e2d3238",
+   "local_worktree_sha256": "06475395d8aa3f713a5a4b7ab7af97e45d28e023fab0f2ce2025522a1e2d3238",
+   "match_blob": true,
+   "match_worktree_bytes": true,
+   "n_bytes": 1963,
+   "path": "results/cmte1/r/rows/third_lattice_059.json",
+   "remote_blob_sha256": "06475395d8aa3f713a5a4b7ab7af97e45d28e023fab0f2ce2025522a1e2d3238"
+  }
+ ],
+ "timestamp": "2026-11-29T15:06:26+0800"
+}
