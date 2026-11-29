@@ -900,6 +900,10 @@ def run_rollout(
     );
     used: List[int] = []
     used_keys: Dict[str, int] = {}
+    pool_keys = [design_key(row) for row in rows]
+    pool_key_index: Dict[str, int] = {}
+    for index, key in enumerate(pool_keys):
+        pool_key_index.setdefault(key, index)
     best: Optional[float] = None
     rewards: List[float] = []
     step_inputs: List[np.ndarray] = []
@@ -943,6 +947,8 @@ def run_rollout(
             if key in used_keys:
                 raise RouteBError("warm start repeats design %s" % (key,))
             used_keys[key] = len(result.history)
+            if key in pool_key_index:
+                used.append(int(pool_key_index[key]))
             answer = dict(lookup(unit))
             record = _record(unit, "WARM_START", answer, 0.0)
             record["step_reward"] = _advance(record, len(result.history) + 1)
