@@ -108,7 +108,9 @@
 | `cmte1/geometry_export.py` | 各臂最优构型的可编辑 `.vsp3` 交付与 OpenVSP 回读复核 | `test_cmte1_geometry_export.py` |
 | `cmte1/independent_review.py` | A5 独立复核：重走哈希链、重算配对、拒绝把缺失当通过 | `test_cmte1_independent_review.py` |
 | `cmte1/scripts/audit_a5.py` | A5 第二遍独立审计：不 import 被审代码，裸算哈希链/配对/几何 sha256 | `test_cmte1_audit_a5.py` |
-| `cmte1/scripts/` | P0/P1/M1/各阶段/R/几何/报告/复核/收口命令行入口 | 由各阶段实跑验证 |
+| `cmte1/delivery.py` | §11 补全批次：训练曲线、cost-to-target、成本口径、BO 状态重放、误差互补/门控/排序三图、几何固定链接 | `test_cmte1_delivery.py` |
+| `cmte1/scripts/a4_readback.py` | A4 远端新目录回读（钉 IP 浅克隆 + 全量 sha256 对比 + 抽查与全量分开陈述） | 实跑产物 `review/a4_readback.json` |
+| `cmte1/scripts/` | P0/P1/M1/各阶段/R/几何/报告/复核/交付/回读/收口命令行入口 | 由各阶段实跑验证 |
 
 ## 5. 里程碑与当前状态
 
@@ -121,6 +123,8 @@
 | M4 | 路线 B 全部 6 组完成（P6）与独立复验（P7） | COMPLETED（P5 9,216 / P6 13,824 / P7 1,536 全部等于阶段额度；P7 168/168 重复评价逐位相同；读数见 7.7 节） |
 
 M0–M2 的具体验收证据见第 7 节；M3 在 P4 的 840 格全部落盘前不写任何完成声明。M4 之后 R 修复批、几何交付与 A5 独立复核的读数见 7.8 节，最终账本 97,280 / 100,000。
+
+**§11 交付补全（7.8.4 节）**：回执 03 发布后按 issue §11 逐条复核，补齐了六项工程性缺口（训练曲线、cost-to-target、成本口径、BO 状态、三张缺失图、几何固定链接）与 A4 远端回读，全部从已付费产物重算，**未新增气动评价**。这一批不改变任何科学结论，只把已有结果整理成合同要求的形态。
 
 ## 6. 必过检查（issue §9 九条）与代码落点
 
@@ -454,7 +458,40 @@ R 阶段只花登记额度，每次提款写进哈希链账本并带原因与审
 逐个重算 192 个 `.vsp3` 的 sha256（n_bad_sha = 0）；独立跑 `finite_difference_gradient_check(mode='full')` 得 PASS、max_relative_error 1.411e-09。
 issue §9 的九条必过检查按 `pytest -k` 分组实跑，**25 个门禁测试全绿**（2/3/2/4/2/1/4/4/3）。同源自审这一限制已在 A5 记录 §0 如实披露。
 
-#### 7.8.4 预算总账
+#### 7.8.4 §11 交付补全批次（delivery.py，不花气动预算）
+
+回执 03 发布后按 issue §11 逐条复核，发现六项**工程性**缺口（实验本体已完成，缺的是把已有结果整理成合同要求的形态）。
+`cmte1/delivery.py` 把它们全部从已付费产物重算，**没有新增任何气动评价**（账本仍为 97,280 / 100,000），离线耗时合计约 2,195 s（其中 BO 状态重放 2,191 s，其余七个导出合计约 4 s）：
+
+| §11 条目 | 缺口 | 补全后的落盘物 |
+| --- | --- | --- |
+| ③ | 训练曲线只活在 `m1_bundle.pkl` 的对象里，JSON 只有末值 | `delivery/training_history.{json,csv}` + `fig_training_curves.png`（JT 600 步 / 路线 A JT 600 步 / 门控 800 步 / MAML 400 元步） |
+| ④ | cost-to-target 未实现 | `cost_to_target.{json,csv}` + `fig_cost_to_target.png`（两目标，右删失而非伪造成本） |
+| ④ | 实际/等价/模拟成本未落盘 | `cost_statement.{json,csv}` |
+| ④ | GP/采集状态未记录 | `bo_state.json` + `bo_state_asks.csv`（确定性重放，逐次 ask 与轨迹比对） |
+| ⑤ | 缺误差互补图 | `error_complementarity.{json,csv}` + `fig_error_complementarity.png` |
+| ⑤ | 缺门控随条件/偏移图 | `gate_landscape.{json,csv}` + `fig_gate_landscape.png` |
+| ⑤ | 缺排序一致性图 | `ranking_consistency.{json,csv}` + `fig_ranking_consistency.png` |
+| ⑤ | A/DE/PSO 只有端点柱状图 | `report/fig_p5_anytime.png`（后端各自的 anytime 曲线） |
+| ⑥ | 几何索引无固定提交链接 | `geometry_index.json` 每条 entry 加 `commit_sha` / `source_url` |
+| ⑦ | A4 未从远端新目录回读 | `review/a4_readback.json`（浅克隆 + 全量 sha256，抽查与全量分开陈述） |
+
+补全后的关键读数（均从上述产物直接读出，未做二次加工）：
+
+- **训练曲线**（`training_history.json`）：JT 1.0156 → 2.03e-03（600 步）、路线 A 池化 JT 1.0779 → 3.43e-03（600 步）、门控 0.142066 → 0.141927（800 步，全程几乎平坦 —— 与 §7.1 的 `final_loss = 0.141927` 一致，说明门控先验几乎没学到东西）、MAML outer loss 0.0887 → 0.0609（400 元步）。
+- **cost-to-target**（`cost_to_target.json`，B = 64，24 个 test 任务 × 5 种子 = 120 条轨迹/臂）：
+  以「零成本 SOBOL 各种子终点均值」为目标，SOBOL 自己 53/120 到达、中位 18 次；六个学习臂 41–47/120、中位 **6** 次。
+  以 ORACLE_99（该任务任何臂任何种子曾观测到的最好 CL 的 99%）为目标：SOBOL 111/120、中位 18 次；学习臂 101–110/120、中位 6–8 次。
+  **读数**：学习初始化把「达到同等质量所需评价数」从 18 压到 6，但**没有任何臂能在 64 次内保证到达**（最高 110/120 = 92%），且 CMTE 47/120 与 COND_JT 44/120 的差在噪声内。
+- **成本口径**（`cost_statement.json`）：账本记 97,280 次计费评价，其中缓存命中 42,215、真实新求解 55,065。
+  实测 P1 每评价 fresh solver wall 中位 0.1198 s、均值 0.1244 s。按此折算：**实际 2.805 h**（各阶段自报 wall 之和）、**等价无复用 3.237 h**、**缓存省下 1.405 h（43.4%）**。
+  模拟（离线、零求解）部分单独列账：八步合计 **2,194.6 s**，其中 BO 状态重放 2,190.6 s（40,320 次 ask 的确定性重建）、其余七步 4.0 s；这部分绝不并入求解器时间。
+- **BO 状态重放**（`bo_state.json`）：P4 840 条轨迹共 40,320 次 ask 全部**逐位重建成功**（`n_trajectories_with_mismatch = 0`，最大设计偏差 0），selection_method 全为 `EI_TIMES_FEASIBILITY`；这条同时反证了轨迹记录的 ask/tell 序列是完整的。
+- **误差互补**（`error_complementarity.json`）：32 个源任务 **JT 全胜 32/32**，MAML 0/32；MAML/JT 误差几何平均比 **28.95 倍**；等权融合在 **0/32** 个任务上同时优于两个单专家，相对最优单专家最坏差 31 倍。
+- **门控景观**（`gate_landscape.json`）：120 条 P4 CMTE 轨迹的 w* 落在 [0.3032, 0.3754]，中位 0.3246，**全部 LOO_SHRINKAGE、无回退**；w* 随归一化攻角单调下降（0.0–0.2 段约 0.36，0.9–1.0 段约 0.31），随域偏移上升但在 0.27 处饱和 —— 门控确实条件化在任务上，只是**权重幅度太窄**（±0.036），不足以改变融合结果。
+- **排序一致性**（`ranking_consistency.json`）：24 个 test 任务内，SOBOL 平均秩 **2.38**（20/24 个任务是第一），其余六臂平均秩 3.79–4.54；换格架（20x10 → 28x14）后 **21/24 个任务排序不变**、Kendall τ 均值 **0.727**、CL 平均 +0.0109（最大 0.0301）。**P4 的臂排序不是格架伪影**。
+
+#### 7.8.5 预算总账
 
 P0 32 + P1 10,240 + P2 3,072 + P3 3,584 + P4 53,760 + P5 9,216 + P6 13,824 + P7 1,536 + R 2,016 = **97,280 / 100,000**，
 `ledger_consistency = {"campaign_cap": 100000, "charged": 97280, "stage_sum": 97280, "problems": []}`。

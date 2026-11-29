@@ -1,0 +1,124 @@
+{
+ "actual": {
+  "cache_hit_fraction": 0.4339535361842105,
+  "cache_hits": 42215,
+  "charged_evaluations": 97280,
+  "fresh_solver_evaluations": 55065,
+  "n_timed_evaluations": 10240,
+  "per_evaluation_max_seconds": 3.9547952000284567,
+  "per_evaluation_mean_seconds": 0.12442096808615588,
+  "per_evaluation_median_seconds": 0.119803250010591,
+  "reported_stage_hours": 2.8048962674086715,
+  "reported_stage_seconds": 10097.626562671217
+ },
+ "delivery_version": "1.0.0",
+ "equivalent": {
+  "cache_avoided_hours": 1.4048594997769719,
+  "cache_avoided_seconds": 5057.494199197099,
+  "definition": "charged evaluations x measured median fresh-evaluation wall time",
+  "no_reuse_hours": 3.2373500447306367,
+  "no_reuse_seconds": 11654.460161030293,
+  "reuse_saving_fraction": 0.4339535361842105
+ },
+ "schema": "cmte1.delivery.v1",
+ "simulated": {
+  "definition": "offline work that consumed no solver time and no campaign budget",
+  "steps": [
+   {
+    "seconds": 2190.6473755836487,
+    "step": "bo_state"
+   },
+   {
+    "seconds": 0.36255574226379395,
+    "step": "cost_to_target"
+   },
+   {
+    "seconds": 0.23445796966552734,
+    "step": "error_complementarity"
+   },
+   {
+    "seconds": 0.39865565299987793,
+    "step": "gate_landscape"
+   },
+   {
+    "seconds": 0.09153962135314941,
+    "step": "geometry_links"
+   },
+   {
+    "seconds": 0.3425118923187256,
+    "step": "ranking_consistency"
+   },
+   {
+    "seconds": 2.4616177082061768,
+    "step": "training"
+   }
+  ],
+  "total_seconds": 2194.538714170456
+ },
+ "stage": "COST_STATEMENT",
+ "stages": [
+  {
+   "charged": 32,
+   "equivalent_seconds": 3.833704000338912,
+   "reported_seconds": 5.733851671218872,
+   "seconds_per_charged_evaluation": 0.17918286472558975,
+   "stage": "P0"
+  },
+  {
+   "charged": 10240,
+   "equivalent_seconds": 1226.7852801084518,
+   "reported_seconds": 1291.387711,
+   "seconds_per_charged_evaluation": 0.12611208115234376,
+   "stage": "P1"
+  },
+  {
+   "charged": 3072,
+   "equivalent_seconds": 368.03558403253555,
+   "reported_seconds": 379.475,
+   "seconds_per_charged_evaluation": 0.12352701822916667,
+   "stage": "P2"
+  },
+  {
+   "charged": 3584,
+   "equivalent_seconds": 429.37484803795815,
+   "reported_seconds": 234.546,
+   "seconds_per_charged_evaluation": 0.06544252232142857,
+   "stage": "P3"
+  },
+  {
+   "charged": 53760,
+   "equivalent_seconds": 6440.622720569372,
+   "reported_seconds": 5833.824,
+   "seconds_per_charged_evaluation": 0.10851607142857142,
+   "stage": "P4"
+  },
+  {
+   "charged": 9216,
+   "equivalent_seconds": 1104.1067520976067,
+   "reported_seconds": 835.504,
+   "seconds_per_charged_evaluation": 0.09065798611111112,
+   "stage": "P5"
+  },
+  {
+   "charged": 13824,
+   "equivalent_seconds": 1656.16012814641,
+   "reported_seconds": 1083.954,
+   "seconds_per_charged_evaluation": 0.07841102430555555,
+   "stage": "P6"
+  },
+  {
+   "charged": 1536,
+   "equivalent_seconds": 184.01779201626778,
+   "reported_seconds": 205.337,
+   "seconds_per_charged_evaluation": 0.13368294270833334,
+   "stage": "P7"
+  },
+  {
+   "charged": 2016,
+   "equivalent_seconds": 241.52335202135146,
+   "reported_seconds": 227.865,
+   "seconds_per_charged_evaluation": 0.11302827380952381,
+   "stage": "R"
+  }
+ ]
+}

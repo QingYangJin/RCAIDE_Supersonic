@@ -337,6 +337,54 @@ def figure_p5_backends(p5_root: str, path: str) -> str:
     return path
 
 
+def figure_p5_anytime_curves(p5_root: str, path: str) -> str:
+    """Anytime best-CL curves under DE and PSO, one panel per backend.
+
+    Issue section 11 asks for A/DE/PSO curves, not just endpoints: this plots the
+    recorded checkpoints so the reader can see how early each initialiser pays
+    off under each optimiser.
+    """
+    plt = configure_matplotlib()
+    paths = sorted(glob.glob(os.path.join(p5_root, "cells", "*.json")))
+    if not paths:
+        raise ReportError("no P5 cells under %s" % (p5_root,))
+    buckets: Dict[Tuple[str, str, int], List[float]] = {}
+    for item in paths:
+        with open(item, "r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+        backend = str(payload["backend"])
+        method = str(payload["method"])
+        seed = int(payload["seed"])
+        anytime = payload.get("anytime_best_cl") or {}
+        for mark, value in anytime.items():
+            if value is None:
+                continue
+            buckets.setdefault((backend, method, int(mark)), []).append(float(value))
+    if not buckets:
+        raise ReportError("P5 cells carry no anytime checkpoints")
+    backends = sorted({key[0] for key in buckets})
+    marks = sorted({key[2] for key in buckets})
+    methods = [method for method in contract.P5_METHODS if any(key[1] == method for key in buckets)]
+    figure, axes = plt.subplots(1, len(backends), figsize=(6.6 * len(backends), 4.4), squeeze=False)
+    for index, backend in enumerate(backends):
+        panel = axes[0][index]
+        for method in methods:
+            means = []
+            for mark in marks:
+                values = buckets.get((backend, method, mark)) or []
+                means.append(float(np.mean(values)) if values else float("nan"))
+            panel.plot(marks, means, marker="o", linewidth=1.5, label=method)
+        panel.set_title("%s：最好可行 CL 的 anytime 曲线" % (backend,))
+        panel.set_xlabel("已付费评价数")
+        panel.set_ylabel("当时最好可行 CL")
+        panel.grid(alpha=0.3)
+        panel.legend(fontsize=8)
+    figure.suptitle("P5：DE / PSO 下三种初始化方式的 anytime 曲线（6 个任务 x 2 个种子）")
+    figure.tight_layout()
+    figure.savefig(path, dpi=FIG_DPI)
+    plt.close(figure)
+    return path
+
 def figure_p6_groups(p6_summary: Mapping[str, Any], path: str) -> str:
     """Route-B group comparison: best CL and held-out suffix return."""
     plt = configure_matplotlib()
@@ -760,6 +808,9 @@ def build_report(
         report["files"].append(
             figure_p5_backends(p5_root, os.path.join(output_dir, "fig_p5_backends.png"))
         )
+        report["files"].append(
+            figure_p5_anytime_curves(p5_root, os.path.join(output_dir, "fig_p5_anytime.png"))
+        )
     else:
         report["missing"].append("P5")
 
@@ -893,6 +944,51 @@ def build_report(
         )
     else:
         report["missing"].append("P2_EVAL")
+
+    delivery_index = os.path.join(results_root, "delivery", "delivery_index.json")
+    if os.path.exists(delivery_index):
+        with open(delivery_index, "r", encoding="utf-8") as handle:
+            delivery = json.load(handle)
+        steps = delivery.get("steps") or {}
+        bo_stages = ((steps.get("bo_state") or {}).get("stages") or {})
+        report["stages"]["DELIVERY"] = {
+            "n_steps": len(steps),
+            "offline_seconds_total": delivery.get("offline_seconds_total"),
+            "training_series": (steps.get("training") or {}).get("series"),
+            "cost_to_target_arms": sorted(((steps.get("cost_to_target") or {}).get("per_arm") or {}).keys()),
+            "error_complementarity": (steps.get("error_complementarity") or {}).get("summary"),
+            "gate_landscape": (steps.get("gate_landscape") or {}).get("summary"),
+            "ranking_mean_rank": (steps.get("ranking_consistency") or {}).get("mean_rank"),
+            "lattice_resolution": {
+                key: value
+                for key, value in ((steps.get("ranking_consistency") or {}).get("lattice_resolution") or {}).items()
+                if key != "by_arm_mean_delta_cl"
+            },
+            "bo_replay": {
+                stage: {
+                    "n_trajectories": block.get("n_trajectories"),
+                    "n_asks": block.get("n_asks"),
+                    "n_trajectories_with_mismatch": block.get("n_trajectories_with_mismatch"),
+                    "replay_exact": block.get("replay_exact"),
+                }
+                for stage, block in bo_stages.items()
+            },
+            "geometry_links": {
+                key: (steps.get("geometry_links") or {}).get(key)
+                for key in ("n_pinned", "n_unpinned", "commit_sha")
+            },
+            "cost_statement": {
+                "actual": (steps.get("cost_statement") or {}).get("actual"),
+                "equivalent": (steps.get("cost_statement") or {}).get("equivalent"),
+            },
+        }
+        for name, block in sorted(steps.items()):
+            for key in ("figure", "csv", "json"):
+                path = block.get(key)
+                if path and os.path.exists(path):
+                    report["files"].append(path)
+    else:
+        report["missing"].append("DELIVERY")
 
     geometry_index = os.path.join(results_root, "geometry", "geometry_index.json")
     if os.path.exists(geometry_index):

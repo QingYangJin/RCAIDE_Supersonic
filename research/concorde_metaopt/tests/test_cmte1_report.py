@@ -157,6 +157,7 @@ def test_build_report_reports_missing_stages_instead_of_faking_them():
         "P2_EVAL",
         "ROUTE_A_PROVENANCE",
         "FACTOR_ANALYSIS",
+        "DELIVERY",
     }
     assert built["stages"] == {}
 

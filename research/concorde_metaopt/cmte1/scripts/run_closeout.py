@@ -6,8 +6,12 @@ Waits for the P7 stage summary, then runs, in order:
   3. the editable .vsp3 geometry delivery for every reported arm best
   4. the secondary factor analysis of P5/P6/P7
   5. the Chinese figures plus CSV tables
-  6. the A5 independent review over the real result tree
-  7. the A5 second-opinion audit that shares no code with the reviewed stack
+  6. the section-11 delivery exports (training curves, cost-to-target, cost
+     statement, BO state replay, the three missing figures, geometry links)
+  7. the A5 independent review over the real result tree
+  8. the A5 second-opinion audit that shares no code with the reviewed stack
+  9. the A4 read-back from a fresh remote clone (skipped with a note when the
+     commit has not been pushed yet)
 
 Every step is skipped when its output already exists, so a rerun after a crash
 resumes instead of double-spending budget.
@@ -80,6 +84,10 @@ def main():
         _run("analyse_factors.py")
     else:
         print("[closeout] factor analysis already present, skipping", flush=True)
+    if not os.path.exists(_path("delivery", "delivery_index.json")):
+        _run("run_delivery.py")
+    else:
+        print("[closeout] delivery exports already present, skipping", flush=True)
     _run("build_report.py")
     if not os.path.exists(_path("review", "independent_review.json")):
         _run("run_review.py")
@@ -89,6 +97,21 @@ def main():
         _run("audit_a5.py", "--output", _path("review", "a5_audit.json"))
     else:
         print("[closeout] A5 second-opinion audit already present, skipping", flush=True)
+    if not os.path.exists(_path("review", "a4_readback.json")):
+        print("[closeout] running A4 read-back (needs the commit on the remote)", flush=True)
+        completed = subprocess.run(
+            [PYTHON, os.path.join(HERE, "a4_readback.py")],
+            cwd=REPO_ROOT,
+        )
+        if completed.returncode != 0:
+            print(
+                "[closeout] A4 read-back did not complete; push the branch and rerun "
+                "a4_readback.py so the delivery record is not left claiming a read-back "
+                "that never happened",
+                flush=True,
+            )
+    else:
+        print("[closeout] A4 read-back already present, skipping", flush=True)
     print("[closeout] done", flush=True)
 
 

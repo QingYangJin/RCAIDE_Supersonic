@@ -12,18 +12,141 @@
   "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\report\\fig_p3_provenance.png",
   "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\report\\route_a_provenance.csv",
   "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\report\\fig_p5_backends.png",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\report\\fig_p5_anytime.png",
   "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\report\\fig_p6_groups.png",
   "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\report\\fig_p7_resolution.png",
   "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\report\\factor_analysis.csv",
   "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\report\\kshot_table.csv",
   "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\report\\fig_kshot.png",
-  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\report\\p2_eval_table.csv"
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\report\\p2_eval_table.csv",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\bo_state_asks.csv",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\bo_state.json",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\cost_statement.csv",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\cost_statement.json",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\fig_cost_to_target.png",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\cost_to_target.csv",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\cost_to_target.json",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\fig_error_complementarity.png",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\error_complementarity.csv",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\error_complementarity.json",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\fig_gate_landscape.png",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\gate_landscape.csv",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\gate_landscape.json",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\fig_ranking_consistency.png",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\ranking_consistency.csv",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\ranking_consistency.json",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\fig_training_curves.png",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\training_history.csv",
+  "D:\\RCAIDE\\.worktrees\\cmte1-20261129\\results\\cmte1\\delivery\\training_history.json"
  ],
  "issue_number": 17,
  "missing": [],
  "report_version": "1.0.0",
  "schema": "cmte1.report.v1",
  "stages": {
+  "DELIVERY": {
+   "bo_replay": {
+    "P3": {
+     "n_asks": 1792,
+     "n_trajectories": 112,
+     "n_trajectories_with_mismatch": 0,
+     "replay_exact": true
+    },
+    "P4": {
+     "n_asks": 40320,
+     "n_trajectories": 840,
+     "n_trajectories_with_mismatch": 0,
+     "replay_exact": true
+    }
+   },
+   "cost_statement": {
+    "actual": {
+     "cache_hit_fraction": 0.4339535361842105,
+     "cache_hits": 42215,
+     "charged_evaluations": 97280,
+     "fresh_solver_evaluations": 55065,
+     "n_timed_evaluations": 10240,
+     "per_evaluation_max_seconds": 3.9547952000284567,
+     "per_evaluation_mean_seconds": 0.12442096808615588,
+     "per_evaluation_median_seconds": 0.119803250010591,
+     "reported_stage_hours": 2.8048962674086715,
+     "reported_stage_seconds": 10097.626562671217
+    },
+    "equivalent": {
+     "cache_avoided_hours": 1.4048594997769719,
+     "cache_avoided_seconds": 5057.494199197099,
+     "definition": "charged evaluations x measured median fresh-evaluation wall time",
+     "no_reuse_hours": 3.2373500447306367,
+     "no_reuse_seconds": 11654.460161030293,
+     "reuse_saving_fraction": 0.4339535361842105
+    }
+   },
+   "cost_to_target_arms": [
+    "CMTE",
+    "COND_JT",
+    "COND_MAML",
+    "EQUAL_JT_MAML",
+    "PAPER_INSPIRED_STACKING",
+    "SOBOL",
+    "TWO_JT_GATED_RANK"
+   ],
+   "error_complementarity": {
+    "geometric_mean_error_ratio_maml_over_jt": 28.953678283553167,
+    "jt_wins": 32,
+    "maml_wins": 0,
+    "mean_fused_mse": 4.514433341900631e-05,
+    "mean_jt_mse": 4.8216338986452134e-06,
+    "mean_maml_mse": 0.00016286033765023313,
+    "n_tasks": 32,
+    "n_tasks_where_fused_beats_both": 0
+   },
+   "gate_landscape": {
+    "n_fallback": {
+     "LOO_SHRINKAGE": 120
+    },
+    "n_tasks": 24,
+    "n_trajectories": 120,
+    "weight_max": 0.3754005048268494,
+    "weight_mean": 0.3281268784809746,
+    "weight_median": 0.3246410826134439,
+    "weight_min": 0.30321405947808316
+   },
+   "geometry_links": {
+    "commit_sha": "fc2be4d11bc943d9d218128db7056b0d2bc1a841",
+    "n_pinned": 192,
+    "n_unpinned": 0
+   },
+   "lattice_resolution": {
+    "available": true,
+    "max_abs_delta_cl": 0.03008612358794449,
+    "mean_delta_cl": 0.010897716872024349,
+    "mean_kendall_tau": 0.7272727272727273,
+    "n_arm_cells": 168,
+    "n_identical_cl": 0,
+    "n_same_order": 21,
+    "n_tasks": 24
+   },
+   "n_steps": 8,
+   "offline_seconds_total": 2194.630254507065,
+   "ranking_mean_rank": {
+    "CMTE": 4.229166666666667,
+    "COND_JT": 4.354166666666667,
+    "COND_MAML": 3.7916666666666665,
+    "EQUAL_JT_MAML": 4.354166666666667,
+    "PAPER_INSPIRED_STACKING": 4.541666666666667,
+    "SOBOL": 2.375,
+    "TWO_JT_GATED_RANK": 4.354166666666667
+   },
+   "training_series": [
+    "gate",
+    "jt",
+    "maml_grad_norm",
+    "maml_inner_loss_first",
+    "maml_inner_loss_last",
+    "maml_outer_loss",
+    "second_jt"
+   ]
+  },
   "FACTOR_ANALYSIS": {
    "P5": 72,
    "P6": 144,
