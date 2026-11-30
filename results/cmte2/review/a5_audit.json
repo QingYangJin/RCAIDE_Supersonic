@@ -10,23 +10,33 @@
     "S0": 128,
     "S2": 3072,
     "S3A": 4096,
-    "S3B": 9216
+    "S3B": 9216,
+    "S4": 30720,
+    "S5": 12288,
+    "S6": 20736,
+    "S7": 6912,
+    "S8": 2048
    },
-   "charged_total": 16512,
+   "charged_total": 89216,
    "check": "LEDGER",
-   "head_hash": "9d99a7d7643b690abd535a1ec164d187700645aed52d03cf89280975d326963a",
+   "head_hash": "bb9c6e05a508b96b1aced34641d9406c98938b1090789706154b7f4b25a4ba16",
    "n_problems": 0,
    "ok": true,
    "path": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\ledger\\ledger.jsonl",
    "problems": [],
-   "remaining_total": 83488,
-   "rows": 33024,
+   "remaining_total": 10784,
+   "rows": 178432,
    "schema": "cmte2.a5_audit.v1",
    "settled": {
     "S0": 128,
     "S2": 3072,
     "S3A": 4096,
-    "S3B": 9216
+    "S3B": 9216,
+    "S4": 30720,
+    "S5": 12288,
+    "S6": 20736,
+    "S7": 6912,
+    "S8": 2048
    },
    "status": "ok"
   },
@@ -435,6 +445,269 @@
    "worst_abs_delta": 0.0
   },
   {
+   "analysis_path": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\s4\\s4_analysis.json",
+   "check": "S4_PRIMARY",
+   "n_problems": 0,
+   "ok": true,
+   "problems": [],
+   "recomputed": {
+    "anytime_area": {
+     "COND_JT_BO": {
+      "abs_delta": 0.0,
+      "contrast": "CMTE_V2_BO - COND_JT_BO",
+      "mean_difference": 0.0,
+      "n_negative": 0,
+      "n_positive": 0,
+      "n_tasks": 24,
+      "n_tied": 24,
+      "reported_mean_difference": 0.0
+     },
+     "COND_MAML_BO": {
+      "abs_delta": 5.204170427930421e-18,
+      "contrast": "CMTE_V2_BO - COND_MAML_BO",
+      "mean_difference": 0.004792232855619877,
+      "n_negative": 0,
+      "n_positive": 24,
+      "n_tasks": 24,
+      "n_tied": 0,
+      "reported_mean_difference": 0.004792232855619882
+     }
+    },
+    "best_cl": {
+     "COND_JT_BO": {
+      "abs_delta": 0.0,
+      "contrast": "CMTE_V2_BO - COND_JT_BO",
+      "mean_difference": 0.0,
+      "n_negative": 0,
+      "n_positive": 0,
+      "n_tasks": 24,
+      "n_tied": 24,
+      "reported_mean_difference": 0.0
+     },
+     "COND_MAML_BO": {
+      "abs_delta": 8.673617379884035e-18,
+      "contrast": "CMTE_V2_BO - COND_MAML_BO",
+      "mean_difference": 0.0006529787495243756,
+      "n_negative": 3,
+      "n_positive": 21,
+      "n_tasks": 24,
+      "n_tied": 0,
+      "reported_mean_difference": 0.000652978749524367
+     }
+    }
+   },
+   "schema": "cmte2.a5_audit.v1",
+   "status": "ok",
+   "tolerance": 1e-06,
+   "trajectory_dir": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\s4\\trajectories",
+   "worst_abs_delta": 8.673617379884035e-18
+  },
+  {
+   "budgets": {
+    "96": 216
+   },
+   "check": "S6_TRAJ",
+   "directory": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\s6\\trajectories",
+   "n_files": 216,
+   "n_problems": 0,
+   "ok": true,
+   "problems": [],
+   "schema": "cmte2.a5_audit.v1",
+   "status": "ok"
+  },
+  {
+   "analysis_path": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\s6\\s6_analysis.json",
+   "check": "S6_PRIMARY",
+   "checkpoints": [
+    16,
+    32,
+    48,
+    64,
+    80,
+    96
+   ],
+   "n_problems": 0,
+   "ok": true,
+   "problems": [],
+   "recomputed": {
+    "primary_anytime_area": {
+     "CMTE_MINUS_JT": {
+      "abs_delta": 0.0,
+      "mean_difference": 0.0,
+      "n_negative": 0,
+      "n_positive": 0,
+      "n_tasks": 12,
+      "n_tied": 12,
+      "reported_mean_difference": 0.0
+     },
+     "CMTE_MINUS_MAML": {
+      "abs_delta": 0.0,
+      "mean_difference": 0.00016694090534155603,
+      "n_negative": 0,
+      "n_positive": 6,
+      "n_tasks": 12,
+      "n_tied": 6,
+      "reported_mean_difference": 0.00016694090534155603
+     }
+    },
+    "primary_best_cl": {
+     "CMTE_MINUS_JT": {
+      "abs_delta": 0.0,
+      "mean_difference": 0.0,
+      "n_negative": 0,
+      "n_positive": 0,
+      "n_tasks": 12,
+      "n_tied": 12,
+      "reported_mean_difference": 0.0
+     },
+     "CMTE_MINUS_MAML": {
+      "abs_delta": 0.0,
+      "mean_difference": 0.00027178938316532497,
+      "n_negative": 0,
+      "n_positive": 5,
+      "n_tasks": 12,
+      "n_tied": 7,
+      "reported_mean_difference": 0.00027178938316532497
+     }
+    }
+   },
+   "schema": "cmte2.a5_audit.v1",
+   "status": "ok",
+   "tolerance": 1e-06,
+   "trajectory_dir": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\s6\\trajectories",
+   "worst_abs_delta": 0.0
+  },
+  {
+   "analysis_path": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\s7\\s7_analysis.json",
+   "check": "S7_FAMILY",
+   "n_problems": 0,
+   "ok": true,
+   "problems": [],
+   "recomputed": {
+    "anytime_area": {
+     "INIT_EFFECT_AT_B0": {
+      "abs_delta": 0.0,
+      "mean_difference": 0.001599835646503266,
+      "n_negative": 0,
+      "n_positive": 12,
+      "n_tasks": 12,
+      "n_tied": 0,
+      "reported_mean_difference": 0.001599835646503266
+     },
+     "INIT_EFFECT_AT_B1": {
+      "abs_delta": 0.0,
+      "mean_difference": 0.009511122911013706,
+      "n_negative": 0,
+      "n_positive": 12,
+      "n_tasks": 12,
+      "n_tied": 0,
+      "reported_mean_difference": 0.009511122911013706
+     },
+     "INTERACTION": {
+      "abs_delta": 0.0,
+      "mean_difference": 0.007911287264510439,
+      "n_negative": 0,
+      "n_positive": 12,
+      "n_tasks": 12,
+      "n_tied": 0,
+      "reported_mean_difference": 0.007911287264510439
+     }
+    },
+    "best_cl": {
+     "INIT_EFFECT_AT_B0": {
+      "abs_delta": 0.0,
+      "mean_difference": -0.0001667761660207323,
+      "n_negative": 1,
+      "n_positive": 1,
+      "n_tasks": 12,
+      "n_tied": 10,
+      "reported_mean_difference": -0.0001667761660207323
+     },
+     "INIT_EFFECT_AT_B1": {
+      "abs_delta": 0.0,
+      "mean_difference": 0.009324558093208734,
+      "n_negative": 0,
+      "n_positive": 12,
+      "n_tasks": 12,
+      "n_tied": 0,
+      "reported_mean_difference": 0.009324558093208734
+     },
+     "INTERACTION": {
+      "abs_delta": 0.0,
+      "mean_difference": 0.009491334259229467,
+      "n_negative": 0,
+      "n_positive": 12,
+      "n_tasks": 12,
+      "n_tied": 0,
+      "reported_mean_difference": 0.009491334259229467
+     }
+    }
+   },
+   "s6_root_dir": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\s6",
+   "s7_root_dir": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\s7",
+   "schema": "cmte2.a5_audit.v1",
+   "status": "ok",
+   "tolerance": 1e-06,
+   "worst_abs_delta": 0.0
+  },
+  {
+   "check": "S8_COMPONENTS",
+   "detail": {
+    "ARM_BEST_MULTI_LATTICE": {
+     "expected": 192,
+     "rows": 192
+    },
+    "BASELINE_MULTI_LATTICE": {
+     "expected": 72,
+     "rows": 72
+    },
+    "BOUNDARY_CORNERS": {
+     "expected": 384,
+     "rows": 384
+    },
+    "CROSS_LATTICE_EXTRA": {
+     "expected": 384,
+     "rows": 384
+    },
+    "DETERMINISM_REPEAT": {
+     "expected": 192,
+     "rows": 192
+    },
+    "RANDOM_BOUNDARY": {
+     "expected": 768,
+     "rows": 768
+    },
+    "determinism": {
+     "max_abs_cl_deviation": 0.0,
+     "n_designs": 65
+    },
+    "geometry": {
+     "entries": 56,
+     "expected": 56,
+     "worst_bref_rel_diff": 1.2734132509691834e-16,
+     "worst_sref_rel_diff": 0.0
+    }
+   },
+   "n_problems": 0,
+   "ok": true,
+   "problems": [],
+   "schema": "cmte2.a5_audit.v1",
+   "status": "ok",
+   "summary_path": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\s8\\s8_summary.json"
+  },
+  {
+   "allowance": 10400,
+   "check": "R_BOOK",
+   "ledger_charged": 0,
+   "n_problems": 0,
+   "ok": true,
+   "problems": [],
+   "registered": 0,
+   "schema": "cmte2.a5_audit.v1",
+   "status": "ok",
+   "summary_path": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2\\r\\r_summary.json"
+  },
+  {
    "check": "BUDGET_JSON",
    "n_problems": 0,
    "n_stages": 11,
@@ -459,7 +732,7 @@
    ],
    "check": "LEAK",
    "n_condition_compared": 160,
-   "n_ledger_note_hits": 3168,
+   "n_ledger_note_hits": 75872,
    "n_problems": 0,
    "n_test_conditions": 24,
    "n_without_condition": 0,
@@ -493,7 +766,7 @@
   {
    "check": "DISCLOSURE",
    "n_problems": 0,
-   "n_summaries": 5,
+   "n_summaries": 11,
    "ok": true,
    "problems": [],
    "schema": "cmte2.a5_audit.v1",
@@ -504,9 +777,9 @@
  "failed_checks": [],
  "gate": "GO",
  "issue_number": 18,
- "n_checks": 13,
+ "n_checks": 19,
  "n_failed": 0,
- "n_passed": 13,
+ "n_passed": 19,
  "n_skipped": 0,
  "physics_validated": false,
  "results_dir": "D:\\RCAIDE\\.worktrees\\cmte2-20261129\\results\\cmte2",

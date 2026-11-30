@@ -399,3 +399,33 @@ best CL **+9.491334e-03**（12 正 0 负，p_holm 0.00225）——初始化与�
 **来源披露**：A1 的 best 有 **64/72（0.8889）** 来自引导型 warm start、8/72 来自采集——
 初始化几乎决定了整条轨迹的上界，这与 S4/S6 的 0.55/0.67 形成对照，是本阶段最强的结构性证据。
 
+
+## 15. S8 复验阶段（`results/cmte2/s8/s8_summary.json` + `s8_analysis.json`）
+
+charged **2,048 / 2,048**，304.5 s，四个格架（16,8）/（20,10）/（24,12）/（28,14）各一个 evaluator；
+账本 problems 为空，`summary_of_rows.components` 的分量计费与冻结因子逐项相等，失败率 0.0。
+
+| 分量 | 计费 | 行数 | CL 均值 |
+| --- | ---: | ---: | ---: |
+| ARM_BEST_MULTI_LATTICE | 192 | 192 | 0.28703854 |
+| BASELINE_MULTI_LATTICE | 72 | 72 | 0.27980813 |
+| RANDOM_BOUNDARY | 768 | 768 | 见 by_kind（RANDOM / BOUNDARY） |
+| BOUNDARY_CORNERS | 384 | 384 | 0.23775316 |
+| DETERMINISM_REPEAT | 192 | 192 | 0.28159655 |
+| CROSS_LATTICE_EXTRA | 384 | 384 | 0.27714938 |
+| FINAL_CANDIDATE_GEOMETRY | 48 | 48 个 .vsp3 | — |
+| SPOT_CHECK_GEOMETRY | 8 | 8 个 .vsp3 | — |
+
+**四项检查全过**（`s8_analysis.json` 的 `all_checks_passed = true`）：
+
+- `deterministic_solver`：**65 个设计 x 2 次 `use_cache=False` 重评，最大 CL 偏差 0.0**（逐位可复现）；
+- `geometry_within_tolerance`：**56 个 .vsp3 全部通过**，worst Sref 相对偏差 **0.0**、worst Bref 相对偏差 **1.27e-16**；
+- `two_lattice_evidence`：576 对（24 任务 x 4 臂 x 2 格架 + 24 任务 x 16 设计 x 2 格架 的交叉比对）
+  第二格架减主格架 **均值 +8.624235e-03**、区间 [−5.817634e-04, +2.470134e-02]；
+- `budget_exact`：charged 恰 2,048。
+
+**判读边界**：S8 是纯事后复验，`s8_analysis.json` 的 `decision_scope` 明确写死
+「S8 不改变也不重推 S4/S6 的结论，判定在 S8 运行前已冻结，本分析仅作复验证据」。
+两格架差值 +8.6e-03 说明 **20x10 的传播格架对 CL 有轻微低估**，但同一格架内的臂间比较不受影响——
+S4/S5/S6/S7 的全部臂间对比都在同一格架内配对完成。
+
