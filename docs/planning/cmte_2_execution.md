@@ -327,3 +327,39 @@ elapsed 766.3 s，账本 problems 为空；96 个 cell 的 trace 共 12,288 行�
 **判读**：换后端不改变 S4 的结构性事实——DE 下 CMTE 与 COND_JT 仍逐位相同；
 PSO 下四个臂几乎压平（三者逐位相同），说明这组 test 条件上 PSO 的 128 次评价预算足以把差异抹平。
 S5 只作稳健性证据，不改 S4 判定。
+
+## 13. S6 路线 B 主矩阵（`results/cmte2/s6/s6_summary.json` + `s6_analysis.json`）
+
+charged **20,736 / 20,736**；216 条 rollout（12 个冻结 test 任务 tst2_01..08 + tst2_10/12/13/16 x 6 组 x 3 个联合重复 seed 7/19/43）；
+elapsed 4,010.4 s；账本 problems 为空；每条轨迹 budget 96、检查点 16/32/48/64/80/96。
+三个重复同时驱动模型 bundle 与 rollout 随机流（联合重复），策略体复用 S6 自训练的冻结参数
+（META `2ac7828c0ed327e2` / SUP `679ce26f09b2ac10`，与 S3B 完全一致），reward scale 冻结为 0.014075。
+
+任务级 12 任务 x 3 重复平均：
+
+| 组 | mean best CL | mean anytime | n rollout |
+| --- | ---: | ---: | ---: |
+| B0 GP-EI 参考 | 0.29731079 | 0.29537560 | 36 |
+| B1 JT 评分元学习 | 0.28859923 | 0.28741679 | 36 |
+| B2 MAML 评分元学习 | 0.28813474 | 0.28724984 | 36 |
+| B3 CMTE 评分元学习 | 0.28859923 | 0.28741679 | 36 |
+| B4 CMTE 评分 + 监督模仿 | 0.29390129 | 0.28901163 | 36 |
+| B5 CMTE 评分 + 冻结元策略 | 0.28701061 | 0.28701061 | 36 |
+
+**预注册主族（两成员 Holm）**：
+
+- CMTE − JT：anytime **+0.0**（p_holm 1.0，12 任务全平）、best CL **+0.0**（p_holm 1.0，12 平）；
+- CMTE − MAML：anytime **+1.669409e-04**（6 正 0 负 6 平，p_holm 0.06548，未过 0.05）、
+  best CL **+2.717894e-04**（5 正 0 负 7 平，p_holm 0.12447）；
+- **结论 `NO_EVIDENCE`**，理由串 `no primary contrast reaches the frozen meaningful anytime area`；
+  两个成员 `noninferior` 均为 true，但都没到 2.0e-3 的实用性阈值。
+
+**描述性因子族（不进验收）**：B_META_VS_REFERENCE **−7.958813e-03**（p_holm 0.00375）、
+B_META_VS_SUPERVISED **−1.594846e-03**（p_holm 0.00500）、B_META_VS_FROZEN +4.061790e-04（p_holm 0.09823）、
+B_SCORE_JT_VS_CMTE +0.0（p_holm 1.0）、B_SCORE_MAML_VS_CMTE −1.669409e-04（p_holm 0.09823）。
+即**越复杂的评分机制越差**：无模型评分的 GP-EI 参考臂在 2.0e-2 量级上压过所有学习组，
+而 B3 与 B1 仍然逐位相同（门控在 216 条轨迹里全部回退到 JT）。
+
+**来源披露**：best 来自共享 warm start **144/216（0.6667）**，来自采集 **72/216**；
+与参照的 best 设计一致率 **1/60 = 0.0167**——说明各组的差别确实来自采集路径，而不是撞到同一个设计。
+
