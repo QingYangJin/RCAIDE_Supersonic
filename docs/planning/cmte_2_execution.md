@@ -366,3 +366,36 @@ B_SCORE_JT_VS_CMTE +0.0（p_holm 1.0）、B_SCORE_MAML_VS_CMTE −1.669409e-04�
 **来源披露**：best 来自共享 warm start **144/216（0.6667）**，来自采集 **72/216**；
 与参照的 best 设计一致率 **1/60 = 0.0167**——说明各组的差别确实来自采集路径，而不是撞到同一个设计。
 
+
+## 14. S7 初始化效应的 2x2 分解（`results/cmte2/s7/s7_summary.json` + `s7_analysis.json`）
+
+charged **6,912 / 6,912**；72 条新轨迹（12 个冻结 test 任务 x 2 个新格 A1_B0/A1_B1 x 3 个联合重复 seed 7/19/43），
+另复用 S6 的 **72** 条 A0 对照轨迹（A0_B0 ← B0_GP_EI_REFERENCE、A0_B1 ← B3_CMTE_SCORE_META，**未重新计费**）；
+budget 96、检查点 16/32/48/64/80/96，账本 problems 为空。
+
+2x2 设计：A0 = S6 的原始初始化（S6 内建 warm start），A1 = S7 用冻结 CMTE 预测器生成的 16 点**引导型**初始化
+（5 个共享支持点 + 8 个模型引导 + 3 个多样性探索点）；B0 = 固定 GP-EI 参考策略（无模型评分），
+B1 = CMTE 评分元采集策略。四个格的任务级平均：
+
+| 格 | mean best CL | mean anytime | n rollout |
+| --- | ---: | ---: | ---: |
+| A0_B0 | 0.29731079 | 0.29537560 | 36 |
+| A0_B1 | 0.28859923 | 0.28741679 | 36 |
+| A1_B0 | 0.29714401 | **0.29697543** | 36 |
+| A1_B1 | **0.29727349** | **0.29692791** | 36 |
+
+**预注册主族（两成员 Holm，主要看 anytime）**：
+
+- INIT_EFFECT_AT_B0（初始化效应在 GP-EI 策略下）：anytime **+1.599836e-03**（12 正 0 负 0 平，p_holm 0.00225）
+  —— 显著但**低于 2.0e-3 的实用性阈值**；best CL **−1.667762e-04**（1 正 1 负 10 平，p_holm 1.0），noninferior=false。
+- INIT_EFFECT_AT_B1（初始化效应在 CMTE 策略下）：anytime **+9.511123e-03**（**12 正 0 负 0 平**，p_holm 0.00225）
+  —— 显著且**远超阈值**；best CL **+9.324558e-03**（12 正 0 负，p_holm 0.00225），noninferior=true。
+- **结论 `PARTIAL`**，理由串 `only part of the primary family clears the anytime threshold; failing: INIT_EFFECT_AT_B0`。
+
+**交互项（描述性，不进判定）**：anytime **+7.911287e-03**（12 正 0 负，p_holm 0.00225）、
+best CL **+9.491334e-03**（12 正 0 负，p_holm 0.00225）——初始化与评分策略存在强正交互：
+同一个 CMTE 引导初始化，在 GP-EI 策略下只值 +1.6e-3，在 CMTE 评分策略下值 +9.5e-3。
+
+**来源披露**：A1 的 best 有 **64/72（0.8889）** 来自引导型 warm start、8/72 来自采集——
+初始化几乎决定了整条轨迹的上界，这与 S4/S6 的 0.55/0.67 形成对照，是本阶段最强的结构性证据。
+
