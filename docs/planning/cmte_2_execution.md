@@ -87,9 +87,12 @@ S1 为 0 是设计承诺：本轮所有专家训练、融合选择、门控与�
 | M4 路线 B 元外循环 | PARTIAL | 外循环更新可测（参数位移 1.5227），但留出集贪心收益为**负**（-0.00183），见 7.4 |
 | M5 新 test 封存（S2） | COMPLETED | charged 3,072/3,072，24 任务 x 128，n_valid 3,072 / n_failed 0，与旧 P2 零设计重叠，见 5.1 |
 | M6a S3A 路线 A 开发矩阵 | COMPLETED | charged 4,096/4,096，64 轨迹，见 5.2 |
-| M6b S3B 路线 B 开发矩阵 | RUNNING | 矩阵执行中（8 val x 6 组 x 2 重复 x 96 = 9,216），读数待完成后写入 5.3 |
-| M7 S4–S7 确认性矩阵 | NOT_STARTED | 同上 |
-| M8 S8 与交付 | NOT_STARTED | — |
+| M6b S3B 路线 B 开发矩阵 | COMPLETED | charged 9,216/9,216，96 轨迹，5,852.1 s；B0 GP-EI 参考臂压过全部学习组 0.9–1.2e-2 |
+| M7a S4 路线 A 主矩阵 | COMPLETED | charged 30,720/30,720，480 轨迹；CMTE−JT 两端点恒 0.0，CMTE−MAML anytime +4.79e-03（p_holm 0.0005），判 PARTIAL，见 §11 |
+| M7b S5 DE/PSO 稳健性 | COMPLETED | charged 12,288/12,288，96 cell；两后端下 CMTE 与 COND_JT 逐位相同，见 §12 |
+| M7c S6 路线 B 主矩阵 | COMPLETED | charged 20,736/20,736，216 轨迹；主族两端点均未过阈值，判 NO_EVIDENCE，见 §13 |
+| M7d S7 交互分解 | RUNNING | 72 条 A1 轨迹执行中（6,912 评价），只买新 A1 两格 |
+| M8 S8 与交付 | RUNNING | S8 八分量 2,048 次待启动，随后 R 汇总与 A5 全量复核 |
 
 ## 6. S1 读数（`results/cmte2/s1/s1_report.json`，sha256 `50b036ec…7ac3`，耗时 1,851.7 s，气动评价 0）
 
