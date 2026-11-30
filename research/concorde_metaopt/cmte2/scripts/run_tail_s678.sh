@@ -24,6 +24,9 @@ run() {
   return $code
 }
 
+step "preflight S7/S8 artefacts"
+run "$PY" research/concorde_metaopt/cmte2/scripts/preflight_tail.py || exit 5
+
 step "analyse S6"
 run "$PY" research/concorde_metaopt/cmte2/scripts/analyse_stage.py s6 || exit 10
 
