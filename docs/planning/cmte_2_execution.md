@@ -267,3 +267,63 @@ anytime 上 CMTE +4.421174e-03（8 胜 0 负，p_holm 0.0240）、COND_MAML +5.2
 判读：S3A 上 **学习臂没有超过 Sobol 的最终质量**（均值差为负、区间跨 0）；
 **anytime 早期质量上 CMTE(≡JT) 显著优于 Sobol**（+4.4e-03，p_holm 0.024）；
 但**没有任何证据表明双专家融合带来了超出单 JT 的增量**（CMTE−JT 恒为 0）。
+
+## 11. S4 主矩阵读数（工作机实测，`results/cmte2/s4/s4_summary.json` + `s4_analysis.json`）
+
+charged 30,720 / 30,720；480 条轨迹（24 test 任务 x 4 臂 x 5 模型 seed）；budget 64；
+`optimisation_seed=20261129`（全臂共享，只变模型 bundle）；账本 problems 为空；30,720 条 history 行全部 VALID。
+
+每臂任务级均值（重复先在任务内平均）：
+
+| 臂 | best CL | anytime 面积 |
+| --- | ---: | ---: |
+| SOBOL_BO（非学习参考） | 0.28087095 | 0.27560018 |
+| COND_JT_BO | 0.28183586 | 0.28091162 |
+| COND_MAML_BO | 0.28118288 | 0.27611939 |
+| CMTE_V2_BO | 0.28183586 | 0.28091162 |
+
+预注册主对比族（CMTE−JT / CMTE−MAML，24 任务配对，bootstrap 4000 + 符号置换 + Holm）：
+
+| 指标 | 对比 | 均值差 | 95% CI | 胜/负/平 | p_holm |
+| --- | --- | ---: | --- | ---: | ---: |
+| anytime | CMTE−JT | 0.0 | [0, 0] | 0 / 0 / 24 | 1.0000 |
+| best CL | CMTE−JT | 0.0 | [0, 0] | 0 / 0 / 24 | 1.0000 |
+| anytime | CMTE−MAML | **+4.792233e-03** | [+3.916604e-03, +5.758875e-03] | 24 / 0 / 0 | **0.00050** |
+| best CL | CMTE−MAML | **+6.529787e-04** | [+2.902411e-04, …] | — | **0.00550** |
+
+对 Sobol 的描述性对照：anytime **+5.311437e-03**（[+4.467269e-03, +6.131522e-03]，24 胜 0 负）、
+best CL **+9.649027e-04**（[+5.701185e-04, +1.394121e-03]，19 胜 5 负）。
+
+**冻结级联结论：`PARTIAL`**。理由串原文：
+`only part of the primary family clears the anytime threshold; failing: CMTE_V2_BO - COND_JT_BO`。
+`integrity_problems` 为空。
+
+**关键机制读数（必须同时披露）**：
+
+1. **CMTE 与 COND_JT 在 S4 上逐位相同**（best CL 与 anytime 面积完全相等，24 任务全部打平）。
+   `weight_diagnostics`：**120/120 条 CMTE 轨迹 `accepted=False`、`REJECTED_LOO_RISK`、`fallback_to=JT`、`weight` 恒 0.0**。
+   即双专家融合在 test 任务上被风控门 100% 拒绝，`CMTE_V2_BO` 的产物就是 `COND_JT_BO`。
+2. **最优设计仍主要来自共享 16 点初始化**：480 条里 264 条最优落在 initial 段（`initial_fraction=0.55`）、216 条来自 BO 搜索段；
+   分臂看 CMTE 120/0、COND_JT 120/0（init/search），COND_MAML 24/96、SOBOL 0/120。
+   index 直方图：index 5 出现 215 次、index 17 出现 67 次、index 19 出现 63 次、index 24 出现 37 次。
+3. **各臂最终买到的设计几乎不同**：与 SOBOL 的 best 设计一致数 CMTE 0/24、COND_JT 0/24、COND_MAML 3/24。
+
+判读：CMTE 相对基础 MAML 在两个端点上都显著更好（anytime +4.79e-03、best CL +6.53e-04），
+并且 anytime 超过预注册的 2.0e-3 实用性阈值；但**相对基础 JT 的增量严格为零**，
+所以按冻结级联只能判 `PARTIAL`——本期证据支持「比 MAML 好」，不支持「优于最强单专家 JT」。
+
+## 12. S5 DE/PSO 稳健性矩阵（`results/cmte2/s5/s5_summary.json`）
+
+charged 12,288 / 12,288；96 个 cell（6 任务 tst2_06/02/05/07/12/13 x 4 臂 x seed 7,19 x DE/PSO），
+elapsed 766.3 s，账本 problems 为空；96 个 cell 的 trace 共 12,288 行全部 VALID。
+
+任务内两 seed 平均 best CL：
+
+| 后端 | SOBOL | COND_JT | COND_MAML | CMTE |
+| --- | ---: | ---: | ---: | ---: |
+| DE | 0.29480250 | 0.29619816 | 0.29512562 | 0.29619816 |
+| PSO | 0.29644196 | 0.29644196 | 0.29631401 | 0.29644196 |
+
+**判读**：换后端不改变 S4 的结构性事实——DE 下 CMTE 与 COND_JT 仍逐位相同；
+PSO 下四个臂几乎压平（三者逐位相同），说明这组 test 条件上 PSO 的 128 次评价预算足以把差异抹平。
+S5 只作稳健性证据，不改 S4 判定。
