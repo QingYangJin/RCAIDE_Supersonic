@@ -849,6 +849,310 @@ def audit_b_contrasts(trajectory_dir: str, summary_path: str, *, checkpoints: Se
         "ok": not problems,
     }
 
+def _task_group_values(directory: str, *, value_key: str, checkpoints: Sequence[int]) -> Dict[str, Dict[str, float]]:
+    """Per-task values by group, repeats averaged inside the task first (route-B wording)."""
+    buckets: Dict[str, Dict[str, List[float]]] = {}
+    for path in sorted(glob.glob(os.path.join(directory, "*.json"))):
+        payload = _json(path)
+        task_id = str(payload.get("task_id"))
+        group = str(payload.get("group") or payload.get("arm"))
+        budget = int(payload.get("budget") or 0)
+        if value_key == "best_cl":
+            value = payload.get("best_cl")
+            value = None if value is None else float(value)
+        else:
+            value = _b_anytime_area(payload.get("anytime_best_cl") or {}, budget, checkpoints)
+        if value is None:
+            continue
+        buckets.setdefault(task_id, {}).setdefault(group, []).append(float(value))
+    return {
+        task_id: {group: float(sum(values) / len(values)) for group, values in per_group.items()}
+        for task_id, per_group in buckets.items()
+    }
+
+
+def _family_problems(
+    table: Mapping[str, Mapping[str, float]],
+    members: Sequence[Tuple[str, Sequence[str]]],
+    reported: Mapping[str, Any],
+    *,
+    tolerance: float,
+) -> Tuple[Dict[str, Any], List[str], float]:
+    """Recompute one contrast family and diff it against the published blocks."""
+    problems: List[str] = []
+    recomputed: Dict[str, Any] = {}
+    worst = 0.0
+    for label, cells in members:
+        differences: List[float] = []
+        for task_id in sorted(table):
+            per_group = table[task_id]
+            if len(cells) == 4:
+                if all(cell in per_group for cell in cells):
+                    differences.append(float((per_group[cells[0]] - per_group[cells[1]]) - (per_group[cells[2]] - per_group[cells[3]])))
+            elif len(cells) == 2:
+                left, right = cells[0], cells[1]
+                if left in per_group and right in per_group:
+                    differences.append(float(per_group[left] - per_group[right]))
+            else:
+                raise AuditError("a contrast member needs two or four cells, got %r" % (cells,))
+        if not differences:
+            problems.append("%s: no paired task to recompute" % (label,))
+            continue
+        mean_difference = statistics.fmean(differences)
+        block = reported.get(label) or {}
+        reported_mean = block.get("mean_difference")
+        if reported_mean is None:
+            problems.append("%s: the published analysis carries no mean_difference" % (label,))
+            continue
+        delta = abs(mean_difference - float(reported_mean))
+        worst = max(worst, delta)
+        recomputed[label] = {
+            "n_tasks": len(differences),
+            "mean_difference": mean_difference,
+            "reported_mean_difference": float(reported_mean),
+            "abs_delta": delta,
+            "n_positive": sum(1 for value in differences if value > 0.0),
+            "n_negative": sum(1 for value in differences if value < 0.0),
+            "n_tied": sum(1 for value in differences if value == 0.0),
+        };
+        if delta > float(tolerance):
+            problems.append("%s: recomputed %.12g vs reported %.12g" % (label, mean_difference, float(reported_mean)))
+    return recomputed, problems, worst
+
+
+S6_PRIMARY_MEMBERS: Tuple[Tuple[str, Sequence[str]], ...] = (
+    ("CMTE_MINUS_JT", ("B3_CMTE_SCORE_META", "B1_JT_SCORE_META")),
+    ("CMTE_MINUS_MAML", ("B3_CMTE_SCORE_META", "B2_MAML_SCORE_META")),
+)
+
+
+def audit_s6_primary(trajectory_dir: str, analysis_path: str, *, checkpoints: Sequence[int] = contract.ROUTE_B_CHECKPOINTS, tolerance: float = PRIMARY_TOLERANCE, expected_files: Optional[int] = None) -> Dict[str, Any]:
+    """Recompute the frozen S6 primary family (CMTE-JT, CMTE-MAML) from raw rollouts."""
+    payload = _json(analysis_path)
+    contrasts = payload.get("contrasts") or {}
+    problems: List[str] = []
+    recomputed: Dict[str, Any] = {}
+    worst = 0.0
+    if not contrasts:
+        problems.append("the S6 analysis carries no contrast family")
+    for family, value_key in (("primary_best_cl", "best_cl"), ("primary_anytime_area", "anytime_area")):
+        table = _task_group_values(trajectory_dir, value_key=value_key, checkpoints=checkpoints)
+        reported = ((contrasts.get(family) or {}).get("blocks") or {})
+        blocks, block_problems, block_worst = _family_problems(table, S6_PRIMARY_MEMBERS, reported, tolerance=float(tolerance))
+        problems.extend("%s/%s" % (family, value) for value in block_problems)
+        worst = max(worst, block_worst)
+        recomputed[family] = blocks
+    wanted = int(expected_files) if expected_files is not None else int(contract.STAGE_BUDGETS["S6"]) // int(contract.ROUTE_B_BUDGET)
+    present = len(glob.glob(os.path.join(trajectory_dir, "*.json")))
+    if present != wanted:
+        problems.append("S6 exposes %d trajectories, expected %d" % (present, wanted))
+    if str(payload.get("stage")) != "S6":
+        problems.append("the analysis file is staged %r, expected S6" % (payload.get("stage"),))
+    return {
+        "schema": SCHEMA,
+        "check": "S6_PRIMARY",
+        "trajectory_dir": trajectory_dir,
+        "analysis_path": analysis_path,
+        "checkpoints": [int(value) for value in checkpoints],
+        "worst_abs_delta": worst,
+        "tolerance": float(tolerance),
+        "recomputed": recomputed,
+        "problems": problems[:20],
+        "n_problems": len(problems),
+        "ok": not problems,
+    }
+
+
+S7_CELLS = ("A0_B0", "A0_B1", "A1_B0", "A1_B1")
+S7_CONTROL_SOURCE = {"A0_B0": "B0_GP_EI_REFERENCE", "A0_B1": "B3_CMTE_SCORE_META"}
+S7_MEMBERS: Tuple[Tuple[str, Sequence[str]], ...] = (
+    ("INIT_EFFECT_AT_B0", ("A1_B0", "A0_B0")),
+    ("INIT_EFFECT_AT_B1", ("A1_B1", "A0_B1")),
+    ("INTERACTION", ("A1_B1", "A0_B1", "A1_B0", "A0_B0")),
+)
+
+
+def audit_s7_family(s7_root_dir: str, s6_root_dir: str, analysis_path: str, *, checkpoints: Sequence[int] = contract.ROUTE_B_CHECKPOINTS, tolerance: float = PRIMARY_TOLERANCE) -> Dict[str, Any]:
+    """Rebuild the four A x B cells (S7 paid A1, S6 paid A0) and recompute the family."""
+    payload = _json(analysis_path)
+    contrasts = payload.get("contrasts") or {}
+    problems: List[str] = []
+    worst = 0.0
+    recomputed: Dict[str, Any] = {}
+    for family, value_key in (("best_cl", "best_cl"), ("anytime_area", "anytime_area")):
+        table: Dict[str, Dict[str, float]] = {}
+        for path in sorted(glob.glob(os.path.join(s7_root_dir, "trajectories", "*.json"))):
+            item = _json(path)
+            task_id = str(item.get("task_id"))
+            group = str(item.get("group"))
+            if group not in ("A1_B0", "A1_B1"):
+                problems.append("unexpected S7 group %r in %s" % (group, os.path.basename(path)))
+                continue
+            budget = int(item.get("budget") or 0)
+            value = item.get("best_cl") if value_key == "best_cl" else _b_anytime_area(item.get("anytime_best_cl") or {}, budget, checkpoints)
+            if value is None:
+                continue
+            table.setdefault(task_id, {}).setdefault(group, []).append(float(value));
+        for task_id in list(table):
+            for cell, source_group in S7_CONTROL_SOURCE.items():
+                seeds = sorted(glob.glob(os.path.join(s6_root_dir, "trajectories", "%s__%s__*.json" % (task_id, source_group))));
+                values: List[float] = []
+                for one in seeds:
+                    item = _json(one)
+                    budget = int(item.get("budget") or 0)
+                    value = item.get("best_cl") if value_key == "best_cl" else _b_anytime_area(item.get("anytime_best_cl") or {}, budget, checkpoints)
+                    if value is not None:
+                        values.append(float(value));
+                if values:
+                    table[task_id][cell] = [float(sum(values) / len(values))];
+        averaged = {task_id: {group: float(sum(values) / len(values)) for group, values in per_group.items()} for task_id, per_group in table.items()}
+        blocks, block_problems, block_worst = _family_problems(averaged, S7_MEMBERS, ((contrasts.get(family) or {}).get("blocks") or {}), tolerance=float(tolerance))
+        problems.extend("%s/%s" % (family, value) for value in block_problems)
+        worst = max(worst, block_worst)
+        recomputed[family] = blocks
+    if str(payload.get("stage")) != "S7":
+        problems.append("the analysis file is staged %r, expected S7" % (payload.get("stage"),))
+    return {
+        "schema": SCHEMA,
+        "check": "S7_FAMILY",
+        "s7_root_dir": s7_root_dir,
+        "s6_root_dir": s6_root_dir,
+        "analysis_path": analysis_path,
+        "worst_abs_delta": worst,
+        "tolerance": float(tolerance),
+        "recomputed": recomputed,
+        "problems": problems[:20],
+        "n_problems": len(problems),
+        "ok": not problems,
+    }
+
+
+def audit_s8_components(root_dir: str, summary_path: str, *, components: Optional[Mapping[str, Sequence[int]]] = None, expected_charge: Optional[int] = None) -> Dict[str, Any]:
+    """Recompute every S8 component size, the determinism spread and the lattice pairs."""
+    summary = _json(summary_path)
+    problems: List[str] = []
+    detail: Dict[str, Any] = {}
+    planned = dict(components) if components is not None else dict(contract.S8_COMPONENTS)
+    charged = summary.get("components") or {}
+    for name, factors in planned.items():
+        expected = _product(factors)
+        if name in ("FINAL_CANDIDATE_GEOMETRY", "SPOT_CHECK_GEOMETRY"):
+            continue
+        path = os.path.join(root_dir, "rows_%s.jsonl" % (name.lower()))
+        if not os.path.exists(path):
+            problems.append("missing S8 row file for %s" % (name,))
+            continue
+        rows = _jsonl(path)
+        detail[name] = {"rows": len(rows), "expected": expected}
+        if len(rows) != expected:
+            problems.append("%s holds %d rows, the frozen factorisation is %d" % (name, len(rows), expected))
+        booked = int((charged.get(name) or {}).get("charged", -1))
+        if booked != expected:
+            problems.append("%s charged %d, the frozen factorisation is %d" % (name, booked, expected))
+    index_path = os.path.join(root_dir, "geometry", "index.json")
+    if os.path.exists(index_path):
+        entries = (_json(index_path) or {}).get("entries") or []
+        n_expected = _product(planned["FINAL_CANDIDATE_GEOMETRY"]) + _product(planned["SPOT_CHECK_GEOMETRY"])
+        detail["geometry"] = {"entries": len(entries), "expected": n_expected}
+        if len(entries) != n_expected:
+            problems.append("the geometry index holds %d files, the frozen plan is %d" % (len(entries), n_expected))
+        area = [float((entry.get("checks") or {}).get("sref_rel_diff")) for entry in entries if (entry.get("checks") or {}).get("sref_rel_diff") is not None]
+        span = [float((entry.get("checks") or {}).get("bref_rel_diff")) for entry in entries if (entry.get("checks") or {}).get("bref_rel_diff") is not None]
+        if len(area) != len(entries) or len(span) != len(entries):
+            problems.append("some exported geometries carry no reference checks")
+        else:
+            if max(area) > AREA_TOLERANCE_M2:
+                problems.append("worst Sref relative deviation %.6g exceeds %.1g" % (max(area), AREA_TOLERANCE_M2))
+            detail["geometry"]["worst_sref_rel_diff"] = max(area)
+            detail["geometry"]["worst_bref_rel_diff"] = max(span)
+    else:
+        problems.append("no geometry index under %s" % (root_dir,))
+    repeat_path = os.path.join(root_dir, "rows_determinism_repeat.jsonl")
+    if os.path.exists(repeat_path):
+        by_design: Dict[str, Dict[str, List[float]]] = {}
+        for row in _jsonl(repeat_path):
+            if row.get("status") != "VALID" or row.get("cl") is None:
+                continue
+            key = "%s|%s" % (row.get("task_id"), row.get("design_key"))
+            by_design.setdefault(key, {}).setdefault(str(row.get("label")), []).append(float(row["cl"]))
+        worst = 0.0
+        pairs = 0
+        for values in by_design.values():
+            flat = [value for label in sorted(values) for value in values[label]]
+            if len(flat) < 2:
+                continue
+            pairs += 1
+            worst = max(worst, max(flat) - min(flat))
+        detail["determinism"] = {"n_designs": pairs, "max_abs_cl_deviation": worst}
+        if pairs == 0:
+            problems.append("the determinism repeat holds no repeated design")
+        if worst > 1e-12:
+            problems.append("the solver is not deterministic: worst cl spread %.6g" % (worst,))
+    cap = int(expected_charge) if expected_charge is not None else int(contract.STAGE_BUDGETS["S8"])
+    if int(summary.get("charged", -1)) != cap:
+        problems.append("S8 charged %r, the frozen cap is %d" % (summary.get("charged"), cap))
+    return {
+        "schema": SCHEMA,
+        "check": "S8_COMPONENTS",
+        "summary_path": summary_path,
+        "detail": detail,
+        "problems": problems[:20],
+        "n_problems": len(problems),
+        "ok": not problems,
+    }
+
+
+def audit_r_book(root_dir: str) -> Dict[str, Any]:
+    """The R reserve is bookkept: every charged R attempt has one registered withdrawal."""
+    problems: List[str] = []
+    summary_path = os.path.join(root_dir, "r", "r_summary.json")
+    book_path = os.path.join(root_dir, "r", "book", "r_withdrawals.jsonl")
+    ledger_path = os.path.join(root_dir, "ledger", "ledger.jsonl")
+    if not os.path.exists(summary_path):
+        raise AuditError("no R summary under %s" % (os.path.join(root_dir, "r"),))
+    payload = _json(summary_path)
+    registered = 0
+    if os.path.exists(book_path):
+        for row in _jsonl(book_path):
+            registered += int(row.get("count") or 0)
+    charged = 0
+    if os.path.exists(ledger_path):
+        for row in _jsonl(ledger_path):
+            if str(row.get("_kind")) == "reserve" and str(row.get("stage")) == "R":
+                charged += int(row.get("n") or 0)
+    if registered != charged:
+        problems.append("the ledger charged %d R evaluations but the withdrawal book records %d" % (charged, registered))
+    if int(payload.get("charged", -1)) != charged:
+        problems.append("the R summary reports %r charged, the ledger holds %d" % (payload.get("charged"), charged))
+    allowance = _product((int(contract.STAGE_BUDGETS["R"]),))
+    withdrawals = dict(payload.get("withdrawals") or {})
+    used = dict(withdrawals.get("used") or {})
+    limits = dict(withdrawals.get("allowance") or {})
+    for name, factors in contract.R_COMPONENTS.items():
+        cap = _product(factors)
+        booked = int(used.get(name, 0))
+        if booked > cap:
+            problems.append("%s withdrew %d, the frozen allowance is %d" % (name, booked, cap))
+        stated = limits.get(name)
+        if stated is not None and int(stated) != cap:
+            problems.append("%s reports an allowance of %d, the contract freezes %d" % (name, int(stated), cap))
+    if int(withdrawals.get("allowance_total", allowance)) != allowance:
+        problems.append("the withdrawal book reports an allowance total of %r, the contract freezes %d" % (withdrawals.get("allowance_total"), allowance))
+    if registered > allowance:
+        problems.append("the R stage withdrew %d of a %d allowance" % (registered, allowance))
+    return {
+        "schema": SCHEMA,
+        "check": "R_BOOK",
+        "summary_path": summary_path,
+        "registered": registered,
+        "ledger_charged": charged,
+        "allowance": allowance,
+        "problems": problems[:20],
+        "n_problems": len(problems),
+        "ok": not problems,
+    }
+
+
 def _run_check(checks: List[Dict[str, Any]], name: str, function, *args, **kwargs) -> None:
     try:
         payload = function(*args, **kwargs)
@@ -910,6 +1214,37 @@ def run_audit(results_dir: Optional[str] = None, *, budget_json: Optional[str] =
         _run_check(checks, label, audit_primary, directory, analysis_path, expected_stage=stage, checkpoints=checkpoints, label=label)
     if not targets:
         checks.append({"check": "ROUTE_A_PRIMARY", "status": "skipped", "reason": "no route-A analysis file to recompute"})
+
+    s6_dir = os.path.join(root, "s6", "trajectories")
+    s6_expected = int(contract.STAGE_BUDGETS["S6"]) // int(contract.ROUTE_B_BUDGET)
+    s6_present = len(glob.glob(os.path.join(s6_dir, "*.json"))) if os.path.isdir(s6_dir) else 0
+    if s6_present == s6_expected:
+        _run_check(checks, "S6_TRAJ", audit_trajectories, s6_dir, label="S6_TRAJ", checkpoints=contract.ROUTE_B_CHECKPOINTS, expected_files=s6_expected)
+    elif s6_present:
+        checks.append({"check": "S6_TRAJ", "status": "skipped", "reason": "S6 is still running: %d of %d trajectories" % (s6_present, s6_expected)})
+    else:
+        checks.append({"check": "S6_TRAJ", "status": "skipped", "reason": "no S6 trajectories yet"})
+    s6_analysis = os.path.join(root, "s6", "s6_analysis.json")
+    if os.path.exists(s6_analysis) and s6_present == s6_expected:
+        _run_check(checks, "S6_PRIMARY", audit_s6_primary, s6_dir, s6_analysis, checkpoints=contract.ROUTE_B_CHECKPOINTS)
+    else:
+        checks.append({"check": "S6_PRIMARY", "status": "skipped", "reason": "no completed S6 analysis"})
+    s7_analysis = os.path.join(root, "s7", "s7_analysis.json")
+    s7_dir = os.path.join(root, "s7")
+    if os.path.exists(s7_analysis):
+        _run_check(checks, "S7_FAMILY", audit_s7_family, s7_dir, os.path.join(root, "s6"), s7_analysis, checkpoints=contract.ROUTE_B_CHECKPOINTS)
+    else:
+        checks.append({"check": "S7_FAMILY", "status": "skipped", "reason": "no completed S7 analysis"})
+    s8_summary = os.path.join(root, "s8", "s8_summary.json")
+    if os.path.exists(s8_summary):
+        _run_check(checks, "S8_COMPONENTS", audit_s8_components, os.path.join(root, "s8"), s8_summary)
+    else:
+        checks.append({"check": "S8_COMPONENTS", "status": "skipped", "reason": "no completed S8 summary"})
+    r_summary = os.path.join(root, "r", "r_summary.json")
+    if os.path.exists(r_summary):
+        _run_check(checks, "R_BOOK", audit_r_book, root)
+    else:
+        checks.append({"check": "R_BOOK", "status": "skipped", "reason": "no R summary yet"})
     _run_check(checks, "BUDGET_JSON", audit_budget_json, protocol)
     _run_check(checks, "LEAK", audit_leak, root)
     _run_check(checks, "CASCADE", audit_cascade)
