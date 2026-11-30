@@ -91,7 +91,7 @@ S1 为 0 是设计承诺：本轮所有专家训练、融合选择、门控与�
 | M7a S4 路线 A 主矩阵 | COMPLETED | charged 30,720/30,720，480 轨迹；CMTE−JT 两端点恒 0.0，CMTE−MAML anytime +4.79e-03（p_holm 0.0005），判 PARTIAL，见 §11 |
 | M7b S5 DE/PSO 稳健性 | COMPLETED | charged 12,288/12,288，96 cell；两后端下 CMTE 与 COND_JT 逐位相同，见 §12 |
 | M7c S6 路线 B 主矩阵 | COMPLETED | charged 20,736/20,736，216 轨迹；主族两端点均未过阈值，判 NO_EVIDENCE，见 §13 |
-| M7d S7 交互分解 | RUNNING | 72 条 A1 轨迹执行中（6,912 评价），只买新 A1 两格 |
+| M7d S7 交互分解 | COMPLETED | charged 6,912/6,912，72 新 + 72 复用；B1 下初始化效应 +9.51e-03（超阈值），B0 下 +1.60e-03（未过），判 PARTIAL，见 §14 |
 | M8 S8 与交付 | RUNNING | S8 八分量 2,048 次待启动，随后 R 汇总与 A5 全量复核 |
 
 ## 6. S1 读数（`results/cmte2/s1/s1_report.json`，sha256 `50b036ec…7ac3`，耗时 1,851.7 s，气动评价 0）
