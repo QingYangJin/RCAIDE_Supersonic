@@ -429,3 +429,75 @@ charged **2,048 / 2,048**，304.5 s，四个格架（16,8）/（20,10）/（24,1
 两格架差值 +8.6e-03 说明 **20x10 的传播格架对 CL 有轻微低估**，但同一格架内的臂间比较不受影响——
 S4/S5/S6/S7 的全部臂间对比都在同一格架内配对完成。
 
+
+## 16. R 阶段收口（`results/cmte2/r/r_summary.json` + `book/r_withdrawals.jsonl`）
+
+**R 储备从未被提款**：六项 allowance 全部按未使用实报，账面 `charged = 0`、`unused_total = 10,400`，
+提款本 `r_withdrawals.jsonl` 为空（`n_withdrawals = 0`，链头为全零哨兵）。
+三条使用规则在 r_summary 里显式记录为 true：先登记后执行（`registered_before_execution`）、
+不得为追显著性而花（`not_for_significance`）、六项allowance 不可挪用（`allowances_not_fungible`）。
+
+| 分量 | allowance | 已用 |
+| --- | ---: | ---: |
+| FAILED_ATTEMPT_REPLACEMENT | 2,048 | 0 |
+| MECHANISM_DEVELOPMENT | 3,072 | 0 |
+| NUMERIC_REPAIR_REVERIFICATION | 1,536 | 0 |
+| S2_QUERY_GAP_FILL | 1,024 | 0 |
+| S4_PAIRING_GAP | 1,536 | 0 |
+| FINAL_REPLICATION | 1,184 | 0 |
+| **合计** | **10,400** | **0** |
+
+为什么不花：本战役的四个确认性阶段（S4/S5/S6/S7）全部一次性跑满冻结 cap，失败尝试 0 次
+（`failed_attempts = 0`），没有任何「因求解器异常而需替换」的已计费尝试，也没有需要数值修补的读数；
+按预注册 §5.3 的禁止条款，更不允许因为某个对比「差一点显著」而加跑重复。
+
+## 17. 账本终态与 A5 全量独立复核（`results/cmte2/review/a5_audit.json`）
+
+账本实读（`export_ledger.py` 重导后）：**178,432 行**、总计入费 **89,216 / 100,000**、余额 10,784；
+链头 `bb9c6e05a508b96b1aced34641d9406c98938b1090789706154b7f4b25a4ba16`；`problems = []`。
+计数器：`fresh_solver_evaluations = 38,231`、`cache_hits = 50,929`（两者之和 89,160 与计费额的差为
+几何导出的 56 次计费尝试）、`failed_attempts = 0`。
+
+| 阶段 | 冻结上限 | 已计费 |
+| --- | ---: | ---: |
+| S0 | 512 | 128 |
+| S1 | 0 | 0 |
+| S2 | 3,072 | 3,072 |
+| S3A | 4,096 | 4,096 |
+| S3B | 9,216 | 9,216 |
+| S4 | 30,720 | 30,720 |
+| S5 | 12,288 | 12,288 |
+| S6 | 20,736 | 20,736 |
+| S7 | 6,912 | 6,912 |
+| S8 | 2,048 | 2,048 |
+| R | 10,400 | 0 |
+| **合计** | **100,000** | **89,216** |
+
+**A5 独立复核：`gate = GO`，19 项检查全过，0 failed / 0 skipped。**
+
+| 检查 | 结果 | 关键读数 |
+| --- | --- | --- |
+| LEDGER | ok | charged_total 89,216、problems 0、head `bb9c6e05…` |
+| S0_REPRO | ok | 32 行逐位复现，worst_abs_delta **0.0** |
+| S0_SMOKE | ok | 96 行全 VALID，worst Sref 偏差 5.68e-14 m²、worst 升力相对偏差 4.29e-16 |
+| S2_SEALED | ok | 24 条件 x 128 = 3,072，无重复 |
+| S2_VS_OLD | ok | 新旧 test 条件交集 0 |
+| S3A_TRAJ | ok | 64 条、budget 64、problems 0 |
+| S3B_TRAJ | ok | 96 条、budget 96、problems 0 |
+| S3A_PRIMARY | ok | 重算 anytime 族 worst_abs_delta **0.0** |
+| S3B_PRIMARY | ok | 重算主族与因子族 worst_abs_delta **0.0** |
+| S4_PRIMARY | ok | 重算 CMTE−JT / CMTE−MAML worst_abs_delta **0.0** |
+| S6_TRAJ | ok | 216 条、budget 96、problems 0 |
+| S6_PRIMARY | ok | 重算主族 worst_abs_delta **0.0** |
+| S7_FAMILY | ok | 三成员（含交互项）重算 worst_abs_delta **0.0** |
+| S8_COMPONENTS | ok | 六分量行数与冻结因子逐一相等 |
+| R_BOOK | ok | registered 0 = ledger charged 0，allowance 10,400 |
+| BUDGET_JSON | ok | 11 阶段、S8 2,048、R 10,400、total 100,000 |
+| LEAK | ok | 160 条件比对、24 个 test 条件全覆盖、problems 0 |
+| CASCADE | ok | 288 例级联枚举与 `decision.classify` 判定一致 |
+| DISCLOSURE | ok | 11 份 summary 均披露 evidence_scope / physics_validated |
+
+**复核边界（必须与读数同时引用）**：A5 检查的是数值一致性、账本完整性与泄漏，
+**不复核物理正确性**（VLM 载体本身的保真度不在检查范围内）；S1 的训练过程不可从交付复原；
+S3A 与 S3B 的 anytime 面积口径不同（路线 A 为阶梯积分、路线 B 为六检查点等权均值），两报告不得混用。
+
