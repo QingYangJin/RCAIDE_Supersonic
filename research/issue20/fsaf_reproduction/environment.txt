@@ -1,0 +1,46 @@
+# Issue #20 执行环境快照（运行时实测，2026-12-05）
+
+## 硬件
+
+- 主机：Windows 10.0.26300，AMD64 Family 26 Model 68 Stepping 0（AMD，具体型号因系统接口拒绝访问未能读取）
+- CPU 逻辑核数：32
+- GPU：**无**（torch 为 CPU 版；论文使用 RTX 3090）
+- 内存：未单独采集（不影响复现）
+- 磁盘：D: 可用约 302 GB
+
+## 第一工作包（FSAF 复现）独立环境 env2
+
+路径：`D:/RCAIDE/research/fsaf_reproduction/env2/`（Python venv，与 RCAIDE 环境完全隔离）
+
+| 组件 | 实测版本 | 上游 README 声明 |
+|---|---|---|
+| Python | 3.11.17 | 3.7.6 |
+| torch | 2.5.1+cpu | 1.7.0 |
+| numpy | 1.23.5 | 1.18.1 |
+| scipy | 1.10.1 | 1.4.1 |
+| sympy | 1.13.3 | 1.5.1 |
+| gym | 0.17.1 | 0.17.1 |
+| GPy | 1.13.1 | 1.9.9 |
+| matplotlib | 3.7.5 | 3.1.3 |
+| sobol_seq | 可用 | 0.1.2 |
+| namedlist | 可用 | 1.7 |
+
+平台标识：`Windows-10-10.0.26300-SP0`；`torch.cuda.is_available() == False`。
+
+运行约束：所有导入 GPy / matplotlib 的命令必须前置
+`MPLCONFIGDIR=D:/RCAIDE/research/fsaf_reproduction/_mplcfg`，否则 matplotlib 字体缓存锁会抛
+`PermissionError: [Errno 13] Permission denied: 'C:\\Users\\pc\\.matplotlib\\fontlist-v330.json.matplotlib-lock'`。
+
+## 第二工作包（737 校核）环境
+
+- Python：`D:/Anaconda/envs/RCAIDE/python.exe`，Python 3.11.17
+- RCAIDE 版本：1.5.0（site-packages 安装版）
+- numpy 2.4.6 / scipy 1.17.1 / pandas 2.2.3 / matplotlib 3.11.2
+- 校核对象：`tutorials/Simulation_Turbofan_Transonic_Aircraft_5000nmi_Mission/Boeing_737_800.py` @ `ec65e5a9a723bc52df8075a395fcaf9e0fd0fc2b`
+
+## 上游固定点
+
+- 仓库：https://github.com/pinghsieh/FSAF
+- 提交：`7aeae0fd9797bfb91c50c49ca895e760624b56ae`
+- 许可证：GNU AFFERO GPL v3
+- 获取方式：Windows Schannel 栈损坏（`SEC_E_NO_CREDENTIALS 0x8009030e`），`git clone` / `curl` / raw.githubusercontent 全部不可用；改用 GitHub REST API 取文件树（`fsaf_tree.json`，249 个 blob，39,371,414 B）+ jsDelivr CDN 逐文件下载（51 个非 HPO_data 文件，ok=51 fail=0，49.7 s）。`HPO_data/` 的 198 个 pkl（约 37 MB）未下载。
