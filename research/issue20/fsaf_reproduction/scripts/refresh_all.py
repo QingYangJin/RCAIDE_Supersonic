@@ -2,7 +2,7 @@
 """一键刷新 A1 + A3 全部报告与图表（幂等，可在 710 轮 checkpoint 到位后反复重跑）。
 
 顺序: a1 曲线/诊断 -> a1_eta -> a1_report
-      -> a3_tables -> a3_claims -> a3_author_metric
+      -> a3_tables -> a3_trainbudget -> a3_claims -> a3_author_metric
       -> a3_plot_fig2 -> sec3 -> sec4 -> sec5 -> sec7 -> _mdnorm
 """
 import os, sys, subprocess, time
@@ -19,6 +19,7 @@ STEPS = [
     ('a1_train_curve.py', ['--logdir', LOG]),
     ('a1_train_diag.py', []),
     ('a1_eta.py', []),
+    ('a1_seed_summary.py', ['--iters', '100']),
     ('a1_report.py', []),
     ('a3_tables.py', []),
     ('a3_trainbudget.py', []),
