@@ -1,50 +1,84 @@
 # Issue #20 执行产物（分支 `research/issue20-fsaf-737`）
 
-本目录是 GitHub Issue #20 两个工作包的全部交付物。所有数值均来自本轮实机运行，非历史摘要。
+本目录是 GitHub Issue #20 两个工作包的全部交付物，覆盖**两轮**执行：
+
+- **第一轮**（issuecomment-7421098305 / 7421101309 / 7421103852）：FSAF 部分复现（59 轮）+ 737 全任务剖面校核初版。产物见 `fsaf_reproduction/report.md`、`boeing737_check/report.md`。
+- **第二轮 ISSUE20-H2**（issuecomment-7435563866 / 7438504878）：FSAF「加强元训练 + 核心机制完整复现 → 核心机制验收 → 原版基准性能对照」，并行 RCAIDE 官方教程核查 B0–B3。产物见 `report_h2_A0/A1/A2/A3.md`、`report_h2_B0/B1/B2/B3.md`、`report_h2_B_summary.md`。
+
+所有数值均来自本轮实机运行，非历史摘要；每个数字都可由 `scripts/` 下的脚本从 `data/` 原始 JSON 重算。
 
 ## 目录结构
 
 ```
 research/issue20/
-├── fsaf_reproduction/        # 第一步：FSAF 作者基准复刻
-│   ├── report.md             # 《FSAF 基准复现报告》（含论文参考值/复现值/偏差/解释对账表）
-│   ├── environment.txt       # 环境快照（版本、硬件、上游固定点、获取方式）
-│   ├── scripts/              # 可复跑脚本（训练 / 黑盒评测 / GP 评测 / 5-shot 适配 / 出图 / 对账）
-│   ├── data/                 # 原始 JSON + 逐种子轨迹 CSV + 汇总表
-│   └── figures/              # 收敛曲线、训练曲线
-└── boeing737_check/          # 第二步：RCAIDE 波音 737-800 全任务剖面校核
-    ├── report.md             # 《RCAIDE 波音 737-800 全任务剖面分析可行性校核报告》
-    ├── scripts/              # 基准运行 / 数据提取 / 指标计算 / 出图 / 重复与扰动
-    ├── data/                 # 逐段状态点 CSV、总账、质量分解、诊断、重复与扰动 diff
-    └── figures/              # 高度-航程、质量-航程、累积油耗-航程、逐段耗油
+├── README.md                      # 本文件
+├── fsaf_reproduction/             # 第一步：FSAF 作者基准复刻
+│   ├── report.md                  # 第一轮《FSAF 基准复现报告》
+│   ├── report_h2_A0.md            # H2 · A0 环境/硬件/多进程/差异审计
+│   ├── report_h2_A1.md            # H2 · A1 加强元训练（1000 轮目标）
+│   ├── report_h2_A2.md            # H2 · A2 核心机制验收（M1–M5）
+│   ├── report_h2_A3.md            # H2 · A3 原版协议下的七臂性能对照
+│   ├── a3_protocol_frozen.md      # 三口径评测协议冻结文档
+│   ├── environment.txt            # 环境快照（版本、硬件、上游固定点、获取方式）
+│   ├── scripts/                   # 可复跑脚本（训练 / 评测 / 适配 / 对账 / 出图 / 一键刷新）
+│   ├── data/                      # 原始 JSON + 逐种子轨迹 CSV + 汇总表 + 论文对账表
+│   └── figures/                   # 收敛曲线、训练曲线、四张 A3 对比图
+└── boeing737_check/               # 第二步：RCAIDE 波音 737-800 全任务剖面校核
+    ├── report.md                  # 第一轮校核报告
+    ├── scripts/                   # 基准运行 / 数据提取 / 指标计算 / 出图 / 重复与扰动
+    ├── data/                      # 逐段状态点 CSV、总账、质量分解、诊断、重复与扰动 diff
+    └── figures/                   # 高度-航程、质量-航程、累积油耗-航程、逐段耗油
 ```
 
-## 两步结论（摘要）
+> B0–B3 的官方环境脚本、官网素材与对照数据位于本地 `research/boeing737_official/`，其报告 `report_h2_B0/B1/B2/B3.md` 与汇总 `report_h2_B_summary.md` 已同步到本分支的 `fsaf_reproduction/` 同级目录（见分支文件树）。
 
-### 第一步：FSAF 复刻 → **部分复现**
+## 第二轮（ISSUE20-H2）结论摘要
 
-- 上游固定点 `pinghsieh/FSAF@7aeae0fd9797bfb91c50c49ca895e760624b56ae`；独立 venv（`env2`）记录全部版本与 P1–P6 兼容补丁。
-- 自行训练 59 轮（论文 1000 轮）得到 `weights_59`；仓库内**没有**作者发布的 FSAF 权重，故「作者权重推理」路线不可行，只走自行训练复现。
-- 论文 Table 2 八格对账：论文里 FSAF 夺冠 4 格（EI 4 格），复现中 FSAF 夺冠 **0 格**（EI 6、PI 1、MES 1）；平均 Spearman ρ = **0.500**。黑盒五函数 FSAF 平均排名 4.20/5。
-- 归因（有对照实验支撑）：训练量 20→59 轮，STYBLINSKI 中位 regret 改善 **129×**；5-shot 适配后 STYBLINSKI 改善 **118–298×**、ackley 23.6×。⇒ 差距主因是「训练不足（35×）+ 适配缺失 + 单进程降级」，而非算法方向错误。
-- 未覆盖：MetaBO / MetaBO-T / TAF-ME 基线、`HPO_data/` 的 5 个真实任务（198 个 pkl 未下载）、论文 100–200 seeds（本机 10–20）。
+### A0 环境与差异审计（通过）
 
-### 第二步：737-800 全任务剖面校核 → **不能直接作为单目标油耗优化评价器**
+- 硬件：RTX 5060（8 GiB / sm_120）、32 逻辑核、31.1 GiB RAM、Windows 10.0.26300。装 `torch 2.8.0+cu128`（cu128+ 是 sm_120 的必要条件）。
+- **沙箱下 `multiprocessing` 的 Queue / Pipe / Pool 全部 `PermissionError(13)`**（spawn 在 `reduction.py:79 _winapi.DuplicateHandle` 报 WinError 5）。可行替代：`subprocess` + 127.0.0.1 socket 长度前缀 pickle 帧协议。
+- 论文 Table 1 的 11 项超参数与上游**全部一致**；唯一实质差异是**任务 lengthscale 分布**（论文三个固定窄区间 vs 上游 `lengthScale=[0.1,0.2,0.3,...]` + 0.05–0.6 + switch_task ±0.03）。
+- **checkpoint 不可等价续训**：`store_weights` 只写 `pi.state_dict()` + `theta`，不含 optimizer / replay buffer / RNG。
 
-- 固定 `tutorials/Simulation_Turbofan_Transonic_Aircraft_5000nmi_Mission/Boeing_737_800.py @ ec65e5a9`，实际调用 `missions.base_mission.evaluate()`，11 段全部返回，单次 146–150 s。
-- 总账：起始 79000.00 kg → 落地 47706.11 kg；耗油 **31293.89 kg**；总航程 **9088.35 km**（4907.32 nmi，含地面滑跑）；时长 40752.66 s；逐段闭合误差 0.0。
-- 三条硬伤：① 质量账缺口 **14468.37 kg**（Weights 分析覆盖了 vehicle_setup 的 OEW/燃油）；② 燃油账差 **−13647.81 kg（−43.61%）**；③ Breguet 可飞 6565.11 km vs 设定 7370 km（缺 **804.89 km / 10.92%**，缺油 1800.75 kg）。
-- Landing 段**必报不收敛**（806 s / 48.5 km / 12 次速度变号，理论减速时间 31×）；payload 与 max_takeoff 是死参数；RCAIDE 1.5.0 无储备燃油建模。
-- 结论：**不能直接使用**；按报告 13.3 的三项改造（切断 Weights 覆盖、剔除/修复 Landing、重选优化变量）后可作相对比较型评价器，不可作绝对值型。
+### A1 加强元训练（进行中，健康）
+
+- 自建并行训练器 `run_train_fsaf_parallel.py`（subprocess + socket 帧协议，P1–P8 补丁）实测 **4–4.5× 加速**（串行 ≈136 s/轮 → 并行 ≈30–36 s/轮）。
+- 目标 `n_iterations=1000`（论文值），保留 100/300/500/710/末轮 checkpoint；`n_timesteps` 进度、`n_optsteps`、元损失、回报、`nan_inf` 全程监控。
+- 数值健康：checkpoint 全覆盖，**NaN/Inf 命中 0，n_bad 恒 0**；`avg_ep_reward` 强震荡（非单调），**不得用单点判收敛**，报告给出多指标判据。
+
+### A2 核心机制验收（通过 5/5）
+
+- M1 任务分布 / M2 内层梯度 / M3 SVGD 粒子 / M4 适配 / M5 闭环，逐条给出源码入口、配置与运行证据（`report_h2_A2.md` 的机制表）。
+- theta A/B/C 三组决策轨迹互不相同 ⇒ theta 参与决策、适配后改变决策；内层 20 个参数全有非零梯度（`grad_norm_total ≈ 4.855`）而 pi 指纹不变；5 个粒子近乎正交（余弦 0.081–0.091）。
+- 适配链：`metaAdapt(iter=5, shot=5)` 每轮 theta 的 sha256 都变，`n_optsteps` 恒 0、`losses` 长度恒 0 ⇒ ML 分支只更新 theta、不优化 pi。
+
+### A3 原版基准性能对照（基座通过，FSAF 结论待 710 轮）
+
+- 官方协议复刻：GP 八格 `{Matern-3/2, RBF} × {3D,5D}` + `SM[0.3,0.6,0.9] × {3D,5D}` + `SM[0.2,0.4,0.8] × {3D,5D}`，T=100 / n_episodes=100 / n_workers=10 / n_init=10 / env_seed_offset=100 / local_af_opt=True；黑盒五函数 T=80 / n_episodes=200。
+- 七臂：FSAF / iclr2020_MetaBO（作者 1200 轮权重）/ TAF-ME（仓库 pkl）/ EI / PI / GP-UCB / MES。
+- **负 simple regret 不是 bug**：`y_max` 只在离散候选集上取，连续域可更优。冻结三口径 **raw / audit / author**；论文口径 `author` 用作者 `plot_results.py` 的 **R_best 逐 episode 全臂共享平移**（不改相对排名）。
+- **GP Table 2 对账（author 口径）**：8 格全部可对账；**2 格 Spearman ρ = 1.000（RBF_3D、Matern32_3D）、另有 2 格 ∈ [0.8,1.0)、4 格 < 0.8**。经典 AF 子序 5/8 格与论文完全一致。低 ρ 格的最大位次变动基本是 FSAF 臂（复现用 300 轮档，论文 710 轮）。
+- **黑盒五函数**：论文外基线 **TAF-ME 在 4/5 个函数上夺冠**（Styblinski-Tang 由 MetaBO 夺冠）；断言 C2（MetaBO 平滑函数好、多局部极差）与 C3（最优 AF 随函数族变化）成立；C1（FSAF constantly best）与 C5 因黑盒 FSAF 未出数而待定/部分成立。
+
+### B0–B3 RCAIDE 官方教程核查（737 全任务剖面：**暂不可用**）
+
+- **B0 通过**：官网 notebook 抽取脚本在**独立官方环境**（`RCAIDE-LEADS 1.5.0` wheel，PyPI 原件）原样跑通，11/11 段无警告。但官网 notebook 标注的「11/11 segs [00:04]」**不可复现**（实测 evaluate 238.59 s / 全脚本 678.96 s）。官方示例自身打印 `Computed payload weight is greater than maximum payload weight`，Weights 结果 Fuel −0.00 ⇒ **官方示例本身未过质量闭合**。
+- **B1 通过（发现机制级硬伤）**：RCAIDE 1.5.0 `mass_properties.py:179-196` 的覆盖链 —— `overwrite_operating_empty_weight=True` 时 OEW 被 Weights 结果替换，`fuel==0` 时按 `max_takeoff − (OEW + payload)` 回填，而 `takeoff` 非 None 时**不再重算总质量** ⇒ 输入质量与求解质量脱钩（repo 版缺口 **14468.37 kg**）。官方脚本的 `fuel_tank.internal_volume` **在 1.5.0 中不是有效属性**（只认 `volume_properties.net_volume`）⇒ 燃油箱体积恒 0，「Fuel −0.00」是 API 迁移遗留 bug。OEW 62746.40 + max_fuel 20897.00 = 83643.40 > MTOW 79015.80（**输入自洽性硬伤 4627.60 kg**）。`cargo` 与 MTOW/takeoff 为**死参数**。
+- **B2 通过（核查完成，结论为不通过物理验收）**：Landing 段三重根因 —— ①法向力 `N = -(W + L)` **无非负钳位**（16 点中 14 点 N<0 ⇒ 摩擦变前牵引）②`reverse_thrust` **从未启用**（真开关在 `Network.py:304`，全程正推力 48–80 kN）③15 个内部速度为自由未知量，只锁首点与末点一个误差约束 ⇒ 速度在 78–84 m/s 震荡、时间膨胀到 3108 s。三档修复实测：`fix_rev` 把 N<0 从 14 点降到 2 点、`fix_nclamp` 降到 0 点但触发不收敛并出现负速度 ⇒ **单点修复不足**。核心论证：**「残差满足到机器精度」≠ 物理验收通过**（没有方程禁止 N<0 或速度非单调）。
+- **B3 部分通过（并正式撤回第一轮的一条结论）**：`fuel_consumption` 字段是**累积油耗**而非瞬时流量（源码 `thrust.py` 里是积分矩阵乘 `mass_rate`），独立积分必须用 `mass_rate` 对 `time` 做 trapezoid。**撤回第一轮「燃油账差 −13647.81 kg / −43.61%」**；修正后两版燃油账自洽（repo 相对误差 7.25e-4、official 1.44e-4）。复跑 bit-identical；扰动实验显示 `distance` 真实进入求解，而 `cargo` 与 `mtow` 逐位相同（死参数确证）。
+- **汇总裁决（`report_h2_B_summary.md`）**：**737 全任务评价暂不可用**，三条独立理由（Landing 不过物理核查 / 质量输入链不自洽 / cargo+MTow 死参数）。最小修复清单 5 项：①切断 Weights 覆盖（`overwrite_operating_empty_weight=False` + `update_fuel_mass=False`）②修复油箱建模 ③修 Landing（单参数减速律 + `N=max(N,0)` + `reverse_thrust=True` + `elapsed_time ∈ [10,60] s`）④统一剖面定义 ⑤重建质量/载荷灵敏度通路。
 
 ## 复跑方式
 
-两个工作包的完整命令、参数与环境变量见各自 `report.md` 的「附录 A：复现命令」。
-注意：FSAF 侧任何导入 GPy/matplotlib 的命令都必须前置
-`MPLCONFIGDIR=D:/RCAIDE/research/fsaf_reproduction/_mplcfg`。
+两个工作包的完整命令、参数与环境变量见各自 `report.md` / `report_h2_*.md` 的附录。
+
+- FSAF 侧任何导入 GPy/matplotlib 的命令都必须前置 `MPLCONFIGDIR=D:/RCAIDE/research/fsaf_reproduction/_mplcfg`。
+- **一键刷新**：`cd research/fsaf_reproduction && PYTHONIOENCODING=utf-8 MPLBACKEND=Agg ./env2/Scripts/python.exe refresh_all.py`（13 步幂等刷新全部表/图/报告数字）。
+- 737 官方环境复现：`research/boeing737_official/` 下的 `env_off` 独立 venv + `Boeing_737_800_official.py`（cwd 必须 `run/VnV/Vehicles` 且需放 4 个 `transonic_wing_*_section_airfoil.txt`）。
 
 ## 数据可信度
 
-- FSAF：所有 JSON 为脚本直接落盘，逐种子轨迹 CSV 由同一 JSON 导出；未做任何人工改写。
-- 737：`baseline_segments.json` 为 `evaluate()` 返回值序列化；重复运行 bit-identical。
-- 两份报告均在「未覆盖 / 未核实」处显式标注，不从历史摘要补数字。
+- FSAF：所有 JSON 为脚本直接落盘，逐 episode 轨迹 CSV 由同一 JSON 导出；未做任何人工改写；表/图由 `refresh_all.py` 从原始 JSON 现场重算。
+- 737：`baseline_segments.json` / `official_segments.json` 为 `evaluate()` 返回值序列化；重复运行 bit-identical。
+- 所有报告均在「未覆盖 / 未核实」处显式标注，不从历史摘要补数字；**第一轮被推翻的结论已在 B3 与第二轮回执中正式撤回**。
