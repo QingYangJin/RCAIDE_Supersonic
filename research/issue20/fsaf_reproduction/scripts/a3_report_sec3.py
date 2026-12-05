@@ -56,6 +56,8 @@ def fsaf_provenance():
     import glob
     recs = set()
     for p in glob.glob(os.path.join(HERE, 'out', 'a3res', '*.json')):
+        if os.path.basename(p).startswith('a3b1000_'):
+            continue  # 1000 轮档单独进 3.4 节/a3_trainbudget，不参与 3.2/3.3 主对账
         try: d = json.load(open(p, encoding='utf-8'))
         except Exception: continue
         if not d.get('ok') or d.get('kind') != 'gp' or d.get('af') != 'FSAF': continue
@@ -227,7 +229,7 @@ def main():
     i = txt.index('### 3.2 逐格结果')
     j = txt.index('## 4 GP 合成函数：Figure 2 复刻')
     try:
-        k = txt.index('### 3.5 ', i)
+        k = txt.index('### 3.4 训练量敏感性', i)
         if k < j:
             j = k
     except ValueError:
