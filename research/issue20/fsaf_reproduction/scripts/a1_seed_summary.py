@@ -30,18 +30,24 @@ def load_stats_dir(d):
             print("  [warn] cannot load", p, e)
             continue
         bs = st.get("batch_stats", {}) if isinstance(st, dict) else {}
+        # 字段名随上游版本有两套写法：batch_stats 内是 avg_ep_reward（单数），旧版是 avg_ep_rewards
+        def pick(d, *names):
+            for n in names:
+                if isinstance(d, dict) and d.get(n) is not None:
+                    return d.get(n)
+            return None
         rows.append((it, {
             "iter": it,
             "n_timesteps": st.get("n_timesteps"),
             "n_optsteps": st.get("n_optsteps"),
             "t_train_s": st.get("t_train"),
-            "avg_step_reward": bs.get("avg_step_rewards"),
-            "avg_initial_reward": bs.get("avg_initial_rewards"),
-            "avg_terminal_reward": bs.get("avg_terminal_rewards"),
-            "avg_ep_reward": bs.get("avg_ep_rewards"),
-            "avg_ep_len": bs.get("avg_ep_lens"),
-            "n_new": bs.get("n_new"),
-            "batch_size": bs.get("batch_size"),
+            "avg_step_reward": pick(bs, "avg_step_reward", "avg_step_rewards"),
+            "avg_initial_reward": pick(bs, "avg_initial_reward", "avg_initial_rewards"),
+            "avg_terminal_reward": pick(bs, "avg_terminal_reward", "avg_terminal_rewards"),
+            "avg_ep_reward": pick(bs, "avg_ep_reward", "avg_ep_rewards"),
+            "avg_ep_len": pick(bs, "avg_ep_len", "avg_ep_lens"),
+            "n_new": bs.get("n_new") if isinstance(bs, dict) else None,
+            "batch_size": bs.get("size") if isinstance(bs, dict) else None,
         }))
     rows.sort(key=lambda x: x[0])
     return rows
