@@ -64,8 +64,14 @@ if os.path.exists(CURVE):
             curve.append(dict(zip(hdr, parts)))
 lastc = curve[-1] if curve else {}
 iter_last = last.get('iter') or (int(lastc.get('iter')) if lastc else 0)
-fsaf_gp = [d for d in ok if d.get('kind') == 'gp' and d.get('af') == 'FSAF']
-fsaf_bb = [d for d in ok if d.get('kind') == 'bb' and d.get('af') == 'FSAF']
+# 1000 档（文件名前缀 a3b1000_）单独统计，不混入 710 主结果的档位/覆盖口径
+fsaf_gp_all = [d for d in ok if d.get('kind') == 'gp' and d.get('af') == 'FSAF']
+fsaf_bb_all = [d for d in ok if d.get('kind') == 'bb' and d.get('af') == 'FSAF']
+fsaf_gp = [d for d in fsaf_gp_all if not d['_file'].startswith('a3b1000_')]
+fsaf_bb = [d for d in fsaf_bb_all if not d['_file'].startswith('a3b1000_')]
+fsaf_1000 = [d for d in fsaf_gp_all + fsaf_bb_all if d['_file'].startswith('a3b1000_')]
+n1000_gp = len(set(int(d['idx']) for d in fsaf_1000 if d.get('kind') == 'gp'))
+n1000_bb = len(set(int(d['idx']) for d in fsaf_1000 if d.get('kind') == 'bb'))
 bb_cells_fsaf = len(set(int(d['idx']) for d in fsaf_bb))
 gp_cells_fsaf = len(set(int(d['idx']) for d in fsaf_gp))
 iters = sorted(set(int(d.get('load_iter') or 0) for d in fsaf_gp + fsaf_bb))
@@ -114,7 +120,17 @@ if bb_cells_fsaf >= 5 and gp_cells_fsaf >= 8 and 710 in iters:
     A('2. **FSAF 是否「constantly best」：已有 710 轮档全量数据可判。** FSAF 臂用的是 %s，与论文同为 710 轮配置，GP 八格名次 %s（臂数 7），黑盒五函数 %d/5 格出数；判定见第五节 C1–C5。' % (fsaf_used, '/'.join(_fr), bb_cells_fsaf))
 else:
     A('2. **FSAF 是否「constantly best」：待定，取决于 710 轮权重。** 当前 FSAF 臂用的是 %s（论文为 710 轮），GP 八格名次 %s（臂数 7），黑盒五函数 %d/5 格出数；训练量敏感性显示 300→710 仍有实质提升空间。' % (fsaf_used, '/'.join(_fr), bb_cells_fsaf))
-A('3. **A1 训练：健康但未收敛。** 已到 iter %d，%d 个 checkpoint，NaN/Inf 命中 %d、n_bad 恒 0；avg_ep_reward 强震荡（末轮 %s），不得用单点判收敛。并行化实测 4–4.5× 加速。' % (iter_last, diag.get('n_checkpoints') or 0, len(diag.get('nan_inf_hits') or []), ('%.1f' % float(lastc.get('avg_ep_reward')) if lastc else '-')))
+_done = int(iter_last) >= 999
+if _done:
+    A('3. **A1 训练：1000 次迭代已完整跑完，数值健康。** 末轮 `n_iters` = %d（0..%d 共 1000 次），%d 个 checkpoint，NaN/Inf 命中 %d、n_bad 恒 0；avg_ep_reward 强震荡（末轮 %s），不得用单点判收敛。并行化实测 4–4.5× 加速。' % (iter_last, iter_last, diag.get('n_checkpoints') or 0, len(diag.get('nan_inf_hits') or []), ('%.1f' % float(lastc.get('avg_ep_reward')) if lastc else '-')))
+else:
+    A('3. **A1 训练：健康但未收敛。** 已到 iter %d，%d 个 checkpoint，NaN/Inf 命中 %d、n_bad 恒 0；avg_ep_reward 强震荡（末轮 %s），不得用单点判收敛。并行化实测 4–4.5× 加速。' % (iter_last, diag.get('n_checkpoints') or 0, len(diag.get('nan_inf_hits') or []), ('%.1f' % float(lastc.get('avg_ep_reward')) if lastc else '-')))
+_tb = os.path.join(OUT, 'a3_tab_trainbudget.md')
+if os.path.exists(_tb):
+    _tl = [l.strip() for l in open(_tb, encoding='utf-8').read().splitlines() if l.startswith('- ')]
+    _tl = [l[2:] for l in _tl if ('710→1000' in l or '1000 轮仍不改善' in l)]
+    if _tl:
+        A('4. **训练量敏感性：300 / 710 / 1000 三档同协议对照已出。** %s' % '；'.join(_tl))
 A('')
 A('---')
 A('')
@@ -291,7 +307,15 @@ def ep(kind, af):
 A('| # | 偏差 | 类别 | 影响 | 处理 |')
 A('|---|---|---|---|---|')
 _lag = (not iters) or max(iters) < 710
-A('| D1 | 训练轮数：1000 轮目标未完成，FSAF 臂当前用 %s（论文为 710 轮） | 规模 | %s | 训练持续；1000 一到把清单的 --best-iter 改 1000 重跑；报告给出 300 / 710 / 1000 三档 |' % (fsaf_used, 'FSAF 臂训练不足，绝对值偏高（regret 更大）' if _lag else '已达论文同档 710 轮，绝对值偏差见 3.3'))
+_tr_done = int(iter_last) >= 999
+_n1k = n1000_gp >= 8 and n1000_bb >= 5
+if _n1k:
+    _d1 = '| D1 | 训练轮数：**无偏差**——1000 次迭代已跑完，FSAF 臂在 300 / 710 / 1000 三档上均有同协议全量数据（GP %d/8、黑盒 %d/5 格） | 规模 | 训练量敏感性可直接归因（A3 报告 3.5 节 / 回执第五节） | 已闭环 |' % (n1000_gp, n1000_bb)
+elif _tr_done:
+    _d1 = '| D1 | 训练轮数：1000 次迭代已跑完（末轮 `n_iters` = %d），1000 档评测进行中（GP %d/8、黑盒 %d/5 格） | 规模 | 训练量敏感性结论待 1000 档出齐 | 作业清单已按末轮编号 999 重跑；出齐后自动刷新本表 |' % (iter_last, n1000_gp, n1000_bb)
+else:
+    _d1 = '| D1 | 训练轮数：1000 轮目标未完成，FSAF 臂当前用 %s（论文为 710 轮） | 规模 | %s | 训练持续；1000 一到把清单的 --best-iter 改 1000 重跑；报告给出 300 / 710 / 1000 三档 |' % (fsaf_used, 'FSAF 臂训练不足，绝对值偏高（regret 更大）' if _lag else '已达论文同档 710 轮，绝对值偏差见 3.3')
+A(_d1)
 A('| D2 | 跨 seed 方差未测（原计划 3 seed × 300 轮，实测与主训练抢核 13 min/10 轮，10 h 不可接受） | 规模 | 无法给跨 seed 置信区间 | 缩减为单 seed 完整跑；理由见 A1 报告第 5 节 |')
 A('| D3 | 并行化 %s 的轨迹分配语义等价但分布不等价 | 实现 | 同一 iter 的采样分布与上游不完全相同 | 已在 A0 报告留档；RNG 逐位一致（worker 独立进程，上游注释明写 PROCESS-local） |' % (BT + 'ParallelBatchRecorder' + BT))
 A('| D4 | FSAF 权重为本轮自训，非作者发布（仓库不含 FSAF 权重，只有 MetaBO 的 %s） | 版本 | 绝对值不可与论文直接比 | 只做同协议对照，不跨训练量比较绝对值 |' % (BT + 'iclr2020_weight/*_1200' + BT))
