@@ -39,6 +39,15 @@ def main():
     _n1000 = len(_d1k)
     n1000_gp = len(set(int(d['idx']) for d in _d1k if d.get('kind') == 'gp'))
     n1000_bb = len(set(int(d['idx']) for d in _d1k if d.get('kind') == 'bb'))
+    _ss = {}
+    try:
+        _ssp = os.path.join(OUT, 'a1_seed_summary.json')
+        if os.path.exists(_ssp):
+            _ss = json.load(open(_ssp, encoding='utf-8')) or {}
+    except Exception:
+        _ss = {}
+    _cs = _ss.get('cross_seed') or {}
+    _nseed = int(_cs.get('n') or 0)
     rank = json.load(open(os.path.join(OUT, 'a3_rank_corr_author.json'), encoding='utf-8'))
     cl = json.load(open(os.path.join(OUT, 'a3_claims.json'), encoding='utf-8'))
     gp_cells = [0, 1, 2, 3, 4, 5, 6, 7]
@@ -135,13 +144,18 @@ def main():
         Q.append('- FSAF 的黑盒表现（D1/D8）')
     if not fsaf_gp or len(fsaf_gp) < 8:
         Q.append('- FSAF 在 GP 八格的完整表现（当前仅 %d/8 格有数据，D1/D7）' % len(fsaf_gp))
-    Q.append('- 跨 seed 的方差（D2，本轮缩减为短程）')
+    if _nseed >= 3:
+        Q.append('- 跨 seed 方差的 **300 轮版本**（D2）：本轮只做了短程 100 轮 x 3 seed（末段 avg_ep_reward CV=%.1f%%），量级可参考但不能替代 300 轮结论' % ((_cs.get('cv') or 0) * 100))
+    elif _nseed >= 2:
+        Q.append('- 跨 seed 方差（D2，短程 100 轮 x 3 seed，已完成 %d/3；当前 CV=%.1f%%）' % (_nseed, (_cs.get('cv') or 0) * 100))
+    else:
+        Q.append('- 跨 seed 的方差（D2，本轮缩减为短程）')
     Q.append('- 严格等预算下的对照：本轮只给「每百评价 regret」归一化（out/a3_tab_eqbudget.md），未在 T=350 预算下重跑经典 AF；且 MetaBO / TAF-ME 的预训练成本未计入（D5/D6）')
     L2.append('\n'.join(Q))
     L2.append('')
     _t1k = n1000_gp >= 8 and n1000_bb >= 5
     if _t1k:
-        L2.append('**D1 相关项已全部闭环**：710 轮档（含 5-shot 适配）与 1000 轮末轮档（`--best-iter 999`）均已在全部 13 个格上出数，训练量敏感性对照见 3.4 节；剩余未答项只有 D2（跨 seed）与 D5/D6/D9/D11。')
+        L2.append('**D1 相关项已全部闭环**：710 轮档（含 5-shot 适配）与 1000 轮末轮档（`--best-iter 999`）均已在全部 13 个格上出数，训练量敏感性对照见 3.4 节；剩余未答项只有 %s与 D5/D6/D9/D11。' % ('跨 seed 的 300 轮版本（D2）' if _nseed >= 3 else 'D2（跨 seed）'))
     else:
         L2.append('**D1 相关项：710 轮档（含 5-shot 适配）已在全部 13 个格上出数；1000 轮末轮档（`--best-iter 999`）评测进行中（GP %d/8 格、黑盒 %d/5 格）。**' % (n1000_gp, n1000_bb))
     L2.append('')
@@ -153,13 +167,14 @@ def main():
     # ---- D1 / D7 / D8 动态刷新（按当前真实覆盖）----
     gp_loss = [i for i in gp_cells if len(cov.get(('gp', i), ())) < 7]
     bb_loss = [i for i in bb_cells if len(cov.get(('bb', i), ())) < 7]
+    _sd_note = ('跨 seed 方差已可估（短程 100 轮 x %d seed，D2）' % _nseed) if _nseed >= 2 else '跨 seed 方差仍未测（D2）'
     d1 = ('| D1 | 训练轮数：1000 轮目标在本次刷新时仍未完成（FSAF 臂评测依赖的 710 轮 checkpoint 已/未就绪见右栏） | 规模 '
           '| FSAF 臂全部评测依赖 710 轮 checkpoint | 训练持续；710 一到自动触发 46 个评测作业；报告给出 300 / 710 / 1000 三档训练量敏感性 |')
     if fsaf_gp or fsaf_bb:
         if has710 and n1000_gp >= 8 and n1000_bb >= 5:
             d1 = ('| D1 | 训练轮数：**无偏差**——1000 次迭代已跑完（末轮 `n_iters` = 999，`n_optsteps` = 1000、`n_timesteps` = 128000），'
                   'FSAF 臂在 300 / 710 / 1000 三档上均有同协议全量数据（GP 8/8、黑盒 5/5 格） | 规模 '
-                  '| 训练量敏感性可直接归因（3.4 节）；跨 seed 方差仍未测（D2） | 已闭环 |')
+                  '| 训练量敏感性可直接归因（3.4 节）；%s | 已闭环 |' % _sd_note)
         elif has710:
             d1 = ('| D1 | 训练轮数：1000 次迭代已跑完（末轮 `n_iters` = 999）；FSAF 臂主对账用 %s，1000 轮档评测进行中（GP %d/8、黑盒 %d/5 格） | 规模 '
                   '| 已达论文 710 轮配置的规模并完成 1000 轮；1000 档与跨 seed 方差部分未出（D2） | '
@@ -198,7 +213,26 @@ def main():
     d11 = ('| D11 | MetaBO-T 未纳入评测：仓库的 `MetaBO_transfer.py` 用 multiprocessing 回传（本机沙箱下 PermissionError），'
            '需自写并行适配层 + 13 格 x 100 轮微调（约 2 h 机时） | 基线 | 论文 Table 2 的 MetaBO-T 一列在本轮对账中缺位（8 格的 rho 只在 6 臂上算） | '
            '本轮以 iclr2020_MetaBO（作者发布 1200 轮权重）作 MetaBO 代表；MetaBO-T 明确列为下一轮待补，不参与任何结论 |')
-    for tag, newrow in (('D1', d1), ('D7', d7), ('D8', d8)):
+    # D2：跨 seed 短程状态感知（读 out/a1_seed_summary.json 的 cross_seed）
+    _ss = {}
+    try:
+        _ssp = os.path.join(OUT, 'a1_seed_summary.json')
+        if os.path.exists(_ssp):
+            _ss = json.load(open(_ssp, encoding='utf-8')) or {}
+    except Exception:
+        _ss = {}
+    _cs = _ss.get('cross_seed') or {}
+    _nseed = int(_cs.get('n') or 0)
+    if _nseed >= 2:
+        d2 = ('| D2 | 3-seed 复验缩减为短程：原计划 3 seed x 300 轮，实测与主训练抢核 13 min/10 轮（慢 2x），机时预算不允许 | 规模 '
+              '| 跨 seed 方差已可估：末段 avg_ep_reward mean=%.2f、sd=%.2f、CV=%.1f%%、range=[%.2f, %.2f]（n=%d） '
+              '| 已完成 %d/3 个 seed（100 轮 x 3 seed）；短程只给量级，不能替代 300 轮结论；见 A1 报告第 5 节 |'
+              % (_cs.get('mean') or 0, _cs.get('stdev') or 0, (_cs.get('cv') or 0) * 100,
+                 _cs.get('min') or 0, _cs.get('max') or 0, _nseed, _nseed))
+    else:
+        d2 = ('| D2 | 3-seed 复验缩减为短程：原计划 3 seed x 300 轮，实测与主训练抢核 13 min/10 轮（慢 2x），机时预算不允许 | 规模 '
+              '| 跨 seed 方差尚不可估（已完成 %d/3 个 seed） | 已 kill 该作业；改为等主训练结束后补短程（100 轮 x 3 seed）；报告如实标注「3-seed 复验为短程」 |' % _nseed)
+    for tag, newrow in (('D1', d1), ('D2', d2), ('D7', d7), ('D8', d8)):
         txt = re.sub(r'^\| ' + tag + r' \|.*$', newrow, txt, flags=re.M)
     # D10：不存在则在 D9 行后插入，存在则整行替换
     if re.search(r'^\| D11 \|', txt, flags=re.M):
