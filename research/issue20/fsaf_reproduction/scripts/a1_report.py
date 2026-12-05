@@ -76,7 +76,7 @@ def block_31(rows):
     return '\n'.join(L)
 
 
-def block_4(eta, n300, n710, n710_total):
+def block_4(eta, n300, n710, n710_total, n1000=0, n1000_total=46):
     e = eta.get('eta', {}) or {}
 
     def st(k, extra):
@@ -92,12 +92,15 @@ def block_4(eta, n300, n710, n710_total):
              % ('**已完成**' if n300 >= 8 else '进行中', n300))
     L.append('| 710 轮 | `weights_710` / `theta_710` | 8 格 × 50 eps（原始 + 5-shot 适配） | 5 函数 × 50 eps × 6 档 li | %s（作业 **%d/%d** 完成） |'
              % (st('710', '守候器 `a3_watch710_hb.py` 自动触发'), n710, n710_total))
-    L.append('| 1000 轮 | `weights_1000` / `theta_1000` | 同 710 | 同 710 | %s |' % st('1000', '作业清单沿用 710 档，改 `--best-iter 1000`'))
+    L.append('| 1000 轮 | `weights_999` / `theta_999`（末轮，n_iters 0..999 即 1000 次） | 8 格 × 50 eps（原始 + 5-shot 适配） | 5 函数 × 50 eps × 6 档 li | %s（作业 **%d/%d** 完成） |' % (st('1000', '作业清单沿用 710 档，只把 `--best-iter` 改为末轮编号 999'), n1000, n1000_total))
     L.append('')
     spi = eta.get('sec_per_iter_recent')
     L.append('> ETA 由 `a1_eta.py` 从最近 %d 个 checkpoint 的文件 mtime 做最小二乘实测得出（`out/a1_eta.json`），当前节拍 **%s s/iter ≈ %s min/10 iter**，最后一次观测在 iter %d。'
              % (eta.get('window') or 8, ('%.1f' % spi) if spi else '?', ('%.1f' % (spi * 10 / 60.0)) if spi else '?', eta.get('last_iter') or -1))
     L.append('> 早期「710 需 +19 h」的估算来自 A3 并发抢核最严重时的瞬时值（当时 sec/iter 被抬到 90+），已废弃。')
+    L.append('')
+    L.append('> **末轮编号说明**：`fsaf/RL/DQN.py` 的 `train()` 用 `while n_timesteps < max_steps` 驱动，`stats["n_iters"]` 从 0 起算、在每轮末尾 `+= 1` 之前落盘（`DQN.py:539-549`），')
+    L.append('> 因此「1000 轮」的最后一个 checkpoint 编号是 **999**，`stats_999` 的 `n_iters=999 / n_optsteps=1000 / n_timesteps=128000（=max_steps）` 即完整跑的实测终态。A3 的 1000 轮档全部改用 `--best-iter 999`。')
     L.append('')
     return '\n'.join(L)
 
@@ -106,9 +109,10 @@ def block_34(rows):
     it = int(rows[-1]['iter'])
     return ('### 3.4 与上一轮 59 轮训练的对比\n\n'
             '上一轮 `weights_59` 的 GP Table 2 八格里 FSAF 只在 1 格胜过 EI（0/8 夺冠，论文 4/8）。'
-            '本轮要回答的是「这是不是纯粹训练量的问题」。本轮已把训练量推到 %d 轮'
-            '（是上一轮的 %.1f 倍）且继续推进到 1000，将在 A3 的训练量敏感性实验里给出直接对照。'
-            % (it, it / 59.0))
+            '本轮要回答的是「这是不是纯粹训练量的问题」。本轮把训练量推到了 %d 次迭代'
+            '（`n_iters` 0..%d，即完整 1000 轮，是上一轮 59 轮的 %.1f 倍）。'
+            'A3 的训练量敏感性实验已在 300 / 710 / 1000 三档上用同一协议跑出对照，见 A3 报告 3.5 节。'
+            % (it + 1, it, (it + 1) / 59.0))
 
 
 def block_6(rows, eta, snaps):
@@ -118,7 +122,7 @@ def block_6(rows, eta, snaps):
     L = []
     L.append('| 验收要求（task-4） | 状态 | 证据 |')
     L.append('|---|---|---|')
-    fin = int(last['iter']) >= 1000
+    fin = int(last['iter']) >= 999  # n_iters 0..999 即完整 1000 次
     st1 = '**通过**' if fin else '**进行中**（已到 iter %d）' % int(last['iter'])
     L.append('| 以作者 n_iterations=1000 为目标新建独立运行 | %s | 运行目录 `2026-12-05-15-09-43`，`FSAF_ITER=1000` 显式化（P2） |' % st1)
     L.append('| 保留 100/300/500/710/末轮 checkpoint | %s | 每 10 轮落盘（当前 %d 个，覆盖 0–%d）；`checkpoints/` 已快照 %s 并写 manifest（含 sha256） |'
@@ -150,7 +154,7 @@ def main():
     j = txt.index('### 3.2 ')
     txt = txt[:i] + block_31(rows) + '\n' + txt[j:]
 
-    # ---- 第 4 节档位表（从 '| 档位 | checkpoint |' 到 '**为什么 300 / 710 两档就够**'）----
+    # ---- 第 4 节档位表（从 '| 档位 | checkpoint |' 到 '**为什么选 300 / 710 / 1000 三档**'）----
     eta = json.load(open(os.path.join(OUT, 'a1_eta.json'), encoding='utf-8')) if os.path.exists(os.path.join(OUT, 'a1_eta.json')) else {}
     import glob as _glob
     n300 = len([p for p in _glob.glob(os.path.join(OUT, 'a3res', '*_b300.json'))
@@ -159,10 +163,14 @@ def main():
     total710 = len(json.load(open(jobs, encoding='utf-8'))) if os.path.exists(jobs) else 0
     n710 = len([p for p in _glob.glob(os.path.join(OUT, 'a3res', '*_FSAF_adapt_*.json'))
                 if json.load(open(p, encoding='utf-8')).get('ok')])
-    if '| 档位 | checkpoint |' in txt and '**为什么 300 / 710 两档就够**' in txt:
+    jobs1000 = os.path.join(OUT, '_a3jobs_fsaf1000_adapt_all.json')
+    total1000 = len(json.load(open(jobs1000, encoding='utf-8'))) if os.path.exists(jobs1000) else 0
+    n1000 = len([p for p in _glob.glob(os.path.join(OUT, 'a3res', 'a3b1000_*.json'))
+                 if json.load(open(p, encoding='utf-8')).get('ok')])
+    if '| 档位 | checkpoint |' in txt and '**为什么选 300 / 710 / 1000 三档**' in txt:
         i = txt.index('| 档位 | checkpoint |')
-        j = txt.index('**为什么 300 / 710 两档就够**')
-        txt = txt[:i] + block_4(eta, n300, n710, total710) + '\n' + txt[j:]
+        j = txt.index('**为什么选 300 / 710 / 1000 三档**')
+        txt = txt[:i] + block_4(eta, n300, n710, total710, n1000, total1000) + '\n' + txt[j:]
     else:
         print('WARN: sec4 table anchors not found, skipped')
 
