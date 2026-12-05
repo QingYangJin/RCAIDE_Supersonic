@@ -146,9 +146,12 @@ def main():
               % (len(gp_loss), '、'.join('idx%d 缺 %d 臂' % (i, 7 - len(cov.get(('gp', i), ()))) for i in gp_loss), len(rhos)))
     else:
         d7 = ('| D7 | GP 八格均已满七臂 | 覆盖 | 无 | 已补齐；8 格全部可算 ρ |')
+    bb_set = list(fsaf_bb)  # claims 里每个 bb 函数一条，无 idx 字段
     d8 = ('| D8 | 黑盒五格 FSAF 未出数（需 710 轮 checkpoint） | 覆盖 | 断言 C1（FSAF constantly best）无法判定 | 同上 |'
-          if not fsaf_bb else
-          '| D8 | 黑盒 FSAF 已有 %d/5 格数据 | 覆盖 | C1 可部分判定 | 见 5.4 |' % len(fsaf_bb))
+          if not bb_set else
+          '| D8 | 黑盒 FSAF 已有 %d/5 格数据 | 覆盖 | %s | %s |' % (len(bb_set),
+          'C1 可判定' if len(bb_set) >= 5 else 'C1 可部分判定',
+          '见 5.4' if len(bb_set) >= 5 else '队列中，出数后重跑'))
     # 实际 episode 数（按臂统计，写进 D10）
     eps = {}
     for p in glob.glob(os.path.join(OUT, 'a3res', '*.json')):
@@ -166,9 +169,16 @@ def main():
            '全部表注 n；a3_author_metric 的 --min-trajs 默认 20 已把 n<20 的臂排除在排名外 |'
            % (ep_of('gp', 'FSAF'), ep_of('gp', 'iclr2020_MetaBO'), ep_of('gp', 'TAF-ME'), ep_of('gp', 'EI'),
               ep_of('bb', 'FSAF'), ep_of('bb', 'iclr2020_MetaBO'), ep_of('bb', 'TAF-ME'), ep_of('bb', 'EI')))
+    d11 = ('| D11 | MetaBO-T 未纳入评测：仓库的 `MetaBO_transfer.py` 用 multiprocessing 回传（本机沙箱下 PermissionError），'
+           '需自写并行适配层 + 13 格 x 100 轮微调（约 2 h 机时） | 基线 | 论文 Table 2 的 MetaBO-T 一列在本轮对账中缺位（8 格的 rho 只在 6 臂上算） | '
+           '本轮以 iclr2020_MetaBO（作者发布 1200 轮权重）作 MetaBO 代表；MetaBO-T 明确列为下一轮待补，不参与任何结论 |')
     for tag, newrow in (('D1', d1), ('D7', d7), ('D8', d8)):
         txt = re.sub(r'^\| ' + tag + r' \|.*$', newrow, txt, flags=re.M)
     # D10：不存在则在 D9 行后插入，存在则整行替换
+    if re.search(r'^\| D11 \|', txt, flags=re.M):
+        txt = re.sub(r'^\| D11 \|.*$', d11, txt, flags=re.M)
+    else:
+        txt = re.sub(r'^(\| D10 \|.*)$', r'\1\n' + d11, txt, count=1, flags=re.M)
     if re.search(r'^\| D10 \|', txt, flags=re.M):
         txt = re.sub(r'^\| D10 \|.*$', d10, txt, flags=re.M)
     else:
