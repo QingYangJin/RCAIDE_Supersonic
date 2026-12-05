@@ -34,10 +34,26 @@ def main():
     out = {'last_iter': last_it, 'last_mtime': last_t,
            'sec_per_iter_recent': slope, 'window': K,
            'asof': now, 'eta': {}}
-    for target in (100, 300, 500, 710, 1000):
+    # 训练终止条件是 n_timesteps >= max_steps(128000)，n_iters 从 0 起算，
+    # 因此「1000 轮」的最后一个 checkpoint 编号是 999（n_iters 0..999 共 1000 次）。
+    FINAL = 999
+    for target in (100, 300, 500, 710):
         if target <= last_it:
             out['eta'][target] = {'done': True}
             continue
+        dt = (target - last_it) * slope
+        out['eta'][target] = {'done': False, 'sec': dt,
+                              'at': time.strftime('%Y-%m-%d %H:%M', time.localtime(last_t + dt))}
+    if last_it >= FINAL:
+        out['eta'][1000] = {'done': True, 'final_checkpoint': last_it}
+    else:
+        dt = (FINAL - last_it) * slope
+        out['eta'][1000] = {'done': False, 'sec': dt, 'final_checkpoint': FINAL,
+                           'at': time.strftime('%Y-%m-%d %H:%M', time.localtime(last_t + dt))}
+    out['final_checkpoint'] = FINAL
+    for target in ():
+        if False:
+            pass
         dt = (target - last_it) * slope
         out['eta'][target] = {'done': False, 'sec': dt,
                               'at': time.strftime('%Y-%m-%d %H:%M', time.localtime(last_t + dt))}
