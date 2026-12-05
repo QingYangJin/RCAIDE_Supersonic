@@ -21,6 +21,8 @@ ADAPT_EVALS = 250   # 5 shots x T_adapt 50
 def load_all():
     out = {}
     for p in glob.glob(os.path.join(RES, "*.json")):
+        if os.path.basename(p).startswith("a3b1000_"):
+            continue
         try:
             d = json.load(open(p, encoding="utf-8"))
         except Exception:
@@ -35,8 +37,11 @@ def load_all():
             def rank(x):
                 # FSAF：优先 5-shot 适配（论文口径），其次训练轮数多者，再次适配步数大者
                 if x.get("af") == "FSAF":
-                    return (0 if x.get("adapt") else 1,
-                            -(x.get("load_iter") or 0), -(x.get("li") or 0))
+                    # 论文 Table 2 / Figure 7 的 FSAF 是 5-shot 适配结果（li=5 -> theta_4），
+                    # li=0（weights_best 未适配）只作对照，排在所有 li>0 之后。
+                    li = int(x.get("li") or 0)
+                    return (0 if li > 0 else 1, -li,
+                            -(x.get("load_iter") or 0), 0 if x.get("adapt") else 1)
                 li = x.get("load_iter") or 0
                 return (0 if li in (710, 1200, 0) else 1, -li)
             if rank(d) < rank(prev):
@@ -48,6 +53,8 @@ def load_adapted_only():
     """只看 5-shot 适配口径的 FSAF 结果（li=5），用于论文 Table 2 对账。"""
     keep = {}
     for p in glob.glob(os.path.join(RES, "*.json")):
+        if os.path.basename(p).startswith("a3b1000_"):
+            continue
         try:
             d = json.load(open(p, encoding="utf-8"))
         except Exception:
