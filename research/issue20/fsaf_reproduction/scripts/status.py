@@ -1,53 +1,43 @@
 # -*- coding: utf-8 -*-
-"""查看 A1/A3 进度与守候器状态的一行式快照（只读）。"""
 import glob, json, os, time
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'out')
 RES = os.path.join(OUT, 'a3res')
-LOG = os.path.join(HERE, 'fsaf_src', 'fsaf', 'log', 'FSAF-GP-v0', '2026-12-05-15-09-43')
-
-
 def js(p, d=None):
     try:
         with open(p, encoding='utf-8') as f:
             return json.load(f)
     except Exception:
         return d
-
-
+def n_done(name, key='out', sub='a3res'):
+    jobs = js(os.path.join(OUT, name), []) or []
+    n = 0
+    for j in jobs:
+        d = js(os.path.join(HERE, j[key]), {})
+        if d.get('ok'): n += 1
+    return n, len(jobs)
 def main():
-    stats = glob.glob(os.path.join(LOG, 'stats_*'))
-    last = max([int(os.path.basename(p).split('_')[1]) for p in stats]) if stats else 0
-    eta = js(os.path.join(OUT, 'a1_eta.json'), {}) or {}
-    e = eta.get('eta') or {}
     ok = bad = 0
     for p in glob.glob(os.path.join(RES, '*.json')):
         d = js(p, {})
         if d.get('ok'): ok += 1
         else: bad += 1
-    adapt = len(glob.glob(os.path.join(OUT, 'a3_adapt_*.json')))
-    jobs = js(os.path.join(OUT, '_a3jobs_fsaf710_adapt_all.json'), []) or []
-    done = 0
-    for j in jobs:
-        d = js(os.path.join(HERE, j['out']), {})
-        if d.get('ok'): done += 1
-    hb = ''
-    p_hb = os.path.join(HERE, '_a3watch710_hb.log')
-    if os.path.exists(p_hb):
-        hb = open(p_hb, encoding='utf-8').read().strip().splitlines()[-1]
+    j710 = n_done('_a3jobs_fsaf710_adapt_all.json')
+    j1000 = n_done('_a3jobs_fsaf1000_adapt_all.json')
+    adapt1000 = len(glob.glob(os.path.join(OUT, 'a3_adapt_*_b1000.json')))
+    seeds = [d for d in glob.glob(os.path.join(HERE, 'fsaf_src', 'fsaf', 'log', 'FSAF-GP-v0', '2026-12-06-*'))]
+    sd = ''
+    if seeds:
+        last = max(seeds)
+        st = glob.glob(os.path.join(last, 'stats_*'))
+        its = sorted(int(os.path.basename(p).split('_')[1]) for p in st)
+        sd = '%s max=%d n=%d' % (os.path.basename(last), its[-1] if its else -1, len(its))
+    sweep = js(os.path.join(OUT, 'a1_seed_sweep.json'), {}) or {}
     print('time      %s' % time.strftime('%Y-%m-%d %H:%M:%S'))
-    print('train     iter=%d  sec/iter=%.1f  ETA710=%s  ETA1000=%s' % (
-        last, eta.get('sec_per_iter_recent') or 0,
-        (e.get('710') or {}).get('at') or 'done', (e.get('1000') or {}).get('at') or 'done'))
-    print('a3res     ok=%d bad=%d  adapt_json=%d  fsaf710_jobs=%d/%d' % (ok, bad, adapt, done, len(jobs)))
-    print('watcher   %s' % hb)
-    print('markers   ready=%s launch=%s adapt_done=%s finalize=%s' % (
-        os.path.exists(os.path.join(OUT, '.fsaf710_ready')),
-        os.path.exists(os.path.join(OUT, '.fsaf710_launch_lock')),
-        os.path.exists(os.path.join(OUT, '.fsaf710_adapt_launched')),
-        os.path.exists(os.path.join(OUT, '.finalize_done'))))
-
-
-if __name__ == '__main__':
-    main()
+    print('a3res     ok=%d bad=%d adapt_json=%d' % (ok, bad, len(glob.glob(os.path.join(OUT, 'a3_adapt_*.json')))))
+    print('jobs710   %d/%d   jobs1000 %d/%d   adapt1000=%d' % (j710[0], j710[1], j1000[0], j1000[1], adapt1000))
+    _sk = [(r.get('seed'), r.get('ok')) for r in sweep] if isinstance(sweep, list) else list(sweep.keys())
+    print('seed100   %s  sweep=%s' % (sd or 'none', _sk or '无'))
+    for m in ['.fsaf710_ready', '.fsaf710_adapt_launched', '.finalize_done', '.fsaf1000_done']:
+        print('mark      %-28s %s' % (m, os.path.exists(os.path.join(OUT, m))))
+main()
