@@ -207,7 +207,14 @@ def main():
             if fsaf_lag:
                 tail.append('%s 的最大位次变动都是 **FSAF**——论文里 FSAF 常居首，复现用的是 %s，掉到第 3–5 位；这是训练量的直接后果，不是基线实现错误' % ('、'.join(fsaf_c), fsaf_note))
             else:
-                tail.append('%s 的最大位次变动都是 **FSAF**——论文里 FSAF 常居首，复现用的是 %s（与论文同档），位次变动主要来自绝对 regret 的细微差异与基线臂集差异' % ('、'.join(fsaf_c), fsaf_note))
+                _big = []
+                for _c in fsaf_c:
+                    _v = rep.get((_c, 'FSAF')) or {}
+                    _q = 50 if _c.endswith('_3D') else 100
+                    _p = _v.get(_q)
+                    if _p:
+                        _big.append('%s step %d 论文 %.2f → 复现 %.2f' % (_c, _q, _p[0][1], _p[1][1]))
+                tail.append('%s 的最大位次变动都是 **FSAF**：论文里 FSAF 常居首，复现用的是 %s（%s），但绝对 regret 仍显著高于论文（%s）——训练量已对齐，因此 **不能把这里的位次下滑归因于训练不足**；更可能来自任务分布差异（论文三个固定窄 lengthscale 区间 vs 上游代码的 9 值表 + 0.05–0.6 随机 + switch ±0.03，见 A1 报告 1.1）与随机种子' % ('、'.join(fsaf_c), fsaf_note, '与论文同档', '；'.join(_big) if _big else '见 3.2 表'))
         if part_c:
             tail.append('%s 是臂集不完整的格（仅 3–4 个经典 AF），差异为相邻名次互换、最优 AF 均为 EI 与论文一致' % '、'.join(part_c))
         out.append('   归因：%s。' % '；'.join(tail))
@@ -219,6 +226,12 @@ def main():
     txt = open(RP, encoding='utf-8').read()
     i = txt.index('### 3.2 逐格结果')
     j = txt.index('## 4 GP 合成函数：Figure 2 复刻')
+    try:
+        k = txt.index('### 3.5 ', i)
+        if k < j:
+            j = k
+    except ValueError:
+        pass
     txt = txt[:i] + body + '\n' + txt[j:]
     open(RP, 'w', encoding='utf-8').write(txt)
     print('rewrote 3.2/3.3, total chars=%d' % len(txt))
