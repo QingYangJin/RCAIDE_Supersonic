@@ -53,13 +53,13 @@ def author_fix(trajs):
 
 def pick_arm(store, kind, idx, af, li, it):
     """取某臂轨迹。FSAF 按训练档 it 精确匹配；其它臂与训练量无关（协议固定），
-    按 (kind, idx, af, li) 取在库记录（优先 best_iter 大者），否则 R_best 的臂集会随档位缺失。"""
+    按 (kind, idx, af) 取在库记录（优先 best_iter 大者）；经典 AF / MetaBO / TAF-ME 与 li 无关，li=5 档同样复用 li=0 的轨迹，否则 R_best 的臂集会随档位缺失。"""
     d = store.get((kind, idx, af, li, it))
     if d is not None:
         return d
     if af == 'FSAF':
         return None
-    cands = [k for k in store if k[0] == kind and k[1] == idx and k[2] == af and k[3] == li]
+    cands = [k for k in store if k[0] == kind and k[1] == idx and k[2] == af]
     if not cands:
         return None
     return store[sorted(cands, key=lambda k: -k[4])[0]]
@@ -169,7 +169,12 @@ bb_dn = sum(1 for n, r in brows if r['300'] is not None and r['710'] is not None
 bb_c = sum(1 for n, r in brows if r['300'] is not None and r['710'] is not None)
 if bb_c:
     L.append('- 黑盒：300→710 轮后 %d/%d 个函数 p50 下降（黑盒无 300 轮档数据时为 0/0，见 D1）。' % (bb_dn, bb_c))
-L.append('- 该表是 A3 偏差 D1（训练轮数）的直接对照证据：若训练量翻倍仍不改善，说明「训练不足」不能解释 FSAF 与论文的差距。')
+if gp_n or bb_n:
+    _tot = gp_n + bb_n
+    _imp = gp_imp + bb_imp
+    L.append('- 该表是 A3 偏差 D1（训练轮数）的直接对照证据：710→1000 轮共 %d 个格/函数可对照，其中 %d 个 p50 下降。训练量继续增加带来的改善是分格、非全局的，因此「训练不足」只能解释部分差距。' % (_tot, _imp))
+else:
+    L.append('- 该表是 A3 偏差 D1（训练轮数）的直接对照证据：若训练量翻倍仍不改善，说明「训练不足」不能解释 FSAF 与论文的差距。')
 L.append('')
 
 txt = '\n'.join(L)
