@@ -3,7 +3,7 @@
 本目录是 GitHub Issue #20 两个工作包的全部交付物，覆盖**两轮**执行：
 
 - **第一轮**（issuecomment-7421098305 / 7421101309 / 7421103852）：FSAF 部分复现（59 轮）+ 737 全任务剖面校核初版。产物见 `fsaf_reproduction/report.md`、`boeing737_check/report.md`。
-- **第二轮 ISSUE20-H2**（issuecomment-7435563866 / 7438504878 / 7441878552）：FSAF「加强元训练 + 核心机制完整复现 → 核心机制验收 → 原版基准性能对照」，并行 RCAIDE 官方教程核查 B0–B3。产物见 `report_h2_A0/A1/A2/A3.md`、`report_h2_B0/B1/B2/B3.md`、`report_h2_B_summary.md`。
+- **第二轮 ISSUE20-H2**（issuecomment-7435563866 / 7438504878 / 7441878552 / 7444449959）：FSAF「加强元训练 + 核心机制完整复现 → 核心机制验收 → 原版基准性能对照」，并行 RCAIDE 官方教程核查 B0–B3。产物见 `report_h2_A0/A1/A2/A3.md`、`report_h2_B0/B1/B2/B3.md`、`report_h2_B_summary.md`。
 
 所有数值均来自本轮实机运行，非历史摘要；每个数字都可由 `scripts/` 下的脚本从 `data/` 原始 JSON 重算。
 
@@ -46,7 +46,7 @@ research/issue20/
 - 自建并行训练器 `run_train_fsaf_parallel.py`（subprocess + socket 帧协议，P1–P8 补丁）实测 **4–4.5× 加速**（串行 ≈136 s/轮 → 并行 ≈30–36 s/轮）。
 - 目标 `n_iterations=1000`（论文值）**已完整跑完**：末轮 `n_iters` = 999（`n_optsteps` = 1000、`n_timesteps` = 128000 = `max_steps`），耗时 10.1 h；保留 100/300/500/710/999 五档快照；`n_timesteps` 进度、`n_optsteps`、元损失、回报、`nan_inf` 全程监控。
 - 数值健康：101 个 checkpoint 全覆盖 0–999，**NaN/Inf 命中 0，n_bad 恒 0**；`avg_ep_reward` 强震荡（非单调），**不得用单点判收敛**，报告给出多指标判据。
-- **跨 seed 短程复验（D2）**：原计划 3 seed x 300 轮，因与主训练抢核（13 min/10 轮）缩为 **100 轮 x 3 seed**。已完成 seed1/seed2：末段 `avg_ep_reward` 277.31 / 373.97，跨 seed **CV=21.0%**（n=2）；seed3 仍在跑。短程只给量级，不能替代 300 轮结论。
+- **跨 seed 短程复验（D2）**：原计划 3 seed x 300 轮，因与主训练抢核（13 min/10 轮）缩为 **100 轮 x 3 seed**。三个 seed 已完成（seed1 277.31 / seed2 373.97 / seed3 315.58），跨 seed **CV=15.1%**（n=3，range=[277.31, 373.97]）。短程只给量级，不能替代 300 轮结论。
 
 ### A2 核心机制验收（通过 5/5）
 
