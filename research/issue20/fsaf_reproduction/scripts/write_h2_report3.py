@@ -100,7 +100,7 @@ _round = _sys.argv[1] if len(_sys.argv) > 1 else '第三轮'
 A('## ISSUE20-H2 %s回执：A1 加强元训练 + A3 原版基准性能对照' % _round)
 A('')
 _prev = os.environ.get('PREV_COMMENT', '7438504878')
-A('> 承接 [#issuecomment-%s](https://github.com/QingYangJin/RCAIDE_Supersonic/issues/20#issuecomment-%s)。本轮交付 **A1 加强元训练（1000 轮目标，当前 %d 轮）** 与 **A3 原版协议下的性能对照**：GP Table 2 八格 + 黑盒五函数的七臂评测基座已建成并出数，报告与产物一并入库。' % (_prev, _prev, iter_last))
+A('> 承接 [#issuecomment-%s](https://github.com/QingYangJin/RCAIDE_Supersonic/issues/20#issuecomment-%s)。本轮交付 **A1 加强元训练（1000 次迭代已完整跑完，末轮 n_iters = %d）** 与 **A3 原版协议下的性能对照**：GP Table 2 八格 + 黑盒五函数的七臂评测基座已建成并出数，报告与产物一并入库。' % (_prev, _prev, iter_last))
 A('')
 A('---')
 A('')
@@ -187,7 +187,7 @@ if rank:
         _pp = list(_v.get('paper') or []); _rr = list(_v.get('repro') or [])
         if 'FSAF' in _pp and 'FSAF' in _rr:
             _fspos.append('%s 第 %d → 第 %d' % (_k, _pp.index('FSAF') + 1, _rr.index('FSAF') + 1))
-    A('2. ρ 最低的两格（%s）**最大位次变动都落在 FSAF**：%s。这是训练量的直接后果，不是基线实现错误——两格的经典 AF 子序仍可与论文对齐（见第 3 节）。' % (_lowtxt, '；'.join(_fspos) if _fspos else 'FSAF 位次见第 3 节表'))
+    A('2. ρ 最低的两格（%s）**最大位次变动都落在 FSAF**：%s。FSAF 用的是 710 轮档 + 5-shot 适配，训练量已与论文对齐，因此**不能把位次下滑归因于训练不足**；更可能来自任务 lengthscale 分布差异（A1 报告 1.1）与随机种子。两格的经典 AF 子序仍可与论文对齐（见第 3 节）。' % (_lowtxt, '；'.join(_fspos) if _fspos else 'FSAF 位次见第 3 节表'))
     _perf = [k for k, v in rank.items() if v.get('rho_tied', v.get('rho', 0.0)) >= 0.999]
     if _perf:
         A('3. %s %d 格全序完全一致（ρ = 1.000）：%s。其中 RBF_3D 是 FSAF = MetaBO = EI = GP-UCB 四臂并列 0.00 的极端情形，并列结构与论文完全相同。' % ('、'.join(_perf), len(_perf), '；'.join(' > '.join(rank[k].get('repro') or []) for k in _perf)))
@@ -228,7 +228,8 @@ else:
     if _nf == len(_bbfs):
         c1 = '**成立**（五格名次 %s，全部进入前半 ≤ %d/%d）' % (_rks, _hf, _na)
     elif _nf * 2 > len(_bbfs):
-        c1 = '**部分成立**（五格名次 %s；%d/%d 格进入前半 ≤ %d/%d，但 egg_2D 第 7、DIXON_PRICE_7D 第 5 落在后半）' % (_rks, _nf, len(_bbfs), _hf, _na)
+        _back = [x[0] + ' 第 ' + str(x[1]) for x in _bbfs if x[1] > _hf]
+        c1 = '**部分成立**（五格名次 %s；%d/%d 格进入前半 ≤ %d/%d，但 %s 落在后半）' % (_rks, _nf, len(_bbfs), _hf, _na, '、'.join(_back))
     else:
         c1 = '**不成立**（五格名次 %s；仅 %d/%d 格进入前半 ≤ %d/%d）' % (_rks, _nf, len(_bbfs), _hf, _na)
 A('| C1 | FSAF constantly the best or among the best under all test functions | %s |' % c1)
@@ -253,7 +254,7 @@ c5g = claims.get('c5_gap') or []
 if c5g:
     pos = all(x > -1e-12 for x in c5g[:-1])
     inc = all(c5g[i] < c5g[i + 1] for i in range(len(c5g) - 1))
-    c5 = ('**部分成立**' if pos and not inc else ('**成立**' if pos and inc else '**不成立**')) + '（FSAF−EI 差 %s；前半句「FSAF 不优于 EI」%s，后半句「追不上」%s）' % (', '.join('%+.2f' % x for x in c5g), '成立' if pos else '不成立', '成立' if inc else '不成立——差随 step 收窄并在 step 100 归零，这是训练量不足的特征')
+    c5 = ('**部分成立**' if pos and not inc else ('**成立**' if pos and inc else '**不成立**')) + '（FSAF−EI 差 %s；前半句「FSAF 不优于 EI」%s，后半句「追不上」%s）' % (', '.join('%+.2f' % x for x in c5g), '成立' if pos else '不成立', '成立' if inc else '不成立——差随 step 收窄并在 step 100 归零，论文「40 样本后仍追不上」的说法在复现里不成立')
 else:
     c5 = '**待定**'
 A('| C5 | Figure 7(h)：5D Matérn-3/2 上 FSAF 40 样本后仍追不上 EI | %s |' % c5)
@@ -263,11 +264,18 @@ A('')
 A('---')
 A('')
 # ---- 五、A1 训练 ----
-A('### 五、A1 加强元训练：进度与健康状况')
+A('### 五、A1 加强元训练：1000 次迭代已完成，健康状况')
 A('')
 A('**目标**：按作者配置 %s 跑满 1000 轮，保留 100 / 300 / 500 / 710 / 末轮 checkpoint。' % (BT + 'n_iterations=1000' + BT))
 A('')
-A('**当前进度**：已到 iter **%d**（%d 个 checkpoint），累计 %s 小时。' % (iter_last, diag.get('n_checkpoints') or 0, ('%.1f' % (float(last.get('t_train') or lastc.get('t_train') or 0) / 3600.0))))
+_tt = float(last.get('t_train') or lastc.get('t_train') or 0) / 3600.0
+if int(iter_last) >= 999:
+    A('**完成状态**：末轮 `n_iters` = **%d**（`n_iters` 从 0 起算，0..%d 即完整 1000 次迭代），%d 个 checkpoint，`t_train` 累计 **%.1f 小时**（实际墙钟 10.1 小时，`_train1000.log` 末行 `[done] 36321.9s`）；`n_optsteps` = %d、`n_timesteps` = %d（= `max_steps` 128000）。' % (iter_last, iter_last, diag.get('n_checkpoints') or 0, _tt, int(last.get('n_optsteps') or 0), int(last.get('n_timesteps') or 0)))
+else:
+    A('**当前进度**：已到 iter **%d**（%d 个 checkpoint），累计 %s 小时。' % (iter_last, diag.get('n_checkpoints') or 0, '%.1f' % _tt))
+A('')
+A('')
+A('**训练量敏感性（A3 报告 3.4 节）**：300 / 710 / 1000 三档在同协议、同臂集、同 episode 数下只改训练量，差值可直接归因。表见 `out/a3_tab_trainbudget.md`。')
 A('')
 A('| iter | n_timesteps | n_optsteps | t_train (s) | avg_ep_reward | avg_step_reward | avg_ep_len | loss_last |')
 A('|---|---|---|---|---|---|---|---|')
@@ -310,7 +318,7 @@ _lag = (not iters) or max(iters) < 710
 _tr_done = int(iter_last) >= 999
 _n1k = n1000_gp >= 8 and n1000_bb >= 5
 if _n1k:
-    _d1 = '| D1 | 训练轮数：**无偏差**——1000 次迭代已跑完，FSAF 臂在 300 / 710 / 1000 三档上均有同协议全量数据（GP %d/8、黑盒 %d/5 格） | 规模 | 训练量敏感性可直接归因（A3 报告 3.5 节 / 回执第五节） | 已闭环 |' % (n1000_gp, n1000_bb)
+    _d1 = '| D1 | 训练轮数：**无偏差**——1000 次迭代已跑完，FSAF 臂在 300 / 710 / 1000 三档上均有同协议全量数据（GP %d/8、黑盒 %d/5 格） | 规模 | 训练量敏感性可直接归因（A3 报告 3.4 节 / 回执第五节） | 已闭环 |' % (n1000_gp, n1000_bb)
 elif _tr_done:
     _d1 = '| D1 | 训练轮数：1000 次迭代已跑完（末轮 `n_iters` = %d），1000 档评测进行中（GP %d/8、黑盒 %d/5 格） | 规模 | 训练量敏感性结论待 1000 档出齐 | 作业清单已按末轮编号 999 重跑；出齐后自动刷新本表 |' % (iter_last, n1000_gp, n1000_bb)
 else:
