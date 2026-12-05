@@ -81,9 +81,12 @@ for d in ok:
     tgt.setdefault(int(d.get('idx')), set()).add(d.get('af'))
 
 # ---- 一、验收结论 ----
-A('## ISSUE20-H2 第三轮回执：A1 加强元训练 + A3 原版基准性能对照')
+import sys as _sys
+_round = _sys.argv[1] if len(_sys.argv) > 1 else '第三轮'
+A('## ISSUE20-H2 %s回执：A1 加强元训练 + A3 原版基准性能对照' % _round)
 A('')
-A('> 承接 [#issuecomment-7435563866](https://github.com/QingYangJin/RCAIDE_Supersonic/issues/20#issuecomment-7435563866)（A2 核心机制验收 + B1–B3）。本轮交付 **A1 加强元训练（1000 轮目标，当前 %d 轮）** 与 **A3 原版协议下的性能对照**：GP Table 2 八格 + 黑盒五函数的七臂评测基座已建成并出数，报告与产物一并入库。' % iter_last)
+_prev = os.environ.get('PREV_COMMENT', '7438504878')
+A('> 承接 [#issuecomment-%s](https://github.com/QingYangJin/RCAIDE_Supersonic/issues/20#issuecomment-%s)。本轮交付 **A1 加强元训练（1000 轮目标，当前 %d 轮）** 与 **A3 原版协议下的性能对照**：GP Table 2 八格 + 黑盒五函数的七臂评测基座已建成并出数，报告与产物一并入库。' % (_prev, _prev, iter_last))
 A('')
 A('---')
 A('')
@@ -99,7 +102,10 @@ for _c in _ordc:
     _v = claims.get('gp:' + _c) or {}
     if _v.get('fsaf_rank'):
         _fr.append(str(_v['fsaf_rank']))
-A('2. **FSAF 是否「constantly best」：待定，取决于 710 轮权重。** 当前 FSAF 臂用的是 %s（论文为 710 轮），GP 八格名次 %s（臂数 7），黑盒五函数 %d/5 格出数；训练量敏感性显示 300→710 仍有实质提升空间。' % (fsaf_used, '/'.join(_fr), len(fsaf_bb)))
+if len(fsaf_bb) >= 5 and iters and min(iters) >= 710:
+    A('2. **FSAF 是否「constantly best」：已有 710 轮档全量数据可判。** FSAF 臂用的是 %s（与论文同档），GP 八格名次 %s（臂数 7），黑盒五函数 %d/5 格出数；判定见第五节 C1–C5。' % (fsaf_used, '/'.join(_fr), len(fsaf_bb)))
+else:
+    A('2. **FSAF 是否「constantly best」：待定，取决于 710 轮权重。** 当前 FSAF 臂用的是 %s（论文为 710 轮），GP 八格名次 %s（臂数 7），黑盒五函数 %d/5 格出数；训练量敏感性显示 300→710 仍有实质提升空间。' % (fsaf_used, '/'.join(_fr), len(fsaf_bb)))
 A('3. **A1 训练：健康但未收敛。** 已到 iter %d，%d 个 checkpoint，NaN/Inf 命中 %d、n_bad 恒 0；avg_ep_reward 强震荡（末轮 %s），不得用单点判收敛。并行化实测 4–4.5× 加速。' % (iter_last, diag.get('n_checkpoints') or 0, len(diag.get('nan_inf_hits') or []), ('%.1f' % float(lastc.get('avg_ep_reward')) if lastc else '-')))
 A('')
 A('---')
@@ -255,7 +261,8 @@ def ep(kind, af):
     return '/'.join(str(x) for x in sorted(v)) if v else '—'
 A('| # | 偏差 | 类别 | 影响 | 处理 |')
 A('|---|---|---|---|---|')
-A('| D1 | 训练轮数：1000 轮目标未完成，FSAF 臂当前用 %s（论文为 710 轮） | 规模 | FSAF 臂训练不足，绝对值偏高（regret 更大） | 训练持续；710 一到自动触发 46 个评测作业；报告给出 300 / 710 / 1000 三档 |' % fsaf_used)
+_lag = (not iters) or min(iters) < 710
+A('| D1 | 训练轮数：1000 轮目标未完成，FSAF 臂当前用 %s（论文为 710 轮） | 规模 | %s | 训练持续；1000 一到把清单的 --best-iter 改 1000 重跑；报告给出 300 / 710 / 1000 三档 |' % (fsaf_used, 'FSAF 臂训练不足，绝对值偏高（regret 更大）' if _lag else '已达论文同档 710 轮，绝对值偏差见 3.3'))
 A('| D2 | 跨 seed 方差未测（原计划 3 seed × 300 轮，实测与主训练抢核 13 min/10 轮，10 h 不可接受） | 规模 | 无法给跨 seed 置信区间 | 缩减为单 seed 完整跑；理由见 A1 报告第 5 节 |')
 A('| D3 | 并行化 %s 的轨迹分配语义等价但分布不等价 | 实现 | 同一 iter 的采样分布与上游不完全相同 | 已在 A0 报告留档；RNG 逐位一致（worker 独立进程，上游注释明写 PROCESS-local） |' % (BT + 'ParallelBatchRecorder' + BT))
 A('| D4 | FSAF 权重为本轮自训，非作者发布（仓库不含 FSAF 权重，只有 MetaBO 的 %s） | 版本 | 绝对值不可与论文直接比 | 只做同协议对照，不跨训练量比较绝对值 |' % (BT + 'iclr2020_weight/*_1200' + BT))
@@ -309,7 +316,7 @@ A('| 训练曲线数据 | %s / %s | 逐轮 CSV + 健康诊断 JSON |' % (BT + 'o
 A('')
 A('---')
 A('')
-A('*本回执由 %s 从产物现场生成；710 轮 checkpoint 到来后重跑该脚本与 %s 即可刷新全部数字。*' % (BT + 'write_h2_report3.py' + BT, BT + 'refresh_all.py' + BT))
+A('*本回执由 %s 从产物现场生成（`python write_h2_report3.py <轮次名>`）；checkpoint 与评测产物更新后重跑该脚本与 %s 即可刷新全部数字。*' % (BT + 'write_h2_report3.py' + BT, BT + 'refresh_all.py' + BT))
 
 txt = '\n'.join(L)
 outp = os.path.join(HERE, '..', '_h2_report3.md')
