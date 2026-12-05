@@ -10,7 +10,7 @@
     与 env_seeds（各 worker 环境 RNG），二者必须一起变，见 A0 报告 5.1 与 A1 报告 P8。
   - 训练日志目录由 train_fsaf.py:121 用 datetime.now() 生成，脚本从 stdout 的
     "Find logs, weights, and learning curve at <path>" 行解析后落盘登记。
-  - 每个 seed 完成后把 weights/theta/stats/params_<T> 复制到 checkpoints/seed<N>_<iter>/，
+  - 每个 seed 完成后把 weights/theta/stats/params_<T-1> 复制到 checkpoints/seed<N>_<iter>/，
     并算 sha256，写 manifest。
 """
 import argparse, json, os, re, shutil, subprocess, sys, time, hashlib
@@ -20,7 +20,7 @@ PY = os.path.join(HERE, "env2", "Scripts", "python.exe")
 RUNNER = os.path.join(HERE, "run_train_fsaf_parallel.py")
 SNAP = os.path.join(HERE, "checkpoints")
 OUT = os.path.join(HERE, "out", "a1_seed_sweep.json")
-LOGPAT = re.compile(r"Find logs, weights, and learning curve at (.+?)\s*$")
+LOGPAT = re.compile(r"Find logs, weights, and learning curve at (.+)")
 
 
 def sha256(p):
@@ -105,7 +105,7 @@ def main():
         rec["logpath"] = logpath
         if rc == 0 and logpath and os.path.isdir(logpath):
             rec["ok"] = True
-            rec["manifest"] = snapshot(logpath, tag, a.iters)
+            rec["manifest"] = snapshot(logpath, tag, a.iters - 1)  # n_iters 0..iters-1，末轮编号 iters-1
         else:
             rec["err"] = "rc=%s logpath=%s" % (rc, logpath)
         results.append(rec)
