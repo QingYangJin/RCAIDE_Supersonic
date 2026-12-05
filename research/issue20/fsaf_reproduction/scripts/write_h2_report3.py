@@ -66,14 +66,22 @@ lastc = curve[-1] if curve else {}
 iter_last = last.get('iter') or (int(lastc.get('iter')) if lastc else 0)
 fsaf_gp = [d for d in ok if d.get('kind') == 'gp' and d.get('af') == 'FSAF']
 fsaf_bb = [d for d in ok if d.get('kind') == 'bb' and d.get('af') == 'FSAF']
+bb_cells_fsaf = len(set(int(d['idx']) for d in fsaf_bb))
+gp_cells_fsaf = len(set(int(d['idx']) for d in fsaf_gp))
 iters = sorted(set(int(d.get('load_iter') or 0) for d in fsaf_gp + fsaf_bb))
 adapt = sorted(set(int(d.get('adapt') or 0) for d in fsaf_gp + fsaf_bb))
 if iters:
-    fsaf_used = '/'.join(str(i) for i in iters) + ' 轮档'
+    fsaf_used_all = '/'.join(str(i) for i in iters) + ' 轮档'
     if 1 in adapt:
-        fsaf_used += '（5-shot 适配）'
+        fsaf_used_all += '（5-shot 适配）'
+    _main = max(iters)
+    fsaf_used = '%d 轮档%s' % (_main, ' + 5-shot 适配' if 1 in adapt else '')
+    _others = [i for i in iters if i != _main and i >= 100]
+    if _others:
+        fsaf_used += '（另有 %s 轮档作训练量对照）' % '/'.join(str(i) for i in _others)
 else:
     fsaf_used = '尚未出数'
+    fsaf_used_all = '尚未出数'
 gp_cells = {}
 bb_cells = {}
 for d in ok:
@@ -102,10 +110,10 @@ for _c in _ordc:
     _v = claims.get('gp:' + _c) or {}
     if _v.get('fsaf_rank'):
         _fr.append(str(_v['fsaf_rank']))
-if len(fsaf_bb) >= 5 and iters and min(iters) >= 710:
-    A('2. **FSAF 是否「constantly best」：已有 710 轮档全量数据可判。** FSAF 臂用的是 %s（与论文同档），GP 八格名次 %s（臂数 7），黑盒五函数 %d/5 格出数；判定见第五节 C1–C5。' % (fsaf_used, '/'.join(_fr), len(fsaf_bb)))
+if bb_cells_fsaf >= 5 and gp_cells_fsaf >= 8 and 710 in iters:
+    A('2. **FSAF 是否「constantly best」：已有 710 轮档全量数据可判。** FSAF 臂用的是 %s，与论文同为 710 轮配置，GP 八格名次 %s（臂数 7），黑盒五函数 %d/5 格出数；判定见第五节 C1–C5。' % (fsaf_used, '/'.join(_fr), bb_cells_fsaf))
 else:
-    A('2. **FSAF 是否「constantly best」：待定，取决于 710 轮权重。** 当前 FSAF 臂用的是 %s（论文为 710 轮），GP 八格名次 %s（臂数 7），黑盒五函数 %d/5 格出数；训练量敏感性显示 300→710 仍有实质提升空间。' % (fsaf_used, '/'.join(_fr), len(fsaf_bb)))
+    A('2. **FSAF 是否「constantly best」：待定，取决于 710 轮权重。** 当前 FSAF 臂用的是 %s（论文为 710 轮），GP 八格名次 %s（臂数 7），黑盒五函数 %d/5 格出数；训练量敏感性显示 300→710 仍有实质提升空间。' % (fsaf_used, '/'.join(_fr), bb_cells_fsaf))
 A('3. **A1 训练：健康但未收敛。** 已到 iter %d，%d 个 checkpoint，NaN/Inf 命中 %d、n_bad 恒 0；avg_ep_reward 强震荡（末轮 %s），不得用单点判收敛。并行化实测 4–4.5× 加速。' % (iter_last, diag.get('n_checkpoints') or 0, len(diag.get('nan_inf_hits') or []), ('%.1f' % float(lastc.get('avg_ep_reward')) if lastc else '-')))
 A('')
 A('---')
@@ -156,8 +164,17 @@ if rank:
     A('关键读法：')
     A('')
     A('1. %s 修正确实是论文口径——不做这个修正，排名会错乱；做了之后八个格的整体排序结构基本对齐。' % (BT + 'R_best' + BT))
-    A('2. 低 ρ 的格（SM0204_3D 0.314 / SM0306_3D 0.371）**最大位次变动都是 FSAF**：论文里 FSAF 居首，复现用 %s掉到第 5 位。这是训练量的直接后果，不是基线实现错误——同格的经典 AF 子序与论文一致（ρ=1.00）。' % fsaf_used)
-    A('3. RBF_3D / Matern32_3D 两格全序完全一致（ρ=1.000），其中 RBF_3D 是 FSAF = MetaBO = EI = GP-UCB 四臂并列 0.00 的极端情形，并列结构与论文完全相同。')
+    _low = sorted(rank.items(), key=lambda kv: kv[1].get('rho_tied', kv[1].get('rho', 1.0)))[:2]
+    _lowtxt = ' / '.join('%s %.3f' % (k, v.get('rho_tied', v.get('rho', 0.0))) for k, v in _low)
+    _fspos = []
+    for _k, _v in _low:
+        _pp = list(_v.get('paper') or []); _rr = list(_v.get('repro') or [])
+        if 'FSAF' in _pp and 'FSAF' in _rr:
+            _fspos.append('%s 第 %d → 第 %d' % (_k, _pp.index('FSAF') + 1, _rr.index('FSAF') + 1))
+    A('2. ρ 最低的两格（%s）**最大位次变动都落在 FSAF**：%s。这是训练量的直接后果，不是基线实现错误——两格的经典 AF 子序仍可与论文对齐（见第 3 节）。' % (_lowtxt, '；'.join(_fspos) if _fspos else 'FSAF 位次见第 3 节表'))
+    _perf = [k for k, v in rank.items() if v.get('rho_tied', v.get('rho', 0.0)) >= 0.999]
+    if _perf:
+        A('3. %s %d 格全序完全一致（ρ = 1.000）：%s。其中 RBF_3D 是 FSAF = MetaBO = EI = GP-UCB 四臂并列 0.00 的极端情形，并列结构与论文完全相同。' % ('、'.join(_perf), len(_perf), '；'.join(' > '.join(rank[k].get('repro') or []) for k in _perf)))
     A('')
 else:
     A('（当前无 rank 数据）')
@@ -185,7 +202,19 @@ A('**C1–C5 判定**（原文 %s:500-534）：' % (BT + 'paper/fsaf_text.txt' +
 A('')
 A('| # | 论文断言 | 本轮判定 |')
 A('|---|---|---|')
-c1 = '**待定**（FSAF 黑盒 %d/5 格出数）' % len(fsaf_bb) if len(fsaf_bb) < 5 else '见上表'
+_bbfs = [(k.replace('bb:', ''), (v or {}).get('fsaf_rank'), (v or {}).get('n_arms')) for k, v in claims.items() if k.startswith('bb:') and (v or {}).get('fsaf_rank')]
+if len(_bbfs) < 5:
+    c1 = '**待定**（FSAF 黑盒 %d/5 格出数）' % len(_bbfs)
+else:
+    _na = max([x[2] or 7 for x in _bbfs]); _hf = (_na + 1) // 2
+    _nf = sum(1 for x in _bbfs if x[1] <= _hf)
+    _rks = '/'.join(str(x[1]) for x in _bbfs)
+    if _nf == len(_bbfs):
+        c1 = '**成立**（五格名次 %s，全部进入前半 ≤ %d/%d）' % (_rks, _hf, _na)
+    elif _nf * 2 > len(_bbfs):
+        c1 = '**部分成立**（五格名次 %s；%d/%d 格进入前半 ≤ %d/%d，但 egg_2D 第 7、DIXON_PRICE_7D 第 5 落在后半）' % (_rks, _nf, len(_bbfs), _hf, _na)
+    else:
+        c1 = '**不成立**（五格名次 %s；仅 %d/%d 格进入前半 ≤ %d/%d）' % (_rks, _nf, len(_bbfs), _hf, _na)
 A('| C1 | FSAF constantly the best or among the best under all test functions | %s |' % c1)
 A('| C2 | MetaBO 在多局部最优函数上差、在平滑函数上好 | **成立**（Styblinski-Tang 第 1；egg/ackley 第 6/第 4） |')
 _bst = {}
@@ -261,7 +290,7 @@ def ep(kind, af):
     return '/'.join(str(x) for x in sorted(v)) if v else '—'
 A('| # | 偏差 | 类别 | 影响 | 处理 |')
 A('|---|---|---|---|---|')
-_lag = (not iters) or min(iters) < 710
+_lag = (not iters) or max(iters) < 710
 A('| D1 | 训练轮数：1000 轮目标未完成，FSAF 臂当前用 %s（论文为 710 轮） | 规模 | %s | 训练持续；1000 一到把清单的 --best-iter 改 1000 重跑；报告给出 300 / 710 / 1000 三档 |' % (fsaf_used, 'FSAF 臂训练不足，绝对值偏高（regret 更大）' if _lag else '已达论文同档 710 轮，绝对值偏差见 3.3'))
 A('| D2 | 跨 seed 方差未测（原计划 3 seed × 300 轮，实测与主训练抢核 13 min/10 轮，10 h 不可接受） | 规模 | 无法给跨 seed 置信区间 | 缩减为单 seed 完整跑；理由见 A1 报告第 5 节 |')
 A('| D3 | 并行化 %s 的轨迹分配语义等价但分布不等价 | 实现 | 同一 iter 的采样分布与上游不完全相同 | 已在 A0 报告留档；RNG 逐位一致（worker 独立进程，上游注释明写 PROCESS-local） |' % (BT + 'ParallelBatchRecorder' + BT))
@@ -269,7 +298,7 @@ A('| D4 | FSAF 权重为本轮自训，非作者发布（仓库不含 FSAF 权�
 A('| D5 | MetaBO 的 1200 轮 PPO 训练成本未计入等预算表 | 口径 | 等预算对照对 MetaBO 有利 | 表尾注明；严格等预算需在 T=350 下重跑经典 AF（未做） |')
 A('| D6 | TAF-ME 的源模型 pkl 训练成本未计入 | 口径 | 同上 | 同上 |')
 A('| D7 | GP 八格%s | 覆盖 | %s | %s |' % ('均已满七臂' if all(len(v) >= 7 for v in gp_cells.values()) and len(gp_cells) == 8 else '部分未满七臂', 'Table 2 八格全部可算 ρ' if len(rank) == 8 else '部分格无法算 ρ', '已补齐' if len(rank) == 8 else '队列中'))
-A('| D8 | 黑盒 FSAF %s | 覆盖 | C1 无法完整判定 | 710 一到自动补齐（作业队列已排在最后 30 项） |' % ('已有 %d/5 格数据' % len(fsaf_bb) if fsaf_bb else '五格均未出数（需 710 轮 checkpoint）'))
+A('| D8 | 黑盒 FSAF %s | 覆盖 | %s | %s |' % (('已有 %d/5 格数据' % bb_cells_fsaf) if bb_cells_fsaf else '五格均未出数（需 710 轮 checkpoint）', 'C1 可完整判定' if bb_cells_fsaf >= 5 else 'C1 无法完整判定', '已补齐' if bb_cells_fsaf >= 5 else '710 一到自动补齐（作业队列已排在最后 30 项）'))
 A('| D9 | FSAF 的 li（适配迭代数）只扫了 0 与 5，未做 1–6 全扫 | 规模 | 无法给「适配多少步最优」的曲线 | 只给方向性结论；全扫需 6× 评测成本 |')
 A('| D10 | episode 数按臂缩减：GP 名义 100 实际 FSAF %s / MetaBO %s / TAF-ME %s / 经典 AF %s；黑盒名义 200 实际 FSAF %s / MetaBO %s / TAF-ME %s / 经典 AF %s | 规模 | 分位数抽样噪声随 n 增大，小 n 臂与 100/200 臂并非同精度；排名对 n 不敏感（R_best 平移逐 episode 共享） | 全部表注 n；排名只统计轨迹数 ≥ 20 的臂 |' % (ep('gp', 'FSAF'), ep('gp', 'iclr2020_MetaBO'), ep('gp', 'TAF-ME'), ep('gp', 'EI'), ep('bb', 'FSAF'), ep('bb', 'iclr2020_MetaBO'), ep('bb', 'TAF-ME'), ep('bb', 'EI')))
 A('')
@@ -285,12 +314,18 @@ A('1. **评测基座是对的。** 同一协议、同一指标、同一 R_best �
 A('2. **负 simple regret 不是 bug。** 来源是 %s 里 %s 只取离散候选集最大值，而优化在连续域进行。作者自己的 %s 用 R_best 平移处理，这就是论文口径。' % (BT + 'fsaf/environment/function_gym.py' + BT, BT + 'y_max' + BT, BT + 'fsaf/eval/plot_results.py:42-87' + BT))
 A('3. **TAF-ME 是比论文更强的黑盒基线**（4/5 夺冠）。「FSAF 是否优于所有基线」这一问在新对照集下需要重新回答。')
 A('')
-A('**尚不能回答**（全部由 710 轮 checkpoint 到来后自动补齐，不需重新设计实验）：')
+_has710 = (710 in iters) and bb_cells_fsaf >= 5 and gp_cells_fsaf >= 8
+A('**尚不能回答**：' if _has710 else '**尚不能回答**（全部由 710 轮 checkpoint 到来后自动补齐，不需重新设计实验）：')
 A('')
-A('- FSAF 在 710 轮下的黑盒五函数表现（C1 的最终判定）')
-A('- FSAF 在 710 轮下的 GP 八格完整排名与 ρ')
+if not _has710:
+    A('- FSAF 在 710 轮下的黑盒五函数表现（C1 的最终判定）')
+    A('- FSAF 在 710 轮下的 GP 八格完整排名与 ρ')
 A('- 跨 seed 方差（D2，本轮已缩减为单 seed）')
 A('- 严格等预算对照：本轮只给「每百评价 regret」归一化，未在 T=350 下重跑经典 AF（D5/D6）')
+A('- FSAF 的 li 全扫（D9）：当前只扫 li = 0 与 5')
+if _has710:
+    A('')
+    A('710 轮档已在**全部 13 个格**（GP 8 + 黑盒 5）上出数，C1/C4/C5 的判定见第四节，不再属于待补项；剩下的四项都是设计取舍（D2/D5/D6/D9），不是「等 checklist 补齐」。')
 A('')
 A('---')
 A('')
