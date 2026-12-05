@@ -157,9 +157,10 @@ def main():
     six_all = [c for c, r in got if len(r.get('paper') or []) >= 6]
     if six:
         det = '；'.join('%s（%s）' % (c, ' > '.join(rank[c]['paper'])) for c in six)
-        out.append('3. **六臂及以上的格里，%d 格全序完全一致（ρ(tied) = 1.000）**：%s。这些格的 FSAF 臂用的是 %s（论文为 710 轮）%s。' % (
+        out.append('3. **六臂及以上的格里，%d 格全序完全一致（ρ(tied) = 1.000）**：%s。这些格的 FSAF 臂用的是 %s（%s）%s。' % (
             len(six), det, fsaf_note,
-            '，训练量不足时排序位置仍能对上' if fsaf_lag else '，训练量已对齐，排序位置完全对上'))
+            '论文为 710 轮' if fsaf_lag else '与论文同档',
+            '，训练量不足时排序位置仍能对上' if fsaf_lag else '，排序位置完全对上'))
     else:
         out.append('3. 六臂及以上的格尚未出现 ρ = 1.000 的全序一致。')
     CL = ['EI', 'PI', 'GP-UCB', 'MES']
