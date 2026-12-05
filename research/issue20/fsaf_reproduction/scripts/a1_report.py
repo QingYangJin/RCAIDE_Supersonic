@@ -118,12 +118,15 @@ def block_6(rows, eta, snaps):
     L = []
     L.append('| 验收要求（task-4） | 状态 | 证据 |')
     L.append('|---|---|---|')
-    L.append('| 以作者 n_iterations=1000 为目标新建独立运行 | **进行中**（已到 iter %d） | 运行目录 `2026-12-05-15-09-43`，`FSAF_ITER=1000` 显式化（P2） |' % int(last['iter']))
-    L.append('| 保留 100/300/500/710/末轮 checkpoint | **进行中** | 每 10 轮落盘（当前 %d 个，覆盖 0–%d）；`checkpoints/` 已快照 %s 并写 manifest（含 sha256） |'
-             % (len(rows), int(last['iter']), ' / '.join('iter_%04d' % s for s in snaps) or '—'))
+    fin = int(last['iter']) >= 1000
+    st1 = '**通过**' if fin else '**进行中**（已到 iter %d）' % int(last['iter'])
+    L.append('| 以作者 n_iterations=1000 为目标新建独立运行 | %s | 运行目录 `2026-12-05-15-09-43`，`FSAF_ITER=1000` 显式化（P2） |' % st1)
+    L.append('| 保留 100/300/500/710/末轮 checkpoint | %s | 每 10 轮落盘（当前 %d 个，覆盖 0–%d）；`checkpoints/` 已快照 %s 并写 manifest（含 sha256） |'
+             % ('**通过**' if fin else '**进行中**', len(rows), int(last['iter']), ' / '.join('iter_%04d' % s for s in snaps) or '—'))
     L.append('| 记录采样步/优化步/任务分布/元损失/回报/梯度异常 | **通过** | `out/a1_train_diag.md`（逐 checkpoint 全字段）+ `out/a1_train_curve.csv`（13 列）+ `stats_incr.jsonl`（P7 每轮增量） |')
-    L.append('| 先完成 1 个完整官方配置 | **进行中** | 见上；710 轮 ETA %s、1000 轮 ETA %s |' % (d710.get('at') or '?', (e.get('1000') or {}).get('at') or '?'))
+    L.append('| 先完成 1 个完整官方配置 | %s | 见上；710 轮 %s、1000 轮 %s |' % ('**通过**' if fin else '**进行中**', ('已完成' if (e.get('710') or {}).get('done') else 'ETA %s' % (d710.get('at') or '?')), ('已完成' if (e.get('1000') or {}).get('done') else 'ETA %s' % ((e.get('1000') or {}).get('at') or '?'))))
     L.append('| 再复验 ≥3 独立 seed | **缩水** | 见第 5 节，改为短程 100 轮 × 3 seed |')
+    L.append('')
     return '\n'.join(L)
 
 
