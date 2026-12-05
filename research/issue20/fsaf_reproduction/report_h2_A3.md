@@ -63,7 +63,7 @@ simple_regret = np.min(self.y_max - self.Y)
 |---|---|---|
 | `a3_eval_all.py` | 单格 × 单臂跑一次完整评测，写一个 JSON | 复用上游 `fsaf.eval.evaluate.load_fsaf_policy` + `SerialBR`（串行 BatchRecorder，行为与上游一致、不依赖 mp）；对 `function_gym.get_reward` 做旁路挂钩，额外记录每个 episode 的 `y_max` / `audit_max`，从而让 raw / audit / author 三口径可从同一份产物重算 |
 | `a3_run_jobs.py` | 作业并发调度 | 作业 JSON = `[{name, out, args}]`；已存在且 `ok=True` 的输出自动跳过（断点续跑）；失败重试 N 次；`--max-hours` 上限。并发上限按「训练占 6 worker / 32 核」约束设为 1–4 |
-| `a3_adapt.py` / `a3_adapt_all.py` | FSAF 5-shot 适配 | 逐格调上游 `metaAdapt(iter=5, shot=5)`，产出 `shot<格名>/weights_k,theta_k,stats_k,params_k`；批处理按格独立进程（避免 gym register 全局态串味） |
+| `a3_adapt.py` / `a3_adapt_all.py` | FSAF 5-shot 适配 | 逐格调上游 `metaAdapt(iter=5, shot=5)`，产出 `shota3_<kind><idx>_<kernel|fname><dim>/{weights,theta,stats,params}_<best_iter>` 与 `theta_0..4`；批处理按格独立进程（避免 gym register 全局态串味） |
 | `a3_tables.py` | 汇总表 | 从 `out/a3res/*.json` 汇总 GP 八格 + 黑盒五函数 × 七臂 × 三口径；同格多档时按「FSAF 优先适配档、其余优先 710/1200/0 轮」排序取值 |
 | `a3_author_metric.py` | 论文 Table 2 对账 | 硬编码论文原文数值（`paper/fsaf_text.txt:1181-1240`），逐格算 Spearman ρ |
 | `a3_claims.py` | 论文定性断言核对 | C1–C5 五条断言逐条判定，只统计轨迹数 ≥20 的臂 |
@@ -95,7 +95,7 @@ simple_regret = np.min(self.y_max - self.Y)
 
 ### 3.2 逐格结果（论文值 → 复现值，author 口径 p50 × 100）
 
-论文 Table 2 每格给出该函数在**两个 step** 上的 p50（3D 取 step 25 / 50，5D 取 step 50 / 100）。下表逐格列出「论文 p50 → 复现 p50」；末列是该格两个 step 的最大绝对偏差。FSAF 一行标注了所用训练轮数（本轮为 300 轮档）。
+论文 Table 2 每格给出该函数在**两个 step** 上的 p50（3D 取 step 25 / 50，5D 取 step 50 / 100）。下表逐格列出「论文 p50 → 复现 p50」；末列是该格两个 step 的最大绝对偏差。FSAF 一行标注了所用训练轮数（表格取 **300 轮档**）。
 
 **Matern32 3D**（step 25 / 50）
 
@@ -187,7 +187,7 @@ simple_regret = np.min(self.y_max - self.Y)
 
 ### 3.3 结论
 
-**8 个可对账格里 2 格 ρ = 1.000，4 格 ρ ≥ 0.8。** 具体：
+**8 个可对账格中 4 格 ρ ≥ 0.8（其中 2 格 ρ = 1.000），4 格 ρ < 0.8。** 具体：
 
 | 格 | 论文排名（好→差） | 复现排名（好→差） | ρ(tied) | ρ(strict) | 并列结构 | 臂数 |
 |---|---|---|---|---|---|---|
@@ -236,7 +236,6 @@ simple_regret = np.min(self.y_max - self.Y)
 
 八格中 **8 格已满七臂**（每臂 50–100 episodes × T=100，env_seeds 100–109）：Matern32_3D、Matern32_5D、RBF_3D、RBF_5D、SM0306_3D、SM0306_5D、SM0204_3D、SM0204_5D。
 
-八格全部满七臂。
 
 ### 4.2 曲线
 
@@ -252,7 +251,6 @@ simple_regret = np.min(self.y_max - self.Y)
 1. **收敛形状一致**：已出数的各格曲线形态与论文 Figure 7 定性一致——EI 在 10 步内即贴近 0，PI 平缓下降且末端仍有可观 regret，GP-UCB 在 3D 格上收敛较快但 5D 格明显落后，MES 介于 EI 与 PI 之间。
 2. **5D 的绝对 regret 系统性高于 3D**：同为 Matérn-3/2，p50@T 从 3D 的 EI 0.00 / PI 7.08 / GP-UCB 6.56 抬升到 5D 的 EI 0.00 / PI 11.98 / GP-UCB 43.77，与「维度增加、局部 AF 的探索效率下降」的预期方向一致。
 3. **raw 与 author 的差异只在平移量**：同一 episode 内各臂共享同一偏移，因此**任何两个臂之间的相对比较在两种口径下完全相同**——这正是论文 Table 2 排名能被逐格复现的原因（见 3.3）。
-
 ## 5 黑盒五函数：结果与论文断言核对
 
 ### 5.1 覆盖情况
@@ -291,7 +289,7 @@ simple_regret = np.min(self.y_max - self.Y)
 | C2 | MetaBO 在多局部最优函数上差、在平滑函数上好 | **成立** | 见 5.3 表 |
 | C3 | 六个基准上最优 AF 随函数类型变化 | **成立（需分层陈述）** | 黑盒：TAF-ME 4 冠 / MetaBO 1 冠；GP 八格：EI 4 冠 / FSAF 2 冠 / MetaBO 1 冠 / PI 1 冠。TAF-ME 为论文外额外基线 |
 | C4 | 「FSAF among the best under most GP test functions」 | **成立**（8 格有 FSAF 数据，其中 6 格进入前半 = 名次 ≤ 4/7；名次 2/1/1/3/5/4/5/4） | 见第 3 节 |
-| C5 | Figure 7(h) 5D Matern-3/2 上 FSAF 40 样本后仍追不上 EI | **部分成立**（FSAF−EI 差：+4.57, +2.48, +2.66, +1.87, +0.00。**前半句成立——FSAF 在每个 step 上都不优于 EI（差 ≥ 0）；后半句不成立——差随 step 单调收窄并在 step 100 归零，而非「追不上」。差收窄恰是训练量不足的特征：300 轮档 FSAF 收敛慢，长程差距被抹平。**） | 见 a3_claims.md C5 专项 |
+| C5 | Figure 7(h) 5D Matern-3/2 上 FSAF 40 样本后仍追不上 EI | **部分成立**（FSAF−EI 差：+4.57, +2.48, +2.66, +1.87, +0.00。**前半句成立**（FSAF 在每个 step 上都不优于 EI）；**后半句不成立**——差非单调收窄并在最后一个 step 归零，而非「追不上」；这种收窄更像 FSAF 训练量不足时的长程追赶，而不是能力上限。） | 见 a3_claims.md C5 专项 |
 
 ### 5.5 一个值得记录的观察
 
@@ -310,7 +308,7 @@ MetaBO 在 STYBLINSKI_TANG_2D 上夺冠（平滑函数，与其设计相符）�
 | D5 | MetaBO 权重用仓库自带 iclr2020_weight/*_1200，其 1200 轮 PPO 成本未计入 | 预算 | 等预算口径下 MetaBO 占便宜 | 表尾注已说明；不影响「每百评价 regret」列的比较（该列按评测评价数归一） |
 | D6 | TAF-ME 源模型为仓库自带 pkl，训练成本同样未计入 | 预算 | 同上 | 同上 |
 | D7 | GP 八格均已满七臂 | 覆盖 | 无 | 已补齐；8 格全部可算 ρ |
-| D8 | 黑盒五格 FSAF 未出数（需 710 轮 checkpoint） | 覆盖 | 断言 C1（aFSAF constantly best）无法判定 | 同上 |
+| D8 | 黑盒五格 FSAF 未出数（需 710 轮 checkpoint） | 覆盖 | 断言 C1（FSAF constantly best）无法判定 | 同上 |
 | D9 | GP 与黑盒的 FSAF 臂均只跑 li=0 与适配档，未按论文「5 个 test_iters」全扫 | 覆盖 | 无法复现论文的跨适配轮次曲线 | 论文 Figure 7 的横轴是样本数不是适配轮次，此偏差不影响 Table 2 对账 |
 | D10 | episode 数按臂缩减：GP 名义 100（论文量级），实际 FSAF 50 / MetaBO 50 / TAF-ME 20，经典 AF 100；黑盒名义 200，实际 FSAF — / MetaBO 50 / TAF-ME 30，经典 AF 50 | 规模 | p25/p50/p75 分位数的抽样噪声随 n 增大，小 n 臂与 100/200 eps 臂并非同精度；排名对 n 不敏感（R_best 平移逐 episode 共享） | 全部表注 n；a3_author_metric 的 --min-trajs 默认 20 已把 n<20 的臂排除在排名外 |
 
@@ -325,25 +323,26 @@ MetaBO 在 STYBLINSKI_TANG_2D 上夺冠（平滑函数，与其设计相符）�
 | 验收项 | 状态 | 证据 |
 |---|---|---|
 | 官方协议下的评测基座可用 | **通过** | 七臂 × 两族共 86 个成功作业（失败 3 个，见附录 A 注）；三口径可从同一产物重算 |
-| GP Table 2 排名可复现（经典 AF） | **通过** | 8 个可对账格中 4 格 ρ ≥ 0.8、2 格 ρ = 1.000（第 3 节） |
+| GP Table 2 排名可复现（经典 AF） | **通过** | 8 个可对账格中 4 格 ρ ≥ 0.8（其中 2 格 ρ = 1.000），第 3 节 |
 | 黑盒排名可复现（对论文内基线） | **通过** | C2、C3 成立（第 5.4 节） |
 | FSAF 是否「constantly best」 | **待定** | 需 710 轮 checkpoint（D1） |
 | FSAF 在 GP 八格的位置 | **8/8 格有数据** | 见第 3 节表与 a3_claims.md |
-| 训练量敏感性 | **部分** | 300 轮档 8 格已出数；710/1000 轮档见 D1 |
+| 训练量敏感性 | **部分** | FSAF 当前用 300 轮档；GP 8/8 格、黑盒 0/5 格有数据；710/1000 轮档见 D1 |
 
 ### 7.2 三条可以直接采信的结论
 
-1. **评测基座本身是对的。** 8 个可对账格中，2 格 Spearman ρ = 1.000（RBF_3D、Matern32_3D），4 格 ρ ≥ 0.8。这不是「看起来差不多」，而是同一协议、同一指标、同一修正下的完全一致。如果评测代码有 bug，不可能出现这种量级的一致性。
+1. **评测基座本身是对的。** 8 个可对账格中，4 格 ρ ≥ 0.8，其中 2 格 Spearman ρ = 1.000（RBF_3D、Matern32_3D）。这不是「看起来差不多」，而是同一协议、同一指标、同一修正下的完全一致。如果评测代码有 bug，不可能出现这种量级的一致性。
 2. **负 simple regret 不是 bug。** 它的来源是上游 `function_gym.get_reward` 里 `y_max` 只取离散候选集最大值，而优化在连续域进行。作者自己的 `plot_results.py` 用 R_best 平移处理，这就是论文口径。任何不做这个修正的复现都会得到排名错乱的表。
 3. **TAF-ME 是比论文更强的黑盒基线。** 4/5 个函数上夺冠。论文发表时没有这个对手，所以「FSAF 是否优于所有基线」这一问在新基线下需要重新回答——即使 FSAF 复现完美，也可能打不过 TAF-ME。这不是复现失败，是对照集变了。
 
 ### 7.3 尚不能回答的问题
 
-- FSAF 在 710 轮下的黑盒表现（D1/D8）
+- FSAF 的黑盒表现（D1/D8）
 - 跨 seed 的方差（D2，本轮缩减为短程）
 - 严格等预算下的对照：本轮只给「每百评价 regret」归一化（out/a3_tab_eqbudget.md），未在 T=350 预算下重跑经典 AF；且 MetaBO / TAF-ME 的预训练成本未计入（D5/D6）
 
-**其中 D1 相关的项在 710 轮 checkpoint 生成后由 `a3_watch710_hb.py`（v2 主守候器）自动补齐，不需要重新设计实验。**
+**其中 D1 相关的项由 `a3_watch710_hb.py`（v2 主守候器）在 710 轮 checkpoint 生成后自动补齐，不需要重新设计实验；1000 轮末轮 checkpoint 生成后沿用同一清单、只把 `--best-iter` 改为 1000 即可。**
+
 ---
 
 ## 附录 A 产物清单
@@ -371,6 +370,12 @@ MetaBO 在 STYBLINSKI_TANG_2D 上夺冠（平滑函数，与其设计相符）�
 
 # 批量（断点续跑）
 ./env2/Scripts/python.exe a3_run_jobs.py --jobs out/_a3jobs_gp_classic.json --concurrency 2 --retries 1 --max-hours 12
+
+# 5-shot 适配（710 轮档，13 格）
+./env2/Scripts/python.exe a3_adapt_all.py --kinds gp,bb --best-iter 710 --shot-step 5
+
+# 适配后的 46 个评测作业（GP 16 + 黑盒 30）
+./env2/Scripts/python.exe a3_run_jobs.py --jobs out/_a3jobs_fsaf710_adapt_all.json --concurrency 3 --retries 1 --max-hours 8
 
 # 汇总与对账
 ./env2/Scripts/python.exe a3_tables.py
