@@ -58,8 +58,8 @@ research/issue20/
 - 官方协议复刻：GP 八格 `{Matern-3/2, RBF} × {3D,5D}` + `SM[0.3,0.6,0.9] × {3D,5D}` + `SM[0.2,0.4,0.8] × {3D,5D}`，T=100 / n_episodes=100 / n_workers=10 / n_init=10 / env_seed_offset=100 / local_af_opt=True；黑盒五函数 T=80 / n_episodes=200。
 - 七臂：FSAF / iclr2020_MetaBO（作者 1200 轮权重）/ TAF-ME（仓库 pkl）/ EI / PI / GP-UCB / MES。
 - **负 simple regret 不是 bug**：`y_max` 只在离散候选集上取，连续域可更优。冻结三口径 **raw / audit / author**；论文口径 `author` 用作者 `plot_results.py` 的 **R_best 逐 episode 全臂共享平移**（不改相对排名）。
-- **GP Table 2 对账（author 口径，710 轮档 + 5-shot 适配）**：8 格全部可对账、全部为六臂；**2 格 Spearman ρ = 1.000（RBF_3D、Matern32_3D）、另有 3 格 ∈ [0.8,1.0)、3 格 < 0.8**；论文最优 AF 与复现最优 AF 一致的格数 4/8。经典 AF 子序 5/8 格与论文完全一致。低 ρ 格（SM0306_3D 0.086、SM0204_3D 0.314）的最大位次变动都落在 FSAF（论文第 1 → 复现第 5–6），但**训练量已与论文对齐**（710 轮），因此位次下滑不能归因于训练不足，更可能来自任务 lengthscale 分布差异（见 A1 报告 1.1）与随机种子。
-- **黑盒五函数（710 轮档）**：论文外基线 **TAF-ME 在 4/5 个函数上夺冠**（Styblinski-Tang 由 MetaBO 夺冠）；FSAF 名次 2/7/4/5/2。断言 C2（MetaBO 平滑函数好、多局部极差）与 C3（最优 AF 随函数族变化）成立；**C1（FSAF constantly best）部分成立**（3/5 格进入前半，egg_2D 第 7、DIXON_PRICE_7D 第 5 落在后半）；C4（GP）成立；C5 部分成立。
+- **GP Table 2 对账（author 口径，710 轮档 + 5-shot 适配）**：8 格全部可对账、全部为六臂；**2 格 Spearman ρ = 1.000（RBF_3D、Matern32_3D）、另有 1 格 ∈ [0.8,1.0)（Matern32_5D 0.886）、5 格 < 0.8（SM0306_3D 0.771、RBF_5D 0.757、SM0306_5D 0.600、SM0204_5D 0.543、SM0204_3D 0.486）**；论文最优 AF 与复现最优 AF 一致的格数 5/8（RBF_3D、Matern32_3D、Matern32_5D、SM0306_5D、SM0204_5D）。经典 AF 子序 6/8 格与论文完全一致。低 ρ 格的最大位次变动都落在 FSAF（论文第 1–3 → 复现第 3–6），但**训练量已与论文对齐**（710 轮 + 5-shot 适配，与论文 Table 2 同口径），因此位次下滑不能归因于训练不足，更可能来自任务 lengthscale 分布差异（见 A1 报告 1.1）与随机种子。
+- **黑盒五函数（710 轮档）**：论文外基线 **TAF-ME 在 4/5 个函数上夺冠**（Styblinski-Tang 由 MetaBO 夺冠）；FSAF 名次 3/7/2/2/2。断言 C2（MetaBO 平滑函数好、多局部极差）与 C3（最优 AF 随函数族变化）成立；**C1（FSAF constantly best）部分成立**（3/5 格进入前半 = 名次 ≤ 4/7：Styblinski 3、ackley 2、DIXON 2、POWELL 2；egg_2D 第 7 落在后半）；C4（GP）成立；C5 部分成立。
 
 ### B0–B3 RCAIDE 官方教程核查（737 全任务剖面：**暂不可用**）
 
