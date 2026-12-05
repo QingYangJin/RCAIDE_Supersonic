@@ -22,6 +22,8 @@ GP_CELLS = [("Matern32_3D", 0), ("Matern32_5D", 1), ("RBF_3D", 2), ("RBF_5D", 3)
 def load():
     out = {}
     for p in glob.glob(os.path.join(RES, "*.json")):
+        if os.path.basename(p).startswith("a3b1000_"):
+            continue
         try:
             d = json.load(open(p, encoding="utf-8"))
         except Exception:
@@ -36,7 +38,10 @@ def load():
 
         def rank(x):
             if x.get("af") == "FSAF":
-                return (0 if x.get("adapt") else 1, -(x.get("load_iter") or 0), -(x.get("li") or 0))
+                # 论文 Figure 2 / 7 的 FSAF 是 5-shot 适配结果（li=5 -> theta_4），
+                # li=0（weights_best 未适配）只作对照，排在所有 li>0 之后。
+                li = int(x.get("li") or 0)
+                return (0 if li > 0 else 1, -li, -(x.get("load_iter") or 0))
             li = x.get("load_iter") or 0
             return (0 if li in (710, 1200, 0) else 1, -(x.get("load_iter") or 0))
 
