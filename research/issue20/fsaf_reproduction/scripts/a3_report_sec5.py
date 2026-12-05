@@ -86,9 +86,9 @@ def build():
     n_arm = max([d['n_arms'] for d in bb_ranks], default=0)
     fs_ranks = [d['fsaf_rank'] for d in bb_ranks if d.get('fsaf_rank')]
     c1 = ('**待定**（黑盒 FSAF 仅 %d/5 格出数）' % len(fs_ranks)) if len(fs_ranks) < 5 else (
-        '**成立**（FSAF 名次 %s，五函数全部进入前半）' % ('/'.join(map(str, sorted(fs_ranks))) + '/%d' % n_arm)
+        '**成立**（FSAF 名次 %s（共 %d 臂），五函数全部进入前半）' % ('/'.join(map(str, fs_ranks)), n_arm)
         if all(r <= (n_arm + 1) // 2 for r in fs_ranks) else
-        '**部分成立**（FSAF 名次 %s/%d）' % ('/'.join(map(str, sorted(fs_ranks))), n_arm))
+        '**部分成立**（FSAF 名次 %s（共 %d 臂））' % ('/'.join(map(str, fs_ranks)), n_arm))
     L.append('| # | 论文断言（原文位置） | 复现判定 | 依据 |')
     L.append('|---|---|---|---|')
     L.append('| C1 | 「FSAF constantly the best or among the best under all test functions」（fsaf_text.txt:500-534） | %s | 见 5.3 表 |' % c1)
