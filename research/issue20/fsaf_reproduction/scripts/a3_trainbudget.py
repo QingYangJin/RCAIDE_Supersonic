@@ -24,9 +24,9 @@ def load():
             continue
         if not d.get('ok'):
             continue
-        key = (d['kind'], int(d['idx']), d['af'], int(d.get('li') or 0), int(d.get('load_iter') or 0))
+        key = (d['kind'], int(d['idx']), d['af'], int(d.get('li') or 0), int(d.get('best_iter') or 0))
         prev = out.get(key)
-        if prev is None or int(d.get('load_iter') or 0) > int(prev.get('load_iter') or 0):
+        if prev is None:
             out[key] = d
     return out
 
@@ -51,13 +51,27 @@ def author_fix(trajs):
                 fixed[af].append([v+sh for v in t[i]])
     return fixed
 
+def pick_arm(store, kind, idx, af, li, it):
+    """取某臂轨迹。FSAF 按训练档 it 精确匹配；其它臂与训练量无关（协议固定），
+    按 (kind, idx, af, li) 取在库记录（优先 best_iter 大者），否则 R_best 的臂集会随档位缺失。"""
+    d = store.get((kind, idx, af, li, it))
+    if d is not None:
+        return d
+    if af == 'FSAF':
+        return None
+    cands = [k for k in store if k[0] == kind and k[1] == idx and k[2] == af and k[3] == li]
+    if not cands:
+        return None
+    return store[sorted(cands, key=lambda k: -k[4])[0]]
+
 def cell_trajs(store, kind, idx, iters_li):
-    """返回 {iter_label: trajs_dict}；trajs_dict 含该档下全部在库臂（用于 R_best 共享平移）。"""
+    """返回 {iter_label: trajs_dict}；trajs_dict 含该档下全部在库臂（用于 R_best 共享平移）。
+    经典 AF / MetaBO / TAF-ME 的轨迹与训练档无关，三档共用同一份，保证 R_best 平移可比。"""
     res = {}
     for lab, it, li in iters_li:
         trajs = {}
         for af in BASE_ARMS + ('TAF-ME',):
-            d = store.get((kind, idx, af, li, it))
+            d = pick_arm(store, kind, idx, af, li, it)
             if d:
                 trajs[af] = d['trajectories']
         if trajs:
@@ -139,9 +153,23 @@ gp_imp = sum(1 for n,r in grows if r['710'] is not None and r['1000'] is not Non
 gp_n = sum(1 for n,r in grows if r['710'] is not None and r['1000'] is not None)
 bb_imp = sum(1 for n,r in brows if r['710'] is not None and r['1000'] is not None and r['1000'] < r['710'])
 bb_n = sum(1 for n,r in brows if r['710'] is not None and r['1000'] is not None)
-L.append('- GP：710→1000 轮后 %d/%d 格 p50 下降（改善）。' % (gp_imp, gp_n))
-L.append('- 黑盒：710→1000 轮后 %d/%d 个函数 p50 下降。' % (bb_imp, bb_n))
-L.append('- 该表是 A3 偏差 D1（训练轮数）的直接对照证据：若 1000 轮仍不改善，说明「训练不足」不能解释 FSAF 与论文的差距。')
+if gp_n:
+    L.append('- GP：710→1000 轮后 %d/%d 格 p50 下降（改善）。' % (gp_imp, gp_n))
+if bb_n:
+    L.append('- 黑盒：710→1000 轮后 %d/%d 个函数 p50 下降。' % (bb_imp, bb_n))
+if not gp_n and not bb_n:
+    L.append('- 1000 轮（末轮编号 999）档评测尚未出数，本表暂只有 300 / 710 两列；出数后本脚本重跑即自动补齐第三列与 Δ。')
+# 300 vs 710 的读数（两列都已全量出数）
+gp_dn = sum(1 for n, r in grows if r['300'] is not None and r['710'] is not None and r['710'] < r['300'])
+gp_c = sum(1 for n, r in grows if r['300'] is not None and r['710'] is not None)
+gp_up = sum(1 for n, r in grows if r['300'] is not None and r['710'] is not None and r['710'] > r['300'])
+if gp_c:
+    L.append('- GP：300→710 轮后 %d/%d 格 p50 下降、%d 格上升（其余持平）。' % (gp_dn, gp_c, gp_up))
+bb_dn = sum(1 for n, r in brows if r['300'] is not None and r['710'] is not None and r['710'] < r['300'])
+bb_c = sum(1 for n, r in brows if r['300'] is not None and r['710'] is not None)
+if bb_c:
+    L.append('- 黑盒：300→710 轮后 %d/%d 个函数 p50 下降（黑盒无 300 轮档数据时为 0/0，见 D1）。' % (bb_dn, bb_c))
+L.append('- 该表是 A3 偏差 D1（训练轮数）的直接对照证据：若训练量翻倍仍不改善，说明「训练不足」不能解释 FSAF 与论文的差距。')
 L.append('')
 
 txt = '\n'.join(L)
