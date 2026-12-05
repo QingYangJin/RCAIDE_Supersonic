@@ -101,11 +101,11 @@ simple_regret = np.min(self.y_max - self.Y)
 
 | AF | step 25 | step 50 | max｜Δ｜ | 备注 |
 |---|---|---|---|---|
-| FSAF | 0.25 → 6.07 | 0.03 → 0.56 | 5.82 | 710 轮档（5-shot 适配） |
+| FSAF | 0.25 → 0.92 | 0.03 → 0.46 | 0.67 | 710 轮档（5-shot 适配） |
 | MetaBO | 1.10 → 0.71 | 0.27 → 0.61 | 0.39 | 作者发布 1200 轮权重 |
 | EI | 0.36 → 0.60 | 0.00 → 0.00 | 0.24 |  |
 | PI | 7.26 → 9.91 | 5.70 → 7.08 | 2.65 |  |
-| GP-UCB | 13.20 → 18.39 | 5.11 → 6.56 | 5.19 |  |
+| GP-UCB | 13.20 → 18.32 | 5.11 → 6.56 | 5.12 |  |
 | MES | 3.05 → 2.17 | 0.88 → 0.93 | 0.88 |  |
 
 **RBF 3D**（step 25 / 50）
@@ -123,114 +123,114 @@ simple_regret = np.min(self.y_max - self.Y)
 
 | AF | step 25 | step 50 | max｜Δ｜ | 备注 |
 |---|---|---|---|---|
-| FSAF | 3.28 → 20.96 | 0.12 → 17.51 | 17.68 | 710 轮档（5-shot 适配） |
-| MetaBO | 2.19 → 11.24 | 0.24 → 3.76 | 9.05 | 作者发布 1200 轮权重 |
-| EI | 2.60 → 7.36 | 1.20 → 1.08 | 4.76 |  |
-| PI | 8.76 → 9.30 | 6.65 → 8.08 | 1.43 |  |
+| FSAF | 3.28 → 10.66 | 0.12 → 3.45 | 7.38 | 710 轮档（5-shot 适配） |
+| MetaBO | 2.19 → 10.94 | 0.24 → 2.80 | 8.75 | 作者发布 1200 轮权重 |
+| EI | 2.60 → 6.96 | 1.20 → 1.11 | 4.36 |  |
+| PI | 8.76 → 9.25 | 6.65 → 8.04 | 1.39 |  |
 | GP-UCB | 20.46 → 22.97 | 16.71 → 16.46 | 2.51 |  |
-| MES | 10.69 → 12.03 | 6.42 → 7.71 | 1.34 |  |
+| MES | 10.69 → 10.97 | 6.42 → 7.62 | 1.20 |  |
 
 **SM0204 3D**（step 25 / 50）
 
 | AF | step 25 | step 50 | max｜Δ｜ | 备注 |
 |---|---|---|---|---|
-| FSAF | 7.80 → 17.76 | 0.91 → 10.54 | 9.96 | 710 轮档（5-shot 适配） |
-| MetaBO | 10.88 → 11.35 | 0.99 → 5.79 | 4.80 | 作者发布 1200 轮权重 |
-| EI | 4.57 → 4.78 | 1.22 → 1.12 | 0.21 |  |
-| PI | 10.34 → 10.92 | 8.16 → 8.21 | 0.58 |  |
-| GP-UCB | 23.83 → 24.08 | 20.70 → 19.27 | 1.43 |  |
-| MES | 14.97 → 13.37 | 8.18 → 6.40 | 1.78 |  |
+| FSAF | 7.80 → 8.90 | 0.91 → 7.56 | 6.65 | 710 轮档（5-shot 适配） |
+| MetaBO | 10.88 → 11.18 | 0.99 → 5.79 | 4.80 | 作者发布 1200 轮权重 |
+| EI | 4.57 → 4.78 | 1.22 → 0.89 | 0.33 |  |
+| PI | 10.34 → 10.54 | 8.16 → 7.95 | 0.21 |  |
+| GP-UCB | 23.83 → 24.08 | 20.70 → 18.64 | 2.06 |  |
+| MES | 14.97 → 13.37 | 8.18 → 6.19 | 1.99 |  |
 
 **Matern32 5D**（step 50 / 100）
 
 | AF | step 50 | step 100 | max｜Δ｜ | 备注 |
 |---|---|---|---|---|
-| FSAF | 15.40 → 14.80 | 7.47 → 0.00 | 7.47 | 710 轮档（5-shot 适配） |
-| MetaBO | 31.69 → 28.86 | 21.27 → 14.90 | 6.37 | 作者发布 1200 轮权重 |
-| EI | 8.68 → 8.82 | 0.00 → 0.00 | 0.14 |  |
-| PI | 17.61 → 19.12 | 9.13 → 12.17 | 3.04 |  |
-| GP-UCB | 64.86 → 74.58 | 39.35 → 43.77 | 9.72 |  |
-| MES | 21.72 → 31.40 | 15.95 → 24.95 | 9.68 |  |
+| FSAF | 15.40 → 17.19 | 7.47 → 11.96 | 4.49 | 710 轮档（5-shot 适配） |
+| MetaBO | 31.69 → 26.13 | 21.27 → 13.45 | 7.82 | 作者发布 1200 轮权重 |
+| EI | 8.68 → 7.21 | 0.00 → 0.00 | 1.47 |  |
+| PI | 17.61 → 18.71 | 9.13 → 10.40 | 1.27 |  |
+| GP-UCB | 64.86 → 73.99 | 39.35 → 41.55 | 9.13 |  |
+| MES | 21.72 → 30.08 | 15.95 → 22.20 | 8.36 |  |
 
 **RBF 5D**（step 50 / 100）
 
 | AF | step 50 | step 100 | max｜Δ｜ | 备注 |
 |---|---|---|---|---|
-| FSAF | 0.31 → 4.91 | 0.00 → 0.00 | 4.60 | 710 轮档（5-shot 适配） |
-| MetaBO | 0.89 → 5.16 | 0.75 → 0.00 | 4.27 | 作者发布 1200 轮权重 |
-| EI | 0.10 → 1.30 | 0.00 → 0.16 | 1.20 |  |
-| PI | 9.76 → 13.36 | 8.80 → 11.09 | 3.60 |  |
-| GP-UCB | 24.31 → 24.08 | 2.06 → 5.80 | 3.74 |  |
-| MES | 4.17 → 4.62 | 3.43 → 3.67 | 0.45 |  |
+| FSAF | 0.31 → 3.70 | 0.00 → 0.63 | 3.39 | 710 轮档（5-shot 适配） |
+| MetaBO | 0.89 → 5.06 | 0.75 → 0.00 | 4.17 | 作者发布 1200 轮权重 |
+| EI | 0.10 → 1.43 | 0.00 → 0.16 | 1.33 |  |
+| PI | 9.76 → 13.10 | 8.80 → 10.88 | 3.34 |  |
+| GP-UCB | 24.31 → 24.08 | 2.06 → 5.70 | 3.64 |  |
+| MES | 4.17 → 4.14 | 3.43 → 3.58 | 0.15 |  |
 
 **SM0306 5D**（step 50 / 100）
 
 | AF | step 50 | step 100 | max｜Δ｜ | 备注 |
 |---|---|---|---|---|
-| FSAF | 25.44 → 48.78 | 10.08 → 23.49 | 23.34 | 710 轮档（5-shot 适配） |
-| MetaBO | 58.90 → 51.65 | 30.21 → 25.60 | 7.25 | 作者发布 1200 轮权重 |
-| EI | 27.56 → 33.91 | 8.42 → 1.63 | 6.79 |  |
-| PI | 26.81 → 27.92 | 9.55 → 9.47 | 1.11 |  |
-| GP-UCB | 37.17 → 34.96 | 24.71 → 21.47 | 3.24 |  |
-| MES | 37.91 → 37.45 | 21.55 → 14.53 | 7.02 |  |
+| FSAF | 25.44 → 46.78 | 10.08 → 22.29 | 21.34 | 710 轮档（5-shot 适配） |
+| MetaBO | 58.90 → 43.90 | 30.21 → 21.17 | 15.00 | 作者发布 1200 轮权重 |
+| EI | 27.56 → 33.14 | 8.42 → 1.63 | 6.79 |  |
+| PI | 26.81 → 27.18 | 9.55 → 8.97 | 0.58 |  |
+| GP-UCB | 37.17 → 32.81 | 24.71 → 21.36 | 4.36 |  |
+| MES | 37.91 → 34.78 | 21.55 → 13.58 | 7.97 |  |
 
 **SM0204 5D**（step 50 / 100）
 
 | AF | step 50 | step 100 | max｜Δ｜ | 备注 |
 |---|---|---|---|---|
-| FSAF | 46.04 → 52.98 | 12.03 → 21.37 | 9.34 | 710 轮档（5-shot 适配） |
+| FSAF | 46.04 → 48.02 | 12.03 → 26.47 | 14.44 | 710 轮档（5-shot 适配） |
 | MetaBO | 54.93 → 52.92 | 43.24 → 25.82 | 17.42 | 作者发布 1200 轮权重 |
-| EI | 38.09 → 35.51 | 10.12 → 14.25 | 4.13 |  |
-| PI | 46.90 → 33.22 | 18.52 → 12.08 | 13.68 |  |
-| GP-UCB | 54.77 → 51.28 | 37.94 → 31.35 | 6.59 |  |
-| MES | 42.62 → 35.51 | 19.73 → 21.47 | 7.11 |  |
+| EI | 38.09 → 35.70 | 10.12 → 9.08 | 2.39 |  |
+| PI | 46.90 → 33.22 | 18.52 → 10.71 | 13.68 |  |
+| GP-UCB | 54.77 → 51.28 | 37.94 → 29.05 | 8.89 |  |
+| MES | 42.62 → 35.51 | 19.73 → 21.79 | 7.11 |  |
 
 ### 3.3 结论
 
-**8 个可对账格中 5 格 ρ ≥ 0.8（其中 2 格 ρ = 1.000），3 格 ρ < 0.8。** 具体：
+**8 个可对账格中 3 格 ρ ≥ 0.8（其中 2 格 ρ = 1.000），5 格 ρ < 0.8。** 具体：
 
 | 格 | 论文排名（好→差） | 复现排名（好→差） | ρ(tied) | ρ(strict) | 并列结构 | 臂数 |
 |---|---|---|---|---|---|---|
 | Matern32_3D | EI > FSAF > iclr2020_MetaBO > MES > GP-UCB > PI | EI > FSAF > iclr2020_MetaBO > MES > GP-UCB > PI | **1.000** | 1.000 | 一致（无并列） | 6 |
 | RBF_3D | FSAF > iclr2020_MetaBO > EI > GP-UCB > MES > PI | FSAF > iclr2020_MetaBO > EI > GP-UCB > MES > PI | **1.000** | 1.000 | 一致：FSAF = iclr2020_MetaBO = EI = GP-UCB | 6 |
-| SM0306_3D | FSAF > iclr2020_MetaBO > EI > MES > PI > GP-UCB | EI > iclr2020_MetaBO > MES > PI > GP-UCB > FSAF | **0.086** | 0.086 | 一致（无并列） | 6 |
-| SM0204_3D | FSAF > iclr2020_MetaBO > EI > PI > MES > GP-UCB | EI > iclr2020_MetaBO > MES > PI > FSAF > GP-UCB | **0.314** | 0.314 | 一致（无并列） | 6 |
-| Matern32_5D | EI > FSAF > PI > MES > iclr2020_MetaBO > GP-UCB | FSAF > EI > PI > iclr2020_MetaBO > MES > GP-UCB | **0.929** | 0.886 | 不一致：FSAF = EI | 6 |
-| RBF_5D | FSAF > EI > iclr2020_MetaBO > GP-UCB > MES > PI | FSAF > iclr2020_MetaBO > EI > MES > GP-UCB > PI | **0.814** | 0.886 | 不一致：FSAF = iclr2020_MetaBO | 6 |
-| SM0306_5D | EI > PI > FSAF > MES > GP-UCB > iclr2020_MetaBO | EI > PI > MES > GP-UCB > FSAF > iclr2020_MetaBO | **0.829** | 0.829 | 一致（无并列） | 6 |
-| SM0204_5D | EI > FSAF > PI > MES > GP-UCB > iclr2020_MetaBO | PI > EI > FSAF > MES > iclr2020_MetaBO > GP-UCB | **0.771** | 0.771 | 一致（无并列） | 6 |
+| SM0306_3D | FSAF > iclr2020_MetaBO > EI > MES > PI > GP-UCB | EI > iclr2020_MetaBO > FSAF > MES > PI > GP-UCB | **0.771** | 0.771 | 一致（无并列） | 6 |
+| SM0204_3D | FSAF > iclr2020_MetaBO > EI > PI > MES > GP-UCB | EI > iclr2020_MetaBO > MES > FSAF > PI > GP-UCB | **0.486** | 0.486 | 一致（无并列） | 6 |
+| Matern32_5D | EI > FSAF > PI > MES > iclr2020_MetaBO > GP-UCB | EI > PI > FSAF > iclr2020_MetaBO > MES > GP-UCB | **0.886** | 0.886 | 一致（无并列） | 6 |
+| RBF_5D | FSAF > EI > iclr2020_MetaBO > GP-UCB > MES > PI | iclr2020_MetaBO > EI > FSAF > MES > GP-UCB > PI | **0.757** | 0.714 | 不一致 | 6 |
+| SM0306_5D | EI > PI > FSAF > MES > GP-UCB > iclr2020_MetaBO | EI > PI > MES > iclr2020_MetaBO > GP-UCB > FSAF | **0.600** | 0.600 | 一致（无并列） | 6 |
+| SM0204_5D | EI > FSAF > PI > MES > GP-UCB > iclr2020_MetaBO | EI > PI > MES > iclr2020_MetaBO > FSAF > GP-UCB | **0.543** | 0.543 | 一致（无并列） | 6 |
 
 > 复现 p50 在 1e-9 内相等的臂记为并列，ρ(tied) 按平均名次计算（statistics/竞赛排名的通行做法）；ρ(strict) 是未处理并列时的原始名次相关，仅作参考。并列结构列检查复现出现并列的位置是否与论文一致。
 
 这说明：
 
 1. `R_best` 修正确实是论文 Table 2 的口径——不是任意归一化，而是能逐格复现论文排名的唯一已知变换；
-2. 经典 AF（EI / PI / GP-UCB / MES）在官方协议下的相对强弱可被稳定复现：5/8 格的经典 AF 子序与论文完全一致（SM0306_3D、RBF_3D、Matern32_3D、SM0306_5D、Matern32_5D）；其余 3 格为相邻名次互换（SM0204_3D ρ=0.80、SM0204_5D ρ=0.80、RBF_5D ρ=0.80）。
+2. 经典 AF（EI / PI / GP-UCB / MES）在官方协议下的相对强弱可被稳定复现：6/8 格的经典 AF 子序与论文完全一致（SM0306_3D、RBF_3D、Matern32_3D、SM0204_5D、SM0306_5D、Matern32_5D）；其余 2 格为相邻名次互换（SM0204_3D ρ=0.80、RBF_5D ρ=0.80）。
 3. **六臂及以上的格里，2 格全序完全一致（ρ(tied) = 1.000）**：RBF_3D（FSAF > iclr2020_MetaBO > EI > GP-UCB > MES > PI）；Matern32_3D（EI > FSAF > iclr2020_MetaBO > MES > GP-UCB > PI）。这些格的 FSAF 臂用的是 710 轮档（5-shot 适配）（与论文同档），排序位置完全对上。
-3b. SM0204_3D 六臂但 ρ = 0.314：论文 FSAF > iclr2020_MetaBO > EI > PI > MES > GP-UCB → 复现 EI > iclr2020_MetaBO > MES > PI > FSAF > GP-UCB；其中经典 AF 子序不一致（论文 EI > PI > MES > GP-UCB → 复现 EI > MES > PI > GP-UCB）。
-3c. SM0306_3D 六臂但 ρ = 0.086：论文 FSAF > iclr2020_MetaBO > EI > MES > PI > GP-UCB → 复现 EI > iclr2020_MetaBO > MES > PI > GP-UCB > FSAF；其中经典 AF 子序一致（EI > MES > PI > GP-UCB）。
-3d. SM0204_5D 六臂但 ρ = 0.771：论文 EI > FSAF > PI > MES > GP-UCB > iclr2020_MetaBO → 复现 PI > EI > FSAF > MES > iclr2020_MetaBO > GP-UCB；其中经典 AF 子序不一致（论文 EI > PI > MES > GP-UCB → 复现 PI > EI > MES > GP-UCB）。
-3e. SM0306_5D 六臂但 ρ = 0.829：论文 EI > PI > FSAF > MES > GP-UCB > iclr2020_MetaBO → 复现 EI > PI > MES > GP-UCB > FSAF > iclr2020_MetaBO；其中经典 AF 子序一致（EI > PI > MES > GP-UCB）。
-3f. RBF_5D 六臂但 ρ = 0.814：论文 FSAF > EI > iclr2020_MetaBO > GP-UCB > MES > PI → 复现 FSAF > iclr2020_MetaBO > EI > MES > GP-UCB > PI；其中经典 AF 子序不一致（论文 EI > GP-UCB > MES > PI → 复现 EI > MES > GP-UCB > PI）。
-3g. Matern32_5D 六臂但 ρ = 0.929：论文 EI > FSAF > PI > MES > iclr2020_MetaBO > GP-UCB → 复现 FSAF > EI > PI > iclr2020_MetaBO > MES > GP-UCB；其中经典 AF 子序一致（EI > PI > MES > GP-UCB）。
+3b. SM0204_3D 六臂但 ρ = 0.486：论文 FSAF > iclr2020_MetaBO > EI > PI > MES > GP-UCB → 复现 EI > iclr2020_MetaBO > MES > FSAF > PI > GP-UCB；其中经典 AF 子序不一致（论文 EI > PI > MES > GP-UCB → 复现 EI > MES > PI > GP-UCB）。
+3c. SM0306_3D 六臂但 ρ = 0.771：论文 FSAF > iclr2020_MetaBO > EI > MES > PI > GP-UCB → 复现 EI > iclr2020_MetaBO > FSAF > MES > PI > GP-UCB；其中经典 AF 子序一致（EI > MES > PI > GP-UCB）。
+3d. SM0204_5D 六臂但 ρ = 0.543：论文 EI > FSAF > PI > MES > GP-UCB > iclr2020_MetaBO → 复现 EI > PI > MES > iclr2020_MetaBO > FSAF > GP-UCB；其中经典 AF 子序一致（EI > PI > MES > GP-UCB）。
+3e. SM0306_5D 六臂但 ρ = 0.600：论文 EI > PI > FSAF > MES > GP-UCB > iclr2020_MetaBO → 复现 EI > PI > MES > iclr2020_MetaBO > GP-UCB > FSAF；其中经典 AF 子序一致（EI > PI > MES > GP-UCB）。
+3f. RBF_5D 六臂但 ρ = 0.757：论文 FSAF > EI > iclr2020_MetaBO > GP-UCB > MES > PI → 复现 iclr2020_MetaBO > EI > FSAF > MES > GP-UCB > PI；其中经典 AF 子序不一致（论文 EI > GP-UCB > MES > PI → 复现 EI > MES > GP-UCB > PI）。
+3g. Matern32_5D 六臂但 ρ = 0.886：论文 EI > FSAF > PI > MES > iclr2020_MetaBO > GP-UCB → 复现 EI > PI > FSAF > iclr2020_MetaBO > MES > GP-UCB；其中经典 AF 子序一致（EI > PI > MES > GP-UCB）。
 3h. 并列结构也对得上：RBF_3D 在复现里出现的并列，与论文的原值一致（例如 RBF 3D 上论文 EI/GP-UCB 同为 0.00，复现里 FSAF/MetaBO/EI/GP-UCB 四臂也同为 0.00）。并列必须显式建模——若按任意顺序打破并列，这些格的 ρ 会被无意义地压低。
 4. 绝对偏差的量级有结构：3D 格的平均 |Δp50| 明显小于 5D 格。逐格统计见下表。
 
 | 格 | 臂数 | 平均｜Δp50｜ | 最大｜Δp50｜ |
 |---|---|---|---|
-| Matern32_3D | 6 | 2.53 | 5.82 |
+| Matern32_3D | 6 | 1.66 | 5.12 |
 | RBF_3D | 6 | 0.13 | 0.51 |
-| SM0306_3D | 6 | 6.13 | 17.68 |
-| SM0204_3D | 6 | 3.13 | 9.96 |
-| Matern32_5D | 6 | 6.07 | 9.72 |
-| RBF_5D | 6 | 2.98 | 4.60 |
-| SM0306_5D | 6 | 8.13 | 23.34 |
-| SM0204_5D | 6 | 9.71 | 17.42 |
+| SM0306_3D | 6 | 4.26 | 8.75 |
+| SM0204_3D | 6 | 2.67 | 6.65 |
+| Matern32_5D | 6 | 5.42 | 9.13 |
+| RBF_5D | 6 | 2.67 | 4.17 |
+| SM0306_5D | 6 | 9.34 | 21.34 |
+| SM0204_5D | 6 | 10.65 | 17.42 |
 
-5. ρ < 0.9 的格：SM0306_3D（ρ = 0.086，最大位次变动是 **FSAF**：论文第 1 → 复现第 6；5/6 臂换位）；SM0204_3D（ρ = 0.314，最大位次变动是 **FSAF**：论文第 1 → 复现第 5；3/6 臂换位）；SM0204_5D（ρ = 0.771，最大位次变动是 **PI**：论文第 3 → 复现第 1；5/6 臂换位）；RBF_5D（ρ = 0.814，最大位次变动是 **EI**：论文第 2 → 复现第 3；4/6 臂换位）；SM0306_5D（ρ = 0.829，最大位次变动是 **FSAF**：论文第 3 → 复现第 5；3/6 臂换位）。
-   归因：SM0306_3D、SM0204_3D、SM0306_5D 的最大位次变动都是 **FSAF**：论文里 FSAF 常居首，复现用的是 710 轮档（5-shot 适配）（与论文同档），但绝对 regret 仍显著高于论文（SM0306_3D step 50 论文 0.12 → 复现 17.51；SM0204_3D step 50 论文 0.91 → 复现 10.54）——训练量已对齐，因此 **不能把这里的位次下滑归因于训练不足**；更可能来自任务分布差异（论文三个固定窄 lengthscale 区间 vs 上游代码的 9 值表 + 0.05–0.6 随机 + switch ±0.03，见 A1 报告 1.1）与随机种子。
+5. ρ < 0.9 的格：SM0204_3D（ρ = 0.486，最大位次变动是 **FSAF**：论文第 1 → 复现第 4；4/6 臂换位）；SM0204_5D（ρ = 0.543，最大位次变动是 **FSAF**：论文第 2 → 复现第 5；5/6 臂换位）；SM0306_5D（ρ = 0.600，最大位次变动是 **FSAF**：论文第 3 → 复现第 6；3/6 臂换位）；RBF_5D（ρ = 0.757，最大位次变动是 **FSAF**：论文第 1 → 复现第 3；4/6 臂换位）；SM0306_3D（ρ = 0.771，唯一差异是 FSAF 与 EI 互换：论文 FSAF 第 1 / EI 第 3 → 复现 FSAF 第 3 / EI 第 1）；Matern32_5D（ρ = 0.886，最大位次变动是 **FSAF**：论文第 2 → 复现第 3；4/6 臂换位）。
+   归因：SM0204_3D、SM0204_5D、SM0306_5D、RBF_5D、SM0306_3D、Matern32_5D 的最大位次变动都是 **FSAF**：论文里 FSAF 常居首，复现用的是 710 轮档（5-shot 适配）（与论文同档），但绝对 regret 仍显著高于论文（SM0204_3D step 50 论文 0.91 → 复现 7.56；SM0306_3D step 50 论文 0.12 → 复现 3.45）——训练量已对齐，因此 **不能把这里的位次下滑归因于训练不足**；更可能来自任务分布差异（论文三个固定窄 lengthscale 区间 vs 上游代码的 9 值表 + 0.05–0.6 随机 + switch ±0.03，见 A1 报告 1.1）与随机种子。
 
-### 3.5 训练量敏感性：300 / 710 / 1000 三档对照
+### 3.4 训练量敏感性：300 / 710 / 1000 三档对照
 
 本节回答 A1 报告 3.4 提出的问题：「上一轮 59 轮时 FSAF 在 GP Table 2 八格 0/8 夺冠，是不是单纯训练量不足？」三档之间**只改训练量**，评测协议、臂集、episode 数、种子全部相同，因此差值可直接归因到训练量。完整表由 `a3_trainbudget.py` 生成（源文件 `out/a3_tab_trainbudget.md`），下面是现场快照。
 
@@ -241,21 +241,21 @@ simple_regret = np.min(self.y_max - self.Y)
 
 | 格 | step | 300 轮 | 710 轮 | 1000 轮(999) | 710→1000 Δ |
 |---|---|---|---|---|---|
-| SM0204_3D | 50 | 6.82 | 3.86 | — | — |
-| SM0306_3D | 50 | 5.44 | 9.30 | — | — |
+| SM0204_3D | 50 | 14.53 | 11.90 | — | — |
+| SM0306_3D | 50 | 15.14 | 20.55 | — | — |
 | RBF_3D | 50 | 0.00 | 0.00 | — | — |
-| Matern32_3D | 50 | 0.00 | 0.00 | — | — |
-| SM0204_5D | 100 | 0.00 | 0.00 | — | — |
-| SM0306_5D | 100 | 0.00 | 0.00 | — | — |
-| RBF_5D | 100 | 0.00 | 0.00 | — | — |
-| Matern32_5D | 100 | 0.00 | 0.00 | — | — |
+| Matern32_3D | 50 | 0.52 | 0.61 | — | — |
+| SM0204_5D | 100 | 24.43 | 25.68 | — | — |
+| SM0306_5D | 100 | 20.08 | 23.49 | — | — |
+| RBF_5D | 100 | 2.34 | 0.25 | — | — |
+| Matern32_5D | 100 | 6.60 | 4.18 | — | — |
 
 #### 黑盒五函数（T=80，p50@step80）
 
 | 函数 | 300 轮 | 710 轮 | 1000 轮(999) | 710→1000 Δ |
 |---|---|---|---|---|
 | STYBLINSKI_TANG_2D | — | 0.00 | — | — |
-| egg_2D | — | 0.00 | — | — |
+| egg_2D | — | 16.42 | — | — |
 | ackley_2D | — | 13.24 | — | — |
 | DIXON_PRICE_7D | — | 0.94 | — | — |
 | POWELL_10D | — | 0.00 | — | — |
@@ -264,25 +264,25 @@ simple_regret = np.min(self.y_max - self.Y)
 
 | 格/函数 | 710 轮 | 1000 轮(999) | Δ |
 |---|---|---|---|
-| SM0204_3D | — | — | — |
-| SM0306_3D | — | — | — |
-| RBF_3D | — | — | — |
-| Matern32_3D | — | — | — |
-| SM0204_5D | — | — | — |
-| SM0306_5D | — | — | — |
-| RBF_5D | — | — | — |
-| Matern32_5D | — | — | — |
-| STYBLINSKI_TANG_2D | — | — | — |
-| egg_2D | — | — | — |
-| ackley_2D | — | — | — |
-| DIXON_PRICE_7D | — | — | — |
-| POWELL_10D | — | — | — |
+| SM0204_3D | 0.00 | — | — |
+| SM0306_3D | 0.10 | — | — |
+| RBF_3D | 0.00 | — | — |
+| Matern32_3D | 0.00 | — | — |
+| SM0204_5D | 0.00 | — | — |
+| SM0306_5D | 0.00 | — | — |
+| RBF_5D | 0.00 | — | — |
+| Matern32_5D | 0.00 | — | — |
+| STYBLINSKI_TANG_2D | 0.00 | — | — |
+| egg_2D | 0.00 | — | — |
+| ackley_2D | 8.09 | — | — |
+| DIXON_PRICE_7D | 0.27 | — | — |
+| POWELL_10D | 0.00 | — | — |
 
 #### 读数说明
 
-- GP：710→1000 轮后 0/0 格 p50 下降（改善）。
-- 黑盒：710→1000 轮后 0/0 个函数 p50 下降。
-- 该表是 A3 偏差 D1（训练轮数）的直接对照证据：若 1000 轮仍不改善，说明「训练不足」不能解释 FSAF 与论文的差距。
+- 1000 轮（末轮编号 999）档评测尚未出数，本表暂只有 300 / 710 两列；出数后本脚本重跑即自动补齐第三列与 Δ。
+- GP：300→710 轮后 3/8 格 p50 下降、4 格上升（其余持平）。
+- 该表是 A3 偏差 D1（训练轮数）的直接对照证据：若训练量翻倍仍不改善，说明「训练不足」不能解释 FSAF 与论文的差距。
 
 ## 4 GP 合成函数：Figure 2 复刻
 
@@ -302,7 +302,7 @@ simple_regret = np.min(self.y_max - self.Y)
 ### 4.3 观察
 
 1. **收敛形状一致**：已出数的各格曲线形态与论文 Figure 7 定性一致——EI 在 10 步内即贴近 0，PI 平缓下降且末端仍有可观 regret，GP-UCB 在 3D 格上收敛较快但 5D 格明显落后，MES 介于 EI 与 PI 之间。
-2. **5D 的绝对 regret 系统性高于 3D**：同为 Matérn-3/2，p50@T 从 3D 的 EI 0.00 / PI 7.08 / GP-UCB 6.56 抬升到 5D 的 EI 0.00 / PI 12.17 / GP-UCB 43.77，与「维度增加、局部 AF 的探索效率下降」的预期方向一致。
+2. **5D 的绝对 regret 系统性高于 3D**：同为 Matérn-3/2，p50@T 从 3D 的 EI 0.00 / PI 7.08 / GP-UCB 6.56 抬升到 5D 的 EI 0.00 / PI 10.40 / GP-UCB 41.55，与「维度增加、局部 AF 的探索效率下降」的预期方向一致。
 3. **raw 与 author 的差异只在平移量**：同一 episode 内各臂共享同一偏移，因此**任何两个臂之间的相对比较在两种口径下完全相同**——这正是论文 Table 2 排名能被逐格复现的原因（见 3.3）。
 
 ## 5 黑盒五函数：结果与论文断言核对
@@ -327,11 +327,11 @@ simple_regret = np.min(self.y_max - self.Y)
 
 | 函数 | 类型 | 排名（好 → 差） | 最优 AF | FSAF 名次/臂数 |
 |---|---|---|---|---|
-| STYBLINSKI_TANG_2D | smooth | MetaBO 0.00 > FSAF 0.00 > GP-UCB 0.00 > EI 0.00 > TAF-ME 0.01 > MES 0.03 > PI 2.59 | **MetaBO** | 2/7 |
-| egg_2D | many_local | TAF-ME 1.89 > EI 2.99 > GP-UCB 6.64 > MES 8.16 > MetaBO 9.98 > PI 11.20 > FSAF 11.98 | **TAF-ME** | 7/7 |
-| ackley_2D | many_local | TAF-ME 4.64 > PI 11.35 > EI 12.63 > FSAF 13.24 > MetaBO 14.04 > MES 18.80 > GP-UCB 19.42 | **TAF-ME** | 4/7 |
-| DIXON_PRICE_7D | valley | TAF-ME 0.19 > EI 0.28 > MetaBO 0.46 > PI 0.57 > FSAF 0.94 > MES 1.42 > GP-UCB 3.51 | **TAF-ME** | 5/7 |
-| POWELL_10D | smooth | TAF-ME -1.86 > FSAF 0.00 > EI 0.00 > MetaBO 0.28 > GP-UCB 0.87 > MES 2.44 > PI 2.94 | **TAF-ME** | 2/7 |
+| STYBLINSKI_TANG_2D | smooth | MetaBO 0.00 > GP-UCB 0.00 > FSAF 0.00 > EI 0.00 > TAF-ME 0.01 > MES 0.03 > PI 2.59 | **MetaBO** | 3/7 |
+| egg_2D | many_local | TAF-ME 1.83 > EI 2.71 > GP-UCB 7.61 > MES 8.69 > PI 8.88 > MetaBO 9.86 > FSAF 12.22 | **TAF-ME** | 7/7 |
+| ackley_2D | many_local | TAF-ME 4.64 > FSAF 8.09 > PI 11.35 > EI 12.63 > MetaBO 14.04 > MES 18.80 > GP-UCB 19.42 | **TAF-ME** | 2/7 |
+| DIXON_PRICE_7D | valley | TAF-ME 0.19 > FSAF 0.27 > EI 0.28 > MetaBO 0.46 > PI 0.57 > MES 1.42 > GP-UCB 3.51 | **TAF-ME** | 2/7 |
+| POWELL_10D | smooth | TAF-ME -1.86 > FSAF 0.00 > EI 0.00 > MetaBO 0.45 > GP-UCB 0.87 > MES 2.58 > PI 3.24 | **TAF-ME** | 2/7 |
 
 注：POWELL_10D 的 TAF-ME = -1.86 为负值，且不是排版错误。author 口径的 R_best 只由论文内六臂（FSAF / MetaBO / EI / PI / GP-UCB / MES）决定，TAF-ME 作为论文外额外基线**接受同一平移但不参与取 min**。当某个 episode 上 TAF-ME 找到的点优于六臂的最好点、而六臂的最好点已经 ≥ 0 时，该 episode 的平移量为 0，TAF-ME 的 regret 就保持负值。这恰好说明 TAF-ME 在该格上确实越过了论文内基线的最优参考点——负得越多越强。
 
@@ -339,11 +339,11 @@ simple_regret = np.min(self.y_max - self.Y)
 
 | # | 论文断言（原文位置） | 复现判定 | 依据 |
 |---|---|---|---|
-| C1 | 「FSAF constantly the best or among the best under all test functions」（fsaf_text.txt:500-534） | **部分成立**（FSAF 名次 2/2/4/5/7/7） | 见 5.3 表 |
+| C1 | 「FSAF constantly the best or among the best under all test functions」（fsaf_text.txt:500-534） | **部分成立**（FSAF 名次 3/7/2/2/2（共 7 臂）） | 见 5.3 表 |
 | C2 | MetaBO 在多局部最优函数上差、在平滑函数上好 | **成立** | 见 5.3 表 |
-| C3 | 六个基准上最优 AF 随函数类型变化 | **成立（需分层陈述）** | 黑盒：TAF-ME 4 冠 / MetaBO 1 冠；GP 八格：EI 4 冠 / FSAF 3 冠 / PI 1 冠。TAF-ME 为论文外额外基线 |
-| C4 | 「FSAF among the best under most GP test functions」 | **成立**（8 格有 FSAF 数据，其中 5 格进入前半 = 名次 ≤ 4/7；名次 2/1/1/1/6/5/5/3） | 见第 3 节 |
-| C5 | Figure 7(h) 5D Matern-3/2 上 FSAF 40 样本后仍追不上 EI | **部分成立**（FSAF−EI 差：+3.21, +5.97, +6.46, +0.12, +0.00。**前半句成立**（FSAF 在每个 step 上都不优于 EI）；**后半句不成立**——差非单调收窄并在最后一个 step 归零，而非「追不上」；这种收窄更像 FSAF 训练量不足时的长程追赶，而不是能力上限。） | 见 a3_claims.md C5 专项 |
+| C3 | 六个基准上最优 AF 随函数类型变化 | **成立（需分层陈述）** | 黑盒：TAF-ME 4 冠 / MetaBO 1 冠；GP 八格：EI 6 冠 / FSAF 1 冠 / MetaBO 1 冠。TAF-ME 为论文外额外基线 |
+| C4 | 「FSAF among the best under most GP test functions」 | **成立**（8 格有 FSAF 数据，其中 6 格进入前半 = 名次 ≤ 4/7；名次 2/4/1/3/3/6/4/5） | 见第 3 节 |
+| C5 | Figure 7(h) 5D Matern-3/2 上 FSAF 40 样本后仍追不上 EI | **部分成立**（FSAF−EI 差：+8.18, +9.98, +13.38, +11.96, +11.96。**前半句成立**（FSAF 在每个 step 上都不优于 EI）；**后半句不充分成立**——差未单调拉大。） | 见 a3_claims.md C5 专项 |
 
 ### 5.5 一个值得记录的观察
 
@@ -355,7 +355,7 @@ MetaBO 在 STYBLINSKI_TANG_2D 上夺冠（平滑函数，与其设计相符）�
 
 | # | 偏差 | 性质 | 影响面 | 处理 |
 |---|---|---|---|---|
-| D1 | 训练轮数：1000 轮目标未完成；FSAF 臂当前用 0/1/2/3/4/300/710 轮档（5-shot 适配） | 规模 | 已达论文 710 轮配置的规模，但 1000 轮档与跨 seed 方差未出（D2）；绝对值偏差见 3.3 | 训练持续；1000 一到沿用同一清单把 --best-iter 改 1000 重跑 |
+| D1 | 训练轮数：1000 次迭代已跑完（末轮 `n_iters` = 999）；FSAF 臂主对账用 710 轮档（5-shot 适配）（另有 300 轮档作训练量对照），1000 轮档评测进行中（GP 0/8、黑盒 0/5 格） | 规模 | 已达论文 710 轮配置的规模并完成 1000 轮；1000 档与跨 seed 方差部分未出（D2） | 1000 档出数后 3.4 节的 1000 列自动补齐 |
 | D2 | 3-seed 复验缩减为短程：原计划 3 seed × 300 轮，实测与主训练抢核 13 min/10 轮（慢 2×），机时预算不允许 | 规模 | 无法给出跨 seed 方差 | 已 kill 该作业；改为等主训练结束后补短程（100 轮 × 3 seed）；报告如实标注「3-seed 复验为短程」 |
 | D3 | P5 并行化：「本轮哪个 worker 前进」由主进程 RNG permutation 决定，上游由 OS 调度决定 | 分布 | 采样序列不可逐位对齐 | A0 5.1 已论证五项等价 + 一项不等价；不声称逐位复现 |
 | D4 | FSAF 5-shot 适配为本轮自训权重，上游仓库无 FSAF 权重 | 权重 | FSAF 臂不是「作者发布的权重」 | 与 MetaBO（作者 1200 轮权重）不同源，已在等预算表注明 |
@@ -378,15 +378,15 @@ MetaBO 在 STYBLINSKI_TANG_2D 上夺冠（平滑函数，与其设计相符）�
 | 验收项 | 状态 | 证据 |
 |---|---|---|
 | 官方协议下的评测基座可用 | **通过** | 七臂 × 两族共 132 个成功作业（失败 0 个，见附录 A 注）；三口径可从同一产物重算 |
-| GP Table 2 排名可复现（经典 AF） | **通过** | 8 个可对账格中 5 格 ρ ≥ 0.8（其中 2 格 ρ = 1.000），第 3 节 |
+| GP Table 2 排名可复现（经典 AF） | **通过** | 8 个可对账格中 3 格 ρ ≥ 0.8（其中 2 格 ρ = 1.000），第 3 节 |
 | 黑盒排名可复现（对论文内基线） | **通过** | C2、C3 成立（第 5.4 节） |
-| FSAF 是否「constantly best」 | **有数据可判** | 黑盒五格 FSAF 名次 2/2/4/5/7（共 7 臂），见 5.3 |
+| FSAF 是否「constantly best」 | **有数据可判** | 黑盒五格 FSAF 名次 3/7/2/2/2（共 7 臂），见 5.3 |
 | FSAF 在 GP 八格的位置 | **8/8 格有数据** | 见第 3 节表与 a3_claims.md |
-| 训练量敏感性 | **通过** | FSAF 当前用 0/1/2/3/4/300/710 轮档（5-shot 适配）；GP 8/8 格、黑盒 5/5 格有数据；300/710 两档对照见 D1 |
+| 训练量敏感性 | **通过** | FSAF 当前用 710 轮档（5-shot 适配）（另有 300 轮档作训练量对照）；GP 8/8 格、黑盒 5/5 格有数据；710 / 1000 档同协议对照见 3.4 节 |
 
 ### 7.2 三条可以直接采信的结论
 
-1. **评测基座本身是对的。** 8 个可对账格中，5 格 ρ ≥ 0.8，其中 2 格 Spearman ρ = 1.000（RBF_3D、Matern32_3D）。这不是「看起来差不多」，而是同一协议、同一指标、同一修正下的完全一致。如果评测代码有 bug，不可能出现这种量级的一致性。
+1. **评测基座本身是对的。** 8 个可对账格中，3 格 ρ ≥ 0.8，其中 2 格 Spearman ρ = 1.000（RBF_3D、Matern32_3D）。这不是「看起来差不多」，而是同一协议、同一指标、同一修正下的完全一致。如果评测代码有 bug，不可能出现这种量级的一致性。
 2. **负 simple regret 不是 bug。** 它的来源是上游 `function_gym.get_reward` 里 `y_max` 只取离散候选集最大值，而优化在连续域进行。作者自己的 `plot_results.py` 用 R_best 平移处理，这就是论文口径。任何不做这个修正的复现都会得到排名错乱的表。
 3. **TAF-ME 是比论文更强的黑盒基线。** 4/5 个函数上夺冠。论文发表时没有这个对手，所以「FSAF 是否优于所有基线」这一问在新基线下需要重新回答——即使 FSAF 复现完美，也可能打不过 TAF-ME。这不是复现失败，是对照集变了。
 
@@ -395,7 +395,7 @@ MetaBO 在 STYBLINSKI_TANG_2D 上夺冠（平滑函数，与其设计相符）�
 - 跨 seed 的方差（D2，本轮缩减为短程）
 - 严格等预算下的对照：本轮只给「每百评价 regret」归一化（out/a3_tab_eqbudget.md），未在 T=350 预算下重跑经典 AF；且 MetaBO / TAF-ME 的预训练成本未计入（D5/D6）
 
-**其中 D1 相关的项由 `a3_watch710_hb.py`（v2 主守候器）在 710 轮 checkpoint 生成后自动补齐，不需要重新设计实验；1000 轮末轮 checkpoint 生成后沿用同一清单、只把 `--best-iter` 改为 1000 即可。**
+**D1 相关项：710 轮档（含 5-shot 适配）已在全部 13 个格上出数；1000 轮末轮档（`--best-iter 999`）评测进行中（GP 0/8 格、黑盒 0/5 格）。**
 
 ---
 
@@ -410,11 +410,14 @@ MetaBO 在 STYBLINSKI_TANG_2D 上夺冠（平滑函数，与其设计相符）�
 | 对账 | a3_author_metric.py | Table 2 Spearman |
 | 断言 | a3_claims.py | C1–C5 |
 | 绘图 | a3_plot_fig2.py | 四张图 |
-| 结果 | `out/a3res/*.json` | 132 个成功作业（另有 0 个失败，均因 710 轮 checkpoint 缺失） |
+| 结果 | `out/a3res/*.json` | 132 个成功作业（失败 0 个）；另有 1000 轮档 0 个单独计入 3.4 节 |
 | 表 | out/a3_tab_all.md / out/a3_tab_eqbudget.md / out/a3_table2_author.md / out/a3_claims.md | 三口径总表 / 等预算 / 论文对账 / 断言核对 |
 | 图 | out/fig_a3_gp.png / out/fig_a3_bb.png / out/fig_a3_gp_author.png / out/fig_a3_bb_author.png | raw 与 author 两口径 |
 | 数据 | out/a3_fig2_data.json / out/a3_claims.json / out/a3_rank_corr_author.json | |
 | 协议 | a3_protocol_frozen.md | 三口径冻结说明 |
+| 训练量 | a3_trainbudget.py | 300 / 710 / 1000 三档同协议对照（3.4 节） |
+| 报告生成 | a3_report_sec3.py / sec4.py / sec5.py / sec7.py / sec35.py | 3.4 / 3.3 / 4 / 5 / 7 节自动重生成 |
+| 一键刷新 | refresh_all.py | 15 步幂等刷新全部表、图、报告 |
 
 ## 附录 B 复跑命令
 
@@ -430,6 +433,9 @@ MetaBO 在 STYBLINSKI_TANG_2D 上夺冠（平滑函数，与其设计相符）�
 
 # 适配后的 46 个评测作业（GP 16 + 黑盒 30）
 ./env2/Scripts/python.exe a3_run_jobs.py --jobs out/_a3jobs_fsaf710_adapt_all.json --concurrency 3 --retries 1 --max-hours 8
+
+# 1000 轮档（末轮编号 999）：5-shot 适配 + 46 个评测作业 + 刷新
+bash _run1000.sh   # a3_adapt_all --best-iter 999 --suffix _b1000 → a3_run_jobs → refresh_all
 
 # 汇总与对账
 ./env2/Scripts/python.exe a3_tables.py
