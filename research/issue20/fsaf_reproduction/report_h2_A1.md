@@ -180,7 +180,7 @@ P8 的实现位置：`run_train_fsaf_parallel.py:352-364`。
 
 **为什么选 300 / 710 / 1000 三档**：710 是上游 `evaluate_fsaf_gps.py` 硬编码的 `best_iter`（作者发布权重对应的轮次），是「与论文可比」的基准档；300 是「训练量不到一半」的对照；1000 是上游默认 `n_iterations` 的上限，用来回答「继续加训练量还有没有边际收益」。三档之差直接给出训练量的收益曲线，A3 报告 3.4 节是它的结果表。
 
-作业清单：`out/_a3jobs_gp_fsaf300.json`（8 个，`--best-iter 300`）、`out/_a3jobs_fsaf710_adapt_all.json`（46 个，GP 16 + 黑盒 30，全部 `--adapt 1 --best-iter 710`）。**注意 `a3_tables.py` 的取值 rank 优先适配档，做训练量敏感性时必须直接读 `out/a3res/*_b300.json`，不能走汇总表。**
+作业清单：`out/_a3jobs_gp_fsaf300.json`（8 个，`--best-iter 300`）、`out/_a3jobs_fsaf710_adapt_all.json`（46 个，GP 16 + 黑盒 30，全部 `--adapt 1 --best-iter 710`）。**注意：训练量敏感性有专用脚本 `a3_trainbudget.py`（产出 `out/a3_tab_trainbudget.md`），它按 (kind, idx, af) 取各臂在库记录、只让 FSAF 按训练档精确匹配，因此三档的 R_best 臂集一致、差值可直接归因到训练量；不要用通用汇总表（`a3_tables.py` 的 rank 优先适配档与高轮数档）来拼三档对照。**
 
 ## 5 3-seed 复验：缩减为短程 100 轮 x 3 seed
 
@@ -198,8 +198,9 @@ P8 的实现位置：`run_train_fsaf_parallel.py:352-364`。
 |---|---|---|---|---|---|---|---|
 | 1 | `2026-12-06-01-21-03` | 11 | 0-99 | 277.31 +- 315.10 | 3.576 | 91.1 | 3667 |
 | 2 | `2026-12-06-02-22-10` | 11 | 0-99 | 373.97 +- 266.39 | 6.045 | 76.4 | 3785 |
+| 3 | `2026-12-06-03-25-15` | 11 | 0-99 | 315.58 +- 243.09 | 3.533 | 103.0 | 3419 |
 
-**跨 seed 一致性**：末段 `avg_ep_reward` 均值 mean=325.64、sd=68.35、**CV=21.0%**、range=[277.31, 373.97]（n=2 个 seed）。
+**跨 seed 一致性**：末段 `avg_ep_reward` 均值 mean=322.29、sd=48.68、**CV=15.1%**、range=[277.31, 373.97]（n=3 个 seed）。
 
 > 说明：`avg_ep_reward` 在训练中强震荡（见 3.1），单点不可作收敛判据；本表用末 10 个 checkpoint 的均值与标准差刻画该 seed 的近期水平。完整表见 `out/a1_seed_summary.md`。
 
@@ -211,7 +212,7 @@ P8 的实现位置：`run_train_fsaf_parallel.py:352-364`。
 | 保留 100/300/500/710/末轮 checkpoint | **通过** | 每 10 轮落盘（当前 101 个，覆盖 0–999）；`checkpoints/` 已快照 iter_0100 / iter_0300 / iter_0500 / iter_0710 / iter_0999 并写 manifest（含 sha256） |
 | 记录采样步/优化步/任务分布/元损失/回报/梯度异常 | **通过** | `out/a1_train_diag.md`（逐 checkpoint 全字段）+ `out/a1_train_curve.csv`（13 列）+ `stats_incr.jsonl`（P7 每轮增量） |
 | 先完成 1 个完整官方配置 | **通过** | 见上；710 轮 已完成、1000 轮 已完成 |
-| 再复验 ≥3 独立 seed | **缩水** | 见第 5 节，改为短程 100 轮 × 3 seed |
+| 再复验 ≥3 独立 seed | **通过（短程）** | 见第 5 节：原计划 3 seed x 300 轮因机时与抢核缩减为 100 轮 x 3 seed，seed 1/2/3 全部完成并落快照 |
 
 **四条可直接采信的结论**：
 
