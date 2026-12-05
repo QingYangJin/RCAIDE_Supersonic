@@ -3,7 +3,7 @@
 本目录是 GitHub Issue #20 两个工作包的全部交付物，覆盖**两轮**执行：
 
 - **第一轮**（issuecomment-7421098305 / 7421101309 / 7421103852）：FSAF 部分复现（59 轮）+ 737 全任务剖面校核初版。产物见 `fsaf_reproduction/report.md`、`boeing737_check/report.md`。
-- **第二轮 ISSUE20-H2**（issuecomment-7435563866 / 7438504878 / 7441878552 / 7444449959）：FSAF「加强元训练 + 核心机制完整复现 → 核心机制验收 → 原版基准性能对照」，并行 RCAIDE 官方教程核查 B0–B3。产物见 `report_h2_A0/A1/A2/A3.md`、`report_h2_B0/B1/B2/B3.md`、`report_h2_B_summary.md`。
+- **第二轮 ISSUE20-H2**（issuecomment-7435563866 / 7438504878 / 7441878552 / 7444449959 / 7444813422）：FSAF「加强元训练 + 核心机制完整复现 → 核心机制验收 → 原版基准性能对照」，并行 RCAIDE 官方教程核查 B0–B3。产物见 `report_h2_A0/A1/A2/A3.md`、`report_h2_B0/B1/B2/B3.md`、`report_h2_B_summary.md`。
 
 所有数值均来自本轮实机运行，非历史摘要；每个数字都可由 `scripts/` 下的脚本从 `data/` 原始 JSON 重算。
 
