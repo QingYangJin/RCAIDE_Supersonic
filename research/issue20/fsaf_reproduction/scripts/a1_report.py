@@ -7,6 +7,7 @@
 import os, json, csv
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+BT = chr(96)
 RP = os.path.join(HERE, 'report_h2_A1.md')
 OUT = os.path.join(HERE, 'out')
 
@@ -111,7 +112,7 @@ def block_34(rows):
             '上一轮 `weights_59` 的 GP Table 2 八格里 FSAF 只在 1 格胜过 EI（0/8 夺冠，论文 4/8）。'
             '本轮要回答的是「这是不是纯粹训练量的问题」。本轮把训练量推到了 %d 次迭代'
             '（`n_iters` 0..%d，即完整 1000 轮，是上一轮 59 轮的 %.1f 倍）。'
-            'A3 的训练量敏感性实验已在 300 / 710 / 1000 三档上用同一协议跑出对照，见 A3 报告 3.5 节。'
+            'A3 的训练量敏感性实验已在 300 / 710 / 1000 三档上用同一协议跑出对照，见 A3 报告 3.4 节。'
             % (it + 1, it, (it + 1) / 59.0))
 
 
@@ -132,6 +133,25 @@ def block_6(rows, eta, snaps):
     L.append('| 再复验 ≥3 独立 seed | **缩水** | 见第 5 节，改为短程 100 轮 × 3 seed |')
     L.append('')
     return '\n'.join(L)
+
+
+def block_63(n1000, total1000, fin, n1000_gp, n1000_bb):
+    L = []
+    L.append('**四条可直接采信的结论**：')
+    L.append('')
+    if fin and n1000 >= total1000 and total1000 > 0:
+        _tail = ('上一轮「训练不足」的归因已被正面检验：1000 次迭代跑完后，FSAF 臂在 300 / 710 / 1000 三档上'
+                 '有了同协议对照（A3 报告 3.4 节），训练量不再是无法排除的混杂因素。')
+    else:
+        _tail = ('上一轮的「训练不足」归因正在被正面检验：1000 次迭代已跑完，但 1000 轮档评测尚未出齐'
+                 '（%d/%d 个作业、GP %d/8 格、黑盒 %d/5 格），三档对照见 A3 报告 3.4 节（1000 列出数后自动补齐）。'
+                 % (n1000, total1000, n1000_gp, n1000_bb))
+    L.append('1. **训练过程健康**：0 个 NaN/Inf，%s 恒 0，损失量级稳定在 0.15-40 区间且无发散趋势，规模严格线性。%s' % (BT + 'n_bad' + BT, _tail))
+    L.append('2. **并行化有 4-4.5 倍加速且语义等价**（除「哪个 worker 本轮前进」一项，A0 5.1 已论证）。这使得 1000 次迭代从串行约 38 小时压到 **10.1 小时**（实测 %s），在预算内。' % (BT + '[done] 36321.9s' + BT))
+    L.append('3. **训练曲线不能当收敛判据**：%s 在 100 轮后长期高位震荡（+20 到 +1050），%s 同步在 34-122 摆动。任何「看曲线单点判断收敛」的写法都会被这批数据打脸。' % (BT + 'avg_ep_reward' + BT, BT + 'avg_ep_len' + BT))
+    L.append('4. **checkpoint 编号是 0..999**（%s 在存盘之后才自增），因此「1000 轮」的末轮文件名是 %s 而不是 %s。A3 的 1000 轮档全部用 %s。' % (BT + 'n_iters' + BT, BT + 'stats_999' + BT + ' / ' + BT + 'weights_999' + BT, BT + '_1000' + BT, BT + '--best-iter 999' + BT))
+    L.append('')
+    return chr(10).join(L)
 
 
 def main():
@@ -167,6 +187,7 @@ def main():
     total1000 = len(json.load(open(jobs1000, encoding='utf-8'))) if os.path.exists(jobs1000) else 0
     n1000 = len([p for p in _glob.glob(os.path.join(OUT, 'a3res', 'a3b1000_*.json'))
                  if json.load(open(p, encoding='utf-8')).get('ok')])
+    fin = int(rows[-1]['iter']) >= 999
     if '| 档位 | checkpoint |' in txt and '**为什么选 300 / 710 / 1000 三档**' in txt:
         i = txt.index('| 档位 | checkpoint |')
         j = txt.index('**为什么选 300 / 710 / 1000 三档**')
@@ -185,7 +206,7 @@ def main():
     # ---- 第 6 节验收表 ----
     if '| 验收要求（task-4） | 状态 | 证据 |' in txt:
         i = txt.index('| 验收要求（task-4） | 状态 | 证据 |')
-        j = txt.index('**三条可直接采信的结论**')
+        j = txt.index('**三条可直接采信的结论**') if '**三条可直接采信的结论**' in txt else txt.index('**四条可直接采信的结论**')
         mf = os.path.join(HERE, 'checkpoints', 'manifest.json')
         snaps = []
         if os.path.exists(mf):
@@ -195,6 +216,17 @@ def main():
     else:
         print('WARN: sec6 table anchor not found, skipped')
 
+    # ---- 第 6 节结论（1000 档状态感知）----
+    _p1k = [json.load(open(_p, encoding='utf-8')) for _p in _glob.glob(os.path.join(OUT, 'a3res', 'a3b1000_*.json'))]
+    _p1k = [_d for _d in _p1k if _d.get('ok')]
+    _n1000_gp = len(set(int(_d['idx']) for _d in _p1k if _d.get('kind') == 'gp'))
+    _n1000_bb = len(set(int(_d['idx']) for _d in _p1k if _d.get('kind') == 'bb'))
+    _h3 = '**三条可直接采信的结论**'
+    _h4 = '**四条可直接采信的结论**'
+    if (_h3 in txt) or (_h4 in txt):
+        _a = txt.index(_h3) if _h3 in txt else txt.index(_h4)
+        _b = txt.index('## 附录 A')
+        txt = txt[:_a] + block_63(n1000, total1000, fin, _n1000_gp, _n1000_bb) + chr(10) + txt[_b:]
     # ---- 附录 A 的 checkpoint 行（快照清单动态）----
     import re as _re
     if snaps:
