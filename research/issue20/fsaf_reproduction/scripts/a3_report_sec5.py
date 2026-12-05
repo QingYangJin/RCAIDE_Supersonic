@@ -131,8 +131,16 @@ def build():
             verdict = '**部分成立**'
         else:
             verdict = '**不成立**'
-        c5 = '%s（FSAF−EI 差：%s。**前半句成立——FSAF 在每个 step 上都不优于 EI（差 ≥ 0）；后半句不成立——差随 step 单调收窄并在 step 100 归零，而非「追不上」。差收窄恰是训练量不足的特征：300 轮档 FSAF 收敛慢，长程差距被抹平。**）' % (
-            verdict, ', '.join(('%+.2f' % g if g is not None else '—') for g in gap))
+        if pos and inc:
+            note = '差距逐步拉大，与「追不上」一致'
+        elif pos and gs[-1] <= 1e-9:
+            mono = all(gs[i + 1] <= gs[i] + 1e-12 for i in range(len(gs) - 1))
+            note = '**前半句成立**（FSAF 在每个 step 上都不优于 EI）；**后半句不成立**——差%s并在最后一个 step 归零，而非「追不上」；这种收窄更像 FSAF 训练量不足时的长程追赶，而不是能力上限' % ('单调收窄' if mono else '非单调收窄')
+        elif pos:
+            note = '**前半句成立**（FSAF 在每个 step 上都不优于 EI）；**后半句不充分成立**——差未单调拉大'
+        else:
+            note = '**不成立**——存在 FSAF 优于 EI 的 step，断言方向与数据相反'
+        c5 = '%s（FSAF−EI 差：%s。%s。）' % (verdict, ', '.join(('%+.2f' % g if g is not None else '—') for g in gap), note)
     else:
         c5 = '**待定**（FSAF 无数据）'
     L.append('| C5 | Figure 7(h) 5D Matern-3/2 上 FSAF 40 样本后仍追不上 EI | %s | 见 a3_claims.md C5 专项 |' % c5)
