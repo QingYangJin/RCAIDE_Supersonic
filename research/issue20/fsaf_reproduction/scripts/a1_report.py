@@ -135,6 +135,51 @@ def block_6(rows, eta, snaps):
     return '\n'.join(L)
 
 
+def block_5(sweep, summ):
+    L = []
+    L.append('## 5 3-seed 复验：缩减为短程 100 轮 x 3 seed')
+    L.append('')
+    L.append('原计划 3 seed x 300 轮。实际执行时发现：')
+    L.append('')
+    L.append('1. seed1 任务（目录 `2026-12-05-19-06-36`）与主训练抢核，实测 19:04 -> 19:34 仅推进到 `stats_40`，即约 13 min/10 轮，比主训练慢 2 倍；')
+    L.append('2. 按此速率，3 seed x 300 轮需约 10 小时，与主训练的 1000 轮争抢会使两者都完不成；')
+    L.append('3. 用户批准的机时预算为 38 小时，已消耗大半。')
+    L.append('')
+    L.append('**决策：kill 该作业**（job `bash-dc8bf3fff2bc4bf5`），改为在主训练结束后补短程（100 轮 x 3 seed）。本报告如实标注「3-seed 复验为短程」，**不声称已完成 3 seed 全量**。')
+    L.append('')
+    if not sweep:
+        L.append('**执行状态（短程 100 轮 x 3 seed）**：本轮尚未出数，结果写入 `out/a1_seed_sweep.json`。**本报告在结果出齐前不给出任何跨 seed 方差的数值结论。**')
+        L.append('')
+        return chr(10).join(L)
+    L.append('**执行结果（短程 100 轮 x 3 seed）**：`a1_seed_sweep.py --iters 100 --seeds 1,2,3`，P8 补丁让 `FSAF_SEED` 同时改写 `"seed": 0,` 与 `"env_seeds"`，使三个 seed 的任务分布与采样流互不相同。')
+    L.append('')
+    cs = (summ or {}).get('cross_seed') or {}
+    L.append('| seed | 训练目录 | ckpt 数 | 覆盖迭代 | 末段 avg_ep_reward (mean +- sd) | avg_step_reward | avg_ep_len | 墙钟 (s) |')
+    L.append('|---|---|---|---|---|---|---|---|')
+    for r in sweep:
+        _sd = r.get('seed')
+        _sv = ((summ or {}).get('seeds') or {}).get(str(_sd)) or {}
+        _e = _sv.get('avg_ep_reward_tail') or {}
+        _st = _sv.get('avg_step_reward_tail') or {}
+        _ln = _sv.get('avg_ep_len_tail') or {}
+        _it = _sv.get('iters') or [None, None]
+        if r.get('ok') and _e:
+            L.append('| %s | `%s` | %s | %s-%s | %.2f +- %.2f | %.3f | %.1f | %.0f |' % (
+                _sd, os.path.basename(_sv.get('dir') or ''), _sv.get('n_ckpt'), _it[0], _it[1],
+                _e.get('mean', 0), _e.get('stdev', 0), _st.get('mean', 0), _ln.get('mean', 0), r.get('wall_s', 0)))
+        else:
+            L.append('| %s | - | 0 | - | - | - | - | %.0f |' % (_sd, r.get('wall_s', 0)))
+    L.append('')
+    if cs.get('n') and cs.get('n') > 1:
+        L.append('**跨 seed 一致性**：末段 `avg_ep_reward` 均值 mean=%.2f、sd=%.2f、**CV=%.1f%%**、range=[%.2f, %.2f]（n=%d 个 seed）。' % (
+            cs.get('mean') or 0, cs.get('stdev') or 0, (cs.get('cv') or 0) * 100, cs.get('min') or 0, cs.get('max') or 0, cs.get('n')))
+    else:
+        L.append('**跨 seed 一致性**：样本不足（n=%s），不给数值结论。' % (cs.get('n') or 0))
+    L.append('')
+    L.append('> 说明：`avg_ep_reward` 在训练中强震荡（见 3.1），单点不可作收敛判据；本表用末 10 个 checkpoint 的均值与标准差刻画该 seed 的近期水平。完整表见 `out/a1_seed_summary.md`。')
+    L.append('')
+    return chr(10).join(L)
+
 def block_63(n1000, total1000, fin, n1000_gp, n1000_bb):
     L = []
     L.append('**四条可直接采信的结论**：')
@@ -182,7 +227,7 @@ def main():
     jobs = os.path.join(OUT, '_a3jobs_fsaf710_adapt_all.json')
     total710 = len(json.load(open(jobs, encoding='utf-8'))) if os.path.exists(jobs) else 0
     n710 = len([p for p in _glob.glob(os.path.join(OUT, 'a3res', '*_FSAF_adapt_*.json'))
-                if json.load(open(p, encoding='utf-8')).get('ok')])
+                if not os.path.basename(p).startswith('a3b1000_') and json.load(open(p, encoding='utf-8')).get('ok')])
     jobs1000 = os.path.join(OUT, '_a3jobs_fsaf1000_adapt_all.json')
     total1000 = len(json.load(open(jobs1000, encoding='utf-8'))) if os.path.exists(jobs1000) else 0
     n1000 = len([p for p in _glob.glob(os.path.join(OUT, 'a3res', 'a3b1000_*.json'))
@@ -203,6 +248,25 @@ def main():
     else:
         print('WARN: sec3.4 anchor not found, skipped')
 
+    # ---- 第 5 节 3-seed 短程结果 ----
+    _sweep = []
+    try:
+        if os.path.exists(os.path.join(OUT, 'a1_seed_sweep.json')):
+            _sweep = json.load(open(os.path.join(OUT, 'a1_seed_sweep.json'), encoding='utf-8')) or []
+    except Exception:
+        _sweep = []
+    _summ = {}
+    try:
+        _sp = os.path.join(OUT, 'a1_seed_summary.json')
+        if os.path.exists(_sp):
+            _summ = json.load(open(_sp, encoding='utf-8')) or {}
+    except Exception:
+        _summ = {}
+    _h5 = '## 5 3-seed'
+    if _h5 in txt and ('## 6 ' in txt):
+        _i = txt.index(_h5)
+        _j = txt.index('## 6 ', _i)
+        txt = txt[:_i] + block_5(_sweep, _summ) + chr(10) + txt[_j:]
     # ---- 第 6 节验收表 ----
     if '| 验收要求（task-4） | 状态 | 证据 |' in txt:
         i = txt.index('| 验收要求（task-4） | 状态 | 证据 |')
