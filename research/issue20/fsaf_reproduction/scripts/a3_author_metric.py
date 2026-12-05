@@ -62,19 +62,32 @@ def parse_paper(path):
 
 
 def _rank_fsaf(d):
-    """FSAF 同格多档时的优先级：适配档优先，其次 li 大者（710 优于 300）；其它臂恒定。"""
-    return (0 if d.get("adapt") else 1, -int(d.get("load_iter") or 0), -int(d.get("li") or 0))
+    """FSAF 同格多档时的优先级。
+
+    论文 Table 2 / Figure 2 / Figure 7 全部是 **5-shot 适配后**的结果（Appendix D.1：
+    "we consider 5-shot adaptation for FSAF"），因此 li>0（theta_{li-1} 适配档，本轮 li=5
+    即 theta_4）才是论文口径，必须优先于 li=0（weights_best 未适配）。
+    同 li 下取训练轮数大者（710 优于 300）。
+    """
+    li = int(d.get("li") or 0)
+    return (0 if li > 0 else 1, -li, -int(d.get("load_iter") or 0), 0 if d.get("adapt") else 1)
 
 
 def load_res():
     """收集 GP li=0 的结果；同格同臂多档时按 _rank_fsaf 取优（FSAF 710 档会覆盖 300 档）。"""
     out, best = {}, {}
     for p in glob.glob(os.path.join(RES, "*.json")):
+        if os.path.basename(p).startswith("a3b1000_"):
+            continue  # 1000 轮档单独进 a3_trainbudget，不参与 710 主对账
         try:
             d = json.load(open(p, encoding="utf-8"))
         except Exception:
             continue
-        if not (d.get("ok") and d.get("kind") == "gp" and d.get("li", 0) == 0):
+        if not (d.get("ok") and d.get("kind") == "gp"):
+            continue
+        # 论文 Table 2 / Figure 7 的 FSAF 是 5-shot 适配结果，li=5（theta_4）才是论文口径；
+        # li=0（weights_best 未适配）只作对照，由 _rank_fsaf 排在 li>0 之后。
+        if d.get("af") != "FSAF" and int(d.get("li") or 0) != 0:
             continue
         k = (d["idx"], d["af"])
         r = _rank_fsaf(d)
