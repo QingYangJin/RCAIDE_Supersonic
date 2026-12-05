@@ -14,6 +14,17 @@ def norm(txt):
                 out.pop()
             if out:
                 out.append('')
+            out.append(ln)
+            continue
+        if ln.strip() == '---':
+            # 分隔线必须独立成段，否则会被 Markdown 当成上一行的 setext 标题下划线
+            while out and out[-1].strip() == '':
+                out.pop()
+            if out:
+                out.append('')
+            out.append(ln)
+            out.append('')
+            continue
         out.append(ln)
     txt = '\n'.join(out)
     txt = re.sub(r'\n{3,}', '\n\n', txt)
