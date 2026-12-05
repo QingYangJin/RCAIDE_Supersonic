@@ -170,7 +170,7 @@ P8 的实现位置：`run_train_fsaf_parallel.py:352-364`。
 |---|---|---|---|---|
 | 300 轮 | `weights_300` / `theta_300` | 8 格 × 50 eps × T=100 | — | **已完成**（GP 已出 **8/8** 格） |
 | 710 轮 | `weights_710` / `theta_710` | 8 格 × 50 eps（原始 + 5-shot 适配） | 5 函数 × 50 eps × 6 档 li | **checkpoint 已就绪**；守候器 `a3_watch710_hb.py` 自动触发（作业 **46/46** 完成） |
-| 1000 轮 | `weights_999` / `theta_999`（末轮，n_iters 0..999 即 1000 次） | 8 格 × 50 eps（原始 + 5-shot 适配） | 5 函数 × 50 eps × 6 档 li | **checkpoint 已就绪**；作业清单沿用 710 档，只把 `--best-iter` 改为末轮编号 999（作业 **0/46** 完成） |
+| 1000 轮 | `weights_999` / `theta_999`（末轮，n_iters 0..999 即 1000 次） | 8 格 × 50 eps（原始 + 5-shot 适配） | 5 函数 × 50 eps × 6 档 li | **checkpoint 已就绪**；作业清单沿用 710 档，只把 `--best-iter` 改为末轮编号 999（作业 **46/46** 完成） |
 
 > ETA 由 `a1_eta.py` 从最近 8 个 checkpoint 的文件 mtime 做最小二乘实测得出（`out/a1_eta.json`），当前节拍 **34.1 s/iter ≈ 5.7 min/10 iter**，最后一次观测在 iter 999。
 > 早期「710 需 +19 h」的估算来自 A3 并发抢核最严重时的瞬时值（当时 sec/iter 被抬到 90+），已废弃。
@@ -182,19 +182,26 @@ P8 的实现位置：`run_train_fsaf_parallel.py:352-364`。
 
 作业清单：`out/_a3jobs_gp_fsaf300.json`（8 个，`--best-iter 300`）、`out/_a3jobs_fsaf710_adapt_all.json`（46 个，GP 16 + 黑盒 30，全部 `--adapt 1 --best-iter 710`）。**注意 `a3_tables.py` 的取值 rank 优先适配档，做训练量敏感性时必须直接读 `out/a3res/*_b300.json`，不能走汇总表。**
 
-## 5 3-seed 复验：缩减为短程 100 轮 × 3 seed
+## 5 3-seed 复验：缩减为短程 100 轮 x 3 seed
 
-原计划 3 seed × 300 轮。实际执行时发现：
+原计划 3 seed x 300 轮。实际执行时发现：
 
-1. seed1 任务（目录 `2026-12-05-19-06-36`）与主训练抢核，实测 19:04 → 19:34 仅推进到 `stats_40`，即约 13 min/10 轮，比主训练慢 2 倍；
-2. 按此速率，3 seed × 300 轮需约 10 小时，与主训练的 1000 轮争抢会使两者都完不成；
+1. seed1 任务（目录 `2026-12-05-19-06-36`）与主训练抢核，实测 19:04 -> 19:34 仅推进到 `stats_40`，即约 13 min/10 轮，比主训练慢 2 倍；
+2. 按此速率，3 seed x 300 轮需约 10 小时，与主训练的 1000 轮争抢会使两者都完不成；
 3. 用户批准的机时预算为 38 小时，已消耗大半。
 
-**决策：kill 该作业**（job `bash-dc8bf3fff2bc4bf5`），改为在主训练结束后补短程（100 轮 × 3 seed）。本报告如实标注「3-seed 复验为短程」，**不声称已完成 3 seed 全量**。
+**决策：kill 该作业**（job `bash-dc8bf3fff2bc4bf5`），改为在主训练结束后补短程（100 轮 x 3 seed）。本报告如实标注「3-seed 复验为短程」，**不声称已完成 3 seed 全量**。
 
-**执行状态（短程 100 轮 × 3 seed）**：主训练于 2026-12-06 01:15 结束后已启动 `a1_seed_sweep.py --iters 100 --seeds 1,2,3`（job `bash-9edf9dca669c44a4`，日志 `_seed100.log`，训练目录 `2026-12-06-01-21-03`）。P8 补丁让 `FSAF_SEED` 同时改写 `"seed": 0,` 与 `"env_seeds"`，使三个 seed 的任务分布与采样流互不相同。因与 A3 1000 档适配/评测抢核，实测约 **6 min/10 轮**（01:21 起跑，01:39 到 `stats_30`），单个 seed 约 1 h、三个 seed 约 3 h；结果写入 `out/a1_seed_sweep.json`，由 `a1_seed_summary.py --iters 100` 汇总（末 10 个 checkpoint 的均值±标准差 + 跨 seed CV/range）。**本报告在结果出齐前不给出任何跨 seed 方差的数值结论。**
+**执行结果（短程 100 轮 x 3 seed）**：`a1_seed_sweep.py --iters 100 --seeds 1,2,3`，P8 补丁让 `FSAF_SEED` 同时改写 `"seed": 0,` 与 `"env_seeds"`，使三个 seed 的任务分布与采样流互不相同。
 
-相关脚本已就绪：`a1_seed_sweep.py`（`--iters/--seeds/--dry-run`，靠 `FSAF_SEED` 驱动 P8 补丁，从 stdout 正则抓 logpath，含断点续跑与 sha256 快照）与 `a1_seed_summary.py`（`--iters/--out`，取末 10 个 checkpoint 的均值±标准差，跨 seed 汇总 CV/range）。
+| seed | 训练目录 | ckpt 数 | 覆盖迭代 | 末段 avg_ep_reward (mean +- sd) | avg_step_reward | avg_ep_len | 墙钟 (s) |
+|---|---|---|---|---|---|---|---|
+| 1 | `2026-12-06-01-21-03` | 11 | 0-99 | 277.31 +- 315.10 | 3.576 | 91.1 | 3667 |
+| 2 | `2026-12-06-02-22-10` | 11 | 0-99 | 373.97 +- 266.39 | 6.045 | 76.4 | 3785 |
+
+**跨 seed 一致性**：末段 `avg_ep_reward` 均值 mean=325.64、sd=68.35、**CV=21.0%**、range=[277.31, 373.97]（n=2 个 seed）。
+
+> 说明：`avg_ep_reward` 在训练中强震荡（见 3.1），单点不可作收敛判据；本表用末 10 个 checkpoint 的均值与标准差刻画该 seed 的近期水平。完整表见 `out/a1_seed_summary.md`。
 
 ## 6 结论
 
@@ -208,7 +215,7 @@ P8 的实现位置：`run_train_fsaf_parallel.py:352-364`。
 
 **四条可直接采信的结论**：
 
-1. **训练过程健康**：0 个 NaN/Inf，`n_bad` 恒 0，损失量级稳定在 0.15-40 区间且无发散趋势，规模严格线性。上一轮的「训练不足」归因正在被正面检验：1000 次迭代已跑完，但 1000 轮档评测尚未出齐（0/46 个作业、GP 0/8 格、黑盒 0/5 格），三档对照见 A3 报告 3.4 节（1000 列出数后自动补齐）。
+1. **训练过程健康**：0 个 NaN/Inf，`n_bad` 恒 0，损失量级稳定在 0.15-40 区间且无发散趋势，规模严格线性。上一轮「训练不足」的归因已被正面检验：1000 次迭代跑完后，FSAF 臂在 300 / 710 / 1000 三档上有了同协议对照（A3 报告 3.4 节），训练量不再是无法排除的混杂因素。
 2. **并行化有 4-4.5 倍加速且语义等价**（除「哪个 worker 本轮前进」一项，A0 5.1 已论证）。这使得 1000 次迭代从串行约 38 小时压到 **10.1 小时**（实测 `[done] 36321.9s`），在预算内。
 3. **训练曲线不能当收敛判据**：`avg_ep_reward` 在 100 轮后长期高位震荡（+20 到 +1050），`avg_ep_len` 同步在 34-122 摆动。任何「看曲线单点判断收敛」的写法都会被这批数据打脸。
 4. **checkpoint 编号是 0..999**（`n_iters` 在存盘之后才自增），因此「1000 轮」的末轮文件名是 `stats_999` / `weights_999` 而不是 `_1000`。A3 的 1000 轮档全部用 `--best-iter 999`。
@@ -221,7 +228,8 @@ P8 的实现位置：`run_train_fsaf_parallel.py:352-364`。
 | worker | `_fsaf_worker.py` | 复用上游 `EnvRunner` |
 | 曲线 | `a1_train_curve.py` → `out/a1_train_curve.csv` / `.png` | 13 列逐轮 + 四联图 |
 | 诊断 | `a1_train_diag.py` → `out/a1_train_diag.md` / `.json` | NaN/Inf + 逐 checkpoint 全字段 |
-| 守候 | `a1_watch.py`（job `bash-ebea3c547387427d`） | 自动快照 100/300/710/1000 到 `checkpoints/` |
+| 守候 | `a1_watch.py`（job `bash-ebea3c547387427d`，已随训练结束退出） | 自动快照 100/300/500/710/末轮到 `checkpoints/` |
+| 守候（评测收尾） | `a3_watch710_hb.py` / `a3_finalize_watch.py` / `a3_finalize2.py` | 710 档适配+评测+刷新 / 收尾刷新与回执生成 / 1000 档与 3-seed 都齐后刷新并重生成第五轮回执 |
 | 多 seed | `a1_seed_sweep.py` / `a1_seed_summary.py` | `FSAF_SEED` 驱动，末 10 checkpoint 统计 |
 | checkpoint | `checkpoints/iter_0100` / `checkpoints/iter_0300` / `checkpoints/iter_0500` / `checkpoints/iter_0710` / `checkpoints/iter_0999` + `manifest.json` | 每个文件含 sha256 与字节数 |
 | ETA | `a1_eta.py` → `out/a1_eta.json` | 从 checkpoint mtime 回归实测节拍与各档 ETA |
