@@ -19,6 +19,8 @@ def main():
     ap.add_argument("--shot-step", type=int, default=5)
     ap.add_argument("--kinds", default="gp,bb")
     ap.add_argument("--force", type=int, default=0)
+    ap.add_argument("--suffix", default="",
+                    help="隔离用后缀（如 _b1000）；正式 710 档必须为空")
     a = ap.parse_args()
 
     env = dict(os.environ)
@@ -32,14 +34,14 @@ def main():
     if "bb" in a.kinds.split(","):
         tasks += [("bb", i) for i in range(BB_N)]
 
-    print("[adapt] %d tasks best_iter=%d shot_step=%d" % (len(tasks), a.best_iter, a.shot_step), flush=True)
+    print("[adapt] %d tasks best_iter=%d shot_step=%d suffix=%r" % (len(tasks), a.best_iter, a.shot_step, a.suffix), flush=True)
     t_all = time.time()
     fails = []
     for kind, idx in tasks:
-        out = os.path.join(HERE, "out", "a3_adapt_%s%d.json" % (kind, idx))
+        out = os.path.join(HERE, "out", "a3_adapt_%s%d%s.json" % (kind, idx, a.suffix))
         cmd = [PY, SCRIPT, "--kind", kind, "--idx", str(idx), "--model", a.model,
                "--best-iter", str(a.best_iter), "--shot-step", str(a.shot_step),
-               "--out", out, "--force", str(a.force)]
+               "--out", out, "--force", str(a.force), "--suffix", a.suffix]
         t0 = time.time()
         p = subprocess.run(cmd, cwd=HERE, env=env, stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT)
