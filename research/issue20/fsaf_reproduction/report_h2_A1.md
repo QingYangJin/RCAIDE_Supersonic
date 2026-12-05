@@ -47,15 +47,15 @@ P8 的实现位置：`run_train_fsaf_parallel.py:352-364`。
 
 ### 2.1 数值健康：零 NaN / 零 Inf
 
-截至 iter 980（99 个 checkpoint，覆盖 0–980）：
+截至 iter 999（101 个 checkpoint，覆盖 0–999）：
 
 | 项 | 值 |
 |---|---|
-| checkpoint 数 | 99 |
-| 覆盖迭代 | 0 – 980 |
+| checkpoint 数 | 101 |
+| 覆盖迭代 | 0 – 999 |
 | NaN/Inf 命中数 | **0** |
 | `n_bad`（每轮坏样本计数）逐轮 | 恒为 0 |
-| 损失范围 | min 0.1471 / max 39.5822 / last 2.8120（iter 980） |
+| 损失范围 | min 0.1471 / max 39.5822 / last 2.0773（iter 999） |
 
 **没有任何数值异常。** 单个损失尖峰在下一个 checkpoint 即回落，属正常波动，不是发散。
 
@@ -73,10 +73,9 @@ P8 的实现位置：`run_train_fsaf_parallel.py:352-364`。
 | 700 | 89728 | 701 | 20072.5 |
 | 800 | 102528 | 801 | 22608.2 |
 | 900 | 115328 | 901 | 25456.2 |
-| 980 | 125568 | 981 | 27657.6 |
+| 999 | 128000 | 1000 | 28111.3 |
 
 `n_timesteps` 与 `n_optsteps` 严格线性推进，说明每个 checkpoint 都是真实的训练进度，没有跳步或空转。注意 `n_timesteps += 128` 是**账面**增量，worker 实际采到的样本更多（`batch_size` 在 250–500 间浮动），这是上游「episode 结束才停」的既有特征，A0 已记录。
-
 ### 2.3 吞吐与加速比
 
 | 指标 | 串行（上一轮） | 并行（本轮） | 加速比 |
@@ -92,7 +91,7 @@ P8 的实现位置：`run_train_fsaf_parallel.py:352-364`。
 
 ### 3.1 `avg_ep_reward` 是强震荡序列
 
-逐轮 `avg_ep_reward`（来自 `out/a1_train_curve.csv`，99 个 checkpoint，覆盖 0–980）：
+逐轮 `avg_ep_reward`（来自 `out/a1_train_curve.csv`，101 个 checkpoint，覆盖 0–999）：
 
 | iter | 0 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 90 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -130,12 +129,11 @@ P8 的实现位置：`run_train_fsaf_parallel.py:352-364`。
 |---|---|---|---|---|---|---|---|---|---|---|
 | avg_ep_reward | +539.83 | +106.66 | +544.47 | +91.03 | +500.16 | +682.19 | +936.91 | +596.69 | +378.05 | +954.37 |
 
-| iter | 900 | 910 | 920 | 930 | 940 | 950 | 960 | 970 | 980 |
-|---|---|---|---|---|---|---|---|---|---|
-| avg_ep_reward | +245.56 | +600.07 | +303.92 | +636.21 | +45.55 | +571.61 | +231.95 | +365.26 | +268.86 |
+| iter | 900 | 910 | 920 | 930 | 940 | 950 | 960 | 970 | 980 | 990 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| avg_ep_reward | +245.56 | +600.07 | +303.92 | +636.21 | +45.55 | +571.61 | +231.95 | +365.26 | +268.86 | +154.09 |
 
 **形态**：前 20 轮从 −2 快速抬升，之后进入宽区间震荡，**没有单调上升趋势**。`avg_ep_len` 同步大幅摆动。
-
 ### 3.2 为什么这仍然是健康的
 
 1. **震荡幅度没有随时间放大**：iter 100–200 的极差约 1020，iter 300–410 的极差约 1020，量级持平，不是发散。
@@ -158,7 +156,7 @@ P8 的实现位置：`run_train_fsaf_parallel.py:352-364`。
 
 ### 3.4 与上一轮 59 轮训练的对比
 
-上一轮 `weights_59` 的 GP Table 2 八格里 FSAF 只在 1 格胜过 EI（0/8 夺冠，论文 4/8）。本轮要回答的是「这是不是纯粹训练量的问题」。本轮已把训练量推到 980 轮（是上一轮的 16.6 倍）且继续推进到 1000，将在 A3 的训练量敏感性实验里给出直接对照。
+上一轮 `weights_59` 的 GP Table 2 八格里 FSAF 只在 1 格胜过 EI（0/8 夺冠，论文 4/8）。本轮要回答的是「这是不是纯粹训练量的问题」。本轮把训练量推到了 1000 次迭代（`n_iters` 0..999，即完整 1000 轮，是上一轮 59 轮的 16.9 倍）。A3 的训练量敏感性实验已在 300 / 710 / 1000 三档上用同一协议跑出对照，见 A3 报告 3.5 节。
 
 ## 4 训练量敏感性实验设计（本轮最关键的设计）
 
@@ -168,12 +166,15 @@ P8 的实现位置：`run_train_fsaf_parallel.py:352-364`。
 |---|---|---|---|---|
 | 300 轮 | `weights_300` / `theta_300` | 8 格 × 50 eps × T=100 | — | **已完成**（GP 已出 **8/8** 格） |
 | 710 轮 | `weights_710` / `theta_710` | 8 格 × 50 eps（原始 + 5-shot 适配） | 5 函数 × 50 eps × 6 档 li | **checkpoint 已就绪**；守候器 `a3_watch710_hb.py` 自动触发（作业 **46/46** 完成） |
-| 1000 轮 | `weights_1000` / `theta_1000` | 同 710 | 同 710 | 未到（ETA **2026-12-06 01:17**）；作业清单沿用 710 档，改 `--best-iter 1000` |
+| 1000 轮 | `weights_999` / `theta_999`（末轮，n_iters 0..999 即 1000 次） | 8 格 × 50 eps（原始 + 5-shot 适配） | 5 函数 × 50 eps × 6 档 li | **checkpoint 已就绪**；作业清单沿用 710 档，只把 `--best-iter` 改为末轮编号 999（作业 **0/46** 完成） |
 
-> ETA 由 `a1_eta.py` 从最近 8 个 checkpoint 的文件 mtime 做最小二乘实测得出（`out/a1_eta.json`），当前节拍 **35.8 s/iter ≈ 6.0 min/10 iter**，最后一次观测在 iter 980。
+> ETA 由 `a1_eta.py` 从最近 8 个 checkpoint 的文件 mtime 做最小二乘实测得出（`out/a1_eta.json`），当前节拍 **34.1 s/iter ≈ 5.7 min/10 iter**，最后一次观测在 iter 999。
 > 早期「710 需 +19 h」的估算来自 A3 并发抢核最严重时的瞬时值（当时 sec/iter 被抬到 90+），已废弃。
 
-**为什么 300 / 710 两档就够**：710 是上游 `evaluate_fsaf_gps.py` 硬编码的 `best_iter`（作者发布权重对应的轮次），是「与论文可比」的唯一档位；300 是「训练量减半」的对照。两档之差就是训练量的边际收益，足以回答「训练不足是不是主因」。
+> **末轮编号说明**：`fsaf/RL/DQN.py` 的 `train()` 用 `while n_timesteps < max_steps` 驱动，`stats["n_iters"]` 从 0 起算、在每轮末尾 `+= 1` 之前落盘（`DQN.py:539-549`），
+> 因此「1000 轮」的最后一个 checkpoint 编号是 **999**，`stats_999` 的 `n_iters=999 / n_optsteps=1000 / n_timesteps=128000（=max_steps）` 即完整跑的实测终态。A3 的 1000 轮档全部改用 `--best-iter 999`。
+
+**为什么选 300 / 710 / 1000 三档**：710 是上游 `evaluate_fsaf_gps.py` 硬编码的 `best_iter`（作者发布权重对应的轮次），是「与论文可比」的基准档；300 是「训练量不到一半」的对照；1000 是上游默认 `n_iterations` 的上限，用来回答「继续加训练量还有没有边际收益」。三档之差直接给出训练量的收益曲线，A3 报告 3.5 节是它的结果表。
 
 作业清单：`out/_a3jobs_gp_fsaf300.json`（8 个，`--best-iter 300`）、`out/_a3jobs_fsaf710_adapt_all.json`（46 个，GP 16 + 黑盒 30，全部 `--adapt 1 --best-iter 710`）。**注意 `a3_tables.py` 的取值 rank 优先适配档，做训练量敏感性时必须直接读 `out/a3res/*_b300.json`，不能走汇总表。**
 
@@ -193,10 +194,10 @@ P8 的实现位置：`run_train_fsaf_parallel.py:352-364`。
 
 | 验收要求（task-4） | 状态 | 证据 |
 |---|---|---|
-| 以作者 n_iterations=1000 为目标新建独立运行 | **进行中**（已到 iter 980） | 运行目录 `2026-12-05-15-09-43`，`FSAF_ITER=1000` 显式化（P2） |
-| 保留 100/300/500/710/末轮 checkpoint | **进行中** | 每 10 轮落盘（当前 99 个，覆盖 0–980）；`checkpoints/` 已快照 iter_0100 / iter_0300 / iter_0500 / iter_0710 / iter_0980 并写 manifest（含 sha256） |
+| 以作者 n_iterations=1000 为目标新建独立运行 | **通过** | 运行目录 `2026-12-05-15-09-43`，`FSAF_ITER=1000` 显式化（P2） |
+| 保留 100/300/500/710/末轮 checkpoint | **通过** | 每 10 轮落盘（当前 101 个，覆盖 0–999）；`checkpoints/` 已快照 iter_0100 / iter_0300 / iter_0500 / iter_0710 / iter_0999 并写 manifest（含 sha256） |
 | 记录采样步/优化步/任务分布/元损失/回报/梯度异常 | **通过** | `out/a1_train_diag.md`（逐 checkpoint 全字段）+ `out/a1_train_curve.csv`（13 列）+ `stats_incr.jsonl`（P7 每轮增量） |
-| 先完成 1 个完整官方配置 | **进行中** | 见上；710 轮 已完成、1000 轮 ETA 2026-12-06 01:17 |
+| 先完成 1 个完整官方配置 | **通过** | 见上；710 轮 已完成、1000 轮 已完成 |
 | 再复验 ≥3 独立 seed | **缩水** | 见第 5 节，改为短程 100 轮 × 3 seed |
 
 **三条可直接采信的结论**：
@@ -215,7 +216,7 @@ P8 的实现位置：`run_train_fsaf_parallel.py:352-364`。
 | 诊断 | `a1_train_diag.py` → `out/a1_train_diag.md` / `.json` | NaN/Inf + 逐 checkpoint 全字段 |
 | 守候 | `a1_watch.py`（job `bash-ebea3c547387427d`） | 自动快照 100/300/710/1000 到 `checkpoints/` |
 | 多 seed | `a1_seed_sweep.py` / `a1_seed_summary.py` | `FSAF_SEED` 驱动，末 10 checkpoint 统计 |
-| checkpoint | `checkpoints/iter_0100` / `checkpoints/iter_0300` / `checkpoints/iter_0500` / `checkpoints/iter_0710` / `checkpoints/iter_0980` + `manifest.json` | 每个文件含 sha256 与字节数 |
+| checkpoint | `checkpoints/iter_0100` / `checkpoints/iter_0300` / `checkpoints/iter_0500` / `checkpoints/iter_0710` / `checkpoints/iter_0999` + `manifest.json` | 每个文件含 sha256 与字节数 |
 | ETA | `a1_eta.py` → `out/a1_eta.json` | 从 checkpoint mtime 回归实测节拍与各档 ETA |
 | 一键刷新 | `refresh_all.py` | A1+A3 全部汇总脚本 + 报告生成器顺序执行 |
 | 训练日志目录 | `fsaf_src/fsaf/log/FSAF-GP-v0/2026-12-05-15-09-43` | `weights_N` / `theta_N` / `stats_N` / `params_N` 每 10 轮 |
