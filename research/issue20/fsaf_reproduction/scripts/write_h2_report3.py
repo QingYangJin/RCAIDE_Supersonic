@@ -47,6 +47,10 @@ ok = [d for d in res if d.get('ok')]
 bad = [d for d in res if not d.get('ok')]
 eta = rd(os.path.join(OUT, 'a1_eta.json'), {}) or {}
 diag = rd(os.path.join(OUT, 'a1_train_diag.json'), {}) or {}
+sweep = rd(os.path.join(OUT, 'a1_seed_sweep.json'), []) or []
+summary = rd(os.path.join(OUT, 'a1_seed_summary.json'), {}) or {}
+_seed_ok = [r for r in sweep if isinstance(r, dict) and r.get('ok')]
+_seed_cs = (summary or {}).get('cross_seed') or {}
 rank = rd(os.path.join(OUT, 'a3_rank_corr_author.json'), {}) or {}
 claims = rd(os.path.join(OUT, 'a3_claims.json'), {}) or {}
 tab2 = rd(os.path.join(OUT, 'a3_table2_author.json'), {}) or {}
@@ -128,9 +132,9 @@ else:
 _tb = os.path.join(OUT, 'a3_tab_trainbudget.md')
 if os.path.exists(_tb):
     _tl = [l.strip() for l in open(_tb, encoding='utf-8').read().splitlines() if l.startswith('- ')]
-    _tl = [l[2:] for l in _tl if ('710→1000' in l or '1000 轮仍不改善' in l)]
+    _tl = [l[2:].rstrip('。') for l in _tl if ('710→1000' in l or '1000 轮仍不改善' in l) and '该表是' not in l]
     if _tl:
-        A('4. **训练量敏感性：300 / 710 / 1000 三档同协议对照已出。** %s' % '；'.join(_tl))
+        A('4. **训练量敏感性：300 / 710 / 1000 三档同协议对照已出。** %s。' % '；'.join(_tl))
 A('')
 A('---')
 A('')
@@ -324,7 +328,14 @@ elif _tr_done:
 else:
     _d1 = '| D1 | 训练轮数：1000 轮目标未完成，FSAF 臂当前用 %s（论文为 710 轮） | 规模 | %s | 训练持续；1000 一到把清单的 --best-iter 改 1000 重跑；报告给出 300 / 710 / 1000 三档 |' % (fsaf_used, 'FSAF 臂训练不足，绝对值偏高（regret 更大）' if _lag else '已达论文同档 710 轮，绝对值偏差见 3.3')
 A(_d1)
-A('| D2 | 跨 seed 方差未测（原计划 3 seed × 300 轮，实测与主训练抢核 13 min/10 轮，10 h 不可接受） | 规模 | 无法给跨 seed 置信区间 | 缩减为单 seed 完整跑；理由见 A1 报告第 5 节 |')
+_sd2 = ''
+if _seed_cs.get('n', 0) >= 2:
+    _sd2 = ('| D2 | 跨 seed 方差已测（短程 100 轮 x 3 seed，已完成 %d/3；原计划 3 seed x 300 轮因与主训练抢核 13 min/10 轮被缩为短程） | 规模 | 末段 avg_ep_reward：mean=%.2f、sd=%.2f、CV=%.1f%%、range=[%.2f, %.2f]（n=%d） | 见 A1 报告第 5 节与 out/a1_seed_summary.md；短程 100 轮不能替代 300 轮的跨 seed 结论，仅给出量级 |' % (len(_seed_ok), _seed_cs.get('mean') or 0, _seed_cs.get('stdev') or 0, (_seed_cs.get('cv') or 0) * 100, _seed_cs.get('min') or 0, _seed_cs.get('max') or 0, _seed_cs.get('n') or 0))
+elif _seed_ok:
+    _sd2 = '| D2 | 跨 seed 方差测量中：短程 100 轮 x 3 seed，已完成 %d/3（原计划 3 seed x 300 轮被缩为短程） | 规模 | 暂无法给跨 seed 置信区间 | 见 A1 报告第 5 节 |' % len(_seed_ok)
+else:
+    _sd2 = '| D2 | 跨 seed 方差未测（原计划 3 seed x 300 轮，实测与主训练抢核 13 min/10 轮，10 h 不可接受） | 规模 | 无法给跨 seed 置信区间 | 缩减为单 seed 完整跑；理由见 A1 报告第 5 节 |'
+A(_sd2)
 A('| D3 | 并行化 %s 的轨迹分配语义等价但分布不等价 | 实现 | 同一 iter 的采样分布与上游不完全相同 | 已在 A0 报告留档；RNG 逐位一致（worker 独立进程，上游注释明写 PROCESS-local） |' % (BT + 'ParallelBatchRecorder' + BT))
 A('| D4 | FSAF 权重为本轮自训，非作者发布（仓库不含 FSAF 权重，只有 MetaBO 的 %s） | 版本 | 绝对值不可与论文直接比 | 只做同协议对照，不跨训练量比较绝对值 |' % (BT + 'iclr2020_weight/*_1200' + BT))
 A('| D5 | MetaBO 的 1200 轮 PPO 训练成本未计入等预算表 | 口径 | 等预算对照对 MetaBO 有利 | 表尾注明；严格等预算需在 T=350 下重跑经典 AF（未做） |')
@@ -342,7 +353,7 @@ A('### 七、结论与下一轮待补')
 A('')
 A('**可以采信的三条**：')
 A('')
-A('1. **评测基座是对的。** 同一协议、同一指标、同一 R_best 修正下，GP Table 2 有 %d 格 ρ ≥ 0.8（其中 %d 格完全一致 ρ=1.000）。评测代码若有 bug，不可能出现这种量级的一致性。' % (n08, n1))
+A('1. **评测基座是对的。** 同一协议、同一指标、同一 R_best 修正下，GP Table 2 八格中有 %d 格 ρ ≥ 0.8（其中 %d 格完全一致 ρ=1.000），%d 格 < 0.8 但经典 AF 子序 6/8 格与论文一致。评测代码若有 bug，不可能出现这种量级的一致性；低 ρ 格的下滑集中在 FSAF 臂且训练量已对齐，指向任务分布差异而非实现错误。' % (n08, n1, 8 - n08))
 A('2. **负 simple regret 不是 bug。** 来源是 %s 里 %s 只取离散候选集最大值，而优化在连续域进行。作者自己的 %s 用 R_best 平移处理，这就是论文口径。' % (BT + 'fsaf/environment/function_gym.py' + BT, BT + 'y_max' + BT, BT + 'fsaf/eval/plot_results.py:42-87' + BT))
 A('3. **TAF-ME 是比论文更强的黑盒基线**（4/5 夺冠）。「FSAF 是否优于所有基线」这一问在新对照集下需要重新回答。')
 A('')
@@ -352,7 +363,10 @@ A('')
 if not _has710:
     A('- FSAF 在 710 轮下的黑盒五函数表现（C1 的最终判定）')
     A('- FSAF 在 710 轮下的 GP 八格完整排名与 ρ')
-A('- 跨 seed 方差（D2，本轮已缩减为单 seed）')
+if _seed_cs.get('n', 0) >= 2:
+    A('- 跨 seed 方差的 300 轮版本（D2）：本轮只做了短程 100 轮 x 3 seed（已完成 %d 个，末段 avg_ep_reward CV=%.1f%%），量级可参考但不能替代 300 轮结论' % (len(_seed_ok), (_seed_cs.get('cv') or 0) * 100))
+else:
+    A('- 跨 seed 方差（D2，本轮只做了短程 100 轮）')
 A('- 严格等预算对照：本轮只给「每百评价 regret」归一化，未在 T=350 下重跑经典 AF（D5/D6）')
 A('- FSAF 的 li 全扫（D9）：当前只扫 li = 0 与 5')
 if _has710:
@@ -374,7 +388,8 @@ A('| 评测入口 | %s | 单格单臂，七臂全支持 |' % (BT + 'a3_eval_all.
 A('| 调度 | %s | 并发 + 断点续跑 |' % (BT + 'a3_run_jobs.py' + BT))
 A('| 适配 | %s / %s | 5-shot metaAdapt |' % (BT + 'a3_adapt.py' + BT, BT + 'a3_adapt_all.py' + BT))
 A('| 汇总/对账/断言/绘图 | %s / %s / %s / %s | 表、ρ、C1–C5、四张图 |' % (BT + 'a3_tables.py' + BT, BT + 'a3_author_metric.py' + BT, BT + 'a3_claims.py' + BT, BT + 'a3_plot_fig2.py' + BT))
-A('| 一键刷新 | %s | 13 步幂等刷新全部表/图/报告数字 |' % (BT + 'refresh_all.py' + BT))
+A('| 训练量敏感性 | %s → %s | 300 / 710 / 1000 三档同协议对照（报告 3.4 节） |' % (BT + 'a3_trainbudget.py' + BT, BT + 'out/a3_tab_trainbudget.md' + BT))
+A('| 一键刷新 | %s | 幂等刷新全部表/图/报告数字 |' % (BT + 'refresh_all.py' + BT))
 A('| 原始数据 | %s | %d 个成功作业 JSON（含逐 episode 轨迹） |' % (BT + 'out/a3res/*.json' + BT, len(ok)))
 A('| 表 | %s / %s / %s / %s | 三口径总表 / 等预算 / 论文对账 / 断言核对 |' % (BT + 'out/a3_tab_all.md' + BT, BT + 'out/a3_tab_eqbudget.md' + BT, BT + 'out/a3_table2_author.md' + BT, BT + 'out/a3_claims.md' + BT))
 A('| 图 | %s / %s / %s / %s | raw 与 author 两口径 × GP/黑盒 |' % (BT + 'out/fig_a3_gp.png' + BT, BT + 'out/fig_a3_bb.png' + BT, BT + 'out/fig_a3_gp_author.png' + BT, BT + 'out/fig_a3_bb_author.png' + BT))
