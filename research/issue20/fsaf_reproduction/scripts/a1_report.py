@@ -116,7 +116,7 @@ def block_34(rows):
             % (it + 1, it, (it + 1) / 59.0))
 
 
-def block_6(rows, eta, snaps):
+def block_6(rows, eta, snaps, sweep=None):
     last = rows[-1]
     e = eta.get('eta', {}) or {}
     d710 = e.get('710') or {}
@@ -130,7 +130,11 @@ def block_6(rows, eta, snaps):
              % ('**通过**' if fin else '**进行中**', len(rows), int(last['iter']), ' / '.join('iter_%04d' % s for s in snaps) or '—'))
     L.append('| 记录采样步/优化步/任务分布/元损失/回报/梯度异常 | **通过** | `out/a1_train_diag.md`（逐 checkpoint 全字段）+ `out/a1_train_curve.csv`（13 列）+ `stats_incr.jsonl`（P7 每轮增量） |')
     L.append('| 先完成 1 个完整官方配置 | %s | 见上；710 轮 %s、1000 轮 %s |' % ('**通过**' if fin else '**进行中**', ('已完成' if (e.get('710') or {}).get('done') else 'ETA %s' % (d710.get('at') or '?')), ('已完成' if (e.get('1000') or {}).get('done') else 'ETA %s' % ((e.get('1000') or {}).get('at') or '?'))))
-    L.append('| 再复验 ≥3 独立 seed | **缩水** | 见第 5 节，改为短程 100 轮 × 3 seed |')
+    _sw = sorted(set(int(x.get('seed')) for x in (sweep or []) if x.get('ok')))
+    if len(_sw) >= 3:
+        L.append('| 再复验 ≥3 独立 seed | **通过（短程）** | 见第 5 节：原计划 3 seed x 300 轮因机时与抢核缩减为 100 轮 x 3 seed，seed %s 全部完成并落快照 |' % '/'.join(str(x) for x in _sw))
+    else:
+        L.append('| 再复验 ≥3 独立 seed | **缩水** | 见第 5 节，改为短程 100 轮 x 3 seed（已完成 %d/3） |' % len(_sw))
     L.append('')
     return '\n'.join(L)
 
@@ -276,7 +280,7 @@ def main():
         if os.path.exists(mf):
             try: snaps = sorted(int(x['iter']) for x in json.load(open(mf, encoding='utf-8')))
             except Exception: snaps = []
-        txt = txt[:i] + block_6(rows, eta, snaps) + '\n' + txt[j:]
+        txt = txt[:i] + block_6(rows, eta, snaps, _sweep) + '\n' + txt[j:]
     else:
         print('WARN: sec6 table anchor not found, skipped')
 
