@@ -70,7 +70,7 @@ def main():
             seg.append('另有 %s 臂未出数（队列中）' % '、'.join(lack_other))
         L.append('；'.join(seg) + '。')
     else:
-        L.append('八格全部满七臂。')
+        pass
     L.append('')
     L.append('### 4.2 曲线')
     L.append('')
