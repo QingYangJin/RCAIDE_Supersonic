@@ -52,29 +52,36 @@ NOTE = {
 
 
 def fsaf_provenance():
-    """扫 out/a3res 得到 GP FSAF 臂实际用的 checkpoint 轮数与是否 5-shot 适配。"""
+    """扫 out/a3res 得到 GP FSAF 臂实际取用的档位（与 a3_author_metric 的选择规则一致）。"""
     import glob
-    its, adapts = set(), set()
+    recs = set()
     for p in glob.glob(os.path.join(HERE, 'out', 'a3res', '*.json')):
         try: d = json.load(open(p, encoding='utf-8'))
         except Exception: continue
         if not d.get('ok') or d.get('kind') != 'gp' or d.get('af') != 'FSAF': continue
         if d.get('li', 0) != 0: continue
-        its.add(int(d.get('load_iter') or 0)); adapts.add(int(d.get('adapt') or 0))
-    return its, adapts
+        recs.add((int(d.get('adapt') or 0), int(d.get('load_iter') or 0)))
+    if not recs:
+        return None, None, set()
+    recs = sorted(recs, key=lambda x: (-x[0], -x[1]))
+    ad, it = recs[0]
+    return it, ad, set(x[1] for x in recs)
 
 
 def main():
     rep = parse_table()
     rank = json.load(open(RANK, encoding='utf-8'))
     # 备注：FSAF 实际档位从 out/a3res 现场读取（300 / 710 / 1000）
-    its, adapts = fsaf_provenance()
-    if not its:
+    it_best, ad_best, its_all = fsaf_provenance()
+    if it_best is None:
         fsaf_note = '无 FSAF 数据'
+        fsaf_head = 'FSAF 一行无数据。'
     else:
-        it_s = '/'.join(str(x) for x in sorted(its))
-        fsaf_note = '%s 轮档%s' % (it_s, '（5-shot 适配）' if 1 in adapts else '')
-    fsaf_head = ('FSAF 一行标注了所用训练轮数（本轮为 %s）。' % fsaf_note) if its else 'FSAF 一行无数据。'
+        fsaf_note = '%d 轮档%s' % (it_best, '（5-shot 适配）' if ad_best else '')
+        others = sorted(x for x in its_all if x != it_best)
+        extra = ('；另有 %s 轮档作为训练量对照' % '/'.join(str(x) for x in others)) if others else ''
+        fsaf_head = ('FSAF 一行标注了所用训练轮数（表格取 **%s**%s）。' % (fsaf_note, extra))
+    fsaf_lag = (it_best is not None and it_best < 710)
 
     out = ['### 3.2 逐格结果（论文值 → 复现值，author 口径 p50 × 100）', '',
            '论文 Table 2 每格给出该函数在**两个 step** 上的 p50（3D 取 step 25 / 50，5D 取 step 50 / 100）。'
@@ -107,7 +114,8 @@ def main():
     got = [(c, r) for c, r in rank.items() if r.get('rho') is not None]
     perfect = [c for c, r in got if r['rho'] >= 0.999]
     ge08 = [c for c, r in got if r['rho'] >= 0.8]
-    out.append('**%d 个可对账格里 %d 格 ρ = 1.000，%d 格 ρ ≥ 0.8。** 具体：' % (len(got), len(perfect), len(ge08)))
+    out.append('**%d 个可对账格中 %d 格 ρ ≥ 0.8（其中 %d 格 ρ = 1.000），%d 格 ρ < 0.8。** 具体：'
+               % (len(got), len(ge08), len(perfect), len(got) - len(ge08)))
     out.append('')
     out.append('| 格 | 论文排名（好→差） | 复现排名（好→差） | ρ(tied) | ρ(strict) | 并列结构 | 臂数 |')
     out.append('|---|---|---|---|---|---|---|')
@@ -149,7 +157,9 @@ def main():
     six_all = [c for c, r in got if len(r.get('paper') or []) >= 6]
     if six:
         det = '；'.join('%s（%s）' % (c, ' > '.join(rank[c]['paper'])) for c in six)
-        out.append('3. **六臂及以上的格里，%d 格全序完全一致（ρ(tied) = 1.000）**：%s。这些格的 FSAF 臂用的是 %s（论文为 710 轮），训练量不足时排序位置仍能对上。' % (len(six), det, fsaf_note))
+        out.append('3. **六臂及以上的格里，%d 格全序完全一致（ρ(tied) = 1.000）**：%s。这些格的 FSAF 臂用的是 %s（论文为 710 轮）%s。' % (
+            len(six), det, fsaf_note,
+            '，训练量不足时排序位置仍能对上' if fsaf_lag else '，训练量已对齐，排序位置完全对上'))
     else:
         out.append('3. 六臂及以上的格尚未出现 ρ = 1.000 的全序一致。')
     CL = ['EI', 'PI', 'GP-UCB', 'MES']
@@ -193,7 +203,10 @@ def main():
         out.append('5. ρ < 0.9 的格：%s。' % '；'.join(parts))
         tail = []
         if fsaf_c:
-            tail.append('%s 的最大位次变动都是 **FSAF**——论文里 FSAF 常居首，复现用的是 %s，掉到第 3–5 位；这是训练量的直接后果，不是基线实现错误' % ('、'.join(fsaf_c), fsaf_note))
+            if fsaf_lag:
+                tail.append('%s 的最大位次变动都是 **FSAF**——论文里 FSAF 常居首，复现用的是 %s，掉到第 3–5 位；这是训练量的直接后果，不是基线实现错误' % ('、'.join(fsaf_c), fsaf_note))
+            else:
+                tail.append('%s 的最大位次变动都是 **FSAF**——论文里 FSAF 常居首，复现用的是 %s（与论文同档），位次变动主要来自绝对 regret 的细微差异与基线臂集差异' % ('、'.join(fsaf_c), fsaf_note))
         if part_c:
             tail.append('%s 是臂集不完整的格（仅 3–4 个经典 AF），差异为相邻名次互换、最优 AF 均为 EI 与论文一致' % '、'.join(part_c))
         out.append('   归因：%s。' % '；'.join(tail))
