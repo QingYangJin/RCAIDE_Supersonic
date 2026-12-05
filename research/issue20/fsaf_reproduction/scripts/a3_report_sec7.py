@@ -17,6 +17,8 @@ AFS7 = ['FSAF', 'iclr2020_MetaBO', 'TAF-ME', 'EI', 'PI', 'GP-UCB', 'MES']
 def scan():
     ok, bad, cov = 0, [], {}
     for p in glob.glob(os.path.join(OUT, 'a3res', '*.json')):
+        if os.path.basename(p).startswith('a3b1000_'):
+            continue  # 1000 轮档单独进 a3_trainbudget，不计入 710 主对账
         try: d = json.load(open(p, encoding='utf-8'))
         except Exception: continue
         if d.get('ok'):
@@ -29,6 +31,14 @@ def scan():
 
 def main():
     ok, bad, cov = scan()
+    _d1k = []
+    for _x in glob.glob(os.path.join(OUT, 'a3res', 'a3b1000_*.json')):
+        try: _dd = json.load(open(_x, encoding='utf-8'))
+        except Exception: continue
+        if _dd.get('ok'): _d1k.append(_dd)
+    _n1000 = len(_d1k)
+    n1000_gp = len(set(int(d['idx']) for d in _d1k if d.get('kind') == 'gp'))
+    n1000_bb = len(set(int(d['idx']) for d in _d1k if d.get('kind') == 'bb'))
     rank = json.load(open(os.path.join(OUT, 'a3_rank_corr_author.json'), encoding='utf-8'))
     cl = json.load(open(os.path.join(OUT, 'a3_claims.json'), encoding='utf-8'))
     gp_cells = [0, 1, 2, 3, 4, 5, 6, 7]
@@ -45,6 +55,8 @@ def main():
     # FSAF 臂实际使用的训练轮数（决定 D1 措辞）
     fsaf_iters, fsaf_adapt = set(), set()
     for _p in glob.glob(os.path.join(OUT, 'a3res', '*.json')):
+        if os.path.basename(_p).startswith('a3b1000_'):
+            continue
         try: _d = json.load(open(_p, encoding='utf-8'))
         except Exception: continue
         if not _d.get('ok') or _d.get('af') != 'FSAF': continue
@@ -52,9 +64,15 @@ def main():
     has710 = any(i >= 710 for i in fsaf_iters) or 1 in fsaf_adapt
     if not fsaf_iters:
         fsaf_used = '尚未出数'
+    if not fsaf_iters:
+        fsaf_used = '尚未出数'
     else:
-        fsaf_used = '%s 轮档%s' % ('/'.join(str(i) for i in sorted(fsaf_iters)),
-                                 '（5-shot 适配）' if 1 in fsaf_adapt else '')
+        _big = [i for i in sorted(fsaf_iters) if i >= 100]
+        _main = max(fsaf_iters)
+        _others = [i for i in _big if i != _main]
+        fsaf_used = '%d 轮档%s' % (_main, '（5-shot 适配）' if 1 in fsaf_adapt else '')
+        if _others:
+            fsaf_used += '（另有 %s 轮档作训练量对照）' % '/'.join(str(i) for i in _others)
 
     L = []
     L.append('### 7.1 对「原版基准性能对照」这一验收条的回答')
@@ -67,7 +85,7 @@ def main():
     L.append('| GP Table 2 排名可复现（经典 AF） | **通过** | %d 个可对账格中 %d 格 ρ ≥ 0.8（其中 %d 格 ρ = 1.000），第 3 节 |' % (len(rhos), n_rho08, n_rho1))
     L.append('| 黑盒排名可复现（对论文内基线） | **通过** | C2、C3 成立（第 5.4 节） |')
     if fsaf_bb and len(fsaf_bb) >= 5:
-        ranks = sorted(d['fsaf_rank'] for d in fsaf_bb)
+        ranks = [d['fsaf_rank'] for d in fsaf_bb]
         L.append('| FSAF 是否「constantly best」 | **有数据可判** | 黑盒五格 FSAF 名次 %s（共 %d 臂），见 5.3 |' % ('/'.join(map(str, ranks)), fsaf_bb[0]['n_arms']))
     elif fsaf_bb:
         L.append('| FSAF 是否「constantly best」 | **部分**（%d/5 格有数据） | 见 5.3 |' % len(fsaf_bb))
@@ -77,10 +95,11 @@ def main():
         L.append('| FSAF 在 GP 八格的位置 | **%d/8 格有数据** | 见第 3 节表与 a3_claims.md |' % len(fsaf_gp))
     n_fsaf_gp = sum(1 for i in gp_cells if 'FSAF' in cov.get(('gp', i), ()))
     n_fsaf_bb = sum(1 for i in bb_cells if 'FSAF' in cov.get(('bb', i), ()))
+    _bud = ('300 / 710 / 1000' if (n1000_gp >= 8 and n1000_bb >= 5) else ('710 / 1000' if has710 else '300 / 710'))
     if has710 and n_fsaf_gp >= 8 and n_fsaf_bb >= 5:
-        L.append('| 训练量敏感性 | **通过** | FSAF 当前用 %s；GP %d/8 格、黑盒 %d/5 格有数据；300/710 两档对照见 D1 |' % (fsaf_used, n_fsaf_gp, n_fsaf_bb))
+        L.append('| 训练量敏感性 | **通过** | FSAF 当前用 %s；GP %d/8 格、黑盒 %d/5 格有数据；%s 档同协议对照见 3.4 节 |' % (fsaf_used, n_fsaf_gp, n_fsaf_bb, _bud))
     else:
-        L.append('| 训练量敏感性 | **部分** | FSAF 当前用 %s；GP %d/8 格、黑盒 %d/5 格有数据；710/1000 轮档见 D1 |' % (fsaf_used, n_fsaf_gp, n_fsaf_bb))
+        L.append('| 训练量敏感性 | **部分** | FSAF 当前用 %s；GP %d/8 格、黑盒 %d/5 格有数据；%s 档同协议对照见 3.4 节 |' % (fsaf_used, n_fsaf_gp, n_fsaf_bb, _bud))
     L.append('')
     body = '\n'.join(L)
 
@@ -92,7 +111,7 @@ def main():
     # 附录 A 的成功作业计数
     import re
     txt = re.sub(r'\| 结果 \| ' + BT + '?out/a3res/\*\.json' + BT + '? \| [^|]*\|',
-                 '| 结果 | ' + BT + 'out/a3res/*.json' + BT + ' | %d 个成功作业（另有 %d 个失败，均因 710 轮 checkpoint 缺失） |' % (ok, len(bad)),
+                 '| 结果 | ' + BT + 'out/a3res/*.json' + BT + ' | %d 个成功作业（失败 %d 个）；另有 1000 轮档 %d 个单独计入 3.4 节 |' % (ok, len(bad), _n1000),
                  txt)
     # ---- 7.2 / 7.3 动态刷新 ----
     L2 = []
@@ -120,7 +139,11 @@ def main():
     Q.append('- 严格等预算下的对照：本轮只给「每百评价 regret」归一化（out/a3_tab_eqbudget.md），未在 T=350 预算下重跑经典 AF；且 MetaBO / TAF-ME 的预训练成本未计入（D5/D6）')
     L2.append('\n'.join(Q))
     L2.append('')
-    L2.append('**其中 D1 相关的项由 `a3_watch710_hb.py`（v2 主守候器）在 710 轮 checkpoint 生成后自动补齐，不需要重新设计实验；1000 轮末轮 checkpoint 生成后沿用同一清单、只把 `--best-iter` 改为 1000 即可。**')
+    _t1k = n1000_gp >= 8 and n1000_bb >= 5
+    if _t1k:
+        L2.append('**D1 相关项已全部闭环**：710 轮档（含 5-shot 适配）与 1000 轮末轮档（`--best-iter 999`）均已在全部 13 个格上出数，训练量敏感性对照见 3.4 节；剩余未答项只有 D2（跨 seed）与 D5/D6/D9/D11。')
+    else:
+        L2.append('**D1 相关项：710 轮档（含 5-shot 适配）已在全部 13 个格上出数；1000 轮末轮档（`--best-iter 999`）评测进行中（GP %d/8 格、黑盒 %d/5 格）。**' % (n1000_gp, n1000_bb))
     L2.append('')
     body2 = '\n'.join(L2)
     ii = txt.index('### 7.2 ')
@@ -133,11 +156,14 @@ def main():
     d1 = ('| D1 | 训练轮数：1000 轮目标在本次刷新时仍未完成（FSAF 臂评测依赖的 710 轮 checkpoint 已/未就绪见右栏） | 规模 '
           '| FSAF 臂全部评测依赖 710 轮 checkpoint | 训练持续；710 一到自动触发 46 个评测作业；报告给出 300 / 710 / 1000 三档训练量敏感性 |')
     if fsaf_gp or fsaf_bb:
-        if has710:
-            d1 = ('| D1 | 训练轮数：1000 轮目标未完成；FSAF 臂当前用 %s | 规模 '
-                  '| 已达论文 710 轮配置的规模，但 1000 轮档与跨 seed 方差未出（D2）；绝对值偏差见 3.3 | '
-                  '训练持续；1000 一到沿用同一清单把 --best-iter 改 1000 重跑 |')
-            d1 = d1 % fsaf_used
+        if has710 and n1000_gp >= 8 and n1000_bb >= 5:
+            d1 = ('| D1 | 训练轮数：**无偏差**——1000 次迭代已跑完（末轮 `n_iters` = 999，`n_optsteps` = 1000、`n_timesteps` = 128000），'
+                  'FSAF 臂在 300 / 710 / 1000 三档上均有同协议全量数据（GP 8/8、黑盒 5/5 格） | 规模 '
+                  '| 训练量敏感性可直接归因（3.4 节）；跨 seed 方差仍未测（D2） | 已闭环 |')
+        elif has710:
+            d1 = ('| D1 | 训练轮数：1000 次迭代已跑完（末轮 `n_iters` = 999）；FSAF 臂主对账用 %s，1000 轮档评测进行中（GP %d/8、黑盒 %d/5 格） | 规模 '
+                  '| 已达论文 710 轮配置的规模并完成 1000 轮；1000 档与跨 seed 方差部分未出（D2） | '
+                  '1000 档出数后 3.4 节的 1000 列自动补齐 |') % (fsaf_used, n1000_gp, n1000_bb)
         else:
             d1 = ('| D1 | 训练轮数：1000 轮目标未完成；FSAF 臂当前用 %s | 规模 '
                   '| FSAF 臂绝对值偏低（训练量不足 710/1000） | 训练持续；710 一到自动触发 46 个评测作业；报告给出 300 / 710 / 1000 三档训练量敏感性 |' % fsaf_used)
