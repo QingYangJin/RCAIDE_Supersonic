@@ -46,6 +46,7 @@ research/issue20/
 - 自建并行训练器 `run_train_fsaf_parallel.py`（subprocess + socket 帧协议，P1–P8 补丁）实测 **4–4.5× 加速**（串行 ≈136 s/轮 → 并行 ≈30–36 s/轮）。
 - 目标 `n_iterations=1000`（论文值）**已完整跑完**：末轮 `n_iters` = 999（`n_optsteps` = 1000、`n_timesteps` = 128000 = `max_steps`），耗时 10.1 h；保留 100/300/500/710/999 五档快照；`n_timesteps` 进度、`n_optsteps`、元损失、回报、`nan_inf` 全程监控。
 - 数值健康：101 个 checkpoint 全覆盖 0–999，**NaN/Inf 命中 0，n_bad 恒 0**；`avg_ep_reward` 强震荡（非单调），**不得用单点判收敛**，报告给出多指标判据。
+- **跨 seed 短程复验（D2）**：原计划 3 seed x 300 轮，因与主训练抢核（13 min/10 轮）缩为 **100 轮 x 3 seed**。已完成 seed1/seed2：末段 `avg_ep_reward` 277.31 / 373.97，跨 seed **CV=21.0%**（n=2）；seed3 仍在跑。短程只给量级，不能替代 300 轮结论。
 
 ### A2 核心机制验收（通过 5/5）
 
@@ -53,7 +54,7 @@ research/issue20/
 - theta A/B/C 三组决策轨迹互不相同 ⇒ theta 参与决策、适配后改变决策；内层 20 个参数全有非零梯度（`grad_norm_total ≈ 4.855`）而 pi 指纹不变；5 个粒子近乎正交（余弦 0.081–0.091）。
 - 适配链：`metaAdapt(iter=5, shot=5)` 每轮 theta 的 sha256 都变，`n_optsteps` 恒 0、`losses` 长度恒 0 ⇒ ML 分支只更新 theta、不优化 pi。
 
-### A3 原版基准性能对照（基座通过；710 轮档全量出数，132 个作业 0 失败）
+### A3 原版基准性能对照（基座通过；710 轮档全量出数 132 个作业 0 失败，另有 1000 轮末轮档 46 个作业 0 失败）
 
 - 官方协议复刻：GP 八格 `{Matern-3/2, RBF} × {3D,5D}` + `SM[0.3,0.6,0.9] × {3D,5D}` + `SM[0.2,0.4,0.8] × {3D,5D}`，T=100 / n_episodes=100 / n_workers=10 / n_init=10 / env_seed_offset=100 / local_af_opt=True；黑盒五函数 T=80 / n_episodes=200。
 - 七臂：FSAF / iclr2020_MetaBO（作者 1200 轮权重）/ TAF-ME（仓库 pkl）/ EI / PI / GP-UCB / MES。
@@ -74,7 +75,7 @@ research/issue20/
 两个工作包的完整命令、参数与环境变量见各自 `report.md` / `report_h2_*.md` 的附录。
 
 - FSAF 侧任何导入 GPy/matplotlib 的命令都必须前置 `MPLCONFIGDIR=D:/RCAIDE/research/fsaf_reproduction/_mplcfg`。
-- **一键刷新**：`cd research/fsaf_reproduction && PYTHONIOENCODING=utf-8 MPLBACKEND=Agg ./env2/Scripts/python.exe refresh_all.py`（13 步幂等刷新全部表/图/报告数字）。
+- **一键刷新**：`cd research/fsaf_reproduction && PYTHONIOENCODING=utf-8 MPLBACKEND=Agg ./env2/Scripts/python.exe refresh_all.py`（16 步幂等刷新全部表/图/报告数字）。
 - **回执正文生成**：`cd research/fsaf_reproduction && PYTHONIOENCODING=utf-8 PREV_COMMENT=<上一条回执 id> ./env2/Scripts/python.exe write_h2_report3.py 第N轮`（从产物现场生成，不手抄数字）。
 - 737 官方环境复现：`research/boeing737_official/` 下的 `env_off` 独立 venv + `Boeing_737_800_official.py`（cwd 必须 `run/VnV/Vehicles` 且需放 4 个 `transonic_wing_*_section_airfoil.txt`）。
 
