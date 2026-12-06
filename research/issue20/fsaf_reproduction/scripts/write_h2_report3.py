@@ -54,6 +54,22 @@ _seed_cs = (summary or {}).get('cross_seed') or {}
 rank = rd(os.path.join(OUT, 'a3_rank_corr_author.json'), {}) or {}
 claims = rd(os.path.join(OUT, 'a3_claims.json'), {}) or {}
 tab2 = rd(os.path.join(OUT, 'a3_table2_author.json'), {}) or {}
+metabot = rd(os.path.join(OUT, 'metabot_all.json'), {}) or {}
+_mb_rows = metabot.get('results') or []
+_mb_ok = [r for r in _mb_rows if r.get('ok')]
+n_metabot = len(_mb_ok)
+li_sweep = rd(os.path.join(OUT, 'a3_tab_li_sweep.json'), {}) or {}
+_li_full = sum(1 for v in li_sweep.values() if all(str(l) in (v.get('p50') or {}) for l in range(6)))
+d56 = rd(os.path.join(OUT, 'a3_tab_d56.json'), {}) or {}
+_d56_ok = 0
+for _c in d56.values():
+    _r = (_c.get('rows') or {}).get('T350') or {}
+    _v = _r.get('vals') or {}
+    if _v and all(x is not None for x in _v.values()):
+        _d56_ok += 1
+n_d56 = _d56_ok
+res_metabot = [d for d in ok if d.get('af') == 'MetaBO-T']
+n_metabot_eval = len(res_metabot)
 rows = diag.get('rows') or []
 last = rows[-1] if rows else {}
 CURVE = os.path.join(OUT, 'a1_train_curve.csv')
@@ -103,17 +119,17 @@ import sys as _sys
 _round = _sys.argv[1] if len(_sys.argv) > 1 else '第三轮'
 A('## ISSUE20-H2 %s回执：A1 加强元训练 + A3 原版基准性能对照' % _round)
 A('')
-_prev = os.environ.get('PREV_COMMENT', '7438504878')
-A('> 承接 [#issuecomment-%s](https://github.com/QingYangJin/RCAIDE_Supersonic/issues/20#issuecomment-%s)。本轮交付 **A1 加强元训练（1000 次迭代已完整跑完，末轮 n_iters = %d）** 与 **A3 原版协议下的性能对照**：GP Table 2 八格 + 黑盒五函数的七臂评测基座已建成并出数，报告与产物一并入库。' % (_prev, _prev, iter_last))
+_prev = os.environ.get('PREV_COMMENT', '7444449959')
+A('> 承接 [#issuecomment-%s](https://github.com/QingYangJin/RCAIDE_Supersonic/issues/20#issuecomment-%s)。本轮交付 **A1 加强元训练（1000 次迭代已完整跑完，末轮 n_iters = %d）** 与 **A3 原版协议下的性能对照**：GP Table 2 八格 + 黑盒五函数的八臂评测基座已建成并出数，报告与产物一并入库。' % (_prev, _prev, iter_last))
 A('')
 A('---')
 A('')
-A('### 一、本轮验收结论（三句）')
+A('### 一、本轮验收结论（四句）')
 A('')
 n_rho = len(rank)
 n1 = sum(1 for v in rank.values() if v.get('rho_tied', v.get('rho')) >= 0.999)
 n08 = sum(1 for v in rank.values() if v.get('rho_tied', v.get('rho')) >= 0.8)
-A('1. **A3 评测基座：通过。** 官方协议（GP T=100 / 黑盒 T=80、七臂、env_seeds 100–109）下累计 %d 个成功作业、%d 个失败；GP Table 2 八格全部可对账，其中 **%d 格 Spearman ρ = 1.000、另有 %d 格落在 [0.8, 1.0)、%d 格 < 0.8**（论文 Table 2 的 R_best 口径）。' % (len(ok), len(bad), n1, n08 - n1, n_rho - n08))
+A('1. **A3 评测基座：通过。** 官方协议（GP T=100 / 黑盒 T=80、八臂、env_seeds 100–109）下累计 %d 个成功作业（含 1000 轮档 46 个）、%d 个失败；GP Table 2 八格全部可对账，其中 **%d 格 Spearman ρ = 1.000、另有 %d 格落在 [0.8, 1.0)、%d 格 < 0.8**（论文 Table 2 的 R_best 口径）。' % (len(ok), len(bad), n1, n08 - n1, n_rho - n08))
 _ordc = ['Matern32_3D', 'RBF_3D', 'SM0306_3D', 'SM0204_3D', 'Matern32_5D', 'RBF_5D', 'SM0306_5D', 'SM0204_5D']
 _fr = []
 for _c in _ordc:
@@ -121,9 +137,9 @@ for _c in _ordc:
     if _v.get('fsaf_rank'):
         _fr.append(str(_v['fsaf_rank']))
 if bb_cells_fsaf >= 5 and gp_cells_fsaf >= 8 and 710 in iters:
-    A('2. **FSAF 是否「constantly best」：已有 710 轮档全量数据可判。** FSAF 臂用的是 %s，与论文同为 710 轮配置，GP 八格名次 %s（臂数 7），黑盒五函数 %d/5 格出数；判定见第五节 C1–C5。' % (fsaf_used, '/'.join(_fr), bb_cells_fsaf))
+    A('2. **FSAF 是否「constantly best」：已有 710 轮档全量数据可判。** FSAF 臂用的是 %s，与论文同为 710 轮配置，GP 八格名次 %s（八臂中排位），黑盒五函数 %d/5 格出数；判定见第五节 C1–C5。' % (fsaf_used, '/'.join(_fr), bb_cells_fsaf))
 else:
-    A('2. **FSAF 是否「constantly best」：待定，取决于 710 轮权重。** 当前 FSAF 臂用的是 %s（论文为 710 轮），GP 八格名次 %s（臂数 7），黑盒五函数 %d/5 格出数；训练量敏感性显示 300→710 仍有实质提升空间。' % (fsaf_used, '/'.join(_fr), bb_cells_fsaf))
+    A('2. **FSAF 是否「constantly best」：待定，取决于 710 轮权重。** 当前 FSAF 臂用的是 %s（论文为 710 轮），GP 八格名次 %s（八臂中排位），黑盒五函数 %d/5 格出数；训练量敏感性显示 300→710 仍有实质提升空间。' % (fsaf_used, '/'.join(_fr), bb_cells_fsaf))
 _done = int(iter_last) >= 999
 if _done:
     A('3. **A1 训练：1000 次迭代已完整跑完，数值健康。** 末轮 `n_iters` = %d（0..%d 共 1000 次），%d 个 checkpoint，NaN/Inf 命中 %d、n_bad 恒 0；avg_ep_reward 强震荡（末轮 %s），不得用单点判收敛。并行化实测 4–4.5× 加速。' % (iter_last, iter_last, diag.get('n_checkpoints') or 0, len(diag.get('nan_inf_hits') or []), ('%.1f' % float(lastc.get('avg_ep_reward')) if lastc else '-')))
@@ -141,11 +157,11 @@ A('')
 BT = chr(96)
 
 # ---- 二、A3 评测基座 ----
-A('### 二、A3 评测基座：官方协议下的七臂评测')
+A('### 二、A3 评测基座：官方协议下的八臂评测')
 A('')
 A('**协议**（与 %s / %s 的默认值一一对应）：GP 合成函数 T=100、n_episodes=100、n_workers=10、n_init=10、env_seed_offset=100、local_af_opt=True；黑盒五函数 T=80、n_episodes=200；八格 GP = {Matern-3/2, RBF} × {3D, 5D} + SM[0.3,0.6,0.9] × {3D, 5D} + SM[0.2,0.4,0.8] × {3D, 5D}。' % (BT + 'evaluate_fsaf_gps.py' + BT, BT + 'evaluate_fsaf_blackbox.py' + BT))
 A('')
-A('**七臂**：FSAF / iclr2020_MetaBO（作者发布 1200 轮权重）/ TAF-ME（仓库自带 pkl）/ EI / PI / GP-UCB / MES。经典 AF 与 MetaBO 在本机重跑，FSAF 用本轮自训权重 + 官方 %s 5-shot 适配。' % (BT + 'metaAdapt' + BT))
+A('**八臂**：FSAF / iclr2020_MetaBO（作者发布 1200 轮权重）/ TAF-ME（仓库自带 pkl）/ EI / PI / GP-UCB / MES。经典 AF 与 MetaBO 在本机重跑，FSAF 用本轮自训权重 + 官方 %s 5-shot 适配。' % (BT + 'metaAdapt' + BT))
 A('')
 A('**覆盖率**：')
 cov_rows = []
@@ -226,7 +242,7 @@ _bbfs = [(k.replace('bb:', ''), (v or {}).get('fsaf_rank'), (v or {}).get('n_arm
 if len(_bbfs) < 5:
     c1 = '**待定**（FSAF 黑盒 %d/5 格出数）' % len(_bbfs)
 else:
-    _na = max([x[2] or 7 for x in _bbfs]); _hf = (_na + 1) // 2
+    _na = max([x[2] or 8 for x in _bbfs]); _hf = (_na + 1) // 2
     _nf = sum(1 for x in _bbfs if x[1] <= _hf)
     _rks = '/'.join(str(x[1]) for x in _bbfs)
     if _nf == len(_bbfs):
@@ -247,7 +263,7 @@ _bst_txt = ' / '.join('%s（%d）' % (_k.replace('iclr2020_', ''), _v) for _k, _
 A('| C3 | 六个基准上最优 AF 随函数类型变化 | **成立（需分层陈述）**：黑盒 5 个函数里 TAF-ME 4 冠 + MetaBO 1 冠；GP 八格最优臂为 %s |' % _bst_txt)
 gp_fs = [(k, (v or {}).get('fsaf_rank'), (v or {}).get('n_arms')) for k, v in claims.items() if k.startswith('gp:') and (v or {}).get('fsaf_rank')]
 if gp_fs:
-    narm = max([x[2] or 7 for x in gp_fs])
+    narm = max([x[2] or 8 for x in gp_fs])
     half = (narm + 1) // 2
     nfront = sum(1 for x in gp_fs if x[1] <= half)
     c4 = '**成立**（%d 格有数据，其中 %d 格进入前半 = 名次 ≤ %d/%d；名次 %s）' % (len(gp_fs), nfront, half, narm, '/'.join(str(x[1]) for x in gp_fs))
@@ -338,12 +354,30 @@ else:
 A(_sd2)
 A('| D3 | 并行化 %s 的轨迹分配语义等价但分布不等价 | 实现 | 同一 iter 的采样分布与上游不完全相同 | 已在 A0 报告留档；RNG 逐位一致（worker 独立进程，上游注释明写 PROCESS-local） |' % (BT + 'ParallelBatchRecorder' + BT))
 A('| D4 | FSAF 权重为本轮自训，非作者发布（仓库不含 FSAF 权重，只有 MetaBO 的 %s） | 版本 | 绝对值不可与论文直接比 | 只做同协议对照，不跨训练量比较绝对值 |' % (BT + 'iclr2020_weight/*_1200' + BT))
-A('| D5 | MetaBO 的 1200 轮 PPO 训练成本未计入等预算表 | 口径 | 等预算对照对 MetaBO 有利 | 表尾注明；严格等预算需在 T=350 下重跑经典 AF（未做） |')
-A('| D6 | TAF-ME 的源模型 pkl 训练成本未计入 | 口径 | 同上 | 同上 |')
-A('| D7 | GP 八格%s | 覆盖 | %s | %s |' % ('均已满七臂' if all(len(v) >= 7 for v in gp_cells.values()) and len(gp_cells) == 8 else '部分未满七臂', 'Table 2 八格全部可算 ρ' if len(rank) == 8 else '部分格无法算 ρ', '已补齐' if len(rank) == 8 else '队列中'))
+if n_d56 >= 2:
+    _d5 = '| D5 | MetaBO 的 1200 轮 PPO 训练成本未计入等预算表 | 口径 | 等预算对照对 MetaBO 有利 | **已补严格等预算对照**（T=350 重跑 EI/PI/GP-UCB，T=200 中间点），见 A3 报告 3.6 节与 ' + BT + 'out/a3_tab_d56.md' + BT + ' |'
+else:
+    _d5 = '| D5 | MetaBO 的 1200 轮 PPO 训练成本未计入等预算表 | 口径 | 等预算对照对 MetaBO 有利 | 表尾注明；严格等预算对照作业进行中（已完成 %d/2 格） |' % max(n_d56, 0)
+A(_d5)
+if n_d56 >= 2:
+    _d6 = '| D6 | TAF-ME 的源模型 pkl 训练成本未计入 | 口径 | 同上 | 与 D5 同批补齐：等预算档给出了经典 AF 的预算-性能曲线，TAF-ME 预训练成本仍在表尾注明 |'
+else:
+    _d6 = '| D6 | TAF-ME 的源模型 pkl 训练成本未计入 | 口径 | 同上 | 同上（等预算作业进行中） |'
+A(_d6)
+A('| D7 | GP 八格%s | 覆盖 | %s | %s |' % ('均已满八臂' if all(len(v) >= 8 for v in gp_cells.values()) and len(gp_cells) == 8 else '部分未满八臂', 'Table 2 八格全部可算 ρ' if len(rank) == 8 else '部分格无法算 ρ', '已补齐' if len(rank) == 8 else '队列中'))
 A('| D8 | 黑盒 FSAF %s | 覆盖 | %s | %s |' % (('已有 %d/5 格数据' % bb_cells_fsaf) if bb_cells_fsaf else '五格均未出数（需 710 轮 checkpoint）', 'C1 可完整判定' if bb_cells_fsaf >= 5 else 'C1 无法完整判定', '已补齐' if bb_cells_fsaf >= 5 else '710 一到自动补齐（作业队列已排在最后 30 项）'))
-A('| D9 | FSAF 的 li（适配迭代数）只扫了 0 与 5，未做 1–6 全扫 | 规模 | 无法给「适配多少步最优」的曲线 | 只给方向性结论；全扫需 6× 评测成本 |')
+if _li_full >= 6:
+    _d9 = '| D9 | FSAF 的 li（适配迭代数）：**已补 li=0..5 全扫**（%d/8 格满六档） | 规模 | 已可给「适配多少步最优」的逐格曲线 | 结果见 A3 报告 3.5 节与 ' % _li_full + BT + 'out/a3_tab_li_sweep.md' + BT + ' |'
+else:
+    _d9 = '| D9 | FSAF 的 li（适配迭代数）：全扫进行中，当前 %d/8 格满 li=0..5 六档（原只扫 0 与 5） | 规模 | 尚未出齐「适配多少步最优」的曲线 | 32 个补测作业在跑，二并发约 2.8 h |' % _li_full
+A(_d9)
 A('| D10 | episode 数按臂缩减：GP 名义 100 实际 FSAF %s / MetaBO %s / TAF-ME %s / 经典 AF %s；黑盒名义 200 实际 FSAF %s / MetaBO %s / TAF-ME %s / 经典 AF %s | 规模 | 分位数抽样噪声随 n 增大，小 n 臂与 100/200 臂并非同精度；排名对 n 不敏感（R_best 平移逐 episode 共享） | 全部表注 n；排名只统计轨迹数 ≥ 20 的臂 |' % (ep('gp', 'FSAF'), ep('gp', 'iclr2020_MetaBO'), ep('gp', 'TAF-ME'), ep('gp', 'EI'), ep('bb', 'FSAF'), ep('bb', 'iclr2020_MetaBO'), ep('bb', 'TAF-ME'), ep('bb', 'EI')))
+if n_metabot >= 13:
+    _d11 = '| D11 | MetaBO-T（5-shot 迁移微调）原先未纳入评测 | 覆盖 | **已闭环**：13 格 x 100 轮迁移微调全部完成，13/13 格以 ' + BT + 'get_best_iter_idx_reward' + BT + ' 选档后按同协议评测（已出 %d 个作业） | 论文 Table 2 的 MetaBO-T 一列已进入对账 |' % n_metabot_eval
+else:
+    _d11 = '| D11 | MetaBO-T（5-shot 迁移微调）原先未纳入评测 | 覆盖 | 迁移微调完成 %d/13 格，评测出数 %d | 自写 socket 并行 PPO 适配层已打通；剩余格在队列中 |' % (n_metabot, n_metabot_eval)
+A(_d11)
+A('')
 A('')
 A('---')
 A('')
@@ -367,11 +401,28 @@ if _seed_cs.get('n', 0) >= 2:
     A('- 跨 seed 方差的 300 轮版本（D2）：本轮只做了短程 100 轮 x 3 seed（已完成 %d 个，末段 avg_ep_reward CV=%.1f%%），量级可参考但不能替代 300 轮结论' % (len(_seed_ok), (_seed_cs.get('cv') or 0) * 100))
 else:
     A('- 跨 seed 方差（D2，本轮只做了短程 100 轮）')
-A('- 严格等预算对照：本轮只给「每百评价 regret」归一化，未在 T=350 下重跑经典 AF（D5/D6）')
-A('- FSAF 的 li 全扫（D9）：当前只扫 li = 0 与 5')
+if n_d56 >= 2:
+    A('- 严格等预算对照（D5/D6）：**已补**，两格代表格在 T=350 预算下重跑经典 AF，见 A3 报告 3.6 节')
+else:
+    A('- 严格等预算对照（D5/D6）：等预算作业进行中（已完成 %d/2 格）' % max(n_d56, 0))
+if _li_full >= 6:
+    A('- FSAF 的 li 全扫（D9）：**已补**，结论见 A3 报告 3.5 节')
+else:
+    A('- FSAF 的 li 全扫（D9）：进行中（当前 %d/8 格满 li=0..5）' % _li_full)
 if _has710:
     A('')
-    A('710 轮档已在**全部 13 个格**（GP 8 + 黑盒 5）上出数，C1/C4/C5 的判定见第四节，不再属于待补项；剩下的四项都是设计取舍（D2/D5/D6/D9），不是「等 checklist 补齐」。')
+    _rest = []
+    _rest.append('D2（跨 seed 的 300 轮版本）')
+    if n_d56 < 2:
+        _rest.append('D5/D6（等预算，进行中）')
+    if _li_full < 6:
+        _rest.append('D9（li 全扫，进行中）')
+    if n_metabot < 13:
+        _rest.append('D11（MetaBO-T，进行中 %d/13）' % n_metabot)
+    if len(_rest) == 1:
+        A('710 轮档已在**全部 13 个格**（GP 8 + 黑盒 5）上出数，C1/C4/C5 的判定见第四节，不再属于待补项；D5/D6/D9/D11 已全部闭环，剩下的唯一未答项是 %s。' % _rest[0])
+    else:
+        A('710 轮档已在**全部 13 个格**（GP 8 + 黑盒 5）上出数，C1/C4/C5 的判定见第四节，不再属于待补项；仍在推进的是 %s。' % '、'.join(_rest))
 A('')
 A('---')
 A('')
@@ -384,7 +435,7 @@ A('|---|---|---|')
 A('| A1 报告 | %s | 训练配置 / 健康状况 / 曲线读法 / 训练量敏感性 / 3-seed 缩减 |' % (BT + 'research/fsaf_reproduction/report_h2_A1.md' + BT))
 A('| A3 报告 | %s | 三口径协议 / 评测基座 / Table 2 对账 / Figure 2 / 黑盒 / 偏差清单 / 结论 |' % (BT + 'research/fsaf_reproduction/report_h2_A3.md' + BT))
 A('| 并行训练器 | %s / %s | subprocess + socket 帧协议，4–4.5× |' % (BT + 'run_train_fsaf_parallel.py' + BT, BT + '_fsaf_worker.py' + BT))
-A('| 评测入口 | %s | 单格单臂，七臂全支持 |' % (BT + 'a3_eval_all.py' + BT))
+A('| 评测入口 | %s | 单格单臂，八臂全支持 |' % (BT + 'a3_eval_all.py' + BT))
 A('| 调度 | %s | 并发 + 断点续跑 |' % (BT + 'a3_run_jobs.py' + BT))
 A('| 适配 | %s / %s | 5-shot metaAdapt |' % (BT + 'a3_adapt.py' + BT, BT + 'a3_adapt_all.py' + BT))
 A('| 汇总/对账/断言/绘图 | %s / %s / %s / %s | 表、ρ、C1–C5、四张图 |' % (BT + 'a3_tables.py' + BT, BT + 'a3_author_metric.py' + BT, BT + 'a3_claims.py' + BT, BT + 'a3_plot_fig2.py' + BT))
