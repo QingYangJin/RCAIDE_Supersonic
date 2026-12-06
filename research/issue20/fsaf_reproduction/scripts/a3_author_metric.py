@@ -15,9 +15,9 @@ CELLS = ["SM0204_3D", "SM0306_3D", "RBF_3D", "Matern32_3D",
          "SM0204_5D", "SM0306_5D", "RBF_5D", "Matern32_5D"]
 IDX_OF = {"Matern32_3D": 0, "RBF_3D": 2, "SM0204_3D": 6, "SM0306_3D": 4,
           "Matern32_5D": 1, "RBF_5D": 3, "SM0204_5D": 7, "SM0306_5D": 5}
-AFS = ["FSAF", "iclr2020_MetaBO", "EI", "PI", "GP-UCB", "MES"]
+AFS = ["FSAF", "iclr2020_MetaBO", "MetaBO-T", "EI", "PI", "GP-UCB", "MES"]
 AF_LABEL = {"iclr2020_MetaBO": "MetaBO"}
-AF_ALIAS = {"FSAF": "FSAF", "MetaBO": "iclr2020_MetaBO", "MetaBO-T": None,
+AF_ALIAS = {"FSAF": "FSAF", "MetaBO": "iclr2020_MetaBO", "MetaBO-T": "MetaBO-T",
             "EI": "EI", "PI": "PI", "GP-UCB": "GP-UCB", "MES": "MES"}
 
 
@@ -77,7 +77,7 @@ def load_res():
     """收集 GP li=0 的结果；同格同臂多档时按 _rank_fsaf 取优（FSAF 710 档会覆盖 300 档）。"""
     out, best = {}, {}
     for p in glob.glob(os.path.join(RES, "*.json")):
-        if os.path.basename(p).startswith("a3b1000_"):
+        if os.path.basename(p).startswith("a3b1000_") or os.path.basename(p).startswith("a3_d56_"):
             continue  # 1000 轮档单独进 a3_trainbudget，不参与 710 主对账
         try:
             d = json.load(open(p, encoding="utf-8"))
@@ -87,7 +87,7 @@ def load_res():
             continue
         # 论文 Table 2 / Figure 7 的 FSAF 是 5-shot 适配结果，li=5（theta_4）才是论文口径；
         # li=0（weights_best 未适配）只作对照，由 _rank_fsaf 排在 li>0 之后。
-        if d.get("af") != "FSAF" and int(d.get("li") or 0) != 0:
+        if d.get("af") not in ("FSAF", "MetaBO-T") and int(d.get("li") or 0) != 0:
             continue
         k = (d["idx"], d["af"])
         r = _rank_fsaf(d)
