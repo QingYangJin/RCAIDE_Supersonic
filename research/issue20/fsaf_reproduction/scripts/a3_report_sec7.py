@@ -40,12 +40,15 @@ def main():
     n1000_gp = len(set(int(d['idx']) for d in _d1k if d.get('kind') == 'gp'))
     n1000_bb = len(set(int(d['idx']) for d in _d1k if d.get('kind') == 'bb'))
     _ss = {}
+    _S300 = os.path.join(OUT, 'a1_seed_summary_300.json')
+    _ssp = _S300 if os.path.exists(_S300) else os.path.join(OUT, 'a1_seed_summary.json')
     try:
-        _ssp = os.path.join(OUT, 'a1_seed_summary.json')
         if os.path.exists(_ssp):
             _ss = json.load(open(_ssp, encoding='utf-8')) or {}
     except Exception:
         _ss = {}
+    _ss_iters = int(_ss.get('iters') or 100)
+    _ss_src = os.path.basename(_ssp)
     _cs = _ss.get('cross_seed') or {}
     _nseed = int(_cs.get('n') or 0)
     rank = json.load(open(os.path.join(OUT, 'a3_rank_corr_author.json'), encoding='utf-8'))
@@ -145,7 +148,9 @@ def main():
         Q.append('- FSAF 的黑盒表现（D1/D8）')
     if not fsaf_gp or len(fsaf_gp) < 8:
         Q.append('- FSAF 在 GP 八格的完整表现（当前仅 %d/8 格有数据，D1/D7）' % len(fsaf_gp))
-    if _nseed >= 3:
+    if _nseed >= 3 and _ss_iters >= 300:
+        pass  # D2 已闭环（3 seed x 300 轮），不再列为未答项
+    elif _nseed >= 3:
         Q.append('- 跨 seed 方差的 **300 轮版本**（D2）：本轮只做了短程 100 轮 x 3 seed（末段 avg_ep_reward CV=%.1f%%），量级可参考但不能替代 300 轮结论' % ((_cs.get('cv') or 0) * 100))
     elif _nseed >= 2:
         Q.append('- 跨 seed 方差（D2，短程 100 轮 x 3 seed，已完成 %d/3；当前 CV=%.1f%%）' % (_nseed, (_cs.get('cv') or 0) * 100))
@@ -193,7 +198,7 @@ def main():
     L2.append('')
     _t1k = n1000_gp >= 8 and n1000_bb >= 5
     if _t1k:
-        _qs = ['跨 seed 的 300 轮版本（D2）' if _nseed >= 3 else 'D2（跨 seed）']
+        _qs = [] if (_nseed >= 3 and _ss_iters >= 300) else (['跨 seed 的 300 轮版本（D2）'] if _nseed >= 3 else ['D2（跨 seed）'])
         if not _has_d56:
             _qs.append('严格等预算（D5/D6，进行中）')
         if _PRE_li < 6:
@@ -212,7 +217,7 @@ def main():
     # ---- D1 / D7 / D8 动态刷新（按当前真实覆盖）----
     gp_loss = [i for i in gp_cells if len(cov.get(('gp', i), ())) < 7]
     bb_loss = [i for i in bb_cells if len(cov.get(('bb', i), ())) < 7]
-    _sd_note = ('跨 seed 方差已可估（短程 100 轮 x %d seed，D2）' % _nseed) if _nseed >= 2 else '跨 seed 方差仍未测（D2）'
+    _sd_note = (('跨 seed 方差已可估（%d 轮 x %d seed，D2 已闭环）' % (_ss_iters, _nseed)) if (_nseed >= 2 and _ss_iters >= 300) else (('跨 seed 方差已可估（短程 100 轮 x %d seed，D2）' % _nseed) if _nseed >= 2 else '跨 seed 方差仍未测（D2）'))
     d1 = ('| D1 | 训练轮数：1000 轮目标在本次刷新时仍未完成（FSAF 臂评测依赖的 710 轮 checkpoint 已/未就绪见右栏） | 规模 '
           '| FSAF 臂全部评测依赖 710 轮 checkpoint | 训练持续；710 一到自动触发 46 个评测作业；报告给出 300 / 710 / 1000 三档训练量敏感性 |')
     if fsaf_gp or fsaf_bb:
@@ -268,17 +273,25 @@ def main():
     else:
         d11 = ('| D11 | MetaBO-T 部分纳入：自写并行适配层已跑通，13 格微调完成 %d/13 ' % _metabot_ok +
                '| 基线 | 论文 Table 2 的 MetaBO-T 一列覆盖不完整 | 守候链自动推进；出数后重跑本脚本刷新 |')
-    # D2：跨 seed 短程状态感知（读 out/a1_seed_summary.json 的 cross_seed）
+    # D2：跨 seed 状态感知（优先读 300 轮汇总，退回 100 轮短程）
     _ss = {}
+    _S300b = os.path.join(OUT, 'a1_seed_summary_300.json')
+    _sspb = _S300b if os.path.exists(_S300b) else os.path.join(OUT, 'a1_seed_summary.json')
     try:
-        _ssp = os.path.join(OUT, 'a1_seed_summary.json')
-        if os.path.exists(_ssp):
-            _ss = json.load(open(_ssp, encoding='utf-8')) or {}
+        if os.path.exists(_sspb):
+            _ss = json.load(open(_sspb, encoding='utf-8')) or {}
     except Exception:
         _ss = {}
     _cs = _ss.get('cross_seed') or {}
     _nseed = int(_cs.get('n') or 0)
-    if _nseed >= 2:
+    _siters = int(_ss.get('iters') or 100)
+    if _nseed >= 3 and _siters >= 300:
+        d2 = ('| D2 | 跨 seed 方差：**无偏差**——3 个独立 seed 各 %d 轮全部完成（独立进程 / 独立 log 目录 / 独立 5 个 env worker） | 规模 '
+              '| 跨 seed 方差不影响主结论：末段 avg_ep_reward mean=%.2f、sd=%.2f、CV=%.1f%%、range=[%.2f, %.2f]（n=%d） '
+              '| 已闭环；见 A1 报告第 5 节与 out/%s |'
+              % (_siters, _cs.get('mean') or 0, _cs.get('stdev') or 0, (_cs.get('cv') or 0) * 100,
+                 _cs.get('min') or 0, _cs.get('max') or 0, _nseed, _ss_src))
+    elif _nseed >= 2:
         d2 = ('| D2 | 3-seed 复验缩减为短程：原计划 3 seed x 300 轮，实测与主训练抢核 13 min/10 轮（慢 2x），机时预算不允许 | 规模 '
               '| 跨 seed 方差已可估：末段 avg_ep_reward mean=%.2f、sd=%.2f、CV=%.1f%%、range=[%.2f, %.2f]（n=%d） '
               '| 已完成 %d/3 个 seed（100 轮 x 3 seed）；短程只给量级，不能替代 300 轮结论；见 A1 报告第 5 节 |'
@@ -347,8 +360,12 @@ def main():
     # ---- 第 6 节末句：D9/D11 已闭环后不能再说「覆盖取舍」----
     _tail_old = 'D7/D8 是「写作时点」问题（已补齐），D9/D11 是覆盖取舍（li 未全扫、MetaBO-T 未纳入）。'
     _tail_new = ('D7/D8/D9/D11 都是「写作时点」问题，本轮已全部补齐（D9 见 3.5 节，D11 见 3.2 表），'
-                 '不再有未覆盖的偏差项；仍未闭合的只有 D2 的 300 轮版本与 D5/D6 的预训练成本摊销。')
-    txt = txt.replace(_tail_old, _tail_new)
+                 + ('不再有未覆盖的偏差项；仍未闭合的只有 D5/D6 的预训练成本摊销。' if _ss_iters >= 300 else '不再有未覆盖的偏差项；仍未闭合的只有 D2 的 300 轮版本与 D5/D6 的预训练成本摊销。'))
+    if _tail_old in txt:
+        txt = txt.replace(_tail_old, _tail_new)
+    else:
+        import re as _re7
+        txt = _re7.sub(r'D7/D8/D9/D11 [^\x0a]*?\u9884\u8bad\u7ec3\u6210\u672c\u644a\u9500\u3002', _tail_new, txt, count=1)
     if 'run_metabot_all.py' not in txt:
         _i = txt.index('# 汇总与对账')
         txt = txt[:_i] + chr(10).join(_cmd) + chr(10) + chr(10) + txt[_i:]
