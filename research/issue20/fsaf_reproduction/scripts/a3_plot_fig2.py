@@ -15,9 +15,9 @@ import matplotlib.pyplot as plt
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "out", "a3res")
 
-AFS = ["FSAF", "iclr2020_MetaBO", "TAF-ME", "EI", "PI", "GP-UCB", "MES"]
+AFS = ["FSAF", "iclr2020_MetaBO", "MetaBO-T", "TAF-ME", "EI", "PI", "GP-UCB", "MES"]
 LAB = {"iclr2020_MetaBO": "MetaBO"}
-COL = {"FSAF": "#d62728", "iclr2020_MetaBO": "#9467bd", "TAF-ME": "#8c564b",
+COL = {"FSAF": "#d62728", "iclr2020_MetaBO": "#9467bd", "MetaBO-T": "#e377c2", "TAF-ME": "#8c564b",
        "EI": "#1f77b4", "PI": "#2ca02c", "GP-UCB": "#ff7f0e", "MES": "#17becf"}
 CELLS3 = [("SM [0.2,0.4,0.8] 3D", 6), ("SM [0.3,0.6,0.9] 3D", 4), ("RBF 3D", 2), ("Matern-3/2 3D", 0)]
 CELLS5 = [("SM [0.2,0.4,0.8] 5D", 7), ("SM [0.3,0.6,0.9] 5D", 5), ("RBF 5D", 3), ("Matern-3/2 5D", 1)]
