@@ -20,6 +20,7 @@ STEPS = [
     ('a1_train_diag.py', []),
     ('a1_eta.py', []),
     ('a1_seed_summary.py', ['--iters', '100']),
+    ('a1_seed_summary_300.py', []),
     ('a1_report.py', []),
     ('a3_tables.py', []),
     ('a3_trainbudget.py', []),
