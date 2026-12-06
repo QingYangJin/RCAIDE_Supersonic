@@ -105,7 +105,7 @@ TAF_FEATURES = ["posterior_mean", "posterior_std", "incumbent", "timestep", "x"]
 MES_FEATURES = ["posterior_mean", "posterior_std"]
 STD_FEATURES = ["posterior_mean", "posterior_std", "incumbent", "timestep_perc"]
 
-ALL_AFS = ["FSAF", "iclr2020_MetaBO", "EI", "PI", "GP-UCB", "MES", "TAF-ME"]
+ALL_AFS = ["FSAF", "iclr2020_MetaBO", "MetaBO-T", "EI", "PI", "GP-UCB", "MES", "TAF-ME"]
 
 
 def gp_env_spec(idx, features, pass_X_to_pi, T):
@@ -118,7 +118,7 @@ def bb_env_spec(idx, features, pass_X_to_pi, T):
 
 def af_features(af):
     """AF -> (features, pass_X_to_pi)。必须在建 dummy env 之前决定，否则网络输入维度不对。"""
-    if af == "iclr2020_MetaBO":
+    if af in ("iclr2020_MetaBO", "MetaBO-T"):
         return META_ALPHA, False
     if af == "MES":
         return MES_FEATURES, True
@@ -153,6 +153,16 @@ def af_setup(af, idx, kind, dummy, logpath, load_iter, deterministic):
         policy_fn = lambda osp, asp, det: iclr2020_NeuralAF(observation_space=osp, action_space=asp,
                                                             deterministic=det,
                                                             options=policy_specs["policy_options"])
+    elif af == "MetaBO-T":
+        policy_specs = {}
+        wdir = os.path.join("iclr2020_weight", _metabot_tag(idx, kind, dummy.spec.id))
+        best = _metabot_best(wdir)
+        pi, policy_specs, _ = ev.load_iclr2020_metabo_policy(logpath=wdir, load_iter=best,
+                                                             env=dummy, device="cpu", deterministic=False)
+        policy_specs["metabot_best"] = best
+        policy_fn = lambda osp, asp, det: iclr2020_NeuralAF(observation_space=osp, action_space=asp,
+                                                            deterministic=det,
+                                                            options=policy_specs["policy_options"])
     elif af == "MES":
         policy_specs = {"dim": D}
         policy_fn = lambda *_: MES(dim=D)
@@ -182,6 +192,23 @@ def af_setup(af, idx, kind, dummy, logpath, load_iter, deterministic):
         raise ValueError("unknown af " + af)
 
     return policy_fn, pi, theta, policy_specs, features, pass_x
+
+
+def _metabot_tag(idx, kind, env_id):
+    """与 run_metabo_t.py 的 shot_dir_of 保持一致的目录名（SM 格加 periods 后缀）。"""
+    if kind == "gp" and GP_KERNELS[idx] == "SM":
+        per = GP_PERIODS[idx]
+        return env_id + "_p" + "".join(str(int(round(v * 10))) for v in per)
+    return env_id
+
+
+def _metabot_best(wdir):
+    """取微调目录里 reward 最优的迭代号（上游 get_best_iter_idx_reward 口径）。"""
+    from fsaf.RL.util import get_best_iter_idx_reward
+    try:
+        return int(get_best_iter_idx_reward(wdir, 99, init_iter=1))
+    except Exception:
+        return 99
 
 
 def _prepare_metabo_weights(env_id):
@@ -258,7 +285,7 @@ def run_one(kind, idx, af, logpath, load_iter, n_episodes, T, n_workers,
                   policy_fn=policy_fn, n_workers=n_workers, deterministic=deterministic)
     if af == "FSAF":
         br.set_worker_weights(pi=pi, theta=theta, latent=None)
-    elif af == "iclr2020_MetaBO":
+    elif af in ("iclr2020_MetaBO", "MetaBO-T"):
         br.set_worker_weights(pi=pi)
     br.record_batch(gamma=1.0, lam=1.0)
     memory = br.memory.copy()
@@ -289,10 +316,14 @@ def run_one(kind, idx, af, logpath, load_iter, n_episodes, T, n_workers,
             audits.append(lg.get('audit_max'))
             seeds_order.append(int(env_seeds[wi]))
 
+    real_li = load_iter
+    if af == "MetaBO-T" and isinstance(policy_specs, dict) and "metabot_best" in policy_specs:
+        real_li = int(policy_specs["metabot_best"])
+
     trail = [t for e in trajs for t in e]
     rew = np.array(trail, dtype=float)
     out = {
-        "kind": kind, "idx": idx, "af": af, "load_iter": load_iter,
+        "kind": kind, "idx": idx, "af": af, "load_iter": real_li,
         "T": T, "n_episodes": n_episodes, "n_workers": n_workers,
         "deterministic": deterministic, "wall_s": round(wall, 2),
         "n_trajectories": len(trajs),
@@ -374,9 +405,11 @@ def main():
         n_eps = a.n_episodes or 200
 
     logpath = os.path.join(SRC, "fsaf", "log", "FSAF-GP-v0", a.model)
-    if a.af in ("FSAF", "iclr2020_MetaBO"):
+    if a.af in ("FSAF", "iclr2020_MetaBO", "MetaBO-T"):
         if a.af == "FSAF":
             li = a.load_iter if a.load_iter is not None else (a.best_iter if a.li == 0 else a.li - 1)
+        elif a.af == "MetaBO-T":
+            li = a.load_iter if a.load_iter is not None else -1  # -1 = 自动取 best
         else:
             li = a.load_iter if a.load_iter is not None else 1200
     else:
