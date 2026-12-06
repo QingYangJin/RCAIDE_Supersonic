@@ -10,7 +10,7 @@ import os, json, glob, argparse, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "out", "a3res")
 
-AFS = ["FSAF", "iclr2020_MetaBO", "TAF-ME", "EI", "PI", "GP-UCB", "MES"]
+AFS = ["FSAF", "iclr2020_MetaBO", "MetaBO-T", "TAF-ME", "EI", "PI", "GP-UCB", "MES"]
 AF_LABEL = {"iclr2020_MetaBO": "MetaBO"}
 CELLS3 = [("SM0204_3D",6),("SM0306_3D",4),("RBF_3D",2),("Matern32_3D",0)]
 CELLS5 = [("SM0204_5D",7),("SM0306_5D",5),("RBF_5D",3),("Matern32_5D",1)]
@@ -21,7 +21,7 @@ ADAPT_EVALS = 250   # 5 shots x T_adapt 50
 def load_all():
     out = {}
     for p in glob.glob(os.path.join(RES, "*.json")):
-        if os.path.basename(p).startswith("a3b1000_"):
+        if os.path.basename(p).startswith("a3b1000_") or os.path.basename(p).startswith("a3_d56_"):
             continue
         try:
             d = json.load(open(p, encoding="utf-8"))
@@ -53,7 +53,7 @@ def load_adapted_only():
     """只看 5-shot 适配口径的 FSAF 结果（li=5），用于论文 Table 2 对账。"""
     keep = {}
     for p in glob.glob(os.path.join(RES, "*.json")):
-        if os.path.basename(p).startswith("a3b1000_"):
+        if os.path.basename(p).startswith("a3b1000_") or os.path.basename(p).startswith("a3_d56_"):
             continue
         try:
             d = json.load(open(p, encoding="utf-8"))
@@ -81,7 +81,7 @@ def pct(arr, q):
     return a[lo] + (a[hi] - a[lo]) * (pos - lo)
 
 
-BASE_ARMS = ("FSAF", "iclr2020_MetaBO", "EI", "PI", "GP-UCB", "MES")
+BASE_ARMS = ("FSAF", "iclr2020_MetaBO", "MetaBO-T", "EI", "PI", "GP-UCB", "MES")
 
 
 def author_fix(trajs, base=None):
@@ -201,7 +201,7 @@ def eqbudget_table(res, lines):
             for af in AFS:
                 if af not in trajs:
                     continue
-                adapt = ADAPT_EVALS if af in ("FSAF", "iclr2020_MetaBO") else 0
+                adapt = ADAPT_EVALS if af in ("FSAF", "iclr2020_MetaBO", "MetaBO-T") else 0
                 T = len(trajs[af][0])
                 tot = T + adapt
                 rawT = pct([t[-1] for t in trajs[af]], 50)
