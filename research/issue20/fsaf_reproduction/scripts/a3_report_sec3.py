@@ -17,8 +17,12 @@ CELLMAP = {
 }
 ORDER = ['Matern32_3D', 'RBF_3D', 'SM0306_3D', 'SM0204_3D',
          'Matern32_5D', 'RBF_5D', 'SM0306_5D', 'SM0204_5D']
-AFS = ['FSAF', 'MetaBO', 'EI', 'PI', 'GP-UCB', 'MES']
+AFS = ['FSAF', 'MetaBO', 'MetaBO-T', 'EI', 'PI', 'GP-UCB', 'MES']
 
+
+def _numtag(k):
+    _alpha = 'abcdefghijklmnopqrstuvwxyz'
+    return _alpha[k] if 0 <= k < len(_alpha) else str(k)
 
 def parse_table():
     rep, cur = {}, None
@@ -48,6 +52,7 @@ def parse_table():
 NOTE = {
     'FSAF@300': '300 轮档；710 轮 checkpoint 未就绪',
     'MetaBO': '作者发布 1200 轮权重',
+    'MetaBO-T': '1200 轮权重 + 100 轮迁移微调',
 }
 
 
@@ -106,6 +111,7 @@ def main():
             note = ''
             if af == 'FSAF': note = fsaf_note
             elif af == 'MetaBO': note = NOTE['MetaBO']
+            elif af == 'MetaBO-T': note = NOTE['MetaBO-T']
             out.append('| %s | %.2f → %.2f | %.2f → %.2f | %.2f | %s |' % (af, m1, o1, m2, o2, d, note))
         if not any_row: out.append('| （无数据） | — | — | — | — |')
         if ds: stats.append((cell, len(ds), sum(ds) / len(ds), mx))
@@ -159,12 +165,12 @@ def main():
     six_all = [c for c, r in got if len(r.get('paper') or []) >= 6]
     if six:
         det = '；'.join('%s（%s）' % (c, ' > '.join(rank[c]['paper'])) for c in six)
-        out.append('3. **六臂及以上的格里，%d 格全序完全一致（ρ(tied) = 1.000）**：%s。这些格的 FSAF 臂用的是 %s（%s）%s。' % (
+        out.append('3. **七臂及以上的格里，%d 格全序完全一致（ρ(tied) = 1.000）**：%s。这些格的 FSAF 臂用的是 %s（%s）%s。' % (
             len(six), det, fsaf_note,
             '论文为 710 轮' if fsaf_lag else '与论文同档',
             '，训练量不足时排序位置仍能对上' if fsaf_lag else '，排序位置完全对上'))
     else:
-        out.append('3. 六臂及以上的格尚未出现 ρ = 1.000 的全序一致。')
+        out.append('3. 七臂及以上的格尚未出现 ρ = 1.000 的全序一致。')
     CL = ['EI', 'PI', 'GP-UCB', 'MES']
     for _k, c in enumerate([x for x in six_all if x not in six]):
         if True: pass
@@ -172,12 +178,12 @@ def main():
         pc = [a for a in pa if a in CL]
         rc = [a for a in re_ if a in CL]
         sub = '一致（%s）' % ' > '.join(pc) if pc == rc else '不一致（论文 %s → 复现 %s）' % (' > '.join(pc), ' > '.join(rc))
-        out.append('3%s. %s 六臂但 ρ = %.3f：论文 %s → 复现 %s；其中经典 AF 子序%s。' % ('abcdefg'[_k + 1], c, rank[c]['rho'], ' > '.join(pa), ' > '.join(re_), sub))
+        out.append('3%s. %s 七臂但 ρ = %.3f：论文 %s → 复现 %s；其中经典 AF 子序%s。' % (_numtag(_k + 1), c, rank[c]['rho'], ' > '.join(pa), ' > '.join(re_), sub))
     n_extra = len([x for x in six_all if x not in six])
     tie_good = [c for c, r in got if (r.get('ties_repro') or r.get('ties_paper')) and r.get('tie_struct_equal')]
     if tie_good:
         out.append('3%s. 并列结构也对得上：%s 在复现里出现的并列，与论文的原值一致（例如 RBF 3D 上论文 EI/GP-UCB 同为 0.00，复现里 FSAF/MetaBO/EI/GP-UCB 四臂也同为 0.00）。'
-                   '并列必须显式建模——若按任意顺序打破并列，这些格的 ρ 会被无意义地压低。' % ('abcdefghij'[n_extra + 1], '、'.join(tie_good)))
+                   '并列必须显式建模——若按任意顺序打破并列，这些格的 ρ 会被无意义地压低。' % (_numtag(n_extra + 1), '、'.join(tie_good)))
     out.append('4. 绝对偏差的量级有结构：3D 格的平均 |Δp50| 明显小于 5D 格。逐格统计见下表。')
     out.append('')
     out.append('| 格 | 臂数 | 平均｜Δp50｜ | 最大｜Δp50｜ |')
