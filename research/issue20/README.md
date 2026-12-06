@@ -47,7 +47,7 @@ research/issue20/
 - 自建并行训练器 `run_train_fsaf_parallel.py`（subprocess + socket 帧协议，P1–P8 补丁）实测 **4–4.5× 加速**（串行 ≈136 s/轮 → 并行 ≈30–36 s/轮）。
 - 目标 `n_iterations=1000`（论文值）**已完整跑完**：末轮 `n_iters` = 999（`n_optsteps` = 1000、`n_timesteps` = 128000 = `max_steps`），耗时 10.1 h；保留 100/300/500/710/999 五档快照；`n_timesteps` 进度、`n_optsteps`、元损失、回报、`nan_inf` 全程监控。
 - 数值健康：101 个 checkpoint 全覆盖 0–999，**NaN/Inf 命中 0，n_bad 恒 0**；`avg_ep_reward` 强震荡（非单调），**不得用单点判收敛**，报告给出多指标判据。
-- **跨 seed 短程复验（D2）**：原计划 3 seed x 300 轮，因与主训练抢核（13 min/10 轮）缩为 **100 轮 x 3 seed**。三个 seed 已完成（seed1 277.31 / seed2 373.97 / seed3 315.58），跨 seed **CV=15.1%**（n=3，range=[277.31, 373.97]）。短程只给量级，不能替代 300 轮结论。
+- **跨 seed 复验（D2，已闭环）**：3 个独立 seed 各 **300 轮**（与主训练同配置、仅 seed 不同）全部跑完，末段 avg_ep_reward（末 10 个 checkpoint 均值）跨 seed **mean=395.00、sd=52.92、CV=13.4%**，range=[334.36, 431.83]（n=3）；逐 seed：seed1=418.81、seed2=334.36、seed3=431.83。
 
 ### A2 核心机制验收（通过 5/5）
 
