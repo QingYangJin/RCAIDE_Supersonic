@@ -36,18 +36,19 @@ def build():
     L.append('')
     nbb = {i: len(cov.get(('bb', i), ())) for _, i, _ in BB}
     ngp = {i: len(cov.get(('gp', i), ())) for _, i in GP}
-    ALL7 = set(['FSAF', 'iclr2020_MetaBO', 'TAF-ME', 'EI', 'PI', 'GP-UCB', 'MES'])
+    ALL7 = set(['FSAF', 'iclr2020_MetaBO', 'MetaBO-T', 'TAF-ME', 'EI', 'PI', 'GP-UCB', 'MES'])
+    NARM5 = len(ALL7)
     miss_bb = sorted(set(a for _, i, _ in BB for a in (ALL7 - cov.get(('bb', i), set()))))
-    L.append('| 族 | 已出数格数 | 每格臂数（七臂满配） | 缺口 |')
+    L.append('| 族 | 已出数格数 | 每格臂数（八臂满配） | 缺口 |')
     L.append('|---|---|---|---|')
     L.append('| 黑盒 5 函数 | %d/5 | %s | %s |' % (
-        sum(1 for v in nbb.values() if v >= 6),
+        sum(1 for v in nbb.values() if v >= NARM5),
         '、'.join('%d' % v for v in nbb.values()),
         ('缺 %s' % '、'.join(miss_bb)) if miss_bb else '无'))
-    L.append('| GP 8 格 | %d/8（七臂） | %s | %s |' % (
-        sum(1 for v in ngp.values() if v >= 7),
+    L.append('| GP 8 格 | %d/8（八臂） | %s | %s |' % (
+        sum(1 for v in ngp.values() if v >= NARM5),
         '、'.join('%d' % v for v in ngp.values()),
-        '、'.join('idx%d 缺 %d 臂' % (i, 7 - v) for i, v in sorted(ngp.items()) if v < 7) or '无'))
+        '、'.join('idx%d 缺 %d 臂' % (i, NARM5 - v) for i, v in sorted(ngp.items()) if v < NARM5) or '无'))
     L.append('')
     L.append('### 5.2 曲线')
     L.append('')
@@ -56,7 +57,7 @@ def build():
     L.append('| `out/fig_a3_bb.png` | raw（上游原指标，纵轴可出现负值） |')
     L.append('| `out/fig_a3_bb_author.png` | author（R_best 修正，纵轴 ≥ 0） |')
     L.append('')
-    L.append('布局 2×3：上排 Styblinski-Tang 2D / egg 2D / ackley 2D，下排 DIXON-PRICE 7D / POWELL 10D。每格画七臂的 p50 曲线 + 25–75% 分位带。')
+    L.append('布局 2×3：上排 Styblinski-Tang 2D / egg 2D / ackley 2D，下排 DIXON-PRICE 7D / POWELL 10D。每格画八臂的 p50 曲线 + 25–75% 分位带。')
     L.append('')
     L.append('### 5.3 p50@80 排名（author 口径，×100）')
     L.append('')
@@ -154,7 +155,7 @@ def build():
         len(taf), '、'.join(c[0] for c in taf) or '—'))
     if mb:
         L.append('MetaBO 在 %s 上夺冠（平滑函数，与其设计相符）。' % '、'.join(c[0] for c in mb))
-    L.append('论文发表时 TAF-ME 尚未纳入对比表，因此「FSAF 是否优于所有基线」这一问在新基线下需要重新回答——即使 FSAF 复现完美，也未必能夺冠。判定必须区分「对论文内基线」与「对全部七臂」两个层次。')
+    L.append('论文发表时 TAF-ME 尚未纳入对比表，因此「FSAF 是否优于所有基线」这一问在新基线下需要重新回答——即使 FSAF 复现完美，也未必能夺冠。判定必须区分「对论文内基线」与「对全部八臂」两个层次。')
     L.append('')
     return '\n'.join(L)
 
