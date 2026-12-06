@@ -70,16 +70,21 @@ def agg(vals):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--iters", type=int, default=300)
+    ap.add_argument("--sweep", default=None, help="sweep json path; default out/a1_seed_sweep.json")
     ap.add_argument("--out", default=os.path.join(OUT, "a1_seed_summary"))
     a = ap.parse_args()
 
-    sweep_p = os.path.join(OUT, "a1_seed_sweep.json")
+    sweep_p = a.sweep or os.path.join(OUT, "a1_seed_sweep.json")
     sweep = []
     if os.path.exists(sweep_p):
         sweep = json.load(open(sweep_p, encoding="utf-8"))
 
     seed2dir = {}
     for r in sweep:
+        if r.get("iters") not in (None, a.iters):
+            continue
+        if r.get("ok") is False:
+            continue
         lp = r.get("logpath")
         if lp and os.path.isdir(lp):
             seed2dir[int(r["seed"])] = lp
@@ -131,6 +136,8 @@ def main():
         json.dump(res, f, ensure_ascii=False, indent=1)
 
     L = ["# A1 多 seed 复验汇总（%d 轮/seed）" % a.iters, ""]
+    L.append("数据源：%s" % os.path.basename(sweep_p))
+    L.append("")
     L.append("## 跨 seed 末段一致性（末 10 个 checkpoint 的 avg_ep_reward 均值）")
     L.append("")
     L.append("| seed | ckpt 范围 | n | avg_ep_reward(末段 mean±sd) | avg_step_reward | avg_ep_len | t_train(s) |")
