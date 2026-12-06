@@ -47,8 +47,11 @@ ok = [d for d in res if d.get('ok')]
 bad = [d for d in res if not d.get('ok')]
 eta = rd(os.path.join(OUT, 'a1_eta.json'), {}) or {}
 diag = rd(os.path.join(OUT, 'a1_train_diag.json'), {}) or {}
-sweep = rd(os.path.join(OUT, 'a1_seed_sweep.json'), []) or []
-summary = rd(os.path.join(OUT, 'a1_seed_summary.json'), {}) or {}
+_sw300 = [r for r in (rd(os.path.join(OUT, 'a1_seed_sweep_300.json'), []) or []) if isinstance(r, dict) and r.get('ok') and int(r.get('iters') or 0) >= 300]
+_sm300 = rd(os.path.join(OUT, 'a1_seed_summary_300.json'), {}) or {}
+_use300 = bool(_sm300.get('cross_seed')) and int(_sm300.get('iters') or 0) >= 300 and len(_sw300) >= 3
+sweep = _sw300 if _use300 else (rd(os.path.join(OUT, 'a1_seed_sweep.json'), []) or [])
+summary = _sm300 if _use300 else (rd(os.path.join(OUT, 'a1_seed_summary.json'), {}) or {})
 _seed_ok = [r for r in sweep if isinstance(r, dict) and r.get('ok')]
 _seed_cs = (summary or {}).get('cross_seed') or {}
 rank = rd(os.path.join(OUT, 'a3_rank_corr_author.json'), {}) or {}
@@ -119,8 +122,8 @@ import sys as _sys
 _round = _sys.argv[1] if len(_sys.argv) > 1 else '第三轮'
 A('## ISSUE20-H2 %s回执：A1 加强元训练 + A3 原版基准性能对照' % _round)
 A('')
-_prev = os.environ.get('PREV_COMMENT', '7444449959')
-A('> 承接 [#issuecomment-%s](https://github.com/QingYangJin/RCAIDE_Supersonic/issues/20#issuecomment-%s)。本轮交付 **A1 加强元训练（1000 次迭代已完整跑完，末轮 n_iters = %d）** 与 **A3 原版协议下的性能对照**：GP Table 2 八格 + 黑盒五函数的八臂评测基座已建成并出数，报告与产物一并入库。' % (_prev, _prev, iter_last))
+_prev = os.environ.get('PREV_COMMENT', '7457678176')
+A('> 承接 [#issuecomment-%s](https://github.com/QingYangJin/RCAIDE_Supersonic/issues/20#issuecomment-%s)。本轮为 **收尾轮**：在此基础上补齐上一轮遗留的 D2（跨 seed 方差的 300 轮版本），并刷新全部表、图与报告。A1 加强元训练（1000 次迭代，末轮 n_iters = %d）与 A3 原版协议对照（GP Table 2 八格 + 黑盒五函数八臂）结果沿用上一轮并已随本轮数据重算。' % (_prev, _prev, iter_last))
 A('')
 A('---')
 A('')
@@ -345,7 +348,9 @@ else:
     _d1 = '| D1 | 训练轮数：1000 轮目标未完成，FSAF 臂当前用 %s（论文为 710 轮） | 规模 | %s | 训练持续；1000 一到把清单的 --best-iter 改 1000 重跑；报告给出 300 / 710 / 1000 三档 |' % (fsaf_used, 'FSAF 臂训练不足，绝对值偏高（regret 更大）' if _lag else '已达论文同档 710 轮，绝对值偏差见 3.3')
 A(_d1)
 _sd2 = ''
-if _seed_cs.get('n', 0) >= 2:
+if _seed_cs.get('n', 0) >= 3 and int((summary or {}).get('iters') or 0) >= 300:
+    _sd2 = ('| D2 | 跨 seed 方差：**无偏差**——3 个独立 seed 各 %d 轮全部跑完（与主训练同配置、仅 seed 不同） | 规模 | 末段 avg_ep_reward：mean=%.2f、sd=%.2f、CV=%.1f%%、range=[%.2f, %.2f]（n=%d） | 见 A1 报告第 5 节与 out/a1_seed_summary_300.json |' % (int((summary or {}).get('iters') or 300), _seed_cs.get('mean') or 0, _seed_cs.get('stdev') or 0, (_seed_cs.get('cv') or 0) * 100, _seed_cs.get('min') or 0, _seed_cs.get('max') or 0, _seed_cs.get('n') or 0))
+elif _seed_cs.get('n', 0) >= 2:
     _sd2 = ('| D2 | 跨 seed 方差已测（短程 100 轮 x 3 seed，已完成 %d/3；原计划 3 seed x 300 轮因与主训练抢核 13 min/10 轮被缩为短程） | 规模 | 末段 avg_ep_reward：mean=%.2f、sd=%.2f、CV=%.1f%%、range=[%.2f, %.2f]（n=%d） | 见 A1 报告第 5 节与 out/a1_seed_summary.md；短程 100 轮不能替代 300 轮的跨 seed 结论，仅给出量级 |' % (len(_seed_ok), _seed_cs.get('mean') or 0, _seed_cs.get('stdev') or 0, (_seed_cs.get('cv') or 0) * 100, _seed_cs.get('min') or 0, _seed_cs.get('max') or 0, _seed_cs.get('n') or 0))
 elif _seed_ok:
     _sd2 = '| D2 | 跨 seed 方差测量中：短程 100 轮 x 3 seed，已完成 %d/3（原计划 3 seed x 300 轮被缩为短程） | 规模 | 暂无法给跨 seed 置信区间 | 见 A1 报告第 5 节 |' % len(_seed_ok)
@@ -392,12 +397,16 @@ A('2. **负 simple regret 不是 bug。** 来源是 %s 里 %s 只取离散候选
 A('3. **TAF-ME 是比论文更强的黑盒基线**（4/5 夺冠）。「FSAF 是否优于所有基线」这一问在新对照集下需要重新回答。')
 A('')
 _has710 = (710 in iters) and bb_cells_fsaf >= 5 and gp_cells_fsaf >= 8
-A('**尚不能回答**：' if _has710 else '**尚不能回答**（全部由 710 轮 checkpoint 到来后自动补齐，不需重新设计实验）：')
+_d2_done = _seed_cs.get('n', 0) >= 3 and int((summary or {}).get('iters') or 0) >= 300
+_all_closed = _has710 and _d2_done and n_d56 >= 2 and _li_full >= 6 and n_metabot >= 13
+A('**收尾状态**：' if _all_closed else ('**尚不能回答**：' if _has710 else '**尚不能回答**（全部由 710 轮 checkpoint 到来后自动补齐，不需重新设计实验）：'))
 A('')
 if not _has710:
     A('- FSAF 在 710 轮下的黑盒五函数表现（C1 的最终判定）')
     A('- FSAF 在 710 轮下的 GP 八格完整排名与 ρ')
-if _seed_cs.get('n', 0) >= 2:
+if _d2_done:
+    A('- D2（跨 seed 的 300 轮版本）：**已闭环**——3 个独立 seed 各 %d 轮全部跑完，跨 seed CV=%.1f%%（见 A1 报告第 5 节）' % (int((summary or {}).get('iters') or 300), (_seed_cs.get('cv') or 0) * 100))
+elif _seed_cs.get('n', 0) >= 2:
     A('- 跨 seed 方差的 300 轮版本（D2）：本轮只做了短程 100 轮 x 3 seed（已完成 %d 个，末段 avg_ep_reward CV=%.1f%%），量级可参考但不能替代 300 轮结论' % (len(_seed_ok), (_seed_cs.get('cv') or 0) * 100))
 else:
     A('- 跨 seed 方差（D2，本轮只做了短程 100 轮）')
@@ -412,14 +421,17 @@ else:
 if _has710:
     A('')
     _rest = []
-    _rest.append('D2（跨 seed 的 300 轮版本）')
+    if not (_seed_cs.get('n', 0) >= 3 and int((summary or {}).get('iters') or 0) >= 300):
+        _rest.append('D2（跨 seed 的 300 轮版本）')
     if n_d56 < 2:
         _rest.append('D5/D6（等预算，进行中）')
     if _li_full < 6:
         _rest.append('D9（li 全扫，进行中）')
     if n_metabot < 13:
         _rest.append('D11（MetaBO-T，进行中 %d/13）' % n_metabot)
-    if len(_rest) == 1:
+    if len(_rest) == 0:
+        A('710 轮档已在**全部 13 个格**（GP 8 + 黑盒 5）上出数，C1/C4/C5 的判定见第四节，不再属于待补项；D5/D6/D9/D11 与 D2 均已闭环，本轮不再留未答项。')
+    elif len(_rest) == 1:
         A('710 轮档已在**全部 13 个格**（GP 8 + 黑盒 5）上出数，C1/C4/C5 的判定见第四节，不再属于待补项；D5/D6/D9/D11 已全部闭环，剩下的唯一未答项是 %s。' % _rest[0])
     else:
         A('710 轮档已在**全部 13 个格**（GP 8 + 黑盒 5）上出数，C1/C4/C5 的判定见第四节，不再属于待补项；仍在推进的是 %s。' % '、'.join(_rest))
