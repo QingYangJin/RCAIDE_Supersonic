@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "out", "a3res")
 OUT = os.path.join(HERE, "out")
 
-AFS = ["FSAF", "iclr2020_MetaBO", "TAF-ME", "EI", "PI", "GP-UCB", "MES"]
+AFS = ["FSAF", "iclr2020_MetaBO", "MetaBO-T", "TAF-ME", "EI", "PI", "GP-UCB", "MES"]
 AF_LABEL = {"iclr2020_MetaBO": "MetaBO"}
 BB_CELLS = [("STYBLINSKI_TANG_2D", 0, "smooth"), ("egg_2D", 1, "many_local"),
             ("ackley_2D", 2, "many_local"), ("DIXON_PRICE_7D", 3, "valley"),
@@ -22,7 +22,7 @@ GP_CELLS = [("Matern32_3D", 0), ("Matern32_5D", 1), ("RBF_3D", 2), ("RBF_5D", 3)
 def load():
     out = {}
     for p in glob.glob(os.path.join(RES, "*.json")):
-        if os.path.basename(p).startswith("a3b1000_"):
+        if os.path.basename(p).startswith("a3b1000_") or os.path.basename(p).startswith("a3_d56_"):
             continue
         try:
             d = json.load(open(p, encoding="utf-8"))
@@ -63,7 +63,7 @@ def pct(arr, q):
     return a[lo] + (a[hi] - a[lo]) * (pos - lo)
 
 
-BASE_ARMS = ["FSAF", "iclr2020_MetaBO", "EI", "PI", "GP-UCB", "MES"]
+BASE_ARMS = ["FSAF", "iclr2020_MetaBO", "MetaBO-T", "EI", "PI", "GP-UCB", "MES"]
 
 
 def author_fix(trajs, base=None):
