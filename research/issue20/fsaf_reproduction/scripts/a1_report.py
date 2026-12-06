@@ -131,7 +131,11 @@ def block_6(rows, eta, snaps, sweep=None):
     L.append('| 记录采样步/优化步/任务分布/元损失/回报/梯度异常 | **通过** | `out/a1_train_diag.md`（逐 checkpoint 全字段）+ `out/a1_train_curve.csv`（13 列）+ `stats_incr.jsonl`（P7 每轮增量） |')
     L.append('| 先完成 1 个完整官方配置 | %s | 见上；710 轮 %s、1000 轮 %s |' % ('**通过**' if fin else '**进行中**', ('已完成' if (e.get('710') or {}).get('done') else 'ETA %s' % (d710.get('at') or '?')), ('已完成' if (e.get('1000') or {}).get('done') else 'ETA %s' % ((e.get('1000') or {}).get('at') or '?'))))
     _sw = sorted(set(int(x.get('seed')) for x in (sweep or []) if x.get('ok')))
-    if len(_sw) >= 3:
+    _it5 = max([int(x.get('iters') or 0) for x in (sweep or []) if isinstance(x, dict)] or [0])
+    if len(_sw) >= 3 and _it5 >= 300:
+        _cs5 = {}
+        L.append('| 再复验 ≥3 独立 seed | **通过** | 见第 5 节：%d 轮 x %d 个独立 seed 全部完成（seed %s），D2 已闭环 |' % (_it5, len(_sw), '/'.join(str(x) for x in _sw)))
+    elif len(_sw) >= 3:
         L.append('| 再复验 ≥3 独立 seed | **通过（短程）** | 见第 5 节：原计划 3 seed x 300 轮因机时与抢核缩减为 100 轮 x 3 seed，seed %s 全部完成并落快照 |' % '/'.join(str(x) for x in _sw))
     else:
         L.append('| 再复验 ≥3 独立 seed | **缩水** | 见第 5 节，改为短程 100 轮 x 3 seed（已完成 %d/3） |' % len(_sw))
@@ -141,21 +145,28 @@ def block_6(rows, eta, snaps, sweep=None):
 
 def block_5(sweep, summ):
     L = []
-    L.append('## 5 3-seed 复验：缩减为短程 100 轮 x 3 seed')
+    _it = int((summ or {}).get('iters') or 100)
+    L.append('## 5 3-seed 复验：%d 轮 x 3 seed' % _it)
     L.append('')
-    L.append('原计划 3 seed x 300 轮。实际执行时发现：')
-    L.append('')
-    L.append('1. seed1 任务（目录 `2026-12-05-19-06-36`）与主训练抢核，实测 19:04 -> 19:34 仅推进到 `stats_40`，即约 13 min/10 轮，比主训练慢 2 倍；')
-    L.append('2. 按此速率，3 seed x 300 轮需约 10 小时，与主训练的 1000 轮争抢会使两者都完不成；')
-    L.append('3. 用户批准的机时预算为 38 小时，已消耗大半。')
-    L.append('')
-    L.append('**决策：kill 该作业**（job `bash-dc8bf3fff2bc4bf5`），改为在主训练结束后补短程（100 轮 x 3 seed）。本报告如实标注「3-seed 复验为短程」，**不声称已完成 3 seed 全量**。')
+    if _it >= 300:
+        L.append('主训练（1000 轮）结束后单开 3 个独立 seed 各 %d 轮：每个 seed 一个独立进程、独立 log 目录（`_s<N>` 后缀）、'
+                 '独立 5 个 env worker，三进程并发。' % _it)
+        L.append('')
+        L.append('**与上一轮的差别**：上一轮只做了短程 100 轮 x 3 seed（当时与主训练抢核，300 轮不可行）；本轮主训练已结束，'
+                 '可以给足 %d 轮，因此 D2（跨 seed 方差的 300 轮版本）在本轮闭合。' % _it)
+    else:
+        L.append('原计划 3 seed x 300 轮。实际执行时发现：')
+        L.append('')
+        L.append('1. seed1 任务与主训练抢核，实测约 13 min/10 轮，比主训练慢 2 倍；')
+        L.append('2. 按此速率 3 seed x 300 轮需约 10 小时，与主训练争抢会使两者都完不成；')
+        L.append('')
+        L.append('**决策：先补短程（100 轮 x 3 seed）**，本报告如实标注短程。')
     L.append('')
     if not sweep:
         L.append('**执行状态（短程 100 轮 x 3 seed）**：本轮尚未出数，结果写入 `out/a1_seed_sweep.json`。**本报告在结果出齐前不给出任何跨 seed 方差的数值结论。**')
         L.append('')
         return chr(10).join(L)
-    L.append('**执行结果（短程 100 轮 x 3 seed）**：`a1_seed_sweep.py --iters 100 --seeds 1,2,3`，P8 补丁让 `FSAF_SEED` 同时改写 `"seed": 0,` 与 `"env_seeds"`，使三个 seed 的任务分布与采样流互不相同。')
+    L.append(('**执行结果**：%d 轮 x %d 个 seed，数据源 ' + BT + 'out/%s' + BT + '。') % (_it, len(sweep), (summ or {}).get('source') or 'a1_seed_summary.json'))
     L.append('')
     cs = (summ or {}).get('cross_seed') or {}
     L.append('| seed | 训练目录 | ckpt 数 | 覆盖迭代 | 末段 avg_ep_reward (mean +- sd) | avg_step_reward | avg_ep_len | 墙钟 (s) |')
@@ -255,15 +266,41 @@ def main():
     # ---- 第 5 节 3-seed 短程结果 ----
     _sweep = []
     try:
-        if os.path.exists(os.path.join(OUT, 'a1_seed_sweep.json')):
-            _sweep = json.load(open(os.path.join(OUT, 'a1_seed_sweep.json'), encoding='utf-8')) or []
+        _p300 = os.path.join(OUT, 'a1_seed_sweep_300.json')
+        _p100 = os.path.join(OUT, 'a1_seed_sweep.json')
+        _pick = None
+        for _c in (_p300, _p100):
+            if os.path.exists(_c):
+                try:
+                    _tmp = json.load(open(_c, encoding='utf-8')) or []
+                except Exception:
+                    _tmp = []
+                _ok300 = [r for r in _tmp if isinstance(r, dict) and r.get('ok') and int(r.get('iters') or 0) >= 300]
+                if len(_ok300) >= 3:
+                    _pick = _c
+                    break
+                if _pick is None and _tmp:
+                    _pick = _c
+        if _pick and os.path.exists(_pick):
+            _sweep = json.load(open(_pick, encoding='utf-8')) or []
     except Exception:
         _sweep = []
     _summ = {}
     try:
-        _sp = os.path.join(OUT, 'a1_seed_summary.json')
+        _sp = os.path.join(OUT, 'a1_seed_summary_300.json')
+        _sp100 = os.path.join(OUT, 'a1_seed_summary.json')
+        if os.path.exists(_sp):
+            try:
+                _t = json.load(open(_sp, encoding='utf-8')) or {}
+            except Exception:
+                _t = {}
+            if not (_t.get('cross_seed') and int(_t.get('iters') or 0) >= 300):
+                _sp = _sp100
+        else:
+            _sp = _sp100
         if os.path.exists(_sp):
             _summ = json.load(open(_sp, encoding='utf-8')) or {}
+            _summ['source'] = os.path.basename(_sp)
     except Exception:
         _summ = {}
     _h5 = '## 5 3-seed'
