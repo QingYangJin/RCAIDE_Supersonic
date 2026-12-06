@@ -1,10 +1,11 @@
 # Issue #20 执行产物（分支 `research/issue20-fsaf-737`）
 
-本目录是 GitHub Issue #20 两个工作包的全部交付物，覆盖**三轮**执行：
+本目录是 GitHub Issue #20 两个工作包的全部交付物，覆盖**四轮**执行：
 
 - **第一轮**（issuecomment-7421098305 / 7421101309 / 7421103852）：FSAF 部分复现（59 轮）+ 737 全任务剖面校核初版。产物见 `fsaf_reproduction/report.md`、`boeing737_check/report.md`。
 - **第二轮 ISSUE20-H2**（issuecomment-7435563866 / 7438504878 / 7441878552 / 7444449959 / 7444813422）：FSAF「加强元训练 + 核心机制完整复现 → 核心机制验收 → 原版基准性能对照」，并行 RCAIDE 官方教程核查 B0–B3。产物见 `report_h2_A0/A1/A2/A3.md`、`report_h2_B0/B1/B2/B3.md`、`report_h2_B_summary.md`。
 - **第三轮（补齐遗留缺口 D5/D6/D9/D11）**（issuecomment-7457678176）：① 自写 socket 并行 PPO 适配层把 **MetaBO-T** 纳入 Table 2 对账（13 格 × 100 轮迁移微调 + 13 格评测）② **FSAF 适配步数 li=0..5 全扫**（GP 8 格 × 6 档）③ **严格等预算对照**（T=200/350 重跑 EI/PI/GP-UCB）。产物见 `report_h2_A3.md` 的 3.2/3.4/3.5/3.6 节与 `data/a3_tab_li_sweep.md`、`data/a3_tab_d56.md`、`data/metaboT_v2_summary.json`。
+- **第四轮（收尾：补齐 D2）**（issuecomment-7460564401）：**跨 seed 方差的 300 轮版本**——3 个独立 seed 各 300 轮全部跑完（与主训练同配置、仅 seed 不同，单 seed 约 2.9 h；末段 avg_ep_reward 跨 seed mean=395.00 / sd=52.92 / CV=13.4%），至此 A1 第 6 项验收（3 seed x 300 轮）由「短程」转为「完整」，D1–D11 全部偏差项闭环，仅余 D5/D6 的预训练成本摊销属口径说明。产物见 `report_h2_A1.md` 第 5 节与 `data/a1_seed_summary_300.md`。
 
 所有数值均来自本轮实机运行，非历史摘要；每个数字都可由 `scripts/` 下的脚本从 `data/` 原始 JSON 重算。
 
