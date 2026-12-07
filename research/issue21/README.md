@@ -1,6 +1,6 @@
 # Issue #21 交付索引
 
-分支 `research/airborne-mission-fsaf-benchmark` ｜ 更新 2026-12-08 00:51
+分支 `research/airborne-mission-fsaf-benchmark` ｜ 更新 2026-12-08 00:52
 
 两个工作包：**A**（RCAIDE 737-800 空中多段任务评价器）与 **B**（FSAF 高预算复现，逐图交付 B01–B13）。
 
@@ -8,10 +8,10 @@
 
 | 阶段 | 报告 | 状态 |
 |---|---|---|
-| A0 契约冻结 | [report_h2_A0.md](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/issue21/A_reports/report_h2_A0.md) | 已交付 |
-| A1 质量与推力链打通 | [report_h2_A1.md](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/issue21/A_reports/report_h2_A1.md) | 已交付 |
-| A2 基准算例（7 段 / 926 km） | [report_h2_A2.md](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/issue21/A_reports/report_h2_A2.md) | 已交付 |
-| A3 扰动矩阵（18 算例） | [report_h2_A3.md](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/issue21/A_reports/report_h2_A3.md) | 已交付 |
+| A0 契约冻结 | [A0_contract.md](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/issue21/A_reports/A0_contract.md) | 已交付 |
+| A1 质量与推力链打通 | [A1_input_chain.md](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/issue21/A_reports/A1_input_chain.md) | 已交付 |
+| A2 基准算例（7 段 / 926 km） | [A2_mission.md](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/issue21/A_reports/A2_mission.md) | 已交付 |
+| A3 扰动矩阵（18 算例） | [A3_regression.md](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/issue21/A_reports/A3_regression.md) | 已交付 |
 
 图 A2-1..A2-6（6 张）与 A3-1/A3-2（2 张），均含 PNG+PDF，见 `issue21/A_figures/`；表与数据见 `issue21/A_tables/`、`issue21/A_data/`。
 
