@@ -1,0 +1,265 @@
+# -*- coding: utf-8 -*-
+import os, io, json, csv, time
+
+H = "D:/RCAIDE/research/fsaf_reproduction"
+B1 = os.path.join(H, "out", "b1")
+B2 = os.path.join(H, "out", "b2")
+OUT = os.path.join(H, "report_h2_B3_full.md")
+
+CELLS = [("B01","gp",0,"Matern-3/2 3D",7),("B02","gp",1,"Matern-3/2 5D",7),
+         ("B03","gp",2,"RBF 3D",7),("B04","gp",3,"RBF 5D",7),
+         ("B05","gp",6,"SM[0.2,0.4,0.8] 3D",7),("B06","gp",7,"SM[0.2,0.4,0.8] 5D",7),
+         ("B07","gp",4,"SM[0.3,0.6,0.9] 3D",7),("B08","gp",5,"SM[0.3,0.6,0.9] 5D",7),
+         ("B09","bb",0,"Styblinski-Tang 2D",8),("B10","bb",1,"Eggholder 2D",8),
+         ("B11","bb",2,"Ackley 2D",8),("B12","bb",3,"Dixon-Price 7D",8),
+         ("B13","bb",4,"Powell 10D",8)]
+GP = ["FSAF","iclr2020_MetaBO","MetaBO-T","EI","PI","GP-UCB","MES"]
+BB = GP + ["TAF-ME"]
+ARMKEY = {"iclr2020_MetaBO": "MetaBO"}
+LBL = {"FSAF":"FSAF","iclr2020_MetaBO":"MetaBO","MetaBO-T":"MetaBO-T","EI":"EI",
+       "PI":"PI","GP-UCB":"GP-UCB","MES":"MES","TAF-ME":"TAF-ME"}
+
+def rd_csv(p):
+    if not os.path.exists(p):
+        return None
+    rows = []
+    with io.open(p, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            rows.append(r)
+    return rows
+
+def f2(x, nd=2):
+    if x is None:
+        return "-"
+    try:
+        v = float(x)
+    except Exception:
+        return str(x)
+    if abs(v) < 5e-5:
+        v = 0.0
+    return ("%." + str(nd) + "f") % v
+
+def n_ok(kind, idx, arms):
+    n = 0
+    for a in arms:
+        p = os.path.join(B1, "b1_%s_%d_%s.json" % (kind, idx, a))
+        if os.path.exists(p):
+            try:
+                if json.load(io.open(p, encoding="utf-8")).get("ok"):
+                    n += 1
+            except Exception:
+                pass
+    return n
+
+def sec_b1(cmpd):
+    L = ["## 2 B1：原论文预算复现", ""]
+    L.append("GP 每格 100 个独立配对实例（--n-episodes 100 --n-workers 100），黑盒 200 个（--n-episodes 200 --n-workers 200）。FSAF 用作者 710 checkpoint + 5-shot 适配。")
+    L.append("")
+    L.append("口径：author（R_best 平移，论文口径）为主，raw/audit 另表；表中单位均为 x100。")
+    L.append("")
+    detail = {}
+    for d in (cmpd.get("detail") or []):
+        detail[d["code"]] = d
+    L.append("### 2.1 论文 Table 2 逐格对账")
+    L.append("")
+    L.append("| 图号 | 函数 | 论文节点 | 论文 p50（七臂） | 复现 p50（七臂） | 论文最优 | 复现最优 | rho@步1 | rho@步2 |")
+    L.append("|---|---|---|---|---|---|---|---|---|")
+    n_rho = 0
+    rho_sum = 0.0
+    agree = 0
+    have = 0
+    for code, kind, idx, nm, need in CELLS:
+        d = detail.get(code)
+        if not d or not d.get("repro"):
+            L.append("| %s | %s | - | - | （待完成） | - | - | - | - |" % (code, nm))
+            continue
+        have += 1
+        nodes = d["nodes"]
+        A = GP if kind == "gp" else BB
+        pap = d["paper"]
+        rep = d["repro"]
+        psp = []
+        rsp = []
+        for a in A:
+            k = ARMKEY.get(a, a)
+            if k in pap:
+                psp.append(f2(pap[k][0], 2) + "/" + f2(pap[k][1], 2))
+            if k in rep:
+                rsp.append(f2(rep[k][0], 4) + "/" + f2(rep[k][1], 4))
+        ps = " / ".join(psp)
+        rs = " / ".join(rsp)
+        b = d.get("best") or []
+        r = d.get("rho") or []
+        b0 = LBL.get(b[0], b[0]) if len(b) > 0 else "-"
+        b1v = LBL.get(b[1], b[1]) if len(b) > 1 else "-"
+        r0 = f2(r[0], 3) if len(r) > 0 else "-"
+        r1 = f2(r[1], 3) if len(r) > 1 else "-"
+        L.append("| %s | %s | %s/%s | %s | %s | %s | %s | %s | %s |" % (code, nm, nodes[0], nodes[1], ps, rs, b0, b1v, r0, r1))
+        if len(r) >= 2:
+            n_rho += 2
+            rho_sum += r[0] + r[1]
+        if len(b) >= 4 and b[0] == b[1]:
+            agree += 1
+    L.append("")
+    if n_rho:
+        L.append("已完成 **%d/13** 格。两节点共 %d 个 Spearman 值，均值 **%.3f**；最优臂在首节点一致 **%d/%d**。" % (have, n_rho, rho_sum / n_rho, agree, have))
+    else:
+        L.append("尚无已完成格。")
+    L.append("")
+    return L
+
+def sec_b1_detail():
+    L = ["### 2.2 逐格明细（终局 author/raw/audit p50 与配对差）", ""]
+    any_done = False
+    for code, kind, idx, nm, need in CELLS:
+        rows = rd_csv(os.path.join(B1, "%s_summary.csv" % code))
+        if not rows:
+            continue
+        any_done = True
+        armrows = {}
+        for r in rows:
+            armrows[r["arm"]] = r
+        arms = GP if kind == "gp" else BB
+        have = []
+        for a in arms:
+            if a in armrows:
+                have.append(a)
+        L.append("#### %s %s" % (code, nm))
+        L.append("")
+        L.append("| 臂 | n | author p50@T | raw p50@T | audit p50@T | author p50@s25 | author p50@s50 | wall (s) |")
+        L.append("|---|---|---|---|---|---|---|---|")
+        for a in have:
+            r = armrows[a]
+            L.append("| %s | %s | %s | %s | %s | %s | %s | %s |" % (LBL[a], r.get("n", ""), f2(r.get("author_p50_x100"), 4), f2(r.get("raw_p50_x100"), 4), f2(r.get("audit_p50_x100"), 4), f2(r.get("author_p50_s25"), 4), f2(r.get("author_p50_s50"), 4), f2(r.get("wall_s"), 0)))
+        pp = os.path.join(B1, "%s_paired.json" % code)
+        if os.path.exists(pp):
+            pr = None
+            try:
+                pr = json.load(io.open(pp, encoding="utf-8"))
+            except Exception:
+                pr = None
+            if pr:
+                L.append("")
+                L.append("配对差（d = FSAF 减 对手；**d>0 表示 FSAF 更差**）：")
+                L.append("")
+                L.append("| 对手 | n | mean | median | sd | Wilcoxon p | 判定 |")
+                L.append("|---|---|---|---|---|---|---|")
+                for e in pr:
+                    a = e["arm"]
+                    if a == "FSAF":
+                        continue
+                    mean = e.get("mean", 0.0)
+                    p = e.get("wilcoxon_p")
+                    if p is None:
+                        verdict = "-"
+                    elif p < 0.05:
+                        verdict = "**对手显著优于 FSAF**" if mean > 0 else "**FSAF 显著优于对手**"
+                    else:
+                        verdict = "不显著"
+                    pst = ("%.2e" % p) if p is not None else "-"
+                    L.append("| %s | %s | %+.4f | %+.4f | %.4f | %s | %s |" % (LBL.get(a, a), e.get("n", ""), mean, e.get("median", 0.0), e.get("sd", 0.0), pst, verdict))
+        L.append("")
+    if not any_done:
+        L.append("（尚无格数据）")
+        L.append("")
+    return L
+
+def sec_b2(mode, title):
+    L = ["### %s" % title, ""]
+    L.append("| 图号 | 函数 | 臂数 | 终局 p50（x100） | 最优臂 |")
+    L.append("|---|---|---|---|---|")
+    n = 0
+    for code, kind, idx, nm, need in CELLS:
+        rows = rd_csv(os.path.join(B2, "%s_%s_summary.csv" % (code, mode)))
+        if not rows:
+            L.append("| %s | %s | - | （未运行） | - |" % (code, nm))
+            continue
+        n += 1
+        vals = []
+        best = None
+        bv = None
+        for r in rows:
+            a = r.get("arm")
+            key = None
+            for k in ["raw_p50_T", "author_p50_T", "raw_p50", "p50"]:
+                if k in r:
+                    key = k
+                    break
+            if key is None:
+                continue
+            try:
+                v = float(r[key])
+            except Exception:
+                continue
+            if v != v:
+                continue
+            vals.append((a, v))
+            if bv is None or v < bv:
+                bv = v
+                best = a
+        s = " / ".join("%s %s" % (LBL.get(a, a), f2(v, 3)) for a, v in vals)
+        L.append("| %s | %s | %d | %s | %s |" % (code, nm, len(rows), s, LBL.get(best, best) if best else "-"))
+    L.append("")
+    L.append("完成 **%d/13** 格。" % n)
+    L.append("")
+    return L
+
+def main():
+    cmpd = {}
+    cmp_path = os.path.join(H, "out", "b1_paper_cmp.json")
+    if os.path.exists(cmp_path):
+        cmpd = json.load(io.open(cmp_path, encoding="utf-8"))
+    L = ["# Issue #21 B 工作包：FSAF 高预算复现与逐图交付", ""]
+    L.append("生成 %s ｜ 分支 research/airborne-mission-fsaf-benchmark ｜ 上游 pinghsieh/FSAF@7aeae0fd9797bfb91c50c49ca895e760624b56ae" % time.strftime("%Y-%m-%d %H:%M"))
+    L.append("")
+    L.append("本报告全部数字由 b_report.py 从 out/b1、out/b2、out/b1_paper_cmp.json 自动读取生成，不手工抄录。")
+    L.append("")
+    n_b1 = 0
+    for code, kind, idx, nm, need in CELLS:
+        arms = GP if kind == "gp" else BB
+        if n_ok(kind, idx, arms) >= need:
+            n_b1 += 1
+    L.append("## 0 结论摘要")
+    L.append("")
+    L.append("- B1 原论文预算：13 格中 %d 格的臂集已完整（GP 七臂 / 黑盒八臂），每格每臂 100（GP）/200（黑盒）个独立配对实例。" % n_b1)
+    L.append("- 协议主臂：作者 710 checkpoint + 5-shot 适配；999 末轮与零适配为预注册补充臂（B0 冻结）。")
+    L.append("- 不强制正结果：本工作包不因 FSAF 未胜出而改判断，也不因某格不利而跳过。")
+    L.append("- 详见第 2-5 节逐格表与图。")
+    L.append("")
+    L += sec_b1(cmpd)
+    L += sec_b1_detail()
+    L.append("## 3 B2：延长 horizon 与真正等成本对照")
+    L.append("")
+    L.append("等成本口径：统一总预算 **B = 500 次真实目标函数调用/测试任务/臂**（含初始点与 FSAF 的 250 次适配）。MetaBO-T 的 100 轮 PPO 微调需 30000 次采样，远超 500，**该预算下不可执行**，图中标注。扩展 horizon：GP T=200、黑盒 T=160。")
+    L.append("")
+    L += sec_b2("extended", "3.1 扩展 horizon（GP T=200 / 黑盒 T=160）")
+    L += sec_b2("equal_cost", "3.2 等总成本（B=500）")
+    L.append("## 4 B3：逐图交付索引")
+    L.append("")
+    idx_p = os.path.join(H, "out", "b3_index.json")
+    if os.path.exists(idx_p):
+        ix = json.load(io.open(idx_p, encoding="utf-8"))
+        L.append("| 图号 | 函数 | 臂数(需求) | 原协议图 | 扩展图 | 等成本图 | 完成 |")
+        L.append("|---|---|---|---|---|---|---|")
+        for r in ix["rows"]:
+            L.append("| %s | %s | %d(%d) | %s | %s | %s | %s |" % (r["code"], r["name"], r["arms"], r["need"], "OK" if r["original"] else "-", "OK" if r["extended"] else "-", "OK" if r["equal_cost"] else "-", "完成" if r["complete"] else "进行中"))
+        L.append("")
+        L.append("完全完成 **%d/13** 格（三类图齐）。" % ix["n_complete"])
+    else:
+        L.append("（索引未生成）")
+    L.append("")
+    L.append("## 5 覆盖边界与已知偏差")
+    L.append("")
+    L.append("- **权重来源**：作者仓库不含 FSAF 权重，本仓库 FSAF 权重全部由本机自训产出（1000 轮主训练 + 3x300 轮 seed 复验）；MetaBO 复用作者 iclr2020 预训练权重；MetaBO-T 为本仓自写并行微调层产出。")
+    L.append("- **离线预训练成本**：MetaBO（1200 轮 PPO）与 FSAF（1000 轮元训练）的离线成本不计入等成本预算，只在文中单列讨论（B0 已冻结此规则）。")
+    L.append("- **HPO 真实数据集**（论文附录五个 HPO 路线）未复现，不在本轮 13 格范围内。")
+    L.append("- **负 simple regret**：论文指标的参考最优为离散候选集上的近似值，连续域可更优，故 raw regret 可为负；图中如实显示，author 口径按作者 R_best 方法平移。")
+    L.append("- **适配档**：主臂固定 5-shot；未在 13 格上扫全适配迭代数，此偏差在 A3（#20）已作为 D9 单列。")
+    L.append("- **MetaBO-T 等成本不可执行**：其 100 轮 PPO 微调采样量超出 B=500，按规则标注而不给免费适配。")
+    L.append("")
+    txt = chr(10).join(L)
+    io.open(OUT, "w", encoding="utf-8").write(txt)
+    print("[ok] %s  %d chars  %d lines" % (OUT, len(txt), txt.count(chr(10)) + 1))
+
+if __name__ == "__main__":
+    main()
