@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """生成 B 工作包逐图交付索引（含可打开链接），供 Issue #21 回执与仓库 README 引用。"""
-import os, io, json, time
+import os, io, json, time, glob
 
 HERE = r"D:/RCAIDE/research/fsaf_reproduction"
 BENCH = r"D:/RCAIDE/research/fsaf_benchmark_extended"
@@ -18,6 +18,28 @@ CELLS = [("B01","gp",0,"Matern-3/2 3D"),("B02","gp",1,"Matern-3/2 5D"),
          ("B07","gp",4,"SM[0.3,0.6,0.9] 3D"),("B08","gp",5,"SM[0.3,0.6,0.9] 5D"),
          ("B09","bb",0,"Styblinski-Tang 2D"),("B10","bb",1,"Eggholder 2D"),
          ("B11","bb",2,"Ackley 2D"),("B12","bb",3,"Dixon-Price 7D"),("B13","bb",4,"Powell 10D")]
+
+def load_map():
+    m = {}
+    base = os.path.dirname(HERE)
+    for pat in ("_push_list*.json", "_push_auto_*.json"):
+        for q in glob.glob(os.path.join(base, pat)):
+            try:
+                d = json.load(io.open(q, encoding="utf-8"))
+            except Exception:
+                continue
+            if not isinstance(d, list):
+                continue
+            for e in d:
+                if isinstance(e, list) and len(e) == 2:
+                    m[e[0]] = e[1]
+    return m
+
+SHIP = load_map()
+
+def decide(p):
+    key = os.path.relpath(p, "D:/RCAIDE").replace(os.sep, "/")
+    return SHIP.get(key, key)
 
 def rel(p, base):
     r = os.path.relpath(p, base).replace(os.sep, "/")
@@ -37,7 +59,7 @@ L.append("|---|---|---|---|---|---|---|---|")
 def link_or_dash(p, label):
     if not has(p):
         return "-"
-    return "[" + label + "](" + RAW + rel(p, r"D:/RCAIDE") + ")"
+    return "[" + label + "](" + RAW + decide(p) + ")"
 
 n_orig = n_ext = n_eq = 0
 for code, kind, idx, nm in CELLS:
