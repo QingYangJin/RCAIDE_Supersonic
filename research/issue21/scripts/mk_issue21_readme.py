@@ -40,13 +40,12 @@ L.append("")
 L.append("| 阶段 | 报告 | 状态 |")
 L.append("|---|---|---|")
 A_ROWS = [
-    ("A0 契约冻结", "issue21/A_reports/report_h2_A0.md"),
-    ("A1 质量与推力链打通", "issue21/A_reports/report_h2_A1.md"),
-    ("A2 基准算例（7 段 / 926 km）", "issue21/A_reports/report_h2_A2.md"),
-    ("A3 扰动矩阵（18 算例）", "issue21/A_reports/report_h2_A3.md"),
+    ("A0 契约冻结", "research/issue21/A_reports/A0_contract.md"),
+    ("A1 质量与推力链打通", "research/issue21/A_reports/A1_input_chain.md"),
+    ("A2 基准算例（7 段 / 926 km）", "research/issue21/A_reports/A2_mission.md"),
+    ("A3 扰动矩阵（18 算例）", "research/issue21/A_reports/A3_regression.md"),
 ]
 for nm, dst in A_ROWS:
-    p = os.path.join(HERE, dst.replace("issue21/", "issue21/"))
     L.append("| %s | %s | 已交付 |" % (nm, lnk(dst, os.path.basename(dst))))
 L.append("")
 L.append("图 A2-1..A2-6（6 张）与 A3-1/A3-2（2 张），均含 PNG+PDF，见 `issue21/A_figures/`；表与数据见 `issue21/A_tables/`、`issue21/A_data/`。")
