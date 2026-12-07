@@ -29,8 +29,9 @@ def arms_done(kind, idx):
 
 def b2_arms(kind, idx, mode):
     n = 0
+    pref = ('b2x_' if mode == 'extended' else 'b2e_') + ('%s_%d_' % (kind, idx))
     for p in os.listdir(B2D) if os.path.isdir(B2D) else []:
-        if p.startswith('b2_%s_%d_' % (kind, idx)) and p.endswith('.json'):
+        if p.startswith(pref) and p.endswith('.json'):
             try:
                 if json.load(io.open(os.path.join(B2D, p), encoding='utf-8')).get('ok'): n += 1
             except Exception: pass
