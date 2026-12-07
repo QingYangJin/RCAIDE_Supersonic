@@ -29,9 +29,16 @@ ADAPT_COST = {'FSAF': SHOT_STEP * SHOT_T}    # 5-shot x T=50 = 250 次真实调�
 TOTAL_BUDGET = 500
 
 
-def load_cell2(kind, idx):
+def load_cell2(kind, idx, mode='extended'):
     out = {}
-    for p in glob.glob(os.path.join(RES_B2, 'b2_%s_%d_*.json' % (kind, idx))):
+    if mode == 'equal_cost':
+        pats = ['b2e_%s_%d_*.json']
+    else:
+        pats = ['b2_%s_%d_*.json', 'b2x_%s_%d_*.json']
+    paths = []
+    for pat in pats:
+        paths += glob.glob(os.path.join(RES_B2, pat % (kind, idx)))
+    for p in sorted(paths):
         try:
             d = json.load(io.open(p, encoding='utf-8'))
         except Exception:
@@ -54,7 +61,7 @@ def main():
     meta = [c for c in B1.CELLS if c[0] == cell][0]
     code, kind, idx, name, dim = meta
     arms_order = B1.TABLE2_ARMS if kind == 'gp' else B1.FIG2_ARMS
-    data = load_cell2(kind, idx)
+    data = load_cell2(kind, idx, mode)
     have = [a for a in arms_order if a in data]
     missing = [a for a in arms_order if a not in data]
     ni = n_init_of(kind, idx)
