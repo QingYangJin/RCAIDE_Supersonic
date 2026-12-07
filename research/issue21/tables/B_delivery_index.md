@@ -1,6 +1,6 @@
 # B 工作包逐图交付索引
 
-生成 2026-12-08 00:46 ｜ 全部路径相对仓库分支 research/airborne-mission-fsaf-benchmark
+生成 2026-12-08 01:26 ｜ 全部路径相对仓库分支 research/airborne-mission-fsaf-benchmark
 
 每格要求三类图（原论文预算 / 扩展 horizon / 等总预算各一张），外加 summary 表、配对检验、逐 episode 轨迹。本表按格登记实际存在的文件与链接。
 
@@ -10,17 +10,17 @@
 | B02 | Matern-3/2 5D | [PNG](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_benchmark_extended/out/fig/B02_original.png) | - | - | [CSV](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b1/B02_summary.csv) | [tar.gz](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b3_traj/B02.tar.gz) | [JSON](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b1/B02_paired.json) |
 | B03 | RBF 3D | [PNG](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_benchmark_extended/out/fig/B03_original.png) | - | - | [CSV](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b1/B03_summary.csv) | [tar.gz](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b3_traj/B03.tar.gz) | [JSON](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b1/B03_paired.json) |
 | B04 | RBF 5D | [PNG](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_benchmark_extended/out/fig/B04_original.png) | - | - | [CSV](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b1/B04_summary.csv) | [tar.gz](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b3_traj/B04.tar.gz) | [JSON](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b1/B04_paired.json) |
-| B05 | SM[0.2,0.4,0.8] 3D | - | - | - | - | - | - |
-| B06 | SM[0.2,0.4,0.8] 5D | - | - | - | - | - | - |
+| B05 | SM[0.2,0.4,0.8] 3D | - | - | - | - | [tar.gz](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b3_traj/B05.tar.gz) | - |
+| B06 | SM[0.2,0.4,0.8] 5D | - | - | - | - | [tar.gz](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b3_traj/B06.tar.gz) | - |
 | B07 | SM[0.3,0.6,0.9] 3D | [PNG](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_benchmark_extended/out/fig/B07_original.png) | - | - | [CSV](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b1/B07_summary.csv) | [tar.gz](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b3_traj/B07.tar.gz) | [JSON](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b1/B07_paired.json) |
-| B08 | SM[0.3,0.6,0.9] 5D | - | - | - | - | [tar.gz](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b3_traj/B08.tar.gz) | - |
-| B09 | Styblinski-Tang 2D | - | - | - | - | [tar.gz](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b3_traj/B09.tar.gz) | - |
+| B08 | SM[0.3,0.6,0.9] 5D | [PNG](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_benchmark_extended/out/fig/B08_original.png) | - | - | [CSV](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b1/B08_summary.csv) | [tar.gz](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b3_traj/B08.tar.gz) | [JSON](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b1/B08_paired.json) |
+| B09 | Styblinski-Tang 2D | [PNG](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_benchmark_extended/out/fig/B09_original.png) | - | - | [CSV](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b1/B09_summary.csv) | [tar.gz](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b3_traj/B09.tar.gz) | [JSON](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b1/B09_paired.json) |
 | B10 | Eggholder 2D | - | - | - | - | [tar.gz](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/fsaf_reproduction/out/b3_traj/B10.tar.gz) | - |
 | B11 | Ackley 2D | - | - | - | - | - | - |
 | B12 | Dixon-Price 7D | - | - | - | - | - | - |
 | B13 | Powell 10D | - | - | - | - | - | - |
 
-合计：原协议图 **5/13**，扩展图 **0/13**，等成本图 **0/13**。
+合计：原协议图 **7/13**，扩展图 **0/13**，等成本图 **0/13**。
 
 ## 每格配套说明
 
