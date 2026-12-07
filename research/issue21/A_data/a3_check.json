@@ -1,0 +1,1979 @@
+{
+ "n_cases": 18,
+ "n_ok": 15,
+ "n_fail": 3,
+ "fail_list": [
+  [
+   "alt_11887",
+   [
+    "throttle_in_range"
+   ]
+  ],
+  [
+   "alt_9144",
+   [
+    "throttle_in_range",
+    "thrust_nonneg"
+   ]
+  ],
+  [
+   "climbf_125",
+   [
+    "throttle_in_range"
+   ]
+  ]
+ ],
+ "cases": [
+  {
+   "case": "alt_11887",
+   "cfg": {
+    "payload_kg": 17000.0,
+    "fuel_start_kg": 15000.0,
+    "range_km": 926.0,
+    "cruise_alt_m": 11887.0,
+    "cruise_mach": 0.785,
+    "climb_factor": 1.0,
+    "oew_kg": 41413.0,
+    "max_fuel": 20897.0,
+    "mtow": 79016.0,
+    "mzfw": 62731.0,
+    "h0": 0.0,
+    "v0": 125.0,
+    "hf": 1500.0,
+    "vf": 145.0
+   },
+   "verdict": "FAIL",
+   "n_checks": 16,
+   "failures": [
+    "throttle_in_range"
+   ],
+   "checks": [
+    {
+     "name": "mass_start_eq_spec",
+     "ok": true,
+     "detail": "m0=73413.000 spec=73413.000 d=0.00e+00"
+    },
+    {
+     "name": "fuel_eq_mass_drop",
+     "ok": true,
+     "detail": "dm=3598.0924 fuel=3598.0924 d=0.00e+00"
+    },
+    {
+     "name": "fuel_book",
+     "ok": true,
+     "detail": "field=3598.0924 mass=3598.0924 rel=3.54e-15"
+    },
+    {
+     "name": "mass_seg_closure",
+     "ok": true,
+     "detail": "max|dm-int| = -6.153e-01 @ climb_2"
+    },
+    {
+     "name": "seams",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "range_match",
+     "ok": true,
+     "detail": "rng=926.0000 target=926.0000 err=-0.000%"
+    },
+    {
+     "name": "range_monotone",
+     "ok": true,
+     "detail": "all non-decreasing"
+    },
+    {
+     "name": "converged_all",
+     "ok": true,
+     "detail": "all 7 segs converged"
+    },
+    {
+     "name": "physical_ranges",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "throttle_in_range",
+     "ok": false,
+     "detail": "violations=['climb_3']"
+    },
+    {
+     "name": "thrust_nonneg",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "mass_monotone",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "speed_no_thrashing",
+     "ok": true,
+     "detail": "reversals=[('climb_1', 0), ('climb_2', 0), ('climb_3', 0), ('cruise', 0), ('descent_1', 0), ('descent_2', 0), ('descent_3', 0)]"
+    },
+    {
+     "name": "initial_state",
+     "ok": true,
+     "detail": "h0=0.000 v0=125.000"
+    },
+    {
+     "name": "final_state",
+     "ok": true,
+     "detail": "hf=1500.000 vf=145.000"
+    },
+    {
+     "name": "fuel_positive",
+     "ok": true,
+     "detail": "fuel=3598.09 of 15000.0"
+    }
+   ],
+   "fuel_total_kg": 3598.09240695076,
+   "range_km": 925.9999999999995,
+   "time_total_s": 4691.993192331737,
+   "wall_s": 554.28
+  },
+  {
+   "case": "alt_9144",
+   "cfg": {
+    "payload_kg": 17000.0,
+    "fuel_start_kg": 15000.0,
+    "range_km": 926.0,
+    "cruise_alt_m": 9144.0,
+    "cruise_mach": 0.785,
+    "climb_factor": 1.0,
+    "oew_kg": 41413.0,
+    "max_fuel": 20897.0,
+    "mtow": 79016.0,
+    "mzfw": 62731.0,
+    "h0": 0.0,
+    "v0": 125.0,
+    "hf": 1500.0,
+    "vf": 145.0
+   },
+   "verdict": "FAIL",
+   "n_checks": 16,
+   "failures": [
+    "throttle_in_range",
+    "thrust_nonneg"
+   ],
+   "checks": [
+    {
+     "name": "mass_start_eq_spec",
+     "ok": true,
+     "detail": "m0=73413.000 spec=73413.000 d=0.00e+00"
+    },
+    {
+     "name": "fuel_eq_mass_drop",
+     "ok": true,
+     "detail": "dm=3598.5700 fuel=3598.5700 d=0.00e+00"
+    },
+    {
+     "name": "fuel_book",
+     "ok": true,
+     "detail": "field=3598.5700 mass=3598.5700 rel=4.17e-15"
+    },
+    {
+     "name": "mass_seg_closure",
+     "ok": true,
+     "detail": "max|dm-int| = -6.153e-01 @ climb_2"
+    },
+    {
+     "name": "seams",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "range_match",
+     "ok": true,
+     "detail": "rng=926.0000 target=926.0000 err=-0.000%"
+    },
+    {
+     "name": "range_monotone",
+     "ok": true,
+     "detail": "all non-decreasing"
+    },
+    {
+     "name": "converged_all",
+     "ok": true,
+     "detail": "all 7 segs converged"
+    },
+    {
+     "name": "physical_ranges",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "throttle_in_range",
+     "ok": false,
+     "detail": "violations=['descent_1']"
+    },
+    {
+     "name": "thrust_nonneg",
+     "ok": false,
+     "detail": "violations=['descent_1']"
+    },
+    {
+     "name": "mass_monotone",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "speed_no_thrashing",
+     "ok": true,
+     "detail": "reversals=[('climb_1', 0), ('climb_2', 0), ('climb_3', 0), ('cruise', 0), ('descent_1', 0), ('descent_2', 0), ('descent_3', 0)]"
+    },
+    {
+     "name": "initial_state",
+     "ok": true,
+     "detail": "h0=0.000 v0=125.000"
+    },
+    {
+     "name": "final_state",
+     "ok": true,
+     "detail": "hf=1500.000 vf=145.000"
+    },
+    {
+     "name": "fuel_positive",
+     "ok": true,
+     "detail": "fuel=3598.57 of 15000.0"
+    }
+   ],
+   "fuel_total_kg": 3598.5699717652024,
+   "range_km": 925.9999999999989,
+   "time_total_s": 4559.040405302701,
+   "wall_s": 473.72
+  },
+  {
+   "case": "base",
+   "cfg": {
+    "payload_kg": 17000.0,
+    "fuel_start_kg": 15000.0,
+    "range_km": 926.0,
+    "cruise_alt_m": 10668.0,
+    "cruise_mach": 0.785,
+    "climb_factor": 1.0,
+    "oew_kg": 41413.0,
+    "max_fuel": 20897.0,
+    "mtow": 79016.0,
+    "mzfw": 62731.0,
+    "h0": 0.0,
+    "v0": 125.0,
+    "hf": 1500.0,
+    "vf": 145.0
+   },
+   "verdict": "OK",
+   "n_checks": 16,
+   "failures": [],
+   "checks": [
+    {
+     "name": "mass_start_eq_spec",
+     "ok": true,
+     "detail": "m0=73413.000 spec=73413.000 d=0.00e+00"
+    },
+    {
+     "name": "fuel_eq_mass_drop",
+     "ok": true,
+     "detail": "dm=3520.1058 fuel=3520.1058 d=0.00e+00"
+    },
+    {
+     "name": "fuel_book",
+     "ok": true,
+     "detail": "field=3520.1058 mass=3520.1058 rel=7.75e-16"
+    },
+    {
+     "name": "mass_seg_closure",
+     "ok": true,
+     "detail": "max|dm-int| = -6.153e-01 @ climb_2"
+    },
+    {
+     "name": "seams",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "range_match",
+     "ok": true,
+     "detail": "rng=926.0000 target=926.0000 err=-0.000%"
+    },
+    {
+     "name": "range_monotone",
+     "ok": true,
+     "detail": "all non-decreasing"
+    },
+    {
+     "name": "converged_all",
+     "ok": true,
+     "detail": "all 7 segs converged"
+    },
+    {
+     "name": "physical_ranges",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "throttle_in_range",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "thrust_nonneg",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "mass_monotone",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "speed_no_thrashing",
+     "ok": true,
+     "detail": "reversals=[('climb_1', 0), ('climb_2', 0), ('climb_3', 0), ('cruise', 0), ('descent_1', 0), ('descent_2', 0), ('descent_3', 0)]"
+    },
+    {
+     "name": "initial_state",
+     "ok": true,
+     "detail": "h0=0.000 v0=125.000"
+    },
+    {
+     "name": "final_state",
+     "ok": true,
+     "detail": "hf=1500.000 vf=145.000"
+    },
+    {
+     "name": "fuel_positive",
+     "ok": true,
+     "detail": "fuel=3520.11 of 15000.0"
+    }
+   ],
+   "fuel_total_kg": 3520.105786389817,
+   "range_km": 925.9999999999993,
+   "time_total_s": 4650.9581349117625,
+   "wall_s": 706.47
+  },
+  {
+   "case": "climbf_075",
+   "cfg": {
+    "payload_kg": 17000.0,
+    "fuel_start_kg": 15000.0,
+    "range_km": 926.0,
+    "cruise_alt_m": 10668.0,
+    "cruise_mach": 0.785,
+    "climb_factor": 0.75,
+    "oew_kg": 41413.0,
+    "max_fuel": 20897.0,
+    "mtow": 79016.0,
+    "mzfw": 62731.0,
+    "h0": 0.0,
+    "v0": 125.0,
+    "hf": 1500.0,
+    "vf": 145.0
+   },
+   "verdict": "OK",
+   "n_checks": 16,
+   "failures": [],
+   "checks": [
+    {
+     "name": "mass_start_eq_spec",
+     "ok": true,
+     "detail": "m0=73413.000 spec=73413.000 d=0.00e+00"
+    },
+    {
+     "name": "fuel_eq_mass_drop",
+     "ok": true,
+     "detail": "dm=3632.1732 fuel=3632.1732 d=0.00e+00"
+    },
+    {
+     "name": "fuel_book",
+     "ok": true,
+     "detail": "field=3632.1732 mass=3632.1732 rel=3.63e-15"
+    },
+    {
+     "name": "mass_seg_closure",
+     "ok": true,
+     "detail": "max|dm-int| = -7.354e-01 @ climb_2"
+    },
+    {
+     "name": "seams",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "range_match",
+     "ok": true,
+     "detail": "rng=926.0000 target=926.0000 err=-0.000%"
+    },
+    {
+     "name": "range_monotone",
+     "ok": true,
+     "detail": "all non-decreasing"
+    },
+    {
+     "name": "converged_all",
+     "ok": true,
+     "detail": "all 7 segs converged"
+    },
+    {
+     "name": "physical_ranges",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "throttle_in_range",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "thrust_nonneg",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "mass_monotone",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "speed_no_thrashing",
+     "ok": true,
+     "detail": "reversals=[('climb_1', 0), ('climb_2', 0), ('climb_3', 0), ('cruise', 0), ('descent_1', 0), ('descent_2', 0), ('descent_3', 0)]"
+    },
+    {
+     "name": "initial_state",
+     "ok": true,
+     "detail": "h0=0.000 v0=125.000"
+    },
+    {
+     "name": "final_state",
+     "ok": true,
+     "detail": "hf=1500.000 vf=145.000"
+    },
+    {
+     "name": "fuel_positive",
+     "ok": true,
+     "detail": "fuel=3632.17 of 15000.0"
+    }
+   ],
+   "fuel_total_kg": 3632.17320174443,
+   "range_km": 925.9999999999995,
+   "time_total_s": 4787.660258561234,
+   "wall_s": 485.37
+  },
+  {
+   "case": "climbf_125",
+   "cfg": {
+    "payload_kg": 17000.0,
+    "fuel_start_kg": 15000.0,
+    "range_km": 926.0,
+    "cruise_alt_m": 10668.0,
+    "cruise_mach": 0.785,
+    "climb_factor": 1.25,
+    "oew_kg": 41413.0,
+    "max_fuel": 20897.0,
+    "mtow": 79016.0,
+    "mzfw": 62731.0,
+    "h0": 0.0,
+    "v0": 125.0,
+    "hf": 1500.0,
+    "vf": 145.0
+   },
+   "verdict": "FAIL",
+   "n_checks": 16,
+   "failures": [
+    "throttle_in_range"
+   ],
+   "checks": [
+    {
+     "name": "mass_start_eq_spec",
+     "ok": true,
+     "detail": "m0=73413.000 spec=73413.000 d=0.00e+00"
+    },
+    {
+     "name": "fuel_eq_mass_drop",
+     "ok": true,
+     "detail": "dm=3452.2572 fuel=3452.2572 d=0.00e+00"
+    },
+    {
+     "name": "fuel_book",
+     "ok": true,
+     "detail": "field=3452.2572 mass=3452.2572 rel=1.84e-15"
+    },
+    {
+     "name": "mass_seg_closure",
+     "ok": true,
+     "detail": "max|dm-int| = -5.431e-01 @ climb_2"
+    },
+    {
+     "name": "seams",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "range_match",
+     "ok": true,
+     "detail": "rng=926.0000 target=926.0000 err=-0.000%"
+    },
+    {
+     "name": "range_monotone",
+     "ok": true,
+     "detail": "all non-decreasing"
+    },
+    {
+     "name": "converged_all",
+     "ok": true,
+     "detail": "all 7 segs converged"
+    },
+    {
+     "name": "physical_ranges",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "throttle_in_range",
+     "ok": false,
+     "detail": "violations=['climb_1']"
+    },
+    {
+     "name": "thrust_nonneg",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "mass_monotone",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "speed_no_thrashing",
+     "ok": true,
+     "detail": "reversals=[('climb_1', 0), ('climb_2', 0), ('climb_3', 0), ('cruise', 0), ('descent_1', 0), ('descent_2', 0), ('descent_3', 0)]"
+    },
+    {
+     "name": "initial_state",
+     "ok": true,
+     "detail": "h0=0.000 v0=125.000"
+    },
+    {
+     "name": "final_state",
+     "ok": true,
+     "detail": "hf=1500.000 vf=145.000"
+    },
+    {
+     "name": "fuel_positive",
+     "ok": true,
+     "detail": "fuel=3452.26 of 15000.0"
+    }
+   ],
+   "fuel_total_kg": 3452.2571650976897,
+   "range_km": 925.9999999999993,
+   "time_total_s": 4569.0538083946785,
+   "wall_s": 496.78
+  },
+  {
+   "case": "fuel_11000",
+   "cfg": {
+    "payload_kg": 17000.0,
+    "fuel_start_kg": 11000.0,
+    "range_km": 926.0,
+    "cruise_alt_m": 10668.0,
+    "cruise_mach": 0.785,
+    "climb_factor": 1.0,
+    "oew_kg": 41413.0,
+    "max_fuel": 20897.0,
+    "mtow": 79016.0,
+    "mzfw": 62731.0,
+    "h0": 0.0,
+    "v0": 125.0,
+    "hf": 1500.0,
+    "vf": 145.0
+   },
+   "verdict": "OK",
+   "n_checks": 16,
+   "failures": [],
+   "checks": [
+    {
+     "name": "mass_start_eq_spec",
+     "ok": true,
+     "detail": "m0=69413.000 spec=69413.000 d=0.00e+00"
+    },
+    {
+     "name": "fuel_eq_mass_drop",
+     "ok": true,
+     "detail": "dm=3345.0955 fuel=3345.0955 d=0.00e+00"
+    },
+    {
+     "name": "fuel_book",
+     "ok": true,
+     "detail": "field=3345.0955 mass=3345.0955 rel=3.53e-15"
+    },
+    {
+     "name": "mass_seg_closure",
+     "ok": true,
+     "detail": "max|dm-int| = -5.588e-01 @ climb_2"
+    },
+    {
+     "name": "seams",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "range_match",
+     "ok": true,
+     "detail": "rng=926.0000 target=926.0000 err=-0.000%"
+    },
+    {
+     "name": "range_monotone",
+     "ok": true,
+     "detail": "all non-decreasing"
+    },
+    {
+     "name": "converged_all",
+     "ok": true,
+     "detail": "all 7 segs converged"
+    },
+    {
+     "name": "physical_ranges",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "throttle_in_range",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "thrust_nonneg",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "mass_monotone",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "speed_no_thrashing",
+     "ok": true,
+     "detail": "reversals=[('climb_1', 0), ('climb_2', 0), ('climb_3', 0), ('cruise', 0), ('descent_1', 0), ('descent_2', 0), ('descent_3', 0)]"
+    },
+    {
+     "name": "initial_state",
+     "ok": true,
+     "detail": "h0=0.000 v0=125.000"
+    },
+    {
+     "name": "final_state",
+     "ok": true,
+     "detail": "hf=1500.000 vf=145.000"
+    },
+    {
+     "name": "fuel_positive",
+     "ok": true,
+     "detail": "fuel=3345.10 of 11000.0"
+    }
+   ],
+   "fuel_total_kg": 3345.095485701793,
+   "range_km": 925.9999999999993,
+   "time_total_s": 4650.9581349117625,
+   "wall_s": 673.99
+  },
+  {
+   "case": "fuel_19000",
+   "cfg": {
+    "payload_kg": 17000.0,
+    "fuel_start_kg": 19000.0,
+    "range_km": 926.0,
+    "cruise_alt_m": 10668.0,
+    "cruise_mach": 0.785,
+    "climb_factor": 1.0,
+    "oew_kg": 41413.0,
+    "max_fuel": 20897.0,
+    "mtow": 79016.0,
+    "mzfw": 62731.0,
+    "h0": 0.0,
+    "v0": 125.0,
+    "hf": 1500.0,
+    "vf": 145.0
+   },
+   "verdict": "OK",
+   "n_checks": 16,
+   "failures": [],
+   "checks": [
+    {
+     "name": "mass_start_eq_spec",
+     "ok": true,
+     "detail": "m0=77413.000 spec=77413.000 d=0.00e+00"
+    },
+    {
+     "name": "fuel_eq_mass_drop",
+     "ok": true,
+     "detail": "dm=3719.7973 fuel=3719.7973 d=0.00e+00"
+    },
+    {
+     "name": "fuel_book",
+     "ok": true,
+     "detail": "field=3719.7973 mass=3719.7973 rel=1.83e-15"
+    },
+    {
+     "name": "mass_seg_closure",
+     "ok": true,
+     "detail": "max|dm-int| = -6.760e-01 @ climb_2"
+    },
+    {
+     "name": "seams",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "range_match",
+     "ok": true,
+     "detail": "rng=926.0000 target=926.0000 err=-0.000%"
+    },
+    {
+     "name": "range_monotone",
+     "ok": true,
+     "detail": "all non-decreasing"
+    },
+    {
+     "name": "converged_all",
+     "ok": true,
+     "detail": "all 7 segs converged"
+    },
+    {
+     "name": "physical_ranges",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "throttle_in_range",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "thrust_nonneg",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "mass_monotone",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "speed_no_thrashing",
+     "ok": true,
+     "detail": "reversals=[('climb_1', 0), ('climb_2', 0), ('climb_3', 0), ('cruise', 0), ('descent_1', 0), ('descent_2', 0), ('descent_3', 0)]"
+    },
+    {
+     "name": "initial_state",
+     "ok": true,
+     "detail": "h0=0.000 v0=125.000"
+    },
+    {
+     "name": "final_state",
+     "ok": true,
+     "detail": "hf=1500.000 vf=145.000"
+    },
+    {
+     "name": "fuel_positive",
+     "ok": true,
+     "detail": "fuel=3719.80 of 19000.0"
+    }
+   ],
+   "fuel_total_kg": 3719.797327197928,
+   "range_km": 925.9999999999993,
+   "time_total_s": 4650.9581349117625,
+   "wall_s": 495.72
+  },
+  {
+   "case": "fuel_8000",
+   "cfg": {
+    "payload_kg": 17000.0,
+    "fuel_start_kg": 8000.0,
+    "range_km": 926.0,
+    "cruise_alt_m": 10668.0,
+    "cruise_mach": 0.785,
+    "climb_factor": 1.0,
+    "oew_kg": 41413.0,
+    "max_fuel": 20897.0,
+    "mtow": 79016.0,
+    "mzfw": 62731.0,
+    "h0": 0.0,
+    "v0": 125.0,
+    "hf": 1500.0,
+    "vf": 145.0
+   },
+   "verdict": "OK",
+   "n_checks": 16,
+   "failures": [],
+   "checks": [
+    {
+     "name": "mass_start_eq_spec",
+     "ok": true,
+     "detail": "m0=66413.000 spec=66413.000 d=0.00e+00"
+    },
+    {
+     "name": "fuel_eq_mass_drop",
+     "ok": true,
+     "detail": "dm=3226.6378 fuel=3226.6378 d=0.00e+00"
+    },
+    {
+     "name": "fuel_book",
+     "ok": true,
+     "detail": "field=3226.6378 mass=3226.6378 rel=1.41e-15"
+    },
+    {
+     "name": "mass_seg_closure",
+     "ok": true,
+     "detail": "max|dm-int| = -4.766e-01 @ climb_2"
+    },
+    {
+     "name": "seams",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "range_match",
+     "ok": true,
+     "detail": "rng=926.0000 target=926.0000 err=-0.000%"
+    },
+    {
+     "name": "range_monotone",
+     "ok": true,
+     "detail": "all non-decreasing"
+    },
+    {
+     "name": "converged_all",
+     "ok": true,
+     "detail": "all 7 segs converged"
+    },
+    {
+     "name": "physical_ranges",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "throttle_in_range",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "thrust_nonneg",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "mass_monotone",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "speed_no_thrashing",
+     "ok": true,
+     "detail": "reversals=[('climb_1', 0), ('climb_2', 0), ('climb_3', 0), ('cruise', 0), ('descent_1', 0), ('descent_2', 0), ('descent_3', 0)]"
+    },
+    {
+     "name": "initial_state",
+     "ok": true,
+     "detail": "h0=0.000 v0=125.000"
+    },
+    {
+     "name": "final_state",
+     "ok": true,
+     "detail": "hf=1500.000 vf=145.000"
+    },
+    {
+     "name": "fuel_positive",
+     "ok": true,
+     "detail": "fuel=3226.64 of 8000.0"
+    }
+   ],
+   "fuel_total_kg": 3226.637812744768,
+   "range_km": 925.9999999999993,
+   "time_total_s": 4650.9581349117625,
+   "wall_s": 583.18
+  },
+  {
+   "case": "mach_740",
+   "cfg": {
+    "payload_kg": 17000.0,
+    "fuel_start_kg": 15000.0,
+    "range_km": 926.0,
+    "cruise_alt_m": 10668.0,
+    "cruise_mach": 0.74,
+    "climb_factor": 1.0,
+    "oew_kg": 41413.0,
+    "max_fuel": 20897.0,
+    "mtow": 79016.0,
+    "mzfw": 62731.0,
+    "h0": 0.0,
+    "v0": 125.0,
+    "hf": 1500.0,
+    "vf": 145.0
+   },
+   "verdict": "OK",
+   "n_checks": 16,
+   "failures": [],
+   "checks": [
+    {
+     "name": "mass_start_eq_spec",
+     "ok": true,
+     "detail": "m0=73413.000 spec=73413.000 d=0.00e+00"
+    },
+    {
+     "name": "fuel_eq_mass_drop",
+     "ok": true,
+     "detail": "dm=3588.0979 fuel=3588.0979 d=0.00e+00"
+    },
+    {
+     "name": "fuel_book",
+     "ok": true,
+     "detail": "field=3588.0979 mass=3588.0979 rel=6.84e-15"
+    },
+    {
+     "name": "mass_seg_closure",
+     "ok": true,
+     "detail": "max|dm-int| = -6.153e-01 @ climb_2"
+    },
+    {
+     "name": "seams",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "range_match",
+     "ok": true,
+     "detail": "rng=926.0000 target=926.0000 err=-0.000%"
+    },
+    {
+     "name": "range_monotone",
+     "ok": true,
+     "detail": "all non-decreasing"
+    },
+    {
+     "name": "converged_all",
+     "ok": true,
+     "detail": "all 7 segs converged"
+    },
+    {
+     "name": "physical_ranges",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "throttle_in_range",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "thrust_nonneg",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "mass_monotone",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "speed_no_thrashing",
+     "ok": true,
+     "detail": "reversals=[('climb_1', 0), ('climb_2', 0), ('climb_3', 0), ('cruise', 0), ('descent_1', 0), ('descent_2', 0), ('descent_3', 0)]"
+    },
+    {
+     "name": "initial_state",
+     "ok": true,
+     "detail": "h0=0.000 v0=125.000"
+    },
+    {
+     "name": "final_state",
+     "ok": true,
+     "detail": "hf=1500.000 vf=145.000"
+    },
+    {
+     "name": "fuel_positive",
+     "ok": true,
+     "detail": "fuel=3588.10 of 15000.0"
+    }
+   ],
+   "fuel_total_kg": 3588.097888044329,
+   "range_km": 925.9999999999993,
+   "time_total_s": 4792.7156473141,
+   "wall_s": 548.07
+  },
+  {
+   "case": "mach_760",
+   "cfg": {
+    "payload_kg": 17000.0,
+    "fuel_start_kg": 15000.0,
+    "range_km": 926.0,
+    "cruise_alt_m": 10668.0,
+    "cruise_mach": 0.76,
+    "climb_factor": 1.0,
+    "oew_kg": 41413.0,
+    "max_fuel": 20897.0,
+    "mtow": 79016.0,
+    "mzfw": 62731.0,
+    "h0": 0.0,
+    "v0": 125.0,
+    "hf": 1500.0,
+    "vf": 145.0
+   },
+   "verdict": "OK",
+   "n_checks": 16,
+   "failures": [],
+   "checks": [
+    {
+     "name": "mass_start_eq_spec",
+     "ok": true,
+     "detail": "m0=73413.000 spec=73413.000 d=0.00e+00"
+    },
+    {
+     "name": "fuel_eq_mass_drop",
+     "ok": true,
+     "detail": "dm=3533.3079 fuel=3533.3079 d=0.00e+00"
+    },
+    {
+     "name": "fuel_book",
+     "ok": true,
+     "detail": "field=3533.3079 mass=3533.3079 rel=3.73e-15"
+    },
+    {
+     "name": "mass_seg_closure",
+     "ok": true,
+     "detail": "max|dm-int| = -6.153e-01 @ climb_2"
+    },
+    {
+     "name": "seams",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "range_match",
+     "ok": true,
+     "detail": "rng=926.0000 target=926.0000 err=-0.000%"
+    },
+    {
+     "name": "range_monotone",
+     "ok": true,
+     "detail": "all non-decreasing"
+    },
+    {
+     "name": "converged_all",
+     "ok": true,
+     "detail": "all 7 segs converged"
+    },
+    {
+     "name": "physical_ranges",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "throttle_in_range",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "thrust_nonneg",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "mass_monotone",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "speed_no_thrashing",
+     "ok": true,
+     "detail": "reversals=[('climb_1', 0), ('climb_2', 0), ('climb_3', 0), ('cruise', 0), ('descent_1', 0), ('descent_2', 0), ('descent_3', 0)]"
+    },
+    {
+     "name": "initial_state",
+     "ok": true,
+     "detail": "h0=0.000 v0=125.000"
+    },
+    {
+     "name": "final_state",
+     "ok": true,
+     "detail": "hf=1500.000 vf=145.000"
+    },
+    {
+     "name": "fuel_positive",
+     "ok": true,
+     "detail": "fuel=3533.31 of 15000.0"
+    }
+   ],
+   "fuel_total_kg": 3533.30792187975,
+   "range_km": 925.9999999999993,
+   "time_total_s": 4727.639712730785,
+   "wall_s": 553.4
+  },
+  {
+   "case": "mach_800",
+   "cfg": {
+    "payload_kg": 17000.0,
+    "fuel_start_kg": 15000.0,
+    "range_km": 926.0,
+    "cruise_alt_m": 10668.0,
+    "cruise_mach": 0.8,
+    "climb_factor": 1.0,
+    "oew_kg": 41413.0,
+    "max_fuel": 20897.0,
+    "mtow": 79016.0,
+    "mzfw": 62731.0,
+    "h0": 0.0,
+    "v0": 125.0,
+    "hf": 1500.0,
+    "vf": 145.0
+   },
+   "verdict": "OK",
+   "n_checks": 16,
+   "failures": [],
+   "checks": [
+    {
+     "name": "mass_start_eq_spec",
+     "ok": true,
+     "detail": "m0=73413.000 spec=73413.000 d=0.00e+00"
+    },
+    {
+     "name": "fuel_eq_mass_drop",
+     "ok": true,
+     "detail": "dm=3528.0593 fuel=3528.0593 d=0.00e+00"
+    },
+    {
+     "name": "fuel_book",
+     "ok": true,
+     "detail": "field=3528.0593 mass=3528.0593 rel=3.22e-15"
+    },
+    {
+     "name": "mass_seg_closure",
+     "ok": true,
+     "detail": "max|dm-int| = -6.153e-01 @ climb_2"
+    },
+    {
+     "name": "seams",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "range_match",
+     "ok": true,
+     "detail": "rng=926.0000 target=926.0000 err=-0.000%"
+    },
+    {
+     "name": "range_monotone",
+     "ok": true,
+     "detail": "all non-decreasing"
+    },
+    {
+     "name": "converged_all",
+     "ok": true,
+     "detail": "all 7 segs converged"
+    },
+    {
+     "name": "physical_ranges",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "throttle_in_range",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "thrust_nonneg",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "mass_monotone",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "speed_no_thrashing",
+     "ok": true,
+     "detail": "reversals=[('climb_1', 0), ('climb_2', 0), ('climb_3', 0), ('cruise', 0), ('descent_1', 0), ('descent_2', 0), ('descent_3', 0)]"
+    },
+    {
+     "name": "initial_state",
+     "ok": true,
+     "detail": "h0=0.000 v0=125.000"
+    },
+    {
+     "name": "final_state",
+     "ok": true,
+     "detail": "hf=1500.000 vf=145.000"
+    },
+    {
+     "name": "fuel_positive",
+     "ok": true,
+     "detail": "fuel=3528.06 of 15000.0"
+    }
+   ],
+   "fuel_total_kg": 3528.0593195055408,
+   "range_km": 925.9999999999993,
+   "time_total_s": 4607.24976181998,
+   "wall_s": 480.14
+  },
+  {
+   "case": "payload_10000",
+   "cfg": {
+    "payload_kg": 10000.0,
+    "fuel_start_kg": 15000.0,
+    "range_km": 926.0,
+    "cruise_alt_m": 10668.0,
+    "cruise_mach": 0.785,
+    "climb_factor": 1.0,
+    "oew_kg": 41413.0,
+    "max_fuel": 20897.0,
+    "mtow": 79016.0,
+    "mzfw": 62731.0,
+    "h0": 0.0,
+    "v0": 125.0,
+    "hf": 1500.0,
+    "vf": 145.0
+   },
+   "verdict": "OK",
+   "n_checks": 16,
+   "failures": [],
+   "checks": [
+    {
+     "name": "mass_start_eq_spec",
+     "ok": true,
+     "detail": "m0=66413.000 spec=66413.000 d=0.00e+00"
+    },
+    {
+     "name": "fuel_eq_mass_drop",
+     "ok": true,
+     "detail": "dm=3226.6378 fuel=3226.6378 d=0.00e+00"
+    },
+    {
+     "name": "fuel_book",
+     "ok": true,
+     "detail": "field=3226.6378 mass=3226.6378 rel=1.41e-15"
+    },
+    {
+     "name": "mass_seg_closure",
+     "ok": true,
+     "detail": "max|dm-int| = -4.766e-01 @ climb_2"
+    },
+    {
+     "name": "seams",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "range_match",
+     "ok": true,
+     "detail": "rng=926.0000 target=926.0000 err=-0.000%"
+    },
+    {
+     "name": "range_monotone",
+     "ok": true,
+     "detail": "all non-decreasing"
+    },
+    {
+     "name": "converged_all",
+     "ok": true,
+     "detail": "all 7 segs converged"
+    },
+    {
+     "name": "physical_ranges",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "throttle_in_range",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "thrust_nonneg",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "mass_monotone",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "speed_no_thrashing",
+     "ok": true,
+     "detail": "reversals=[('climb_1', 0), ('climb_2', 0), ('climb_3', 0), ('cruise', 0), ('descent_1', 0), ('descent_2', 0), ('descent_3', 0)]"
+    },
+    {
+     "name": "initial_state",
+     "ok": true,
+     "detail": "h0=0.000 v0=125.000"
+    },
+    {
+     "name": "final_state",
+     "ok": true,
+     "detail": "hf=1500.000 vf=145.000"
+    },
+    {
+     "name": "fuel_positive",
+     "ok": true,
+     "detail": "fuel=3226.64 of 15000.0"
+    }
+   ],
+   "fuel_total_kg": 3226.637812744768,
+   "range_km": 925.9999999999993,
+   "time_total_s": 4650.9581349117625,
+   "wall_s": 542.06
+  },
+  {
+   "case": "payload_13500",
+   "cfg": {
+    "payload_kg": 13500.0,
+    "fuel_start_kg": 15000.0,
+    "range_km": 926.0,
+    "cruise_alt_m": 10668.0,
+    "cruise_mach": 0.785,
+    "climb_factor": 1.0,
+    "oew_kg": 41413.0,
+    "max_fuel": 20897.0,
+    "mtow": 79016.0,
+    "mzfw": 62731.0,
+    "h0": 0.0,
+    "v0": 125.0,
+    "hf": 1500.0,
+    "vf": 145.0
+   },
+   "verdict": "OK",
+   "n_checks": 16,
+   "failures": [],
+   "checks": [
+    {
+     "name": "mass_start_eq_spec",
+     "ok": true,
+     "detail": "m0=69913.000 spec=69913.000 d=0.00e+00"
+    },
+    {
+     "name": "fuel_eq_mass_drop",
+     "ok": true,
+     "detail": "dm=3365.5318 fuel=3365.5318 d=0.00e+00"
+    },
+    {
+     "name": "fuel_book",
+     "ok": true,
+     "detail": "field=3365.5318 mass=3365.5318 rel=2.43e-15"
+    },
+    {
+     "name": "mass_seg_closure",
+     "ok": true,
+     "detail": "max|dm-int| = -5.683e-01 @ climb_2"
+    },
+    {
+     "name": "seams",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "range_match",
+     "ok": true,
+     "detail": "rng=926.0000 target=926.0000 err=-0.000%"
+    },
+    {
+     "name": "range_monotone",
+     "ok": true,
+     "detail": "all non-decreasing"
+    },
+    {
+     "name": "converged_all",
+     "ok": true,
+     "detail": "all 7 segs converged"
+    },
+    {
+     "name": "physical_ranges",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "throttle_in_range",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "thrust_nonneg",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "mass_monotone",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "speed_no_thrashing",
+     "ok": true,
+     "detail": "reversals=[('climb_1', 0), ('climb_2', 0), ('climb_3', 0), ('cruise', 0), ('descent_1', 0), ('descent_2', 0), ('descent_3', 0)]"
+    },
+    {
+     "name": "initial_state",
+     "ok": true,
+     "detail": "h0=0.000 v0=125.000"
+    },
+    {
+     "name": "final_state",
+     "ok": true,
+     "detail": "hf=1500.000 vf=145.000"
+    },
+    {
+     "name": "fuel_positive",
+     "ok": true,
+     "detail": "fuel=3365.53 of 15000.0"
+    }
+   ],
+   "fuel_total_kg": 3365.53175270425,
+   "range_km": 925.9999999999993,
+   "time_total_s": 4650.9581349117625,
+   "wall_s": 701.02
+  },
+  {
+   "case": "payload_20000",
+   "cfg": {
+    "payload_kg": 20000.0,
+    "fuel_start_kg": 15000.0,
+    "range_km": 926.0,
+    "cruise_alt_m": 10668.0,
+    "cruise_mach": 0.785,
+    "climb_factor": 1.0,
+    "oew_kg": 41413.0,
+    "max_fuel": 20897.0,
+    "mtow": 79016.0,
+    "mzfw": 62731.0,
+    "h0": 0.0,
+    "v0": 125.0,
+    "hf": 1500.0,
+    "vf": 145.0
+   },
+   "verdict": "OK",
+   "n_checks": 16,
+   "failures": [],
+   "checks": [
+    {
+     "name": "mass_start_eq_spec",
+     "ok": true,
+     "detail": "m0=76413.000 spec=76413.000 d=0.00e+00"
+    },
+    {
+     "name": "fuel_eq_mass_drop",
+     "ok": true,
+     "detail": "dm=3668.2541 fuel=3668.2541 d=0.00e+00"
+    },
+    {
+     "name": "fuel_book",
+     "ok": true,
+     "detail": "field=3668.2541 mass=3668.2541 rel=2.36e-15"
+    },
+    {
+     "name": "mass_seg_closure",
+     "ok": true,
+     "detail": "max|dm-int| = -6.547e-01 @ climb_2"
+    },
+    {
+     "name": "seams",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "range_match",
+     "ok": true,
+     "detail": "rng=926.0000 target=926.0000 err=-0.000%"
+    },
+    {
+     "name": "range_monotone",
+     "ok": true,
+     "detail": "all non-decreasing"
+    },
+    {
+     "name": "converged_all",
+     "ok": true,
+     "detail": "all 7 segs converged"
+    },
+    {
+     "name": "physical_ranges",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "throttle_in_range",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "thrust_nonneg",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "mass_monotone",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "speed_no_thrashing",
+     "ok": true,
+     "detail": "reversals=[('climb_1', 0), ('climb_2', 0), ('climb_3', 0), ('cruise', 0), ('descent_1', 0), ('descent_2', 0), ('descent_3', 0)]"
+    },
+    {
+     "name": "initial_state",
+     "ok": true,
+     "detail": "h0=0.000 v0=125.000"
+    },
+    {
+     "name": "final_state",
+     "ok": true,
+     "detail": "hf=1500.000 vf=145.000"
+    },
+    {
+     "name": "fuel_positive",
+     "ok": true,
+     "detail": "fuel=3668.25 of 15000.0"
+    }
+   ],
+   "fuel_total_kg": 3668.2541129486635,
+   "range_km": 925.9999999999993,
+   "time_total_s": 4650.9581349117625,
+   "wall_s": 730.63
+  },
+  {
+   "case": "range_1200",
+   "cfg": {
+    "payload_kg": 17000.0,
+    "fuel_start_kg": 15000.0,
+    "range_km": 1200.0,
+    "cruise_alt_m": 10668.0,
+    "cruise_mach": 0.785,
+    "climb_factor": 1.0,
+    "oew_kg": 41413.0,
+    "max_fuel": 20897.0,
+    "mtow": 79016.0,
+    "mzfw": 62731.0,
+    "h0": 0.0,
+    "v0": 125.0,
+    "hf": 1500.0,
+    "vf": 145.0
+   },
+   "verdict": "OK",
+   "n_checks": 16,
+   "failures": [],
+   "checks": [
+    {
+     "name": "mass_start_eq_spec",
+     "ok": true,
+     "detail": "m0=73413.000 spec=73413.000 d=0.00e+00"
+    },
+    {
+     "name": "fuel_eq_mass_drop",
+     "ok": true,
+     "detail": "dm=4309.7039 fuel=4309.7039 d=0.00e+00"
+    },
+    {
+     "name": "fuel_book",
+     "ok": true,
+     "detail": "field=4309.7039 mass=4309.7039 rel=1.90e-15"
+    },
+    {
+     "name": "mass_seg_closure",
+     "ok": true,
+     "detail": "max|dm-int| = -6.153e-01 @ climb_2"
+    },
+    {
+     "name": "seams",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "range_match",
+     "ok": true,
+     "detail": "rng=1200.0000 target=1200.0000 err=-0.000%"
+    },
+    {
+     "name": "range_monotone",
+     "ok": true,
+     "detail": "all non-decreasing"
+    },
+    {
+     "name": "converged_all",
+     "ok": true,
+     "detail": "all 7 segs converged"
+    },
+    {
+     "name": "physical_ranges",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "throttle_in_range",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "thrust_nonneg",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "mass_monotone",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "speed_no_thrashing",
+     "ok": true,
+     "detail": "reversals=[('climb_1', 0), ('climb_2', 0), ('climb_3', 0), ('cruise', 0), ('descent_1', 0), ('descent_2', 0), ('descent_3', 0)]"
+    },
+    {
+     "name": "initial_state",
+     "ok": true,
+     "detail": "h0=0.000 v0=125.000"
+    },
+    {
+     "name": "final_state",
+     "ok": true,
+     "detail": "hf=1500.000 vf=145.000"
+    },
+    {
+     "name": "fuel_positive",
+     "ok": true,
+     "detail": "fuel=4309.70 of 15000.0"
+    }
+   ],
+   "fuel_total_kg": 4309.703946944879,
+   "range_km": 1199.9999999999986,
+   "time_total_s": 5827.722026766884,
+   "wall_s": 513.54
+  },
+  {
+   "case": "range_1500",
+   "cfg": {
+    "payload_kg": 17000.0,
+    "fuel_start_kg": 15000.0,
+    "range_km": 1500.0,
+    "cruise_alt_m": 10668.0,
+    "cruise_mach": 0.785,
+    "climb_factor": 1.0,
+    "oew_kg": 41413.0,
+    "max_fuel": 20897.0,
+    "mtow": 79016.0,
+    "mzfw": 62731.0,
+    "h0": 0.0,
+    "v0": 125.0,
+    "hf": 1500.0,
+    "vf": 145.0
+   },
+   "verdict": "OK",
+   "n_checks": 16,
+   "failures": [],
+   "checks": [
+    {
+     "name": "mass_start_eq_spec",
+     "ok": true,
+     "detail": "m0=73413.000 spec=73413.000 d=0.00e+00"
+    },
+    {
+     "name": "fuel_eq_mass_drop",
+     "ok": true,
+     "detail": "dm=5167.5814 fuel=5167.5814 d=0.00e+00"
+    },
+    {
+     "name": "fuel_book",
+     "ok": true,
+     "detail": "field=5167.5814 mass=5167.5814 rel=3.52e-16"
+    },
+    {
+     "name": "mass_seg_closure",
+     "ok": true,
+     "detail": "max|dm-int| = -6.153e-01 @ climb_2"
+    },
+    {
+     "name": "seams",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "range_match",
+     "ok": true,
+     "detail": "rng=1500.0000 target=1500.0000 err=-0.000%"
+    },
+    {
+     "name": "range_monotone",
+     "ok": true,
+     "detail": "all non-decreasing"
+    },
+    {
+     "name": "converged_all",
+     "ok": true,
+     "detail": "all 7 segs converged"
+    },
+    {
+     "name": "physical_ranges",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "throttle_in_range",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "thrust_nonneg",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "mass_monotone",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "speed_no_thrashing",
+     "ok": true,
+     "detail": "reversals=[('climb_1', 0), ('climb_2', 0), ('climb_3', 0), ('cruise', 0), ('descent_1', 0), ('descent_2', 0), ('descent_3', 0)]"
+    },
+    {
+     "name": "initial_state",
+     "ok": true,
+     "detail": "h0=0.000 v0=125.000"
+    },
+    {
+     "name": "final_state",
+     "ok": true,
+     "detail": "hf=1500.000 vf=145.000"
+    },
+    {
+     "name": "fuel_positive",
+     "ok": true,
+     "detail": "fuel=5167.58 of 15000.0"
+    }
+   ],
+   "fuel_total_kg": 5167.58136754531,
+   "range_km": 1499.9999999999982,
+   "time_total_s": 7116.14964558636,
+   "wall_s": 523.99
+  },
+  {
+   "case": "range_500",
+   "cfg": {
+    "payload_kg": 17000.0,
+    "fuel_start_kg": 15000.0,
+    "range_km": 500.0,
+    "cruise_alt_m": 10668.0,
+    "cruise_mach": 0.785,
+    "climb_factor": 1.0,
+    "oew_kg": 41413.0,
+    "max_fuel": 20897.0,
+    "mtow": 79016.0,
+    "mzfw": 62731.0,
+    "h0": 0.0,
+    "v0": 125.0,
+    "hf": 1500.0,
+    "vf": 145.0
+   },
+   "verdict": "OK",
+   "n_checks": 16,
+   "failures": [],
+   "checks": [
+    {
+     "name": "mass_start_eq_spec",
+     "ok": true,
+     "detail": "m0=73413.000 spec=73413.000 d=0.00e+00"
+    },
+    {
+     "name": "fuel_eq_mass_drop",
+     "ok": true,
+     "detail": "dm=2281.0228 fuel=2281.0228 d=0.00e+00"
+    },
+    {
+     "name": "fuel_book",
+     "ok": true,
+     "detail": "field=2281.0228 mass=2281.0228 rel=1.59e-15"
+    },
+    {
+     "name": "mass_seg_closure",
+     "ok": true,
+     "detail": "max|dm-int| = -6.153e-01 @ climb_2"
+    },
+    {
+     "name": "seams",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "range_match",
+     "ok": true,
+     "detail": "rng=500.0000 target=500.0000 err=-0.000%"
+    },
+    {
+     "name": "range_monotone",
+     "ok": true,
+     "detail": "all non-decreasing"
+    },
+    {
+     "name": "converged_all",
+     "ok": true,
+     "detail": "all 7 segs converged"
+    },
+    {
+     "name": "physical_ranges",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "throttle_in_range",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "thrust_nonneg",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "mass_monotone",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "speed_no_thrashing",
+     "ok": true,
+     "detail": "reversals=[('climb_1', 0), ('climb_2', 0), ('climb_3', 0), ('cruise', 0), ('descent_1', 0), ('descent_2', 0), ('descent_3', 0)]"
+    },
+    {
+     "name": "initial_state",
+     "ok": true,
+     "detail": "h0=0.000 v0=125.000"
+    },
+    {
+     "name": "final_state",
+     "ok": true,
+     "detail": "hf=1500.000 vf=145.000"
+    },
+    {
+     "name": "fuel_positive",
+     "ok": true,
+     "detail": "fuel=2281.02 of 15000.0"
+    }
+   ],
+   "fuel_total_kg": 2281.022760786058,
+   "range_km": 499.9999999999997,
+   "time_total_s": 2821.3909161881047,
+   "wall_s": 511.79
+  },
+  {
+   "case": "range_700",
+   "cfg": {
+    "payload_kg": 17000.0,
+    "fuel_start_kg": 15000.0,
+    "range_km": 700.0,
+    "cruise_alt_m": 10668.0,
+    "cruise_mach": 0.785,
+    "climb_factor": 1.0,
+    "oew_kg": 41413.0,
+    "max_fuel": 20897.0,
+    "mtow": 79016.0,
+    "mzfw": 62731.0,
+    "h0": 0.0,
+    "v0": 125.0,
+    "hf": 1500.0,
+    "vf": 145.0
+   },
+   "verdict": "OK",
+   "n_checks": 16,
+   "failures": [],
+   "checks": [
+    {
+     "name": "mass_start_eq_spec",
+     "ok": true,
+     "detail": "m0=73413.000 spec=73413.000 d=0.00e+00"
+    },
+    {
+     "name": "fuel_eq_mass_drop",
+     "ok": true,
+     "detail": "dm=2864.4338 fuel=2864.4338 d=0.00e+00"
+    },
+    {
+     "name": "fuel_book",
+     "ok": true,
+     "detail": "field=2864.4338 mass=2864.4338 rel=2.54e-15"
+    },
+    {
+     "name": "mass_seg_closure",
+     "ok": true,
+     "detail": "max|dm-int| = -6.153e-01 @ climb_2"
+    },
+    {
+     "name": "seams",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "range_match",
+     "ok": true,
+     "detail": "rng=700.0000 target=700.0000 err=-0.000%"
+    },
+    {
+     "name": "range_monotone",
+     "ok": true,
+     "detail": "all non-decreasing"
+    },
+    {
+     "name": "converged_all",
+     "ok": true,
+     "detail": "all 7 segs converged"
+    },
+    {
+     "name": "physical_ranges",
+     "ok": true,
+     "detail": "violations=0 []"
+    },
+    {
+     "name": "throttle_in_range",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "thrust_nonneg",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "mass_monotone",
+     "ok": true,
+     "detail": "violations=[]"
+    },
+    {
+     "name": "speed_no_thrashing",
+     "ok": true,
+     "detail": "reversals=[('climb_1', 0), ('climb_2', 0), ('climb_3', 0), ('cruise', 0), ('descent_1', 0), ('descent_2', 0), ('descent_3', 0)]"
+    },
+    {
+     "name": "initial_state",
+     "ok": true,
+     "detail": "h0=0.000 v0=125.000"
+    },
+    {
+     "name": "final_state",
+     "ok": true,
+     "detail": "hf=1500.000 vf=145.000"
+    },
+    {
+     "name": "fuel_positive",
+     "ok": true,
+     "detail": "fuel=2864.43 of 15000.0"
+    }
+   ],
+   "fuel_total_kg": 2864.433773058947,
+   "range_km": 699.9999999999998,
+   "time_total_s": 3680.3426620677574,
+   "wall_s": 494.64
+  }
+ ]
+}
