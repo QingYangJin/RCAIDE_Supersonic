@@ -54,8 +54,14 @@ def main():
                 M[i, j] = val(d[a], 'author_p50_x100')
         finite = [(j, M[i, j]) for j in range(len(arms)) if M[i, j] == M[i, j]]
         finite.sort(key=lambda t: t[1])
-        for rk, (j, _) in enumerate(finite, 1):
-            R[i, j] = rk
+        k = 0
+        while k < len(finite):
+            m = k
+            while m + 1 < len(finite) and abs(finite[m + 1][1] - finite[k][1]) < 1e-9:
+                m += 1
+            for q in range(k, m + 1):
+                R[i, finite[q][0]] = k + 1
+            k = m + 1
 
     fig, axes = plt.subplots(1, 2, figsize=(15.0, 6.4), gridspec_kw={'width_ratios': [1.15, 1.0]})
     labels = [LBL.get(a, a) for a in arms]
@@ -85,7 +91,7 @@ def main():
         for j in range(len(arms)):
             if R[i, j] == R[i, j]:
                 ax.text(j, i, '%d' % int(R[i, j]), ha='center', va='center', fontsize=8, color='black')
-    ax.set_title('(b) rank within cell (1 = best)', fontsize=11)
+    ax.set_title('(b) rank within cell (1 = best, ties share rank)', fontsize=11)
     fig.colorbar(im2, ax=ax, fraction=0.035, pad=0.02)
 
     fig.suptitle('B1 13-cell summary: terminal simple regret (author/R_best, median x100, GP n=100 / BB n=200)', fontsize=12)
