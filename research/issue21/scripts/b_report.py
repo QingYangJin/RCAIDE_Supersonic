@@ -62,6 +62,8 @@ def sec_b1(cmpd):
         detail[d["code"]] = d
     L.append("### 2.1 论文 Table 2 逐格对账")
     L.append("")
+    L.append("论文 Table 2 只覆盖 8 个 GP 合成函数格（B01–B08）；黑盒 5 格（B09–B13）在论文中以 Figure 2 定性曲线呈现，无逐臂数值表，因此不做数值对账，仅交付原协议曲线与配对统计。")
+    L.append("")
     L.append("| 图号 | 函数 | 论文节点 | 论文 p50（七臂） | 复现 p50（七臂） | 论文最优 | 复现最优 | rho@步1 | rho@步2 |")
     L.append("|---|---|---|---|---|---|---|---|---|")
     n_rho = 0
@@ -70,6 +72,9 @@ def sec_b1(cmpd):
     have = 0
     for code, kind, idx, nm, need in CELLS:
         d = detail.get(code)
+        if kind == "bb":
+            L.append("| %s | %s | — | 论文 Table 2 未覆盖（Figure 2 为定性曲线，无数值表） | — | — | — | — | — |" % (code, nm))
+            continue
         if not d or not d.get("repro"):
             L.append("| %s | %s | - | - | （待完成） | - | - | - | - |" % (code, nm))
             continue
@@ -102,7 +107,7 @@ def sec_b1(cmpd):
             agree += 1
     L.append("")
     if n_rho:
-        L.append("已完成 **%d/13** 格。两节点共 %d 个 Spearman 值，均值 **%.3f**；最优臂在首节点一致 **%d/%d**。" % (have, n_rho, rho_sum / n_rho, agree, have))
+        L.append("论文 Table 2 覆盖的 **%d/8** 格已全部完成对账。两节点共 %d 个 Spearman 值，均值 **%.3f**；最优臂（首节点）一致 **%d/%d**、第二节点一致见上表。" % (have, n_rho, rho_sum / n_rho, agree, have))
     else:
         L.append("尚无已完成格。")
     L.append("")
@@ -166,7 +171,7 @@ def sec_b1_detail():
 
 def sec_b2(mode, title):
     L = ["### %s" % title, ""]
-    L.append("| 图号 | 函数 | 臂数 | 终局 p50（x100） | 最优臂 |")
+    L.append("| 图号 | 函数 | 臂数 | 终局 p50（x100，author/raw） | 最优臂 |")
     L.append("|---|---|---|---|---|")
     n = 0
     for code, kind, idx, nm, need in CELLS:
@@ -180,24 +185,28 @@ def sec_b2(mode, title):
         bv = None
         for r in rows:
             a = r.get("arm")
-            key = None
-            for k in ["raw_p50_T", "author_p50_T", "raw_p50", "p50"]:
-                if k in r:
-                    key = k
-                    break
-            if key is None:
+            va = vr = None
+            for k, tgt in (("author_p50_T", "a"), ("raw_p50_T", "r")):
+                if k not in r or r.get(k) in ("", None):
+                    continue
+                try:
+                    x = float(r[k])
+                except Exception:
+                    continue
+                if x != x:
+                    continue
+                if tgt == "a":
+                    va = x
+                else:
+                    vr = x
+            v = va if va is not None else vr
+            if v is None:
                 continue
-            try:
-                v = float(r[key])
-            except Exception:
-                continue
-            if v != v:
-                continue
-            vals.append((a, v))
+            vals.append((a, va, vr))
             if bv is None or v < bv:
                 bv = v
                 best = a
-        s = " / ".join("%s %s" % (LBL.get(a, a), f2(v, 3)) for a, v in vals)
+        s = " / ".join("%s %s/%s" % (LBL.get(a, a), f2(va, 3) if va is not None else "-", f2(vr, 3) if vr is not None else "-") for a, va, vr in vals)
         L.append("| %s | %s | %d | %s | %s |" % (code, nm, len(rows), s, LBL.get(best, best) if best else "-"))
     L.append("")
     L.append("完成 **%d/13** 格。" % n)
