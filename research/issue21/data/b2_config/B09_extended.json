@@ -1,0 +1,113 @@
+{
+ "cell": "B09",
+ "kind": "bb",
+ "idx": 0,
+ "mode": "extended",
+ "n_init": 5,
+ "total_budget_per_task": null,
+ "arms_expected": [
+  "FSAF",
+  "iclr2020_MetaBO",
+  "MetaBO-T",
+  "EI",
+  "PI",
+  "GP-UCB",
+  "MES",
+  "TAF-ME"
+ ],
+ "arms_present": [
+  "FSAF",
+  "PI",
+  "GP-UCB"
+ ],
+ "n_arms_present": 3,
+ "n_arms_expected": 8,
+ "complete": false,
+ "arms": [
+  {
+   "arm": "FSAF",
+   "T": 160,
+   "n_init": 5,
+   "adapt_cost": 250,
+   "total_calls": 415,
+   "n_episodes": 200,
+   "n_workers": 200,
+   "n_seeds": 200,
+   "seeds_first": [
+    100,
+    101,
+    102
+   ],
+   "seeds_last": [
+    298,
+    299
+   ],
+   "best_iter": 710,
+   "load_iter": 4,
+   "adapt": 1,
+   "li": 5,
+   "shot_path": "shota3_bb0_STYBLINSKI_TANG2",
+   "model": "2026-12-05-15-09-43",
+   "n_trajectories": 200,
+   "wall_s": 7002.12,
+   "source": "b2x_bb_0_FSAF.json"
+  },
+  {
+   "arm": "PI",
+   "T": 160,
+   "n_init": 5,
+   "adapt_cost": 0,
+   "total_calls": 165,
+   "n_episodes": 200,
+   "n_workers": 200,
+   "n_seeds": 200,
+   "seeds_first": [
+    100,
+    101,
+    102
+   ],
+   "seeds_last": [
+    298,
+    299
+   ],
+   "best_iter": 710,
+   "load_iter": 0,
+   "adapt": 0,
+   "li": 0,
+   "shot_path": null,
+   "model": "2026-12-05-15-09-43",
+   "n_trajectories": 200,
+   "wall_s": 2882.53,
+   "source": "b2x_bb_0_PI.json"
+  },
+  {
+   "arm": "GP-UCB",
+   "T": 160,
+   "n_init": 5,
+   "adapt_cost": 0,
+   "total_calls": 165,
+   "n_episodes": 200,
+   "n_workers": 200,
+   "n_seeds": 200,
+   "seeds_first": [
+    100,
+    101,
+    102
+   ],
+   "seeds_last": [
+    298,
+    299
+   ],
+   "best_iter": 710,
+   "load_iter": 0,
+   "adapt": 0,
+   "li": 0,
+   "shot_path": null,
+   "model": "2026-12-05-15-09-43",
+   "n_trajectories": 200,
+   "wall_s": 3355.73,
+   "source": "b2x_bb_0_GP-UCB.json"
+  }
+ ],
+ "generated": "2026-12-08 19:22"
+}
