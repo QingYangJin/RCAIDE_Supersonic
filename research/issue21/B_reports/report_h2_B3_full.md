@@ -1,6 +1,6 @@
 # Issue #21 B 工作包：FSAF 高预算复现与逐图交付
 
-生成 2026-12-08 16:37 ｜ 分支 research/airborne-mission-fsaf-benchmark ｜ 上游 pinghsieh/FSAF@7aeae0fd9797bfb91c50c49ca895e760624b56ae
+生成 2026-12-08 19:07 ｜ 分支 research/airborne-mission-fsaf-benchmark ｜ 上游 pinghsieh/FSAF@7aeae0fd9797bfb91c50c49ca895e760624b56ae
 
 本报告全部数字由 b_report.py 从 out/b1、out/b2、out/b1_paper_cmp.json 自动读取生成，不手工抄录。
 
@@ -424,3 +424,9 @@ GP 每格 100 个独立配对实例（--n-episodes 100 --n-workers 100），黑�
 - **负 simple regret**：论文指标的参考最优为离散候选集上的近似值，连续域可更优，故 raw regret 可为负；图中如实显示，author 口径按作者 R_best 方法平移。
 - **适配档**：主臂固定 5-shot；未在 13 格上扫全适配迭代数，此偏差在 A3（#20）已作为 D9 单列。
 - **MetaBO-T 等成本不可执行**：其 100 轮 PPO 微调采样量超出 B=500，按规则标注而不给免费适配。
+
+### 5.1 本轮未闭合项（自动登记）
+
+- **B2 完成度**：扩展 horizon 65/104、等总成本 0/91 成功。未达标项按部分交付处理，逐格状态的缺失臂在三类图中如实体现（残缺图不冒充完整图）。
+- **额外完整训练**：Issue #21 B1 允许在资源允许时再跑 2 套 1000 轮训练（共 3 套）。当前状态：未执行（B2 抢占算力期间未启动，执行链 b_train2_watch.py 已就绪）。
+- **seed 复验口径**：跨 seed 方差用 3x300 轮短程复验给出（CV 13.4%），不等同于 3x1000 轮完整 seed 复验。
