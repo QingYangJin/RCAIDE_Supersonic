@@ -155,7 +155,13 @@ def main():
     sup = '%s  %s  (T=%d, n=%d%s)' % (code, name, T, max(r['n'] for r in rows),
                                       ', 含扩展臂 TAF-ME' if (kind == 'gp' and 'TAF-ME' in have) else '')
     fig.suptitle(sup, fontsize=12.5, y=0.995)
-    fig.tight_layout(rect=[0, 0, 1, 0.945])
+    _narm = max(r['n'] for r in rows)
+    _ck = 710
+    _cap = ('n = %d independent paired tasks per arm; band = 25-75 IQR; ' % _narm) + \
+           ('FSAF checkpoint %d, 5-shot adaptation (li=5); ' % _ck) + \
+           ('horizon T=%d (original protocol); median regret x100' % T)
+    fig.text(0.005, 0.006, _cap, fontsize=6.4, color='0.32', ha='left', va='bottom')
+    fig.tight_layout(rect=[0, 0.045, 1, 0.945])
     png = os.path.join(FIG, '%s_original.png' % code); pdf = os.path.join(FIG, '%s_original.pdf' % code)
     fig.savefig(png, dpi=160); fig.savefig(pdf); plt.close(fig)
     print('[fig]', png)
