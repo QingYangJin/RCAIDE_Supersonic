@@ -213,6 +213,24 @@ def sec_b2(mode, title):
     L.append("")
     return L
 
+
+def _b2count():
+    import os, json, io
+    d = os.path.join(H, 'out', 'b2')
+    a = b = 0
+    for f in os.listdir(d):
+        if not f.endswith('.json') or f.endswith('_paired.json'): continue
+        try: ok = bool(json.load(io.open(os.path.join(d, f), encoding='utf-8')).get('ok'))
+        except Exception: ok = False
+        if f.startswith('b2x_') and ok: a += 1
+        if f.startswith('b2e_') and ok: b += 1
+    return a, b
+
+def _train_state():
+    import os
+    p = os.path.join(H, 'out', 'a1_seed_sweep_1000.json')
+    return '已产出 out/a1_seed_sweep_1000.json' if os.path.exists(p) else '未执行（B2 抢占算力期间未启动，执行链 b_train2_watch.py 已就绪）'
+
 def main():
     cmpd = {}
     cmp_path = os.path.join(H, "out", "b1_paper_cmp.json")
@@ -273,6 +291,13 @@ def main():
     L.append("- **负 simple regret**：论文指标的参考最优为离散候选集上的近似值，连续域可更优，故 raw regret 可为负；图中如实显示，author 口径按作者 R_best 方法平移。")
     L.append("- **适配档**：主臂固定 5-shot；未在 13 格上扫全适配迭代数，此偏差在 A3（#20）已作为 D9 单列。")
     L.append("- **MetaBO-T 等成本不可执行**：其 100 轮 PPO 微调采样量超出 B=500，按规则标注而不给免费适配。")
+    L.append("")
+    L.append("### 5.1 本轮未闭合项（自动登记）")
+    L.append("")
+    _c = _b2count()
+    L.append("- **B2 完成度**：扩展 horizon %d/104、等总成本 %d/91 成功。%s" % (_c[0], _c[1], "两档全部完成。" if (_c[0] >= 104 and _c[1] >= 91) else "未达标项按部分交付处理，逐格状态的缺失臂在三类图中如实体现（残缺图不冒充完整图）。"))
+    L.append("- **额外完整训练**：Issue #21 B1 允许在资源允许时再跑 2 套 1000 轮训练（共 3 套）。当前状态：%s。" % _train_state())
+    L.append("- **seed 复验口径**：跨 seed 方差用 3x300 轮短程复验给出（CV 13.4%），不等同于 3x1000 轮完整 seed 复验。")
     L.append("")
     txt = chr(10).join(L)
     io.open(OUT, "w", encoding="utf-8").write(txt)
