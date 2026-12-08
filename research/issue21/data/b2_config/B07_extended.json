@@ -1,0 +1,228 @@
+{
+ "cell": "B07",
+ "kind": "gp",
+ "idx": 4,
+ "mode": "extended",
+ "n_init": 10,
+ "total_budget_per_task": null,
+ "arms_expected": [
+  "FSAF",
+  "iclr2020_MetaBO",
+  "MetaBO-T",
+  "EI",
+  "PI",
+  "GP-UCB",
+  "MES"
+ ],
+ "arms_present": [
+  "FSAF",
+  "iclr2020_MetaBO",
+  "MetaBO-T",
+  "EI",
+  "PI",
+  "GP-UCB",
+  "MES"
+ ],
+ "n_arms_present": 7,
+ "n_arms_expected": 7,
+ "complete": true,
+ "arms": [
+  {
+   "arm": "FSAF",
+   "T": 200,
+   "n_init": 10,
+   "adapt_cost": 250,
+   "total_calls": 460,
+   "n_episodes": 100,
+   "n_workers": 100,
+   "n_seeds": 100,
+   "seeds_first": [
+    100,
+    101,
+    102
+   ],
+   "seeds_last": [
+    198,
+    199
+   ],
+   "best_iter": 710,
+   "load_iter": 4,
+   "adapt": 1,
+   "li": 5,
+   "shot_path": "shota3_gp4_SM3",
+   "model": "2026-12-05-15-09-43",
+   "n_trajectories": 100,
+   "wall_s": 3989.4,
+   "source": "b2x_gp_4_FSAF.json"
+  },
+  {
+   "arm": "iclr2020_MetaBO",
+   "T": 200,
+   "n_init": 10,
+   "adapt_cost": 0,
+   "total_calls": 210,
+   "n_episodes": 100,
+   "n_workers": 100,
+   "n_seeds": 100,
+   "seeds_first": [
+    100,
+    101,
+    102
+   ],
+   "seeds_last": [
+    198,
+    199
+   ],
+   "best_iter": 710,
+   "load_iter": 1200,
+   "adapt": 0,
+   "li": 0,
+   "shot_path": null,
+   "model": "2026-12-05-15-09-43",
+   "n_trajectories": 100,
+   "wall_s": 3480.86,
+   "source": "b2x_gp_4_iclr2020_MetaBO.json"
+  },
+  {
+   "arm": "MetaBO-T",
+   "T": 200,
+   "n_init": 10,
+   "adapt_cost": 0,
+   "total_calls": 210,
+   "n_episodes": 100,
+   "n_workers": 100,
+   "n_seeds": 100,
+   "seeds_first": [
+    100,
+    101,
+    102
+   ],
+   "seeds_last": [
+    198,
+    199
+   ],
+   "best_iter": 710,
+   "load_iter": 1,
+   "adapt": 0,
+   "li": 0,
+   "shot_path": null,
+   "model": "2026-12-05-15-09-43",
+   "n_trajectories": 100,
+   "wall_s": 3443.04,
+   "source": "b2x_gp_4_MetaBO-T.json"
+  },
+  {
+   "arm": "EI",
+   "T": 200,
+   "n_init": 10,
+   "adapt_cost": 0,
+   "total_calls": 210,
+   "n_episodes": 100,
+   "n_workers": 100,
+   "n_seeds": 100,
+   "seeds_first": [
+    100,
+    101,
+    102
+   ],
+   "seeds_last": [
+    198,
+    199
+   ],
+   "best_iter": 710,
+   "load_iter": 0,
+   "adapt": 0,
+   "li": 0,
+   "shot_path": null,
+   "model": "2026-12-05-15-09-43",
+   "n_trajectories": 100,
+   "wall_s": 2210.97,
+   "source": "b2x_gp_4_EI.json"
+  },
+  {
+   "arm": "PI",
+   "T": 200,
+   "n_init": 10,
+   "adapt_cost": 0,
+   "total_calls": 210,
+   "n_episodes": 100,
+   "n_workers": 100,
+   "n_seeds": 100,
+   "seeds_first": [
+    100,
+    101,
+    102
+   ],
+   "seeds_last": [
+    198,
+    199
+   ],
+   "best_iter": 710,
+   "load_iter": 0,
+   "adapt": 0,
+   "li": 0,
+   "shot_path": null,
+   "model": "2026-12-05-15-09-43",
+   "n_trajectories": 100,
+   "wall_s": 2297.03,
+   "source": "b2x_gp_4_PI.json"
+  },
+  {
+   "arm": "GP-UCB",
+   "T": 200,
+   "n_init": 10,
+   "adapt_cost": 0,
+   "total_calls": 210,
+   "n_episodes": 100,
+   "n_workers": 100,
+   "n_seeds": 100,
+   "seeds_first": [
+    100,
+    101,
+    102
+   ],
+   "seeds_last": [
+    198,
+    199
+   ],
+   "best_iter": 710,
+   "load_iter": 0,
+   "adapt": 0,
+   "li": 0,
+   "shot_path": null,
+   "model": "2026-12-05-15-09-43",
+   "n_trajectories": 100,
+   "wall_s": 2392.0,
+   "source": "b2x_gp_4_GP-UCB.json"
+  },
+  {
+   "arm": "MES",
+   "T": 200,
+   "n_init": 10,
+   "adapt_cost": 0,
+   "total_calls": 210,
+   "n_episodes": 100,
+   "n_workers": 100,
+   "n_seeds": 100,
+   "seeds_first": [
+    100,
+    101,
+    102
+   ],
+   "seeds_last": [
+    198,
+    199
+   ],
+   "best_iter": 710,
+   "load_iter": 0,
+   "adapt": 0,
+   "li": 0,
+   "shot_path": null,
+   "model": "2026-12-05-15-09-43",
+   "n_trajectories": 100,
+   "wall_s": 2811.76,
+   "source": "b2x_gp_4_MES.json"
+  }
+ ],
+ "generated": "2026-12-08 19:22"
+}
