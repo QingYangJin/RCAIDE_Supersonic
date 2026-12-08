@@ -60,7 +60,10 @@ def main():
     cell = sys.argv[sys.argv.index('--cell') + 1] if '--cell' in sys.argv else 'B01'
     meta = [c for c in B1.CELLS if c[0] == cell][0]
     code, kind, idx, name, dim = meta
-    arms_order = B1.TABLE2_ARMS if kind == 'gp' else B1.FIG2_ARMS
+    if mode == 'equal_cost':
+        arms_order = ['FSAF', 'iclr2020_MetaBO', 'EI', 'PI', 'GP-UCB', 'MES', 'TAF-ME']
+    else:
+        arms_order = B1.TABLE2_ARMS if kind == 'gp' else B1.FIG2_ARMS
     data = load_cell2(kind, idx, mode)
     have = [a for a in arms_order if a in data]
     missing = [a for a in arms_order if a not in data]
@@ -90,19 +93,42 @@ def main():
         a50 = float(np.percentile(aut[a][:, -1], 50) * 100) if aut is not None else float('nan')
         aud = d.get('audit_final_regrets')
         au50 = float(np.percentile(np.array(aud, dtype=float), 50) * 100) if aud else float('nan')
+        rfin = raw[a][:, -1]
+        sr1 = float(np.mean(rfin <= 1e-2) * 100.0)
+        sr10 = float(np.mean(rfin <= 1e-1) * 100.0)
+        if aut is not None:
+            afin = aut[a][:, -1]
+            asr1 = float(np.mean(afin <= 1e-2) * 100.0)
+            asr10 = float(np.mean(afin <= 1e-1) * 100.0)
+        else:
+            asr1 = asr10 = float('nan')
+        _rs = np.random.RandomState(12345)
+        _bs = [float(np.median(rfin[_rs.randint(0, len(rfin), len(rfin))])) for _ in range(2000)]
+        ci_lo = float(np.percentile(_bs, 2.5) * 100.0)
+        ci_hi = float(np.percentile(_bs, 97.5) * 100.0)
+        _hit = np.argmax(rfin <= 1e-2) if np.any(rfin <= 1e-2) else -1
+        _hit10 = np.argmax(rfin <= 1e-1) if np.any(rfin <= 1e-1) else -1
+        steps_to_sr1 = int(_hit + 1) if _hit >= 0 else -1
+        steps_to_sr10 = int(_hit10 + 1) if _hit10 >= 0 else -1
+        _n_hit = int(np.sum(rfin <= 1e-2))
         rows.append({'arm': a, 'n': len(raw[a]), 'T': Ts[a], 'n_init': ni,
                      'adapt_cost': ADAPT_COST.get(a, 0),
                      'total_calls': ni + ADAPT_COST.get(a, 0) + Ts[a],
                      'raw_p50_T': round(r50, 6), 'author_p50_T': round(a50, 6),
                      'audit_p50_T': round(float(au50), 6),
+                     'raw_sr1': round(sr1, 4), 'raw_sr10': round(sr10, 4),
+                     'author_sr1': round(asr1, 4), 'author_sr10': round(asr10, 4),
+                     'raw_p50_lo': round(ci_lo, 6), 'raw_p50_hi': round(ci_hi, 6),
+                     'n_hit_sr1': _n_hit, 'steps_to_sr1_med': steps_to_sr1, 'steps_to_sr10_med': steps_to_sr10,
                      'wall_s': d.get('wall_s'),
                      'n_workers': d.get('n_workers'), 'n_episodes': d.get('n_episodes'),
                      'adapt': d.get('adapt'), 'li': d.get('li')})
     # 节点分位数
     if mode == 'extended':
-        nodes = [25, 50, 100, 160] if dim == 3 else [50, 100, 160, 200]
+        nodes = [25, 50, 80, 100, 160] if dim == 3 else [50, 80, 100, 160, 200]
     else:
         nodes = [50, 100, 250, 500]
+    np_ = 's' if mode == 'extended' else 'c'
     for r, a in zip(rows, have):
         for s in nodes:
             if mode == 'extended':
@@ -110,12 +136,12 @@ def main():
             else:
                 k = s - ni - ADAPT_COST.get(a, 0) - 1
             if 0 <= k < Ts[a]:
-                r['raw_p50_c%d' % s] = round(float(np.percentile(raw[a][:, k], 50) * 100), 6)
+                r['raw_p50_%s%d' % (np_, s)] = round(float(np.percentile(raw[a][:, k], 50) * 100), 6)
                 if aut is not None:
-                    r['author_p50_c%d' % s] = round(float(np.percentile(aut[a][:, k], 50) * 100), 6)
-    np_ = 's' if mode == 'extended' else 'c'
+                    r['author_p50_%s%d' % (np_, s)] = round(float(np.percentile(aut[a][:, k], 50) * 100), 6)
     csvp = os.path.join(RES_B2, '%s_%s_summary.csv' % (code, mode))
     keys = ['arm', 'n', 'T', 'n_init', 'adapt_cost', 'total_calls', 'raw_p50_T', 'author_p50_T', 'audit_p50_T']
+    keys += ['raw_sr1', 'raw_sr10', 'author_sr1', 'author_sr10', 'raw_p50_lo', 'raw_p50_hi', 'n_hit_sr1', 'steps_to_sr1_med', 'steps_to_sr10_med']
     keys += ['raw_p50_%s%d' % (np_, s) for s in nodes]
     if aut is not None:
         keys += ['author_p50_%s%d' % (np_, s) for s in nodes]
@@ -151,7 +177,16 @@ def main():
     ax.grid(alpha=0.28, ls=':')
     ax.axhline(0, color='k', lw=0.6, alpha=0.5)
     ax.legend(fontsize=8, loc='upper right', framealpha=0.9, ncol=2)
-    fig.tight_layout()
+    # CAPTION_ADDED: 图内脚注（n / checkpoint / 适配档 / 预算 / 带含义）
+    _n_arm = max(r['n'] for r in rows)
+    _ck = 710
+    if mode == 'equal_cost':
+        _cap = 'n=%d independent paired tasks per arm; FSAF checkpoint %d, 5-shot adaptation (5x50=250 calls, billed); budget B=500 real calls; band = 25-75 IQR; median regret x100'
+    else:
+        _cap = 'n=%d independent paired tasks per arm; FSAF checkpoint %d, 5-shot adaptation; horizon T=%d; band = 25-75 IQR; median regret x100'
+    _cap = _cap % ((_n_arm, _ck) if mode == 'equal_cost' else (_n_arm, _ck, max(r['T'] for r in rows)))
+    fig.text(0.005, 0.005, _cap, fontsize=6.4, color='0.32', ha='left', va='bottom')
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
     png = os.path.join(FIG, '%s_%s.png' % (code, mode))
     pdf = os.path.join(FIG, '%s_%s.pdf' % (code, mode))
     fig.savefig(png, dpi=160); fig.savefig(pdf); plt.close(fig)
@@ -166,8 +201,8 @@ def main():
     if aut is not None:
         hdr = '| 臂 | n | n_init | 适配成本 | 累计调用 | T | author p50@T | raw p50@T | audit p50@T |'
         sep = '|---|---|---|---|---|---|---|---|---|'
-    md.append(hdr + ' ' + ' | '.join(['raw p50@%s%d' % (np_, s) for s in nodes]) + ' | wall (s) |')
-    md.append(sep + '---|' * len(nodes) + '---|')
+    md.append(hdr + ' ' + ' | '.join(['raw p50@%s%d' % (np_, s) for s in nodes]) + ' | 达标率 sr1/sr10 (%) | wall (s) |')
+    md.append(sep + '---|' * len(nodes) + '---|---|')
     for r in rows:
         cells = [B1.LAB.get(r['arm'], r['arm']), str(r['n']), str(r['n_init']), str(r['adapt_cost']),
                  str(r['total_calls']), str(r['T'])]
@@ -175,6 +210,7 @@ def main():
             cells.append('%.4f' % r['author_p50_T'])
         cells += ['%.4f' % r['raw_p50_T'], '%.4f' % r['audit_p50_T']]
         cells += ['%.4f' % r.get('raw_p50_%s%d' % (np_, s), float('nan')) for s in nodes]
+        cells.append('%.1f / %.1f' % (r.get('raw_sr1', float('nan')), r.get('raw_sr10', float('nan'))))
         cells.append('%.0f' % (r['wall_s'] or 0))
         md.append('| ' + ' | '.join(cells) + ' |')
     md.append('')
