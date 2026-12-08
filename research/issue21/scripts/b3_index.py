@@ -40,7 +40,7 @@ def b2_arms(kind, idx, mode):
 
 def main():
     rows = []
-    L = ['| 图号 | 函数 | 维/族 | 臂数(需求) | B01 原协议图 | B02 扩展图 | B02 等成本图 | 完成度 |',
+    L = ['| 图号 | 函数 | 维/族 | 臂数(需求) | 原协议图 | 扩展图 | 等成本图 | 完成度 |',
          '|---|---|---|---|---|---|---|---|']
     for code, nm, kind in NAME:
         idx = int(code[1:]) - 1
@@ -50,16 +50,24 @@ def main():
         need = NEED[kind]
         o_png = os.path.exists(os.path.join(FIGD, '%s_original.png' % code))
         o_md = os.path.exists(os.path.join(B1D, '%s_summary.md' % code))
-        e_png = os.path.exists(os.path.join(FIGD, '%s_extended.png' % code))
-        c_png = os.path.exists(os.path.join(FIGD, '%s_equal_cost.png' % code))
+        e_arm = b2_arms(kind, idx, 'extended')
+        c_arm = b2_arms(kind, idx, 'equal_cost')
+        e_png = os.path.exists(os.path.join(FIGD, '%s_extended.png' % code)) and e_arm >= need
+        c_png = os.path.exists(os.path.join(FIGD, '%s_equal_cost.png' % code)) and c_arm >= need
         def m(x): return 'OK' if x else '—'
         full = (na >= need) and o_png and o_md and e_png and c_png
         rows.append({'code': code, 'name': nm, 'kind': kind, 'arms': na, 'need': need,
                      'original': o_png and o_md, 'extended': e_png, 'equal_cost': c_png,
-                     'complete': full})
+                     'extended_arms': e_arm, 'equal_cost_arms': c_arm, 'complete': full})
+        def mm(ok, arm):
+            if ok:
+                return 'OK'
+            if arm:
+                return 'PARTIAL(%d/%d)' % (arm, need)
+            return chr(8212)
         L.append('| %s | %s | %s | %d(%d) | %s | %s | %s | %s |' % (
             code, nm, 'GP' if kind=='gp' else 'BB', na, need,
-            m(o_png and o_md), m(e_png), m(c_png), '完成' if full else ('原协议完成' if na>=need and o_png and o_md else '进行中')))
+            m(o_png and o_md), mm(e_png, e_arm), mm(c_png, c_arm), '完成' if full else ('原协议完成' if na>=need and o_png and o_md else '进行中')))
     nfull = sum(1 for r in rows if r['complete'])
     L.append('')
     L.append('**汇总：13/13 中完全完成 %d 格（三类图齐）**；原协议图完成 %d 格。' % (
