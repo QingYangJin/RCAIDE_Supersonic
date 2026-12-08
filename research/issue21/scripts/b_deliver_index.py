@@ -22,7 +22,8 @@ CELLS = [("B01","gp",0,"Matern-3/2 3D"),("B02","gp",1,"Matern-3/2 5D"),
 def load_map():
     m = {}
     base = os.path.dirname(HERE)
-    for pat in ("_push_list*.json", "_push_auto_*.json"):
+    pats = ["_push_list*.json", "_push_auto_*.json"]
+    for pat in pats:
         for q in glob.glob(os.path.join(base, pat)):
             try:
                 d = json.load(io.open(q, encoding="utf-8"))
@@ -33,6 +34,16 @@ def load_map():
             for e in d:
                 if isinstance(e, list) and len(e) == 2:
                     m[e[0]] = e[1]
+    for q in glob.glob(os.path.join(HERE, "out", "_push_b2_*.json")):
+        try:
+            d = json.load(io.open(q, encoding="utf-8"))
+        except Exception:
+            continue
+        if not isinstance(d, list):
+            continue
+        for e in d:
+            if isinstance(e, list) and len(e) == 2:
+                m[e[0]] = e[1]
     return m
 
 SHIP = load_map()
@@ -53,8 +64,8 @@ L.append("生成 %s ｜ 全部路径相对仓库分支 research/airborne-mission
 L.append("")
 L.append("每格要求三类图（原论文预算 / 扩展 horizon / 等总预算各一张），外加 summary 表、配对检验、逐 episode 轨迹。本表按格登记实际存在的文件与链接。")
 L.append("")
-L.append("| 图号 | 函数 | 原协议 | 扩展 | 等成本 | 汇总表 | 轨迹 | 配对 |")
-L.append("|---|---|---|---|---|---|---|---|")
+L.append("| 图号 | 函数 | 原协议 | 扩展 | 等成本 | 汇总表 | 轨迹 | 配对 | 配置 |")
+L.append("|---|---|---|---|---|---|---|---|---|")
 
 def link_or_dash(p, label):
     if not has(p):
@@ -69,10 +80,11 @@ for code, kind, idx, nm in CELLS:
     ps = os.path.join(B1, code + "_summary.csv")
     pt = os.path.join(TRAJ, code + ".tar.gz")
     pp = os.path.join(B1, code + "_paired.json")
+    pc = os.path.join(HERE, "out", "b1_config", code + ".json")
     if has(po): n_orig += 1
     if has(pe): n_ext += 1
     if has(pq): n_eq += 1
-    L.append("| %s | %s | %s | %s | %s | %s | %s | %s |" % (code, nm, link_or_dash(po, "PNG"), link_or_dash(pe, "PNG"), link_or_dash(pq, "PNG"), link_or_dash(ps, "CSV"), link_or_dash(pt, "tar.gz"), link_or_dash(pp, "JSON")))
+    L.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (code, nm, link_or_dash(po, "PNG"), link_or_dash(pe, "PNG"), link_or_dash(pq, "PNG"), link_or_dash(ps, "CSV"), link_or_dash(pt, "tar.gz"), link_or_dash(pp, "JSON"), link_or_dash(pc, "JSON")))
 
 L.append("")
 L.append("合计：原协议图 **%d/13**，扩展图 **%d/13**，等成本图 **%d/13**。" % (n_orig, n_ext, n_eq))
@@ -84,6 +96,7 @@ L.append("- 置信带为 25–75% 分位（IQR），由各 episode 逐 step 轨�
 L.append("- 负 simple regret 如实显示（raw panel），author panel 按作者 R_best 方法平移，两 panel 并列。")
 L.append("- summary.csv 列含 raw/author/audit 三口径 p50、两个中间节点值、wall time、n_workers、n_episodes、adapt、li。")
 L.append("- 轨迹 tar.gz 内为逐 episode 逐 step 的 simple_regret（raw）+ 终局表（含 env_seed）。")
+L.append("- 配置 JSON 含该格每臂实际生效的 T / n_episodes / n_workers / checkpoint / 适配档 / seed 列表（代表性首尾各几个）。")
 L.append("")
 
 txt = chr(10).join(L)
