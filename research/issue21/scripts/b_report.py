@@ -250,10 +250,18 @@ def main():
         ix = json.load(io.open(idx_p, encoding="utf-8"))
         L.append("| 图号 | 函数 | 臂数(需求) | 原协议图 | 扩展图 | 等成本图 | 完成 |")
         L.append("|---|---|---|---|---|---|---|")
+        def _mm(ok, arm, need):
+            if ok:
+                return "OK"
+            if arm:
+                return "PARTIAL(%d/%d)" % (arm, need)
+            return "-"
         for r in ix["rows"]:
-            L.append("| %s | %s | %d(%d) | %s | %s | %s | %s |" % (r["code"], r["name"], r["arms"], r["need"], "OK" if r["original"] else "-", "OK" if r["extended"] else "-", "OK" if r["equal_cost"] else "-", "完成" if r["complete"] else "进行中"))
+            L.append("| %s | %s | %d(%d) | %s | %s | %s | %s |" % (r["code"], r["name"], r["arms"], r["need"], "OK" if r["original"] else "-", _mm(r["extended"], r.get("extended_arms"), r["need"]), _mm(r["equal_cost"], r.get("equal_cost_arms"), r["need"]), "完成" if r["complete"] else "进行中"))
         L.append("")
         L.append("完全完成 **%d/13** 格（三类图齐）。" % ix["n_complete"])
+        L.append("")
+        L.append("各格的图/表/轨迹/配对检验/配置直接链接见 `research/issue21/tables/B_delivery_index.md`；B1 逐图五件套自检见 `B1_figcheck.md`，B2 自检见 `B2_figcheck.md`。")
     else:
         L.append("（索引未生成）")
     L.append("")
