@@ -17,10 +17,11 @@ def cnt(prefix):
 nx, ox = cnt('b2x_')
 ne, oe = cnt('b2e_')
 b1n = 0; b1o = 0
-for f in os.listdir(os.path.join(OUT,'b1')):
-    if not f.endswith('.json') or f.endswith('_paired.json') or not f.startswith('b1_'): continue
-    b1n += 1
-    if ok_of(os.path.join(OUT,'b1',f)): b1o += 1
+for qf in ('_b1jobs_gp.json','_b1jobs_bb.json'):
+    qq = json.load(io.open(os.path.join(OUT,qf), encoding='utf-8'))
+    for it in qq:
+        b1n += 1
+        if ok_of(os.path.join(H, it['out'])): b1o += 1
 SSTEP = {'gp':{'EI':11.17,'iclr2020_MetaBO':17.92,'PI':11.72,'GP-UCB':11.96,'MES':14.45,'MetaBO-T':17.82,'FSAF':20.16,'TAF-ME':57.15},
          'bb':{'EI':6.0,'iclr2020_MetaBO':20.0,'PI':18.03,'GP-UCB':17.81,'MES':9.0,'MetaBO-T':15.0,'FSAF':43.89,'TAF-ME':43.89}}
 rows = []
@@ -39,7 +40,11 @@ for q, conc, label in [('_b2q_tafme2.json',4,'TAF-ME 优先片'),('_b2q_ext_rest
     rows.append((label, q, len(qq), len(rem), tot))
 crit = max((r[4]/max(1,(4 if 'eq' in r[1] else (2 if 'ext' in r[1] else 4)))) for r in rows)
 eta = time.strftime('%Y-%m-%d %H:%M', time.localtime(time.time()+crit*3600))
-figs = len([f for f in os.listdir('D:/RCAIDE/research/fsaf_benchmark_extended/out/fig') if f.startswith('B') and f.endswith('.png')])
+_fd = 'D:/RCAIDE/research/fsaf_benchmark_extended/out/fig'
+_fs = os.listdir(_fd)
+figs_o = len([f for f in _fs if f.startswith('B') and f.endswith('_original.png')])
+figs_x = len([f for f in _fs if f.startswith('B') and f.endswith('_extended.png')])
+figs_e = len([f for f in _fs if f.startswith('B') and f.endswith('_equal_cost.png')])
 L = []
 L.append('# Issue #21 B 工作包剩余事项登记')
 L.append('')
@@ -80,7 +85,7 @@ L.append('')
 L.append('## 4 未完成的交付项汇总')
 L.append('')
 L.append('1. B2 扩展 horizon 黑盒 5 格（B09–B13）臂数不齐 / 未跑；等成本 13 格全未出图 —— 由三分片继续跑，完成后 v4 守候器自动补图。')
-L.append('2. equal_cost 图 0/26（0/13 格）；extended 图 %d/26（12 张已出，其中 B09–B12 为残缺臂图，跑齐后会重画）。' % figs)
+L.append('2. 图覆盖：原协议 %d/13、扩展 %d/13、等成本 %d/13（扩展图中 B09–B12 为残缺臂图，跑齐后由 v4 守候器重画）。' % (figs_o, figs_x, figs_e))
 L.append('3. `report_h2_B3_full.md` 与交付索引需在 B2 完成后由收尾链自动刷新（b_finalize_all.py）。')
 L.append('4. seed4 / seed5 两套完整 1000 轮训练（B1 附加项）——见第 3 节。')
 L.append('')
