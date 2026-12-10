@@ -265,7 +265,7 @@ def main():
     if os.path.exists(os.path.join(H, "out", "B2_failures.json")):
         _fj = json.load(io.open(os.path.join(H, "out", "B2_failures.json"), encoding="utf-8"))
         L.append("- B2 作业台账：计划 %d、成功 %d、失败 %d、未运行 %d；逐条登记与补跑机制见 out/B2_failures.md。" % (_fj["planned"], _fj["ok"], _fj["failed"], _fj["missing"]))
-    L.append("- **B2 臂覆盖状态（重要）**：扩展 horizon 13/13 格有图（B01–B03 臂集齐备，B04–B13 缺 TAF-ME 黑盒臂）；等总预算 13/13 格有图但**每格仅 FSAF 一臂**，其余六臂未完成或物理不可行，**等成本图不可用于跨臂比较**。")
+    L.append("- **B2 臂覆盖状态（重要）**：扩展 horizon 13/13 格有图，其中 B01–B08（GP 七臂口径）臂集齐备、B09–B13（黑盒）各缺 TAF-ME 臂；等总预算 13/13 格有图但**每格仅 FSAF 一臂**，其余六臂未完成或物理不可行，**等成本图不可用于跨臂比较**。")
     L.append("")
     L += sec_b1(cmpd)
     L += sec_b1_detail()
