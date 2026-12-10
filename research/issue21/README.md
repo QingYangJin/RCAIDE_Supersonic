@@ -22,7 +22,7 @@
 | 类型 | 有图 | 臂集齐备 | 说明 |
 |---|---|---|---|
 | 原论文预算图（T=100 GP / T=80 黑盒，n=100/200 独立配对实例） | **13/13** | **13/13** | GP 七臂 / 黑盒八臂 |
-| 扩展 horizon 图（GP T=200 / 黑盒 T=160） | **13/13** | **3/13** | B01–B03 齐备；B04–B13 缺黑盒 TAF-ME 臂 |
+| 扩展 horizon 图（GP T=200 / 黑盒 T=160） | **13/13** | **8/13** | B01–B08（GP 七臂口径）齐备；B09–B13 各缺 TAF-ME 臂 |
 | 等总预算图（B=500 次真实调用/任务/臂） | **13/13** | **0/13** | **每格仅 FSAF 一臂**，其余六臂无数据 |
 
 > **等总预算图只画了 FSAF 一条线，不能用于任何跨臂比较或排名。** 详见 [B2_CURRENT_STATUS.md](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/issue21/B_reports/B2_CURRENT_STATUS.md)。
