@@ -75,7 +75,7 @@ def main():
         s, best, n = rank(rs, 'author_p50_T')
         A('| %s | %s | %d | %s | %s |' % (code, nm, n, s, best))
     A('')
-    A('覆盖：**%d/13 格有数据**；其中 **%d/13 格臂集齐备**（GP 七臂 / 黑盒八臂）（缺 TAF-ME 的格号见上表臂数列）。' % (n_ext_ok, _full_ext))
+    A('覆盖：**%d/13 格有数据**；其中 **%d/13 格臂集齐备**（GP 七臂 / 黑盒八臂）（GP 八格按 Table 2 七臂口径全齐；黑盒五格各缺 TAF-ME，见上表臂数列）。' % (n_ext_ok, _full_ext))
     A('')
     A('### 2 等总预算（B=500 次真实调用）')
     A('')
