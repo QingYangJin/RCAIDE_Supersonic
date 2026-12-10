@@ -229,7 +229,17 @@ def _b2count():
 def _train_state():
     import os
     p = os.path.join(H, 'out', 'a1_seed_sweep_1000.json')
-    return '已产出 out/a1_seed_sweep_1000.json' if os.path.exists(p) else '未执行（B2 抢占算力期间未启动，执行链 b_train2_watch.py 已就绪）'
+    if os.path.exists(os.path.join(H, 'out', '.train_2extra_done')):
+
+        return '两套额外 1000 轮训练已完成（out/.train_2extra_done）'
+
+    if os.path.exists(os.path.join(H, 'out', '.b2v2_done')):
+
+        return '已启动（b_train_gate.py 守候中，等待内存门槛）'
+
+    p2 = os.path.join(H, 'out', 'a1_seed_sweep_1000.json')
+
+    return '已产出 out/a1_seed_sweep_1000.json' if os.path.exists(p2) else '未执行（等待 B2 完成后由 b_train_gate.py 串行跑 seed 4/5）'
 
 def main():
     cmpd = {}
@@ -252,12 +262,16 @@ def main():
     L.append("- 协议主臂：作者 710 checkpoint + 5-shot 适配；999 末轮与零适配为预注册补充臂（B0 冻结）。")
     L.append("- 不强制正结果：本工作包不因 FSAF 未胜出而改判断，也不因某格不利而跳过。")
     L.append("- 详见第 2-5 节逐格表与图。")
+    if os.path.exists(os.path.join(H, "out", "B2_failures.json")):
+        _fj = json.load(io.open(os.path.join(H, "out", "B2_failures.json"), encoding="utf-8"))
+        L.append("- B2 作业台账：计划 %d、成功 %d、失败 %d、未运行 %d；逐条登记与补跑机制见 out/B2_failures.md。" % (_fj["planned"], _fj["ok"], _fj["failed"], _fj["missing"]))
+    L.append("- **B2 臂覆盖状态（重要）**：扩展 horizon 13/13 格有图（B01–B03 臂集齐备，B04–B13 缺 TAF-ME 黑盒臂）；等总预算 13/13 格有图但**每格仅 FSAF 一臂**，其余六臂未完成或物理不可行，**等成本图不可用于跨臂比较**。")
     L.append("")
     L += sec_b1(cmpd)
     L += sec_b1_detail()
     L.append("## 3 B2：延长 horizon 与真正等成本对照")
     L.append("")
-    L.append("等成本口径：统一总预算 **B = 500 次真实目标函数调用/测试任务/臂**（含初始点与 FSAF 的 250 次适配）。MetaBO-T 的 100 轮 PPO 微调需 30000 次采样，远超 500，**该预算下不可执行**，图中标注。扩展 horizon：GP T=200、黑盒 T=160。")
+    L.append("等成本口径：统一总预算 **B = 500 次真实目标函数调用/测试任务/臂**（含初始点与 FSAF 的 250 次适配）。MetaBO-T 的 100 轮 PPO 微调需 30000 次采样，远超 500，**该预算下不可执行**，图中标注。扩展 horizon：GP T=200、黑盒 T=160。FSAF 的预算进度输入 t/T 随 horizon 改变，长 horizon 的前缀不能自动替代原 horizon 实验，故 B1（T=100/T=80）与 B2（T=200/T=160）分表呈现、不混算。")
     L.append("")
     L += sec_b2("extended", "3.1 扩展 horizon（GP T=200 / 黑盒 T=160）")
     L += sec_b2("equal_cost", "3.2 等总成本（B=500）")
