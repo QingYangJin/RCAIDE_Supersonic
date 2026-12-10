@@ -502,10 +502,44 @@
    "n_trajectories": 100
   }
  },
- "B2_equal_cost": {},
+ "B2_equal_cost": {
+  "FSAF": {
+   "kind": "gp",
+   "idx": 7,
+   "dim": 5,
+   "kernel": "SM",
+   "periods": [
+    0.2,
+    0.4,
+    0.8
+   ],
+   "T": 240,
+   "n_episodes": 100,
+   "n_workers": 100,
+   "best_iter": 710,
+   "load_iter": 4,
+   "adapt": 1,
+   "li": 5,
+   "shot_path": "shota3_gp7_SM5",
+   "model": "2026-12-05-15-09-43",
+   "deterministic": true,
+   "wall_s": 4015.31,
+   "n_seeds": 100,
+   "seeds_first": [
+    100,
+    101,
+    102
+   ],
+   "seeds_last": [
+    198,
+    199
+   ],
+   "n_trajectories": 100
+  }
+ },
  "n_arms": {
   "B1_original": 8,
   "B2_extended": 7,
-  "B2_equal_cost": 0
+  "B2_equal_cost": 1
  }
 }
