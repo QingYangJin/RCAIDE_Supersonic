@@ -1,6 +1,6 @@
 # 本轮代码 / 权重 / 数据指纹
 
-生成时间 2026-12-10T13:53:22；上游 pinghsieh/FSAF@7aeae0fd9797bfb91c50c49ca895e760624b56ae。
+生成时间 2026-12-11T11:31:27；上游 pinghsieh/FSAF@7aeae0fd9797bfb91c50c49ca895e760624b56ae。
 
 本地仓库 HEAD `ec65e5a9a723bc52df8075a395fcaf9e0fd0fc2b`；交付分支 `research/airborne-mission-fsaf-benchmark` @ `51d1e5dcd2438e823beb801856caa463dd4d6271`。
 
@@ -25,7 +25,7 @@
 | `fsaf_src/fsaf/RL/DQN.py` | 30160 | `0bd60a7fe8e74d3467e9d3bc28e91e62940db81fc83ae2ec953ae05ceaaf8bd1` |
 | `fsaf_src/fsaf/RL/batchrecorder.py` | 19475 | `3b8bc536ef6f13d6bea3ade19bb95d612f0a1097fe4a6cda9e77a167f4cbbd21` |
 | `fsaf_src/fsaf/environment/function_gym.py` | 28129 | `c2039a16e2f8e34cec42f1636ab6435eeb6366f3e165ce764879b011f35be702` |
-| `mk_b2_receipt.py` | 7711 | `d11902bd49cc3b3cb1fea3cab6c56106484d8da506ca9c39ac649b37e3a5f790` |
+| `mk_b2_receipt.py` | 8358 | `9ab76e2da390be47e93dc7618fc3d9bfa3886011d56863a24d66ea0b98b08b76` |
 | `run_train_fsaf_parallel.py` | 17354 | `4357d628ccf99c82d789d92090710c943abddd3395bfe5bd105a046ababd81b3` |
 
 ## 结果计数
@@ -33,5 +33,5 @@
 | 类别 | 结果数 |
 |---|---|
 | B1 原协议 | 104 |
-| B2 扩展 horizon | 98 |
-| B2 等总成本 | 22 |
+| B2 扩展 horizon | 103 |
+| B2 等总成本 | 37 |
