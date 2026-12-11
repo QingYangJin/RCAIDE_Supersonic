@@ -1,6 +1,6 @@
 # Issue #21 交付索引
 
-分支 `research/airborne-mission-fsaf-benchmark` ｜ 更新 2026-12-10 23:50
+分支 `research/airborne-mission-fsaf-benchmark` ｜ 更新 2026-12-11 11:45
 
 两个工作包：**A**（RCAIDE 737-800 空中多段任务评价器）与 **B**（FSAF 高预算复现，逐图交付 B01–B13）。
 
@@ -23,9 +23,9 @@
 |---|---|---|---|
 | 原论文预算图（T=100 GP / T=80 黑盒，n=100/200 独立配对实例） | **13/13** | **13/13** | GP 七臂 / 黑盒八臂 |
 | 扩展 horizon 图（GP T=200 / 黑盒 T=160） | **13/13** | **8/13** | B01–B08（GP 七臂口径）齐备；B09–B13 各缺 TAF-ME 臂 |
-| 等总预算图（B=500 次真实调用/任务/臂） | **13/13** | **0/13** | **每格仅 FSAF 一臂**，其余六臂无数据 |
+| 等总预算图（B=500 次真实调用/任务/臂） | **13/13** | **1/13** | 仅 B02 七臂齐备；B01 六臂、B03 五臂、B04–B13 仅 FSAF |
 
-> **等总预算图只画了 FSAF 一条线，不能用于任何跨臂比较或排名。** 详见 [B2_CURRENT_STATUS.md](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/issue21/B_reports/B2_CURRENT_STATUS.md)。
+> **等总预算图仅 B02 七臂齐备；B04–B13 只有 FSAF 一条线，除 B02 外不可用于跨臂比较或排名。** 详见 [B2_CURRENT_STATUS.md](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/issue21/B_reports/B2_CURRENT_STATUS.md)。
 
 逐图链接见 [B_delivery_index.md](https://raw.githubusercontent.com/QingYangJin/RCAIDE_Supersonic/research/airborne-mission-fsaf-benchmark/research/issue21/tables/B_delivery_index.md)。
 
