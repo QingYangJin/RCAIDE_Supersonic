@@ -265,7 +265,40 @@ def main():
     if os.path.exists(os.path.join(H, "out", "B2_failures.json")):
         _fj = json.load(io.open(os.path.join(H, "out", "B2_failures.json"), encoding="utf-8"))
         L.append("- B2 作业台账：计划 %d、成功 %d、失败 %d、未运行 %d；逐条登记与补跑机制见 out/B2_failures.md。" % (_fj["planned"], _fj["ok"], _fj["failed"], _fj["missing"]))
-    L.append("- **B2 臂覆盖状态（重要）**：扩展 horizon 13/13 格有图，其中 B01–B08（GP 七臂口径）臂集齐备、B09–B13（黑盒）各缺 TAF-ME 臂；等总预算 13/13 格有图但**每格仅 FSAF 一臂**，其余六臂未完成或物理不可行，**等成本图不可用于跨臂比较**。")
+    # 动态统计臂覆盖
+    import os as _os, json as _json, io as _io
+    _CM = {"gp0":"B01","gp1":"B02","gp2":"B03","gp3":"B04","gp4":"B07","gp5":"B08","gp6":"B05","gp7":"B06",
+           "bb0":"B09","bb1":"B10","bb2":"B11","bb3":"B12","bb4":"B13"}
+    _b2d = _os.path.join(H, 'out', 'b2')
+    _cnt = {}
+    for _f in _os.listdir(_b2d):
+        if not _f.endswith('.json') or _f.endswith('_paired.json') or '_summary' in _f:
+            continue
+        _parts = _f[:-5].split('_')  # b2x_gp_0_TAF-ME -> ['b2x','gp','0','TAF-ME']
+        try:
+            _ok = bool(_json.load(_io.open(_os.path.join(_b2d, _f), encoding='utf-8')).get('ok'))
+        except Exception:
+            _ok = False
+        if not _ok:
+            continue
+        if len(_parts) < 3 or _parts[0] not in ('b2x','b2e'):
+            continue
+        _k = (_parts[0][-1], _CM.get(_parts[1] + _parts[2]))
+        if _k[1] is None:
+            continue
+        _cnt[_k] = _cnt.get(_k, 0) + 1
+    _ext_full = _eq_full = _eq_max = 0
+    for _c, _k, _i, _nm, _need in CELLS:
+        _want = 7 if _k == 'gp' else 8
+        _ex = _cnt.get(('x', _c), 0)
+        _eq = _cnt.get(('e', _c), 0)
+        if _ex >= _want:
+            _ext_full += 1
+        if _eq > 0:
+            _eq_max = max(_eq_max, _eq)
+            if _eq >= 7:
+                _eq_full += 1
+    L.append("- **B2 臂覆盖状态（重要）**：扩展 horizon 13/13 格有图，其中 %d/13 格臂集齐备；等总预算 13/13 格有图，其中 %d/13 格七臂齐备（单格最多 %d 臂）。**臂数不齐的格不可用于跨臂比较**，逐格覆盖见 out/B2_CURRENT_STATUS.md。" % (_ext_full, _eq_full, _eq_max))
     L.append("")
     L += sec_b1(cmpd)
     L += sec_b1_detail()
