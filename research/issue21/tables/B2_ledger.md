@@ -16,13 +16,13 @@
 
 | 项 | 值 |
 |---|---|
-| 结果文件数（不含 paired） | 120 |
-| 成功 / 失败 | 107 / 13 |
+| 结果文件数（不含 paired） | 140 |
+| 成功 / 失败 | 127 / 13 |
 | 调度器重试次数（全部 `_b2r_*.log`，共 24 个日志） | 7 |
 | 结果缓存 | 无（每个 job 独立重算；断点续跑以 `ok=True` 的结果文件为判据） |
 | 适配权重缓存 | 有：26 个 `shota3_*` 目录（13 格 × 2 训练档），跨 episode 复用 |
 
-## 3 逐作业台账（120 项）
+## 3 逐作业台账（140 项）
 
 | 文件 | 图号 | 模式 | 臂 | T | n_ep | 账面采样步 | 真实调用/任务 | 真实调用/作业 | wall (s) | ok |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -41,8 +41,23 @@
 | b2e_bb_4_FSAF.json | B13 | equal_cost | FSAF | 240 | 200 | 48000 | 500 | 100000 | 7826.3 | Y |
 | b2e_bb_4_iclr2020_MetaBO.json | B13 | equal_cost | iclr2020_MetaBO | 0 | 0 | 0 | 10 | 0 | 0.0 | N |
 | b2e_gp_0_FSAF.json | B01 | equal_cost | FSAF | 240 | 100 | 24000 | 500 | 50000 | 5569.6 | Y |
+| b2e_gp_0_iclr2020_MetaBO.json | B01 | equal_cost | iclr2020_MetaBO | 490 | 100 | 49000 | 500 | 50000 | 15119.2 | Y |
+| b2e_gp_0_EI.json | B01 | equal_cost | EI | 490 | 100 | 49000 | 500 | 50000 | 12899.3 | Y |
+| b2e_gp_0_PI.json | B01 | equal_cost | PI | 490 | 100 | 49000 | 500 | 50000 | 12812.1 | Y |
+| b2e_gp_0_GP-UCB.json | B01 | equal_cost | GP-UCB | 490 | 100 | 49000 | 500 | 50000 | 12766.6 | Y |
+| b2e_gp_0_MES.json | B01 | equal_cost | MES | 490 | 100 | 49000 | 500 | 50000 | 8826.7 | Y |
 | b2e_gp_1_FSAF.json | B02 | equal_cost | FSAF | 240 | 100 | 24000 | 500 | 50000 | 5690.7 | Y |
+| b2e_gp_1_iclr2020_MetaBO.json | B02 | equal_cost | iclr2020_MetaBO | 490 | 100 | 49000 | 500 | 50000 | 12957.9 | Y |
+| b2e_gp_1_EI.json | B02 | equal_cost | EI | 490 | 100 | 49000 | 500 | 50000 | 7870.4 | Y |
+| b2e_gp_1_PI.json | B02 | equal_cost | PI | 490 | 100 | 49000 | 500 | 50000 | 7853.4 | Y |
+| b2e_gp_1_GP-UCB.json | B02 | equal_cost | GP-UCB | 490 | 100 | 49000 | 500 | 50000 | 7860.9 | Y |
+| b2e_gp_1_MES.json | B02 | equal_cost | MES | 490 | 100 | 49000 | 500 | 50000 | 9139.5 | Y |
+| b2e_gp_1_TAF-ME.json | B02 | equal_cost | TAF-ME | 490 | 100 | 49000 | 500 | 50000 | 23024.4 | Y |
 | b2e_gp_2_FSAF.json | B03 | equal_cost | FSAF | 240 | 100 | 24000 | 500 | 50000 | 5181.8 | Y |
+| b2e_gp_2_iclr2020_MetaBO.json | B03 | equal_cost | iclr2020_MetaBO | 490 | 100 | 49000 | 500 | 50000 | 9338.2 | Y |
+| b2e_gp_2_EI.json | B03 | equal_cost | EI | 490 | 100 | 49000 | 500 | 50000 | 6819.5 | Y |
+| b2e_gp_2_PI.json | B03 | equal_cost | PI | 490 | 100 | 49000 | 500 | 50000 | 6515.4 | Y |
+| b2e_gp_2_GP-UCB.json | B03 | equal_cost | GP-UCB | 490 | 100 | 49000 | 500 | 50000 | 6439.7 | Y |
 | b2e_gp_3_FSAF.json | B04 | equal_cost | FSAF | 240 | 100 | 24000 | 500 | 50000 | 5225.0 | Y |
 | b2e_gp_4_FSAF.json | B05 | equal_cost | FSAF | 240 | 100 | 24000 | 500 | 50000 | 5168.3 | Y |
 | b2e_gp_5_FSAF.json | B06 | equal_cost | FSAF | 240 | 100 | 24000 | 500 | 50000 | 4355.6 | Y |
@@ -118,6 +133,7 @@
 | b2x_gp_3_PI.json | B04 | extended | PI | 200 | 100 | 20000 | 210 | 21000 | 2374.0 | Y |
 | b2x_gp_3_GP-UCB.json | B04 | extended | GP-UCB | 200 | 100 | 20000 | 210 | 21000 | 2434.5 | Y |
 | b2x_gp_3_MES.json | B04 | extended | MES | 200 | 100 | 20000 | 210 | 21000 | 2959.4 | Y |
+| b2x_gp_3_TAF-ME.json | B04 | extended | TAF-ME | 200 | 100 | 20000 | 210 | 21000 | 10340.6 | Y |
 | b2x_gp_4_FSAF.json | B05 | extended | FSAF | 200 | 100 | 20000 | 460 | 46000 | 3989.4 | Y |
 | b2x_gp_4_iclr2020_MetaBO.json | B05 | extended | iclr2020_MetaBO | 200 | 100 | 20000 | 210 | 21000 | 3480.9 | Y |
 | b2x_gp_4_MetaBO-T.json | B05 | extended | MetaBO-T | 200 | 100 | 20000 | 210 | 21000 | 3443.0 | Y |
@@ -125,6 +141,7 @@
 | b2x_gp_4_PI.json | B05 | extended | PI | 200 | 100 | 20000 | 210 | 21000 | 2297.0 | Y |
 | b2x_gp_4_GP-UCB.json | B05 | extended | GP-UCB | 200 | 100 | 20000 | 210 | 21000 | 2392.0 | Y |
 | b2x_gp_4_MES.json | B05 | extended | MES | 200 | 100 | 20000 | 210 | 21000 | 2811.8 | Y |
+| b2x_gp_4_TAF-ME.json | B05 | extended | TAF-ME | 200 | 100 | 20000 | 210 | 21000 | 10170.3 | Y |
 | b2x_gp_5_FSAF.json | B06 | extended | FSAF | 200 | 100 | 20000 | 460 | 46000 | 4136.3 | Y |
 | b2x_gp_5_iclr2020_MetaBO.json | B06 | extended | iclr2020_MetaBO | 200 | 100 | 20000 | 210 | 21000 | 3710.7 | Y |
 | b2x_gp_5_MetaBO-T.json | B06 | extended | MetaBO-T | 200 | 100 | 20000 | 210 | 21000 | 3923.2 | Y |
@@ -132,6 +149,7 @@
 | b2x_gp_5_PI.json | B06 | extended | PI | 200 | 100 | 20000 | 210 | 21000 | 2372.2 | Y |
 | b2x_gp_5_GP-UCB.json | B06 | extended | GP-UCB | 200 | 100 | 20000 | 210 | 21000 | 2434.0 | Y |
 | b2x_gp_5_MES.json | B06 | extended | MES | 200 | 100 | 20000 | 210 | 21000 | 2964.7 | Y |
+| b2x_gp_5_TAF-ME.json | B06 | extended | TAF-ME | 200 | 100 | 20000 | 210 | 21000 | 10471.5 | Y |
 | b2x_gp_6_FSAF.json | B07 | extended | FSAF | 200 | 100 | 20000 | 460 | 46000 | 4741.6 | Y |
 | b2x_gp_6_iclr2020_MetaBO.json | B07 | extended | iclr2020_MetaBO | 200 | 100 | 20000 | 210 | 21000 | 3567.8 | Y |
 | b2x_gp_6_MetaBO-T.json | B07 | extended | MetaBO-T | 200 | 100 | 20000 | 210 | 21000 | 3573.3 | Y |
@@ -139,6 +157,7 @@
 | b2x_gp_6_PI.json | B07 | extended | PI | 200 | 100 | 20000 | 210 | 21000 | 2319.3 | Y |
 | b2x_gp_6_GP-UCB.json | B07 | extended | GP-UCB | 200 | 100 | 20000 | 210 | 21000 | 2386.5 | Y |
 | b2x_gp_6_MES.json | B07 | extended | MES | 200 | 100 | 20000 | 210 | 21000 | 2818.7 | Y |
+| b2x_gp_6_TAF-ME.json | B07 | extended | TAF-ME | 200 | 100 | 20000 | 210 | 21000 | 10470.1 | Y |
 | b2x_gp_7_FSAF.json | B08 | extended | FSAF | 200 | 100 | 20000 | 460 | 46000 | 4817.8 | Y |
 | b2x_gp_7_iclr2020_MetaBO.json | B08 | extended | iclr2020_MetaBO | 200 | 100 | 20000 | 210 | 21000 | 3909.0 | Y |
 | b2x_gp_7_MetaBO-T.json | B08 | extended | MetaBO-T | 200 | 100 | 20000 | 210 | 21000 | 3889.5 | Y |
@@ -146,10 +165,11 @@
 | b2x_gp_7_PI.json | B08 | extended | PI | 200 | 100 | 20000 | 210 | 21000 | 2369.9 | Y |
 | b2x_gp_7_GP-UCB.json | B08 | extended | GP-UCB | 200 | 100 | 20000 | 210 | 21000 | 2442.4 | Y |
 | b2x_gp_7_MES.json | B08 | extended | MES | 200 | 100 | 20000 | 210 | 21000 | 3057.6 | Y |
+| b2x_gp_7_TAF-ME.json | B08 | extended | TAF-ME | 200 | 100 | 20000 | 210 | 21000 | 10347.8 | Y |
 
-**合计**：账面采样步 2738000；真实目标函数调用 3737000；成功作业 wall 合计 132.52 h。
+**合计**：账面采样步 3573000；真实目标函数调用 4592000；成功作业 wall 合计 191.42 h。
 
-注：真实调用 3737000 / 账面采样步 2738000 = **1.365**。差异来自初始点（每实例 n_init 次）与 FSAF 适配成本（250 次/实例，仅 FSAF 臂）；两者都不能用账面步数代替。
+注：真实调用 4592000 / 账面采样步 3573000 = **1.285**。差异来自初始点（每实例 n_init 次）与 FSAF 适配成本（250 次/实例，仅 FSAF 臂）；两者都不能用账面步数代替。
 
 ## 4 覆盖边界
 
