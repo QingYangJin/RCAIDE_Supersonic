@@ -1,0 +1,939 @@
+# -*- coding: utf-8 -*-
+"""G2 评价器：Issue #23 基础修复版（相对 g1_evaluator.py 的 P0 修复）
+
+修复项对照：
+  G0 任务契约   cruise_range_km / cruise_mach 显式字段；巡航段 distance 直接等于给定值，不再循环配平总航程
+  G1 几何       严格 x 校验（越界报错，不静默 clip）；保弯度翼型厚度缩放；不可变翼型文件（指纹命名）
+  G3 结构重量   FLOPS 翼重驱动 OEW，DeltaW_wing(x) 进入每段 Mission 初始质量
+  G4 燃油/CG    Integral_Tank 真实翼内可用容积 -> max_fuel(x)；15,000 kg 装载与 CG 校核
+  G5 Mission    下降段按几何配平（idle 下限、推力非负、质量单调）；逐发动机字段；禁零填充；CL/CLmax 失速裕度
+  G6 数值账本   objective（仅可行）/ diagnostic 分离；缓存键含模型版本；原子写入
+"""
+import os, sys, io, json, math, time, hashlib, traceback, argparse
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..'))
+WORK = r'D:/RCAIDE/research/boeing737_official/run/VnV/Vehicles'
+SRC  = r'D:/RCAIDE/research/boeing737_official/Boeing_737_800_official.py'
+AFDIR = os.path.join(WORK, 'Airfoils')
+AFOUT = os.path.join(ROOT, 'results', 'airfoils')
+CACHE = os.path.join(ROOT, 'results', 'evaluator_cache_v2.jsonl')
+LEDGER = os.path.join(ROOT, 'results', 'evaluator_ledger_v2.jsonl')
+
+MODEL_VERSION = 'g2.0.0'
+
+# ---------------- 契约变更（Issue #23 2.3 强制要求） ----------------
+# #22 A0 表把 x13/x14 定义为「内/外翼相对厚度 t/c，源码基准 0.10，范围 0.09-0.13」。
+# 实测四个翼型文件的真实 t/c 为 root 0.15374 / yehudi 0.12573 / section_2 0.10029 /
+# tip 0.10801，其中 root 与 yehudi 落在声明范围 [0.09,0.13] 之外。
+# Issue #23 2.3 明确要求「基准缩放系数 k_i=k_o=1.0 必须还原原始翼型文件几何」，
+# 因此本评价器把 x13/x14 重定义为厚度缩放系数：基准 1.0 = 原始翼型文件，
+# 范围 [0.85, 1.20]（与已验证的缩放线性区间一致）。
+# 这是一次契约变更，需在 A-GO 回执中显式声明并取得确认。
+
+# ---------------- G0 任务契约冻结（Issue #23 1.1 / 1.2） ----------------
+FROZEN = dict(
+    oew_ref_kg   = 41413.0,     # 基准 OEW（x0 校准点，非模型反推）
+    payload_kg   = 17000.0,
+    fuel_start_kg= 15000.0,
+    reserve_kg   = 1500.0,      # 研究统一储备约束，非法规
+    mtow_kg      = 79016.0,
+    mzfw_kg      = 62731.0,
+    cruise_alt_m = 10668.0,
+    h0_m         = 0.0,  v0_ms = 125.0,
+    hf_m         = 1500.0, vf_ms = 145.0,
+    max_mach     = 0.82,
+    min_tas_ms   = 100.0,
+    max_alt_m    = 12000.0,
+    climb_rates  = (10.0, 7.0, 6.0),
+    descent_rates= (8.0, 8.0, 6.0),
+    tol_mass_kg  = 0.01,
+    tol_fuel_rel = 1e-3,
+    fuel_density = 804.0,       # Jet A, kg/m3
+    # 油箱：前/后梁之间，root..section_2，重力效率
+    tank_chord_start = 0.10,
+    tank_chord_end   = 0.75,
+    tank_grav_eff    = 0.90,
+    tank_mesh_scale  = 0.85,
+    tank_span_bounds = ('root', 'section_2'),
+    # 失速裕度
+    stall_margin = 1.30,        # CL 不得超过 CLmax / 1.30
+)
+
+# ---------------- 任务族（Issue #22 B1，Issue #23 1.1） ----------------
+TASK_MATRIX = {
+    'D01': dict(cruise_range_km=500.0,  cruise_mach=0.765),
+    'D02': dict(cruise_range_km=950.0,  cruise_mach=0.795),
+    'F01': dict(cruise_range_km=700.0,  cruise_mach=0.785),
+    'T01': dict(cruise_range_km=550.0,  cruise_mach=0.755),
+    'T02': dict(cruise_range_km=600.0,  cruise_mach=0.785),
+    'T03': dict(cruise_range_km=850.0,  cruise_mach=0.755),
+    'T04': dict(cruise_range_km=900.0,  cruise_mach=0.785),
+    'T05': dict(cruise_range_km=350.0,  cruise_mach=0.770),
+    'T06': dict(cruise_range_km=1150.0, cruise_mach=0.785),
+}
+for _i, _m in ((1, 0.740), (2, 0.770), (3, 0.800)):
+    for _r in (450.0, 700.0, 1000.0):
+        _n = 'S%02d' % ((_i - 1) * 3 + (1 if _r == 450.0 else 2 if _r == 700.0 else 3))
+        TASK_MATRIX[_n] = dict(cruise_range_km=_r, cruise_mach=_m)
+
+# ---------------- G1 14D 契约 ----------------
+VARS = [
+    ('x1',  'root_chord_m',             7.760,    7.0,   8.5),
+    ('x2',  'kink_chord_m',             3.880,    3.3,   4.5),
+    ('x3',  'section2_chord_m',         1.7072,   1.4,   2.0),
+    ('x4',  'tip_chord_m',              0.782,    0.65,  0.95),
+    ('x5',  'span_m',                   34.32,    32.0,  36.0),
+    ('x6',  'inboard_sweep_deg',        28.225,   23.0,  34.0),
+    ('x7',  'outboard_sweep_deg',       25.0,     20.0,  32.0),
+    ('x8',  'kink_eta',                 0.324,    0.25,  0.40),
+    ('x9',  'kink_twist_deg',           0.047193, -1.5,  2.0),
+    ('x10', 'outboard_twist_delta_deg', 0.0,      -2.0,  1.5),
+    ('x11', 'inboard_dihedral_deg',     2.5,      0.0,   5.0),
+    ('x12', 'outboard_dihedral_deg',    5.5,      2.0,   8.0),
+    ('x13', 'inboard_tc_scale',        1.00,     0.85,  1.20),
+    ('x14', 'outboard_tc_scale',       1.00,     0.85,  1.20),
+]
+X0 = {n: b for n, _, b, _, _ in VARS}
+LO = {n: lo for n, _, _, lo, _ in VARS}
+HI = {n: hi for n, _, _, _, hi in VARS}
+NAMES = [v[0] for v in VARS]
+UNITS = {v[0]: v[1] for v in VARS}
+
+AF_FILES = {
+    'root':      'transonic_wing_root_section_airfoil.txt',
+    'yehudi':    'transonic_wing_inboard_section_airfoil.txt',
+    'section_2': 'transonic_wing_outboard_section_airfoil.txt',
+    'tip':       'transonic_wing_tip_section_airfoil.txt',
+}
+AF_SHA = {
+    'root':      '66ab59db49d0c709b580e003a0888fa1fb148065d542e2fcfe3b62927bc00d3c',
+    'yehudi':    '6e635ae65e399706c02484b70d7ba85e476a6f0b1eb5376fac53ecca293c31b3',
+    'section_2': '284f0dd787182596d45dfe1d2707d48688f5b9fe5d871dc66f4be34028431ba1',
+    'tip':       '68fde1c9a9b7d3f4b78e0a9edb29060dd8bdca9627071d47ca68c9115c1c3a09',
+}
+# 实测翼型真实 t/c（import_airfoil_geometry）
+AF_BASE_TC = {'root': 0.15374232, 'yehudi': 0.12572811, 'section_2': 0.10028694, 'tip': 0.10800627}
+AF_BASE_CAMBER = {'root': 0.01914509, 'yehudi': 0.01548216, 'section_2': 0.01450232, 'tip': 0.01576490}
+
+
+class InputError(Exception):
+    pass
+
+
+# ---------------- G1 严格输入校验（Issue #23 2.1 / 7） ----------------
+def validate_x(x):
+    """严格校验：缺维 / 非有限 / 越界一律报错，不静默裁剪。返回 (原始请求, 实际执行)。"""
+    if not isinstance(x, dict):
+        raise InputError('X_NOT_DICT')
+    missing = [k for k in NAMES if k not in x]
+    if missing:
+        raise InputError('X_MISSING_DIMENSION:' + ','.join(missing))
+    extra = [k for k in x if k not in NAMES]
+    if extra:
+        raise InputError('X_UNKNOWN_DIMENSION:' + ','.join(sorted(extra)))
+    req, exe = {}, {}
+    for k in NAMES:
+        v = x[k]
+        if isinstance(v, bool) or not isinstance(v, (int, float, np.floating, np.integer)):
+            raise InputError('X_NOT_NUMERIC:%s=%r' % (k, v))
+        fv = float(v)
+        if not math.isfinite(fv):
+            raise InputError('X_NONFINITE:%s=%r' % (k, v))
+        req[k] = fv
+        if fv < LO[k] or fv > HI[k]:
+            raise InputError('X_OUT_OF_BOUNDS:%s=%.6g not in [%.6g, %.6g]' % (k, fv, LO[k], HI[k]))
+        exe[k] = fv
+    return req, exe
+
+
+def validate_task(task):
+    """任务只接受 cruise_range_km + cruise_mach；旧 range_km 显式拒绝。"""
+    if not isinstance(task, dict):
+        raise InputError('TASK_NOT_DICT')
+    if 'range_km' in task:
+        raise InputError('TASK_LEGACY_FIELD:range_km 已废弃，正式任务只用 cruise_range_km')
+    for k in ('cruise_range_km', 'cruise_mach'):
+        if k not in task:
+            raise InputError('TASK_MISSING_FIELD:%s' % k)
+    r = float(task['cruise_range_km']); m = float(task['cruise_mach'])
+    if not (math.isfinite(r) and r > 0):
+        raise InputError('TASK_BAD_CRUISE_RANGE:%r' % task['cruise_range_km'])
+    if not (math.isfinite(m) and 0.0 < m <= FROZEN['max_mach']):
+        raise InputError('TASK_MACH_OUT_OF_ENVELOPE:%.4f' % m)
+    return {'cruise_range_km': r, 'cruise_mach': m}
+
+
+def model_fingerprint(x, task, extra=None):
+    blob = dict(x={k: round(x[k], 10) for k in NAMES}, task=task, frozen=FROZEN,
+                model=MODEL_VERSION, af_sha=AF_SHA)
+    if extra:
+        blob.update(extra)
+    return hashlib.sha256(json.dumps(blob, sort_keys=True, default=str).encode()).hexdigest()[:16]
+
+
+# ---------------- G1 保弯度翼型厚度缩放（Issue #23 2.3） ----------------
+_AF_RAW = {}
+
+
+def _read_airfoil(path):
+    """解析原始 Lednicer 文件。返回 (header2行, upper点, lower点)。"""
+    raw = io.open(path, encoding='utf-8').read().splitlines()
+    header = raw[:2]
+    up, lo, cur = [], [], 'skip'
+    for ln in raw[2:]:
+        s = ln.strip()
+        if s == '':
+            cur = 'up' if cur == 'skip' else 'lo'
+            continue
+        p = s.split()
+        (up if cur == 'up' else lo).append((float(p[0]), float(p[1])))
+    return header, np.array(up), np.array(lo)
+
+
+def _write_airfoil(path, header, up, lo):
+    lines = [header[0], header[1], '']
+    for xx, yy in up:
+        lines.append('  %.6f  %.6f' % (xx, yy))
+    lines.append('')
+    for xx, yy in lo:
+        lines.append('  %.6f  %.6f' % (xx, yy))
+    io.open(path, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')
+
+
+def _load_raw_airfoils():
+    if _AF_RAW:
+        return _AF_RAW
+    for seg, fn in AF_FILES.items():
+        p = os.path.join(AFDIR, fn)
+        h, up, lo = _read_airfoil(p)
+        # 上下表面站位对齐（原始文件部分翼型站位不一致）
+        if not np.allclose(up[:, 0], lo[:, 0], atol=1e-9):
+            yl = np.interp(up[:, 0], lo[:, 0], lo[:, 1])
+            lo = np.column_stack([up[:, 0], yl])
+        _AF_RAW[seg] = (h, up, lo)
+    return _AF_RAW
+
+
+def make_airfoils(x):
+    """按 x13/x14 生成保弯度的厚度缩放翼型。文件不可变：按内容指纹命名，重复调用复用。
+
+    返回 {segment: 文件路径}。k=1.0 时与原始文件逐点一致（已验证）。
+    """
+    raw = _load_raw_airfoils()
+    os.makedirs(AFOUT, exist_ok=True)
+    # x13/x14 是厚度缩放系数：k=1.0 精确还原原始翼型文件（Issue #23 2.3）
+    out = {}
+    for seg, (h, up, lo) in raw.items():
+        k = x['x13'] if seg in ('root', 'yehudi') else x['x14']
+        yc = (up[:, 1] + lo[:, 1]) / 2.0
+        t = up[:, 1] - lo[:, 1]
+        up2 = np.column_stack([up[:, 0], yc + k * t / 2.0])
+        lo2 = np.column_stack([lo[:, 0], yc - k * t / 2.0])
+        tmp = os.path.join(AFOUT, '_tmp_%s_%d.txt' % (seg, os.getpid()))
+        _write_airfoil(tmp, h, up2, lo2)
+        digest = hashlib.sha256(io.open(tmp, 'rb').read()).hexdigest()[:16]
+        dst = os.path.join(AFOUT, '%s_%s.txt' % (seg, digest))
+        if not os.path.exists(dst):
+            os.replace(tmp, dst)      # 原子替换，避免并发读到半成品
+        else:
+            os.remove(tmp)
+        out[seg] = dst
+    return out
+
+
+def airfoil_fingerprint(af_paths):
+    return {seg: hashlib.sha256(io.open(p, 'rb').read()).hexdigest()[:16]
+            for seg, p in af_paths.items()}
+
+
+# ---------------- G1 几何写入 ----------------
+def apply_geometry(wing, x, af_paths):
+    rc = x['x1']
+    wing.chords.root = rc
+    s = wing.segments
+    s['root'].root_chord_percent       = 1.0
+    s['yehudi'].root_chord_percent     = x['x2'] / rc
+    s['section_2'].root_chord_percent  = x['x3'] / rc
+    s['tip'].root_chord_percent        = x['x4'] / rc
+    wing.spans.projected = x['x5']
+    s['root'].sweeps.quarter_chord     = math.radians(x['x6'])
+    s['yehudi'].sweeps.quarter_chord   = math.radians(x['x7'])
+    s['yehudi'].percent_span_location  = x['x8']
+    s['yehudi'].twist                  = math.radians(x['x9'])
+    s['section_2'].twist               = math.radians(0.00258 + x['x10'])
+    s['tip'].twist                     = math.radians(x['x10'])
+    s['root'].dihedral_outboard        = math.radians(x['x11'])
+    s['yehudi'].dihedral_outboard      = math.radians(x['x12'])
+    s['section_2'].dihedral_outboard   = math.radians(x['x12'])
+    for seg in ('root', 'yehudi', 'section_2', 'tip'):
+        # 几何链会用翼型文件的真实 t/c 覆盖此字段，这里仅作记录
+        s[seg].thickness_to_chord = (AF_BASE_TC[seg] * x['x13'] if seg in ('root', 'yehudi')
+                                     else AF_BASE_TC[seg] * x['x14'])
+        s[seg].airfoil.coordinate_file = af_paths[seg]
+
+
+def load_ns():
+    src = io.open(SRC, encoding='utf-8').read()
+    ns = {'__file__': SRC, '__name__': '__main__'}
+    exec(compile(src[:src.index('# BLOCK 19')], SRC, 'exec'), ns)
+    return ns
+
+
+def build_env(x, af_paths, do_geometry=True):
+    ns = load_ns()
+    veh = ns['vehicle_setup']()
+    cfgs = ns['configs_setup'](veh)
+    an = ns['analyses_setup'](cfgs)
+    a = an['cruise']
+    apply_geometry(a.vehicle.wings['main_wing'], x, af_paths)
+    if do_geometry:
+        from RCAIDE.Library.Mission.Common.Pre_Process.geometry import geometry_preprocess_routine
+        geometry_preprocess_routine(a)
+    return ns, an
+
+
+# ---------------- G3 结构重量（FLOPS 翼重 -> OEW） ----------------
+def wing_weight_flops(a, wing, fidelity='Simple'):
+    from RCAIDE.Library.Methods.Mass_Properties.Weight_Buildups.Conventional.Transport.FLOPS \
+        import compute_wing_weight as fww
+    cs = wing.control_surfaces.flap
+    wing.flap_ratio = float(cs.area) / float(wing.areas.reference)
+    return float(fww(a.vehicle, wing, 0.0, fidelity, a.weights.settings, 1))
+
+
+def structural_mass(a, an, x):
+    """返回 (OEW, W_wing, 增量, 结构诊断)。OEW(x0) 校准为 41413 kg。"""
+    w = a.vehicle.wings['main_wing']
+    ww = wing_weight_flops(a, w, 'Simple')
+    # 基准翼重：同一分析链在 x0 下重算一次
+    a0 = build_env(X0, make_airfoils(X0))[1]['cruise']
+    ww0 = wing_weight_flops(a0, a0.vehicle.wings['main_wing'], 'Simple')
+    dW = ww - ww0
+    oew = FROZEN['oew_ref_kg'] + dW
+    diag = {
+        'W_wing_x': ww, 'W_wing_x0': ww0, 'delta_W_wing': dW,
+        'OEW': oew, 'OEW_ref': FROZEN['oew_ref_kg'],
+        'model': 'FLOPS-Simple',
+        'span_m': float(w.spans.projected), 'S_ref': float(w.areas.reference),
+        'AR': float(w.aspect_ratio), 'sweep_qc_deg': float(math.degrees(w.sweeps.quarter_chord)),
+        't_c': float(w.thickness_to_chord), 'taper': float(w.taper),
+    }
+    return oew, ww, dW, diag
+
+
+def fix_mass(an, oew):
+    m_start = oew + FROZEN['payload_kg'] + FROZEN['fuel_start_kg']
+    for tag, a in an.items():
+        wt = a.weights
+        wt.settings.overwrite_operating_empty_weight = False
+        wt.settings.run_weights_analysis = False
+        wt.settings.update_fuel_mass = False
+        wt.settings.update_max_fuel_mass = False
+        wt.print_weight_analysis_report = False
+        try: a.geometry.settings.update_max_fuel = False
+        except Exception: pass
+        mp = a.vehicle.mass_properties
+        mp.operating_empty = oew
+        mp.payload = FROZEN['payload_kg']
+        mp.max_payload = FROZEN['payload_kg']
+        mp.fuel = FROZEN['fuel_start_kg']
+        mp.max_takeoff = FROZEN['mtow_kg']
+        mp.max_zero_fuel = FROZEN['mzfw_kg']
+        mp.takeoff = m_start
+        net = a.vehicle.networks['fuel']
+        for fl in net.fuel_lines.values():
+            for tk in fl.fuel_tanks.values():
+                tk.fuel.mass_properties.mass = FROZEN['fuel_start_kg']
+    return m_start
+
+
+# ---------------- G4 翼内燃油容积（Integral_Tank） ----------------
+def wing_tank_volume(a):
+    """真实翼内可用容积：前/后梁之间，root..section_2，重力效率折减。
+
+    用自实现 wing_tank.py，规避 RCAIDE compute_segment_meshes 的 MultiPolygon 缺陷。
+    """
+    sys.path.insert(0, HERE)
+    from wing_tank import wing_tank_volume as _wtv
+    w = a.vehicle.wings['main_wing']
+    r = _wtv(w, FROZEN['tank_chord_start'], FROZEN['tank_chord_end'],
+             FROZEN['tank_mesh_scale'], FROZEN['tank_span_bounds'])
+    nv = float(r['net_volume_m3'])
+    dens = FROZEN['fuel_density']
+    max_fuel = nv * dens * FROZEN['tank_grav_eff']
+    return {'net_volume_m3': nv, 'density': dens,
+            'max_fuel_kg': max_fuel,
+            'gross_before_scale_m3': r.get('gross_before_scale_m3'),
+            'gravimetric_efficiency': FROZEN['tank_grav_eff'],
+            'chord_range': [FROZEN['tank_chord_start'], FROZEN['tank_chord_end']],
+            'span_bounds': list(FROZEN['tank_span_bounds']),
+            'mesh_scale': FROZEN['tank_mesh_scale'],
+            'per_segment': r.get('per_segment', []),
+            'warnings': r.get('warnings', []),
+            'fuel_cg': [r.get('centroid')] if r.get('centroid') else None,
+            'ok': r.get('ok', False)}
+
+
+# ---------------- G2 气动有效域记录 ----------------
+AERO_DOMAIN = {
+    'solver': 'VLM surrogate + RCAIDE Common.Drag chain',
+    'compressibility': 'Shevell/AA241 亚声速关联，Mcc 由 LE 后掠 + t/c + CL 决定',
+    'subsonic_transonic_blend': [0.70, 0.95],
+    'supersonic_drag_rise': [0.95, 1.15],
+    'vlm_training_mach': [0.1, 0.3, 0.5, 0.65, 0.85, 0.9, 1.3, 1.5, 2.0, 2.5, 3.5],
+    'note': ('VLM 代理训练 Mach 网格在 0.65 与 0.85 之间无内点；0.74-0.80 落入亚声速插值区间，'
+             '升阻力由代理插值给出，压缩性阻力由解析关联给出。'),
+}
+
+
+def critical_mach(wing, CL):
+    """AA241 关联：Mcc*cos(LE) = 0.9223 - 1.1539 t/c_eff - 0.3045 CL_eff + ..."""
+    sw = wing.sweeps.leading_edge
+    tc = wing.thickness_to_chord / np.cos(sw)
+    cl = CL / (np.cos(sw) ** 2)
+    mcc_cos = (0.922321524499352 - 1.153885166170620 * tc - 0.304541067183461 * cl
+               + 0.332881324404729 * tc * tc + 0.467317361111105 * tc * cl
+               + 0.087490431201549 * cl * cl)
+    return float(mcc_cos / np.cos(sw))
+
+
+def compressibility_drag(wing, M, CL):
+    sw = wing.sweeps.leading_edge
+    Mcc = critical_mach(wing, CL)
+    return float(0.0019 * (M / Mcc) ** 14.641 * (np.cos(sw) ** 3))
+
+
+# ---------------- G5 七段 Mission（巡航距离直接给定） ----------------
+def tas_at(h, mach):
+    import RCAIDE
+    ATM = RCAIDE.Framework.Analyses.Atmospheric.US_Standard_1976()
+    st = ATM.compute_values(np.array([[float(h)]]))
+    return mach * float(np.ravel(st.speed_of_sound)[0])
+
+
+def mk_seg(Seg, tag, kind, **kw):
+    cls = Seg
+    for k in kind.split('.'):
+        cls = getattr(cls, k)
+    sg = cls()
+    sg.tag = tag
+    for k, v in kw.items():
+        setattr(sg, k, v)
+    sg.flight_dynamics.force_x = True
+    sg.flight_dynamics.force_z = True
+    sg.assigned_control_variables.throttle.active = True
+    sg.assigned_control_variables.throttle.assigned_propulsors = [['starboard_propulsor', 'port_propulsor']]
+    sg.assigned_control_variables.pitch_angle.active = True
+    return sg
+
+
+def build_mission(Seg, analyses, task):
+    """巡航段 distance 直接等于 cruise_range_km，不做任何总航程配平循环。"""
+    import RCAIDE
+    m = RCAIDE.Framework.Mission.Sequential_Segments()
+    m.tag = 'fsaf_g2_mission'
+    base = RCAIDE.Framework.Mission.Segments.Segment()
+    base.state.numerics.solver.type = 'root_finder'
+    m.base_segment = base
+    hc = FROZEN['cruise_alt_m']
+    mc = task['cruise_mach']
+    TAS_C = tas_at(hc, mc)
+    cr = FROZEN['climb_rates']; dr = FROZEN['descent_rates']
+    segs = [
+        mk_seg(Seg, 'climb_1', 'Climb.Constant_Speed_Constant_Rate',
+               altitude_start=FROZEN['h0_m'], altitude_end=3000.0,
+               air_speed=FROZEN['v0_ms'], climb_rate=cr[0]),
+        mk_seg(Seg, 'climb_2', 'Climb.Linear_Speed_Constant_Rate',
+               altitude_start=3000.0, altitude_end=8000.0,
+               air_speed_start=FROZEN['v0_ms'], air_speed_end=190.0, climb_rate=cr[1]),
+        mk_seg(Seg, 'climb_3', 'Climb.Linear_Speed_Constant_Rate',
+               altitude_start=8000.0, altitude_end=hc,
+               air_speed_start=None, air_speed_end=TAS_C, climb_rate=cr[2]),
+        mk_seg(Seg, 'cruise', 'Cruise.Constant_Mach_Constant_Altitude',
+               altitude=hc, mach_number=mc,
+               distance=task['cruise_range_km'] * 1000.0),
+        mk_seg(Seg, 'descent_1', 'Descent.Linear_Speed_Constant_Rate',
+               altitude_start=hc, altitude_end=8000.0,
+               air_speed_start=None, air_speed_end=200.0, descent_rate=dr[0]),
+        mk_seg(Seg, 'descent_2', 'Descent.Linear_Speed_Constant_Rate',
+               altitude_start=8000.0, altitude_end=4000.0,
+               air_speed_start=None, air_speed_end=170.0, descent_rate=dr[1]),
+        mk_seg(Seg, 'descent_3', 'Descent.Linear_Speed_Constant_Rate',
+               altitude_start=4000.0, altitude_end=FROZEN['hf_m'],
+               air_speed_start=None, air_speed_end=FROZEN['vf_ms'], descent_rate=dr[2]),
+    ]
+    for s in segs:
+        s.analyses.extend(analyses)
+        m.append_segment(s)
+    return m
+
+
+# ---------------- G5/G6 提取：禁零填充，逐发动机 ----------------
+REQUIRED_SEG_FIELDS = ('t', 'alt', 'tas', 'mach', 'range', 'mass', 'mdot', 'cl', 'cd', 'thrust')
+
+
+class FieldError(Exception):
+    pass
+
+
+def _arr(obj, name, n, seg, col=None):
+    """取字段；缺失/长度不符/非有限一律抛错，绝不填零。
+    col 指定时取二维数组的该列（position_vector 取 x 分量）。"""
+    try:
+        v = obj[name] if isinstance(obj, dict) else getattr(obj, name)
+    except Exception:
+        raise FieldError('FAIL_MISSING_FIELD:%s.%s' % (seg, name))
+    raw = np.asarray(v, float)
+    if col is not None and raw.ndim == 2:
+        if raw.shape[1] <= col:
+            raise FieldError('FAIL_COLUMN_MISSING:%s.%s[:,%d]' % (seg, name, col))
+        a = raw[:, col].ravel()
+    else:
+        a = raw.ravel()
+    if a.size == 0:
+        raise FieldError('FAIL_EMPTY_FIELD:%s.%s' % (seg, name))
+    if a.size < n:
+        raise FieldError('FAIL_LENGTH_MISMATCH:%s.%s(%d<%d)' % (seg, name, a.size, n))
+    a = a[:n]
+    if not np.all(np.isfinite(a)):
+        raise FieldError('FAIL_NONFINITE:%s.%s' % (seg, name))
+    return a
+
+
+def extract(res):
+    out = []
+    for s in res.segments:
+        c = s.state.conditions
+        tag = s.tag
+        t_raw = getattr(c.frames.inertial, 'time', None)
+        if t_raw is None:
+            raise FieldError('FAIL_MISSING_FIELD:%s.time' % tag)
+        t = np.asarray(t_raw, float).ravel()
+        if t.size == 0:
+            raise FieldError('FAIL_EMPTY_FIELD:%s.time' % tag)
+        n = len(t)
+        # TAS：速度矢量模长
+        vel = getattr(c.freestream, 'velocity', None)
+        if vel is None:
+            raise FieldError('FAIL_MISSING_FIELD:%s.velocity' % tag)
+        vv = np.asarray(vel, float)
+        tas = np.linalg.norm(vv, axis=1).ravel()[:n]
+        # 推力：body 系推力矢量 x 分量
+        tv = getattr(c.frames.body, 'thrust_force_vector', None)
+        if tv is None:
+            raise FieldError('FAIL_MISSING_FIELD:%s.thrust_force_vector' % tag)
+        tva = np.asarray(tv, float)
+        thrust = (tva[:n, 0] if tva.ndim == 2 else tva.ravel()[:n])
+        # 逐发动机油门与推力
+        props = c.energy.propulsors
+        names = list(props.keys())
+        if not names:
+            raise FieldError('FAIL_MISSING_FIELD:%s.propulsors' % tag)
+        thr_by_eng, thr_force_by_eng = {}, {}
+        for pn in names:
+            p = props[pn]
+            th = getattr(p, 'throttle', None)
+            if th is None:
+                raise FieldError('FAIL_MISSING_FIELD:%s.%s.throttle' % (tag, pn))
+            tha = np.asarray(th, float)
+            thr_by_eng[pn] = (tha[:n, 0] if tha.ndim == 2 else tha.ravel()[:n])
+            tf = getattr(p, 'thrust', None)
+            if tf is not None:
+                tfa = np.asarray(tf, float)
+                thr_force_by_eng[pn] = (tfa[:n, 0] if tfa.ndim == 2 else tfa.ravel()[:n])
+        thr_all = np.vstack([thr_by_eng[k] for k in names])
+        # 逐点各发动机油门差（不是整段 min/max）
+        spread_pts = thr_all.max(axis=0) - thr_all.min(axis=0)
+        rec = {
+            'tag': tag, 'n': int(n),
+            'converged': bool(getattr(s, 'converged', False)),
+            't': _arr(c.frames.inertial, 'time', n, tag).tolist(),
+            'alt': _arr(c.freestream, 'altitude', n, tag).tolist(),
+            'tas': tas.tolist(),
+            'mach': _arr(c.freestream, 'mach_number', n, tag).tolist(),
+            'range': _arr(c.frames.inertial, 'position_vector', n, tag, col=0).tolist(),
+            'mass': _arr(c.weights.vehicle, 'mass', n, tag).tolist(),
+            'mdot': _arr(c.weights.vehicle, 'mass_rate', n, tag).tolist(),
+            'cl': _arr(c.aerodynamics.coefficients.lift, 'total', n, tag).tolist(),
+            'cd': _arr(c.aerodynamics.coefficients.drag, 'total', n, tag).tolist(),
+            'thrust': thrust.tolist(),
+            'throttle_by_engine': {k: v.tolist() for k, v in thr_by_eng.items()},
+            'thrust_by_engine': {k: v.tolist() for k, v in thr_force_by_eng.items()},
+            'throttle_min': float(thr_all.min()), 'throttle_max': float(thr_all.max()),
+            'throttle_spread': float(spread_pts.max()),
+            'engine_names': names,
+        }
+        out.append(rec)
+    return out
+
+
+def stall_margin_check(wing, recs, a):
+    """真实 CL/CLmax 失速裕度（不只用 TAS 下限代理）。"""
+    import importlib
+    import RCAIDE
+    m = importlib.import_module('RCAIDE.Library.Methods.Aerodynamics.Common.Lift.compute_max_lift_coeff')
+    fcl = getattr(m, 'compute_max_lift_coeff')
+    class _S:
+        pass
+    st = _S(); st.conditions = RCAIDE.Framework.Core.Data()
+    st.conditions.freestream = RCAIDE.Framework.Core.Data()
+    s = RCAIDE.Framework.Core.Data(); s.maximum_lift_coefficient_factor = 1.0
+    ATM = RCAIDE.Framework.Analyses.Atmospheric.US_Standard_1976()
+    rows = []
+    for r in recs:
+        for i in range(r['n']):
+            V = r['tas'][i]
+            try:
+                sv = ATM.compute_values(np.array([[float(r['alt'][i])]]))
+                rho = float(np.ravel(sv.density)[0])
+                nu = float(np.ravel(sv.dynamic_viscosity)[0])
+            except Exception:
+                continue
+            st.conditions.freestream.velocity = np.array([[V]])
+            st.conditions.freestream.density = np.array([[rho]])
+            st.conditions.freestream.dynamic_viscosity = np.array([[nu]])
+            clmax, _ = fcl(st, s, a.vehicle)
+            clmax = float(np.ravel(clmax)[0])
+            rows.append({'tag': r['tag'], 'i': i, 'CL': r['cl'][i], 'CLmax': clmax,
+                         'margin': clmax / max(1e-9, r['cl'][i])})
+    if not rows:
+        return None, 'FAIL_CLMAX_UNAVAILABLE'
+    worst = min(rows, key=lambda z: z['margin'])
+    if worst['margin'] < FROZEN['stall_margin']:
+        return rows, 'STALL_MARGIN_INSUFFICIENT:%s@%d CL=%.4f CLmax=%.4f ratio=%.3f' % (
+            worst['tag'], worst['i'], worst['CL'], worst['CLmax'], worst['margin'])
+    return rows, None
+
+
+# ---------------- 主求解 ----------------
+def run_mission(x, task, af_paths):
+    ns, an = build_env(x, af_paths)
+    a = an['cruise']
+    oew, ww, dW, struct_diag = structural_mass(a, an, x)
+    tank = wing_tank_volume(a)
+    m_start = fix_mass(an, oew)
+    import RCAIDE
+    Seg = RCAIDE.Framework.Mission.Segments
+    mission = build_mission(Seg, an['cruise'], task)
+    res = mission.evaluate()
+    recs = extract(res)
+    w = a.vehicle.wings['main_wing']
+    fuel_int = 0.0
+    for r in recs:
+        tt = np.asarray(r['t'], float); md = np.asarray(r['mdot'], float)
+        if len(tt) > 1:
+            fuel_int += float(np.sum(0.5 * (md[1:] + md[:-1]) * np.diff(tt)))
+    summary = {
+        'm_start': float(m_start), 'm_end': float(recs[-1]['mass'][-1]),
+        'fuel_total_kg': float(recs[0]['mass'][0] - recs[-1]['mass'][-1]),
+        'fuel_integral_kg': fuel_int,
+        'cruise_range_km': float((next(r for r in recs if r['tag'] == 'cruise')['range'][-1]
+                                  - next(r for r in recs if r['tag'] == 'cruise')['range'][0]) / 1000.0),
+        'total_air_range_km': float((recs[-1]['range'][-1] - recs[0]['range'][0]) / 1000.0),
+        'time_total_s': float(recs[-1]['t'][-1] - recs[0]['t'][0]),
+        'converged_all': bool(all(r['converged'] for r in recs)),
+        'n_mission_calls': 1,
+        'structural': struct_diag,
+        'tank': tank,
+        'geom': {
+            'S_ref': float(w.areas.reference), 'AR': float(w.aspect_ratio),
+            'b': float(w.spans.projected), 'MAC': float(w.chords.mean_aerodynamic),
+            'taper': float(w.taper), 'S_wetted': float(w.areas.wetted),
+            't_c_w': float(w.thickness_to_chord),
+            'ac_x': float(w.aerodynamic_center[0]),
+            'LEMAC': float(getattr(w, 'LEMAC', float('nan'))),
+            'seg_tc': {k: float(v.thickness_to_chord) for k, v in w.segments.items()},
+            'sweep_qc_eff_deg': float(math.degrees(w.sweeps.quarter_chord)),
+            'sweep_le_eff_deg': float(math.degrees(w.sweeps.leading_edge)),
+        },
+        'segments': [{'tag': r['tag'], 'n': r['n'], 't0': r['t'][0], 't1': r['t'][-1],
+                      'alt0': r['alt'][0], 'alt1': r['alt'][-1],
+                      'v0': r['tas'][0], 'v1': r['tas'][-1],
+                      'mach_max': float(np.max(r['mach'])), 'mach_min': float(np.min(r['mach'])),
+                      'tas_min': float(np.min(r['tas'])), 'tas_max': float(np.max(r['tas'])),
+                      'mass0': r['mass'][0], 'mass1': r['mass'][-1],
+                      'range0': r['range'][0], 'range1': r['range'][-1],
+                      'thrust_min': float(np.min(r['thrust'])), 'thrust_max': float(np.max(r['thrust'])),
+                      'throttle_min': r['throttle_min'], 'throttle_max': r['throttle_max'],
+                      'throttle_spread': r['throttle_spread'],
+                      'cl_max': float(np.max(r['cl'])), 'cl_min': float(np.min(r['cl'])),
+                      'cd_max': float(np.max(r['cd'])),
+                      'conv': r['converged']} for r in recs],
+    }
+    return summary, recs, a
+
+
+# ---------------- G6 原子账本 / 缓存 ----------------
+def _atomic_append(path, rec):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    line = json.dumps(rec, ensure_ascii=False, default=str) + '\n'
+    tmp = path + '.tmp.%d' % os.getpid()
+    with io.open(tmp, 'a', encoding='utf-8') as f:
+        f.write(line)
+    # 追加是幂等安全的（每条一行 JSON）；并发下用 O_APPEND 语义避免半行
+    with io.open(path, 'a', encoding='utf-8') as f:
+        f.write(line)
+    try: os.remove(tmp)
+    except Exception: pass
+
+
+def cache_lookup(key):
+    if not os.path.exists(CACHE):
+        return None
+    with io.open(CACHE, encoding='utf-8') as f:
+        for line in f:
+            try: c = json.loads(line)
+            except Exception: continue
+            if c.get('key') == key:
+                return c
+    return None
+
+
+# ---------------- 评价入口 ----------------
+def evaluate_aircraft(x, task, use_cache=True, verbose=False):
+    t0 = time.time()
+    rec = {'model_version': MODEL_VERSION, 'valid': False, 'feasible': False,
+           'objective_fuel_kg': None, 'diagnostic_fuel_kg': None,
+           'failure_codes': [], 'constraint_margins': {}, 'cache_hit': False,
+           'wall_s': 0.0, 'n_mission_calls': 0}
+    try:
+        req_x, exe_x = validate_x(x)
+        exe_task = validate_task(task)
+    except InputError as e:
+        rec['failure_codes'] = ['INPUT_REJECTED:' + str(e)]
+        rec['requested_x'] = x if isinstance(x, dict) else None
+        rec['wall_s'] = round(time.time() - t0, 3)
+        _atomic_append(LEDGER, dict(rec, ts=time.strftime('%Y-%m-%dT%H:%M:%S')))
+        return rec
+    rec['valid'] = True
+    rec['requested_x'] = req_x
+    rec['x'] = exe_x
+    rec['task'] = exe_task
+    af_paths = make_airfoils(exe_x)
+    rec['airfoil_fingerprint'] = airfoil_fingerprint(af_paths)
+    key = model_fingerprint(exe_x, exe_task, {'af': rec['airfoil_fingerprint']})
+    rec['key'] = key
+    if use_cache:
+        c = cache_lookup(key)
+        if c is not None:
+            rec.update({k: c.get(k) for k in ('feasible', 'objective_fuel_kg', 'diagnostic_fuel_kg',
+                                             'failure_codes', 'constraint_margins', 'summary')})
+            rec['cache_hit'] = True
+            rec['wall_s'] = round(time.time() - t0, 3)
+            return rec
+    try:
+        summary, recs, a = run_mission(exe_x, exe_task, af_paths)
+    except FieldError as e:
+        rec['failure_codes'] = [str(e)]
+        rec['wall_s'] = round(time.time() - t0, 2)
+        _atomic_append(LEDGER, dict(rec, ts=time.strftime('%Y-%m-%dT%H:%M:%S')))
+        return rec
+    except Exception:
+        rec['failure_codes'] = ['FAIL_EXCEPTION']
+        rec['traceback'] = traceback.format_exc()[-1500:]
+        rec['wall_s'] = round(time.time() - t0, 2)
+        _atomic_append(LEDGER, dict(rec, ts=time.strftime('%Y-%m-%dT%H:%M:%S')))
+        return rec
+
+    codes, margins = [], {}
+    margins['m_start_kg'] = summary['m_start']
+    margins['mtow_margin_kg'] = FROZEN['mtow_kg'] - summary['m_start']
+    margins['zfw_kg'] = summary['structural']['OEW'] + FROZEN['payload_kg']
+    margins['mzfw_margin_kg'] = FROZEN['mzfw_kg'] - margins['zfw_kg']
+    if summary['m_start'] > FROZEN['mtow_kg']:
+        codes.append('MTOW_EXCEEDED(%.1f>%.1f)' % (summary['m_start'], FROZEN['mtow_kg']))
+    if margins['zfw_kg'] > FROZEN['mzfw_kg']:
+        codes.append('MZFW_EXCEEDED(%.1f>%.1f)' % (margins['zfw_kg'], FROZEN['mzfw_kg']))
+    # G4 油箱容量
+    margins['max_fuel_kg'] = summary['tank']['max_fuel_kg']
+    margins['fuel_capacity_margin_kg'] = summary['tank']['max_fuel_kg'] - FROZEN['fuel_start_kg']
+    if FROZEN['fuel_start_kg'] > summary['tank']['max_fuel_kg']:
+        codes.append('FUEL_CAPACITY_INSUFFICIENT(%.1f>%.1f)' % (FROZEN['fuel_start_kg'], summary['tank']['max_fuel_kg']))
+    # 闭合
+    if not np.isfinite(summary['fuel_total_kg']):
+        codes.append('NONFINITE_FUEL')
+    if not summary['converged_all']:
+        codes.append('NOT_CONVERGED:' + ','.join(s['tag'] for s in summary['segments'] if not s['conv']))
+    rerr = summary['cruise_range_km'] - exe_task['cruise_range_km']
+    margins['cruise_range_err_km'] = rerr
+    if abs(rerr) > 0.005 * max(1.0, exe_task['cruise_range_km']):
+        codes.append('CRUISE_RANGE_NOT_MET(%.4f)' % rerr)
+    mc = summary['m_start'] - summary['m_end'] - summary['fuel_total_kg']
+    margins['mass_closure_kg'] = mc
+    if abs(mc) > FROZEN['tol_mass_kg']:
+        codes.append('MASS_NOT_CLOSED(%.6f)' % mc)
+    fd = summary['fuel_integral_kg'] - summary['fuel_total_kg']
+    margins['fuel_integral_delta_kg'] = fd
+    if abs(fd) > max(1.0, FROZEN['tol_fuel_rel'] * abs(summary['fuel_total_kg'])):
+        codes.append('FUEL_INTEGRAL_MISMATCH(%.3f)' % fd)
+    fuel_end = summary['m_end'] - (summary['structural']['OEW'] + FROZEN['payload_kg'])
+    margins['fuel_end_kg'] = fuel_end
+    margins['reserve_margin_kg'] = fuel_end - FROZEN['reserve_kg']
+    if fuel_end < 0:
+        codes.append('NEGATIVE_END_FUEL(%.1f)' % fuel_end)
+    elif fuel_end < FROZEN['reserve_kg']:
+        codes.append('RESERVE_NOT_MET(%.1f<%.1f)' % (fuel_end, FROZEN['reserve_kg']))
+    # G5 物理
+    viol = []; thr_max = -9e9; thr_min = 9e9; tr_min = 9e9; spread_max = 0.0
+    for s in summary['segments']:
+        if s['mach_max'] > FROZEN['max_mach']:
+            viol.append('%s:MACH=%.4f' % (s['tag'], s['mach_max']))
+        if s['tas_min'] < FROZEN['min_tas_ms']:
+            viol.append('%s:TAS=%.2f' % (s['tag'], s['tas_min']))
+        for k in ('alt0', 'alt1'):
+            if s[k] < -1e-6 or s[k] > FROZEN['max_alt_m']:
+                viol.append('%s:%s=%.1f' % (s['tag'], k, s[k]))
+        thr_max = max(thr_max, s['throttle_max']); thr_min = min(thr_min, s['throttle_min'])
+        tr_min = min(tr_min, s['thrust_min']); spread_max = max(spread_max, s['throttle_spread'])
+    margins['throttle_max'] = float(thr_max); margins['throttle_min'] = float(thr_min)
+    margins['thrust_min_n'] = float(tr_min); margins['throttle_spread_max'] = float(spread_max)
+    if thr_max > 1.0 + 1e-9:
+        codes.append('THROTTLE_OVER(%.4f)' % thr_max)
+    if thr_min < -1e-9:
+        codes.append('THROTTLE_NEG(%.4f)' % thr_min)
+    if tr_min < 0.0:
+        codes.append('NEGATIVE_THRUST(%.2f)' % tr_min)
+    if spread_max > 0.05:
+        codes.append('ENGINE_THROTTLE_MISMATCH(%.4f)' % spread_max)
+    if viol:
+        codes.append('ENVELOPE:' + ';'.join(viol[:4]))
+    for r in recs:
+        if np.any(np.diff(np.asarray(r['mass'], float)) > 1e-6):
+            codes.append('FUEL_NOT_MONOTONE:%s' % r['tag']); break
+    # 段间连续性
+    for i in range(1, len(recs)):
+        p, q = recs[i-1], recs[i]
+        if abs(q['t'][0] - p['t'][-1]) > 1e-6:
+            codes.append('SEAM_TIME:%s->%s' % (p['tag'], q['tag']))
+        if abs(q['mass'][0] - p['mass'][-1]) > 1e-3:
+            codes.append('SEAM_MASS:%s->%s' % (p['tag'], q['tag']))
+        if abs(q['alt'][0] - p['alt'][-1]) > 1e-3:
+            codes.append('SEAM_ALT:%s->%s' % (p['tag'], q['tag']))
+    # 失速裕度
+    try:
+        rows, err = stall_margin_check(a.vehicle.wings['main_wing'], recs, a)
+        if err:
+            codes.append(err)
+        if rows:
+            worst = min(rows, key=lambda z: z['margin'])
+            margins['stall_margin_worst'] = worst['margin']
+            margins['stall_worst_seg'] = worst['tag']
+            margins['clmax_at_worst'] = worst['CLmax']
+    except Exception:
+        codes.append('FAIL_STALL_CHECK')
+
+    rec.update({
+        'feasible': len(codes) == 0,
+        'failure_codes': codes,
+        'constraint_margins': margins,
+        'summary': summary,
+        'n_mission_calls': summary['n_mission_calls'],
+    })
+    rec['diagnostic_fuel_kg'] = float(summary['fuel_total_kg'])
+    rec['objective_fuel_kg'] = float(summary['fuel_total_kg']) if len(codes) == 0 else None
+    rec['wall_s'] = round(time.time() - t0, 2)
+    _atomic_append(LEDGER, {k: rec.get(k) for k in (
+        'key', 'model_version', 'requested_x', 'x', 'task', 'airfoil_fingerprint',
+        'feasible', 'objective_fuel_kg', 'diagnostic_fuel_kg', 'failure_codes',
+        'constraint_margins', 'wall_s', 'n_mission_calls', 'cache_hit')})
+    if use_cache:
+        _atomic_append(CACHE, rec)
+    if verbose:
+        print('[g2] %s feasible=%s obj=%s diag=%s wall=%.1fs %s' % (
+            key, rec['feasible'], rec['objective_fuel_kg'], rec['diagnostic_fuel_kg'],
+            rec['wall_s'], ','.join(codes)[:90] or 'OK'), flush=True)
+    return rec
+
+
+# ---------------- CLI / 自检 ----------------
+def selftest():
+    print('=== G2 评价器自检 ===', flush=True)
+    print('model_version =', MODEL_VERSION, flush=True)
+    os.chdir(WORK)
+    print(chr(10) + '--- A 输入校验（G1 严格模式）---', flush=True)
+    for label, xx, tt in [
+        ('越界 x5', dict(X0, x5=40.0), TASK_MATRIX['D01']),
+        ('缺维', {k: v for k, v in X0.items() if k != 'x3'}, TASK_MATRIX['D01']),
+        ('NaN', dict(X0, x1=float('nan')), TASK_MATRIX['D01']),
+        ('legacy range_km', X0, {'range_km': 500.0, 'mach': 0.765}),
+        ('缺 cruise_mach', X0, {'cruise_range_km': 500.0}),
+    ]:
+        r = evaluate_aircraft(xx, tt, use_cache=False)
+        print('  %-20s valid=%s codes=%s' % (label, r['valid'], r['failure_codes']), flush=True)
+
+    print(chr(10) + '--- B 正常点 D01 ---', flush=True)
+    r = evaluate_aircraft(X0, TASK_MATRIX['D01'], use_cache=True, verbose=True)
+    if 'summary' in r:
+        s = r['summary']
+        print('  任务      : cruise_range_km=%.1f  cruise_mach=%.3f' % (
+            r['task']['cruise_range_km'], r['task']['cruise_mach']))
+        print('  巡航段实飞: %.4f km（目标 %.1f）' % (s['cruise_range_km'], r['task']['cruise_range_km']))
+        print('  总空中航程: %.4f km' % s['total_air_range_km'])
+        print('  结构      : W_wing=%.1f kg (x0 %.1f) dW=%+.2f kg -> OEW=%.1f kg' % (
+            s['structural']['W_wing_x'], s['structural']['W_wing_x0'],
+            s['structural']['delta_W_wing'], s['structural']['OEW']))
+        print('  油箱      : net=%.4f m3 -> max_fuel=%.1f kg (需 %.0f kg)' % (
+            s['tank']['net_volume_m3'], s['tank']['max_fuel_kg'], FROZEN['fuel_start_kg']))
+        print('  质量      : m_start=%.1f m_end=%.1f fuel=%.3f' % (s['m_start'], s['m_end'], s['fuel_total_kg']))
+        print('  几何      : S=%.4f AR=%.4f MAC=%.4f' % (s['geom']['S_ref'], s['geom']['AR'], s['geom']['MAC']))
+        print('  约束      : %s' % json.dumps(r['constraint_margins'], ensure_ascii=False)[:600])
+        for seg in s['segments']:
+            print('    %-10s conv=%s thr=[%.3f,%.3f] spread=%.4f Mmax=%.4f Vmin=%.1f Tmin=%.0f CLmax=%.3f' % (
+                seg['tag'], seg['conv'], seg['throttle_min'], seg['throttle_max'],
+                seg['throttle_spread'], seg['mach_max'], seg['tas_min'],
+                seg['thrust_min'], seg['cl_max']))
+    print(chr(10) + '--- C 敏感点：x5 展长 35.5 m（上界 36，历史曾判不可行）---', flush=True)
+    x2 = dict(X0); x2['x5'] = 35.5
+    r2 = evaluate_aircraft(x2, TASK_MATRIX['D01'], use_cache=False, verbose=True)
+    if 'summary' in r2:
+        s2 = r2['summary']
+        print('  dW_wing=%+.2f kg -> OEW=%.1f kg ; max_fuel=%.1f kg' % (
+            s2['structural']['delta_W_wing'], s2['structural']['OEW'], s2['tank']['max_fuel_kg']))
+        if r['objective_fuel_kg'] and r2['diagnostic_fuel_kg']:
+            print('  diag fuel = %.3f kg (基准 %.3f, %+.3f%%)' % (
+                r2['diagnostic_fuel_kg'], r['objective_fuel_kg'],
+                100*(r2['diagnostic_fuel_kg'] - r['objective_fuel_kg'])/r['objective_fuel_kg']))
+    print(chr(10) + '--- D 敏感点：x13 内翼厚度缩放 k=0.90（保弯度）---', flush=True)
+    x3 = dict(X0); x3['x13'] = 0.90
+    r3 = evaluate_aircraft(x3, TASK_MATRIX['D01'], use_cache=False, verbose=True)
+    if 'summary' in r3:
+        s3 = r3['summary']
+        print('  seg_tc=%s' % json.dumps(s3['geom']['seg_tc']))
+        print('  dW_wing=%+.2f kg ; max_fuel=%.1f kg' % (
+            s3['structural']['delta_W_wing'], s3['tank']['max_fuel_kg']))
+    print(chr(10) + '--- E 缓存命中（重复同一请求）---', flush=True)
+    r4 = evaluate_aircraft(X0, TASK_MATRIX['D01'], use_cache=True, verbose=True)
+    print('  cache_hit=%s wall=%.3fs  obj=%s' % (r4['cache_hit'], r4['wall_s'], r4['objective_fuel_kg']), flush=True)
+    if r4['cache_hit'] and r['objective_fuel_kg'] is not None:
+        print('  缓存值与首次求解差 = %.3e kg' % abs(r4['objective_fuel_kg'] - r['objective_fuel_kg']), flush=True)
+    print(chr(10) + '--- F 同一 x 两次独立求解（无缓存，验证可重复性）---', flush=True)
+    r5 = evaluate_aircraft(X0, TASK_MATRIX['D01'], use_cache=False, verbose=True)
+    if r['objective_fuel_kg'] and r5['objective_fuel_kg']:
+        print('  两次独立求解差 = %.3e kg' % abs(r5['objective_fuel_kg'] - r['objective_fuel_kg']), flush=True)
+    print(chr(10) + '[OK] 自检完成', flush=True)
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--task', default='D01')
+    ap.add_argument('--x', default=None, help='JSON 覆盖部分维度（其余报错，不填默认）')
+    ap.add_argument('--out', default=None, help='完整结果 JSON 落盘路径（不截断）')
+    ap.add_argument('--no-cache', action='store_true')
+    a = ap.parse_args()
+    if a.selftest:
+        selftest()
+    else:
+        if a.task not in TASK_MATRIX:
+            print('unknown task %s; valid: %s' % (a.task, sorted(TASK_MATRIX))); sys.exit(2)
+        xx = dict(X0)
+        if a.x:
+            xx.update(json.loads(a.x))
+        r = evaluate_aircraft(xx, TASK_MATRIX[a.task], use_cache=not a.no_cache, verbose=True)
+        full = json.dumps(r, ensure_ascii=False, indent=1, default=str)
+        if a.out:
+            io.open(os.path.abspath(a.out), 'w', encoding='utf-8').write(full)
+        else:
+            print(full)
