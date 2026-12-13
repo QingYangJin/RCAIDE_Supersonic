@@ -26,6 +26,21 @@ COLORS = {
 }
 STYLES = {'M01': '-', 'M02': '--', 'M03': '-.', 'M04': ':', 'M05': '-', 'M06': '--'}
 
+# 中文字体：Windows 自带 SimHei / Microsoft YaHei
+from matplotlib import font_manager as _fm
+_CJK = None
+for _name in ('Microsoft YaHei', 'SimHei', 'SimSun', 'Noto Sans CJK SC'):
+    try:
+        _p = _fm.findfont(_fm.FontProperties(family=_name), fallback_to_default=False)
+        if _p and 'dejavu' not in _p.lower():
+            _CJK = _name
+            break
+    except Exception:
+        pass
+if _CJK:
+    plt.rcParams['font.sans-serif'] = [_CJK] + plt.rcParams['font.sans-serif']
+plt.rcParams['axes.unicode_minus'] = False
+
 plt.rcParams.update({
     'font.size': 9, 'axes.labelsize': 10, 'axes.titlesize': 11,
     'legend.fontsize': 8, 'xtick.labelsize': 8, 'ytick.labelsize': 8,
@@ -66,36 +81,49 @@ def plot_convergence(task, B, seed, data, x0ref):
 
 def plot_bars(task, B, seed, data, x0ref):
     arms = sorted(data)
-    names = ['%s\n%s' % (a, data[a].get('arm_name', ARMS[a]['name'])) for a in arms]
+    short = {'M01': 'M01\nGP-EI', 'M02': 'M02\nDE', 'M03': 'M03\nPSO',
+             'M04': 'M04\nGP-Sup', 'M05': 'M05\nFSAF-Frz', 'M06': 'M06\nFSAF-Ada'}
+    names = [short.get(a, a) for a in arms]
     best = [data[a].get('best_objective') or np.nan for a in arms]
     newpt = [data[a].get('new_points') or 0 for a in arms]
     feas = [data[a].get('n_feasible') or 0 for a in arms]
 
-    fig, axes = plt.subplots(1, 3, figsize=(11, 3.6))
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.0))
     x = np.arange(len(arms))
     cols = [COLORS[a] for a in arms]
 
     ax = axes[0]
-    ax.bar(x, best, color=cols, alpha=0.85)
+    ax.bar(x, best, color=cols, alpha=0.85, width=0.65)
     if x0ref:
-        ax.axhline(x0ref, color='#555555', linestyle=':', linewidth=1.2, label='x0')
-    ax.set_xticks(x); ax.set_xticklabels(names, fontsize=7)
+        ax.axhline(x0ref, color='#555555', linestyle=':', linewidth=1.4, label='x0 = %.1f kg' % x0ref)
+    # y 轴不强制从 0 开始，否则差异不可见
+    vmin, vmax = min(best + ([x0ref] if x0ref else [])), max(best + ([x0ref] if x0ref else []))
+    pad = max((vmax - vmin) * 0.6, 5.0)
+    ax.set_ylim(vmin - pad * 0.5, vmax + pad)
+    ax.set_xticks(x); ax.set_xticklabels(names, fontsize=8)
     ax.set_ylabel('最佳可行油耗 (kg)')
-    ax.set_title('最佳目标值')
+    ax.set_title('最佳目标值（y 轴非零起点）')
+    for i, v in enumerate(best):
+        if np.isfinite(v):
+            ax.text(i, v, '%.1f' % v, ha='center', va='bottom', fontsize=7, rotation=90)
     if x0ref:
-        ax.legend(fontsize=7)
+        ax.legend(fontsize=7, loc='lower right')
 
     ax = axes[1]
-    ax.bar(x, feas, color=cols, alpha=0.85)
-    ax.set_xticks(x); ax.set_xticklabels(names, fontsize=7)
+    ax.bar(x, feas, color=cols, alpha=0.85, width=0.65)
+    ax.set_xticks(x); ax.set_xticklabels(names, fontsize=8)
     ax.set_ylabel('可行点数')
     ax.set_title('可行评价数 / 计费 %d' % B)
+    for i, v in enumerate(feas):
+        ax.text(i, v, str(v), ha='center', va='bottom', fontsize=7)
 
     ax = axes[2]
-    ax.bar(x, newpt, color=cols, alpha=0.85)
-    ax.set_xticks(x); ax.set_xticklabels(names, fontsize=7)
+    ax.bar(x, newpt, color=cols, alpha=0.85, width=0.65)
+    ax.set_xticks(x); ax.set_xticklabels(names, fontsize=8)
     ax.set_ylabel('真实新点数')
     ax.set_title('真实物理新点（去缓存）')
+    for i, v in enumerate(newpt):
+        ax.text(i, v, str(v), ha='center', va='bottom', fontsize=7)
 
     fig.suptitle('%s 六臂对比（B=%d, seed=%d）' % (task, B, seed), fontsize=12)
     fig.tight_layout()

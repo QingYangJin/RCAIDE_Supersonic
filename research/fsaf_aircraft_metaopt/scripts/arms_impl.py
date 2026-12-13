@@ -232,10 +232,21 @@ class FSAFDriver(GPDriver):
         super(FSAFDriver, self).__init__(*a, **kw)
 
     def _meta_length_scale(self):
-        ls = self.meta.get('length_scale')
+        """从 fsaf_meta.json 读取 14D 元长度尺度初值。
+
+        键名兼容：优先 length_scale_14d（当前格式），回退 length_scale（旧格式）。
+        每维长度尺度需与 GPModel 的归一化输入 [0,1] 尺度匹配；
+        FSAF 原生的 0.1/0.2/0.3 是标准化空间的值，可直接使用。
+        """
+        ls = self.meta.get('length_scale_14d')
         if ls is None:
-            return np.full(len(self.dim), 0.3)
-        return np.asarray(ls, float)
+            ls = self.meta.get('length_scale')
+        if ls is None:
+            raise ValueError('FSAF meta 缺少 length_scale_14d，不能静默回退到默认值')
+        ls = np.asarray(ls, float)
+        if ls.size != len(self.dim):
+            raise ValueError('FSAF meta 长度尺度维度 %d != %d' % (ls.size, len(self.dim)))
+        return ls
 
     def _refit(self):
         if len(self.X) == 0:
@@ -250,6 +261,10 @@ class FSAFDriver(GPDriver):
             yf = np.where(np.isfinite(ys), ys, 1e3)
         ls0 = self._meta_length_scale()
         self.gp = GPModel(self.lo, self.hi, self.dim, length_scale=ls0).fit(Xf, yf)
+        if not hasattr(self, 'meta_used'):
+            self.meta_used = {'length_scale': ls0.tolist(),
+                              'source': 'fsaf_meta.json',
+                              'adapt': bool(self.adapt)}
 
     def after_support(self):
         self.support_trace = [{'x': dict(zip(self.dim, self.X[i])),

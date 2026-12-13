@@ -23,6 +23,22 @@ LOG = io.open(r'D:/RCAIDE/_armstest.log', 'w', encoding='utf-8')
 def log(*a):
     LOG.write(' '.join(str(x) for x in a) + chr(10)); LOG.flush()
 
+# FSAF 元参数（M05/M06 必须显式传入，缺省即报错）
+import json as _jmeta
+_META_PATH = os.path.join(HERE, '..', 'results', 'fsaf_meta.json')
+_FULL_META = _jmeta.load(io.open(_META_PATH, encoding='utf-8')) if os.path.exists(_META_PATH) else {}
+
+
+def toy_meta(dim):
+    """玩具环境用：把 14D 元长度尺度截断到 dim 维（保留前 dim 个真实值）。"""
+    m = dict(_FULL_META)
+    ls = m.get('length_scale_14d') or []
+    m['length_scale_14d'] = list(ls[:dim]) if len(ls) >= dim else list(ls) + [0.3] * (dim - len(ls))
+    return m
+
+
+META = toy_meta(2)
+
 PASS, FAIL = [], []
 def check(name, ok, detail=''):
     (PASS if ok else FAIL).append(name)
@@ -68,7 +84,7 @@ for B in (64,):
     for arm in sorted(ARMS):
         ev = ToyEval()
         bd = bounds()
-        d = build_driver(arm, 'T', B, 42, bd['x0'], bd, ev.dim if False else ev)
+        d = build_driver(arm, 'T', B, 42, bd['x0'], bd, ev, meta=META)
         s = d.run()
         p = budget_plan(B, arm)
         check('%s B=%d 计费=%d' % (arm, B, s['charged']),
@@ -82,7 +98,7 @@ log('=== T2 初始化共享（同 seed 六臂前 32 点相同）===')
 sets = {}
 for arm in sorted(ARMS):
     ev = ToyEval(); bd = bounds()
-    d = build_driver(arm, 'T', 64, 20261213, bd['x0'], bd, ev)
+    d = build_driver(arm, 'T', 64, 20261213, bd['x0'], bd, ev, meta=META)
     pts = d.propose_init()
     sets[arm] = [tuple(round(p[k], 12) for k in bd['names']) for p in pts]
 base = sets['M01']
@@ -95,7 +111,7 @@ log('=== T3 支持轨迹共享（M04/05/06 的 16 点相同）===')
 supp = {}
 for arm in ('M04', 'M05', 'M06'):
     ev = ToyEval(); bd = bounds()
-    d = build_driver(arm, 'T', 64, 20261213, bd['x0'], bd, ev)
+    d = build_driver(arm, 'T', 64, 20261213, bd['x0'], bd, ev, meta=META)
     pts = d.propose_support()
     supp[arm] = [tuple(round(p[k], 12) for k in bd['names']) for p in pts]
 check('M04/M05/M06 支持点相同', supp['M04'] == supp['M05'] == supp['M06'],
@@ -105,7 +121,7 @@ check('支持点数量 = 16', len(supp['M04']) == 16)
 log('')
 log('=== T4 恢复运行（中断续跑计数正确）===')
 ev = ToyEval(); bd = bounds()
-d = build_driver('M01', 'T', 64, 42, bd['x0'], bd, ev)
+d = build_driver('M01', 'T', 64, 42, bd['x0'], bd, ev, meta=META)
 d.run_init()
 c1 = d.ledger.charged
 d.run_support()
@@ -125,7 +141,7 @@ check('归一化范围 [0,1]', Xn.min() >= -1e-12 and Xn.max() <= 1 + 1e-12,
 log('')
 log('=== T6 可行性筛选（不可行点不进 GP 训练）===')
 ev = ToyEval(); bd = bounds()
-d = build_driver('M01', 'T', 64, 42, bd['x0'], bd, ev)
+d = build_driver('M01', 'T', 64, 42, bd['x0'], bd, ev, meta=META)
 d.run_init()
 n_all = len(d.X)
 n_feas = sum(d.feas)
@@ -137,7 +153,7 @@ if d.gp is not None and d.gp.Xn is not None:
 log('')
 log('=== T7 FSAF 适配生效（M06 改变长度尺度并记录范数）===')
 ev = ToyEval(); bd = bounds()
-d = build_driver('M06', 'T', 64, 42, bd['x0'], bd, ev)
+d = build_driver('M06', 'T', 64, 42, bd['x0'], bd, ev, meta=META)
 s = d.run()
 check('M06 有适配日志', len(d.adapt_log) > 0, '%d 条' % len(d.adapt_log))
 if d.adapt_log:
@@ -150,7 +166,7 @@ log('')
 log('=== T8 六臂接口一致性 ===')
 for arm in sorted(ARMS):
     ev = ToyEval(); bd = bounds()
-    d = build_driver(arm, 'T', 64, 42, bd['x0'], bd, ev)
+    d = build_driver(arm, 'T', 64, 42, bd['x0'], bd, ev, meta=META)
     has = all(hasattr(d, m) for m in ('ask', 'tell', 'run', 'evaluate', 'propose_init'))
     check('%s 实现 ask/tell/run' % arm, has)
 
@@ -158,7 +174,7 @@ log('')
 log('=== T9 预算超限必须报错 ===')
 try:
     ev = ToyEval(); bd = bounds()
-    d = build_driver('M01', 'T', 64, 42, bd['x0'], bd, ev)
+    d = build_driver('M01', 'T', 64, 42, bd['x0'], bd, ev, meta=META)
     d.run()
     from arms_core import BudgetError
     try:
@@ -170,6 +186,37 @@ try:
         check('超预算报错', True)
 except Exception as e:
     check('超预算报错', False, str(e)[:100])
+
+log('')
+log('=== T10 FSAF 元参数必须真实传入（不得静默回退默认 0.3）===')
+import json as _json
+_meta = toy_meta(2)   # 玩具环境 2D，元长度尺度按维截断
+_ls14 = _meta.get('length_scale_14d')
+check('fsaf_meta.json 含 length_scale_14d', _ls14 is not None, str(_ls14)[:60] if _ls14 else '')
+if _ls14:
+    bd10 = bounds()
+    for arm in ('M05', 'M06'):
+        ev10 = ToyEval()
+        d10 = build_driver(arm, 'T', 64, 42, bd10['x0'], bd10, ev10, meta=_meta)
+        d10.run_init()
+        used = getattr(d10, 'meta_used', None)
+        check('%s 记录了 meta_used' % arm, used is not None, '')
+        if used:
+            got = used.get('length_scale')
+            check('%s 长度尺度 = fsaf_meta 值' % arm,
+                  got is not None and np.allclose(got, _ls14),
+                  '%s' % [round(v, 3) for v in (got or [])][:6])
+            check('%s 长度尺度非全 0.3 默认值' % arm,
+                  not np.allclose(got, 0.3),
+                  'min=%.3f max=%.3f' % (min(got), max(got)))
+    # 缺 meta 必须报错而不是回退
+    try:
+        ev10 = ToyEval()
+        d10 = build_driver('M05', 'T', 64, 42, bd10['x0'], bd10, ev10, meta={})
+        d10.run_init()
+        check('缺 meta 时报错而非静默回退', False, '未报错')
+    except Exception as e:
+        check('缺 meta 时报错而非静默回退', True, str(e)[:60])
 
 log('')
 log('=== 结果 ===')
