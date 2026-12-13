@@ -118,6 +118,40 @@ for M in (0.74, 0.77, 0.80):
               M/Mcc > 0.9 and cdc > 0, '')
 
 log('')
+log('=== T7 CG 原生执行（Lead 指示第 1 项）===')
+if not os.path.exists(G.CACHE):
+    pass
+r_cg = None
+try:
+    # 直接跑一次评价（无缓存），检查 CG 字段
+    import json as _json
+    r_cg = G.evaluate_aircraft(G.X0, G.TASK_MATRIX['D01'], use_cache=False, verbose=False)
+    s_cg = r_cg.get('summary') or {}
+    check('CG 开关已启用', s_cg.get('cg_native_enabled') is True, str(s_cg.get('cg_native_enabled')))
+    tr = s_cg.get('cg_travel')
+    check('cg_travel 存在', tr is not None, '')
+    if tr:
+        check('CG x 坐标有限', all(isinstance(v, float) and v == v for v in tr['start']), str(tr['start']))
+        check('CG 全程前移（燃油消耗）', tr['shift_x'] > 0, 'dx=%+.5f' % tr['shift_x'])
+        check('CG 前移量在合理范围 0.02-0.30 m', 0.02 < tr['shift_x'] < 0.30, 'dx=%+.5f' % tr['shift_x'])
+    segs = s_cg.get('segments') or []
+    check('全部 7 段有 CG', len(segs) == 7 and all(z.get('cg_start') for z in segs), '%d 段' % len(segs))
+    check('全部 7 段有 Iyy', len(segs) == 7 and all(z.get('Iyy_start') for z in segs), '')
+    iyy = [z['Iyy_start'] for z in segs if z.get('Iyy_start')]
+    if iyy:
+        check('Iyy 随任务单调不增', all(iyy[i] >= iyy[i+1] - 1e-6 for i in range(len(iyy)-1)),
+              '%.4e -> %.4e' % (iyy[0], iyy[-1]))
+        check('Iyy 量级合理（1e6-1e7 kg*m2）', 1e6 < iyy[0] < 1e7, '%.4e' % iyy[0])
+    check('CG 不改变目标值（3651.682）',
+          r_cg.get('objective_fuel_kg') is not None and abs(r_cg['objective_fuel_kg'] - 3651.681790858318) < 1e-6,
+          str(r_cg.get('objective_fuel_kg')))
+    check('CG 开启后仍可行', r_cg.get('feasible') is True, str(r_cg.get('failure_codes')))
+    check('OEW 仍为契约值 41413',
+          abs(s_cg['structural']['OEW'] - 41413.0) < 1e-6, '%.2f' % s_cg['structural']['OEW'])
+except Exception as e:
+    check('T7 CG 验证', False, 'EXC %s' % str(e)[:200])
+
+log('')
 log('=== 结果 ===')
 log('PASS = %d   FAIL = %d' % (len(PASS), len(FAIL)))
 if FAIL:

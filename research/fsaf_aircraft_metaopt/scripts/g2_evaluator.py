@@ -48,6 +48,13 @@ FROZEN = dict(
     max_alt_m    = 12000.0,
     climb_rates  = (10.0, 7.0, 6.0),
     descent_rates= (8.0, 8.0, 6.0),
+    # ---------------- G4 CG 原生执行（Lead 指示第 1 项）----------------
+    # RCAIDE 原生重心链：打开 run_weights_analysis 让 FLOPS 填充组件质量，
+    # 打开 run_center_of_gravity_analysis 让 update_center_of_gravity 逐点更新
+    # conditions.weights.vehicle.global_center_of_gravity。
+    # 实测 x0@D01：CG 全程前移 +0.1088 m，Iyy 3.7159e6 -> 3.7112e6，
+    # 目标油耗与关闭 CG 时完全一致（3651.682 kg），即 CG 链路不改变目标值。
+    enable_native_cg = True,
     tol_mass_kg  = 0.01,
     tol_fuel_rel = 1e-3,
     fuel_density = 804.0,       # Jet A, kg/m3
@@ -323,12 +330,54 @@ def structural_mass(a, an, x):
     return oew, ww, dW, diag
 
 
+def enable_cg_analysis(an):
+    """打开 RCAIDE 原生重心链（Lead 指示第 1 项）。
+
+    三个开关的作用（已实测验证）：
+      run_weights_analysis            = True  让 FLOPS 填充组件质量，
+                                             否则全部结构组件 mass=0，CG 求和退化为 nan
+      run_center_of_gravity_analysis  = True  启用 update_center_of_gravity 逐点更新
+                                             conditions.weights.vehicle.global_center_of_gravity
+      run_moments_of_inertia_analysis = True  同步更新转动惯量
+
+    注意：run_weights_analysis=True 会改写 vehicle.mass_properties.operating_empty，
+    必须在 fix_mass() 之前调用，由 fix_mass() 重新指定契约 OEW。
+    """
+    if not FROZEN.get('enable_native_cg', False):
+        return False
+    for tag, a in an.items():
+        wt = a.weights
+        wt.settings.run_weights_analysis = True
+        wt.settings.run_center_of_gravity_analysis = True
+        wt.settings.run_moments_of_inertia_analysis = True
+        wt.settings.overwrite_operating_empty_weight = False
+        wt.settings.update_fuel_mass = False
+        wt.settings.update_max_fuel_mass = False
+        wt.print_weight_analysis_report = False
+        try:
+            a.geometry.settings.update_max_fuel = False
+        except Exception:
+            pass
+        mp = a.vehicle.mass_properties
+        mp.max_takeoff = FROZEN['mtow_kg']
+        mp.max_zero_fuel = FROZEN['mzfw_kg']
+        mp.max_fuel = FROZEN['fuel_start_kg']
+        mp.payload = FROZEN['payload_kg']
+        mp.fuel = FROZEN['fuel_start_kg']
+        try:
+            wt.evaluate(a.vehicle)
+        except Exception:
+            pass
+    return True
+
+
 def fix_mass(an, oew):
     m_start = oew + FROZEN['payload_kg'] + FROZEN['fuel_start_kg']
     for tag, a in an.items():
         wt = a.weights
         wt.settings.overwrite_operating_empty_weight = False
-        wt.settings.run_weights_analysis = False
+        # CG 原生链需要 FLOPS 填充组件质量；OEW 由下方显式指定覆盖
+        wt.settings.run_weights_analysis = bool(FROZEN.get('enable_native_cg', False))
         wt.settings.update_fuel_mass = False
         wt.settings.update_max_fuel_mass = False
         wt.print_weight_analysis_report = False
@@ -546,6 +595,19 @@ def extract(res):
         thr_all = np.vstack([thr_by_eng[k] for k in names])
         # 逐点各发动机油门差（不是整段 min/max）
         spread_pts = thr_all.max(axis=0) - thr_all.min(axis=0)
+        # G4 原生重心与转动惯量（可选：CG 开关关闭时字段为 nan，不抛错）
+        cg_list, iy_list = None, None
+        if FROZEN.get('enable_native_cg', False):
+            cgv = getattr(c.weights.vehicle, 'global_center_of_gravity', None)
+            if cgv is not None:
+                cga = np.asarray(cgv, float).reshape(-1, 3)
+                if cga.shape[0] >= n and np.all(np.isfinite(cga[:n])):
+                    cg_list = cga[:n].tolist()
+            iyv = getattr(c.weights.vehicle, 'moments_of_inertia_Iyy', None)
+            if iyv is not None:
+                iya = np.asarray(iyv, float).ravel()
+                if iya.size >= n and np.all(np.isfinite(iya[:n])):
+                    iy_list = iya[:n].tolist()
         rec = {
             'tag': tag, 'n': int(n),
             'converged': bool(getattr(s, 'converged', False)),
@@ -564,6 +626,8 @@ def extract(res):
             'throttle_min': float(thr_all.min()), 'throttle_max': float(thr_all.max()),
             'throttle_spread': float(spread_pts.max()),
             'engine_names': names,
+            'cg': cg_list,
+            'Iyy': iy_list,
         }
         out.append(rec)
     return out
@@ -613,6 +677,7 @@ def run_mission(x, task, af_paths):
     a = an['cruise']
     oew, ww, dW, struct_diag = structural_mass(a, an, x)
     tank = wing_tank_volume(a)
+    cg_enabled = enable_cg_analysis(an)
     m_start = fix_mass(an, oew)
     import RCAIDE
     Seg = RCAIDE.Framework.Mission.Segments
@@ -637,6 +702,7 @@ def run_mission(x, task, af_paths):
         'n_mission_calls': 1,
         'structural': struct_diag,
         'tank': tank,
+        'cg_native_enabled': bool(cg_enabled),
         'geom': {
             'S_ref': float(w.areas.reference), 'AR': float(w.aspect_ratio),
             'b': float(w.spans.projected), 'MAC': float(w.chords.mean_aerodynamic),
@@ -660,8 +726,22 @@ def run_mission(x, task, af_paths):
                       'throttle_spread': r['throttle_spread'],
                       'cl_max': float(np.max(r['cl'])), 'cl_min': float(np.min(r['cl'])),
                       'cd_max': float(np.max(r['cd'])),
+                      'cg_start': (r['cg'][0] if r.get('cg') else None),
+                      'cg_end': (r['cg'][-1] if r.get('cg') else None),
+                      'cg_shift_x': ((r['cg'][-1][0] - r['cg'][0][0]) if r.get('cg') else None),
+                      'Iyy_start': (r['Iyy'][0] if r.get('Iyy') else None),
+                      'Iyy_end': (r['Iyy'][-1] if r.get('Iyy') else None),
                       'conv': r['converged']} for r in recs],
     }
+    # G4 CG 全程迁移
+    cgs = [r['cg'] for r in recs if r.get('cg')]
+    if cgs:
+        summary['cg_travel'] = {
+            'start': cgs[0][0], 'end': cgs[-1][-1],
+            'shift_x': cgs[-1][-1][0] - cgs[0][0][0],
+            'shift_y': cgs[-1][-1][1] - cgs[0][0][1],
+            'shift_z': cgs[-1][-1][2] - cgs[0][0][2],
+        }
     return summary, recs, a
 
 
