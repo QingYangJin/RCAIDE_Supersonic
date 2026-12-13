@@ -6,9 +6,9 @@
 
 | 剩余要求 | 字段是否可用 | 状态 |
 |---|---|---|
-| G4 CG 随燃油消耗迁移 | ❌ `weights.vehicle.center_of_gravity` **不存在** | **BLOCKED** |
+| G4 CG 随燃油消耗迁移 | ✅ `weights.vehicle.global_center_of_gravity`（**首轮探针用错字段名**）| **可修复** |
 | G4 质量链用更新后 OEW | ✅ 已验证一致 | **PASS** |
-| G5 俯仰力矩/配平残差 | ⚠️ `static_stability.coefficients.M` 存在但**非零** | **BLOCKED（物理缺陷）** |
+| G5 俯仰力矩/配平残差 | ⚠️ `static_stability.coefficients.M` 存在但**非零**；升降舵导数 `CM_delta_e` 可用 | **可配平** |
 | G5 升力/垂向力残差 | ✅ `residuals.force_x` / `force_z` 存在 | 可实现 |
 | G5 逐发动机字段 | ✅ 已实现 | **PASS** |
 | G5 CL/CLmax 失速裕度 | ✅ 已实现 | **PASS** |
@@ -27,7 +27,13 @@
 
 **结论**：FLOPS 翼重驱动的 OEW 已正确进入 Mission 初始质量。
 
-## 2 G4 CG 迁移：BLOCKED（字段不存在）
+## 2 G4 CG 迁移：首轮结论错误，字段实为 `global_center_of_gravity`
+
+**本节结论已于 2026-12-13 复核推翻，详见 `reports/R2_fix_decisions.md`。**
+
+首轮探针用错字段名。实际字段名是 `global_center_of_gravity`。
+
+### 2.0 原报告内容（保留记录）
 
 实测 7 段全部失败：
 
@@ -57,7 +63,14 @@ climb_2     CG FAIL 'Conditions' object has no attribute 'center_of_gravity'
 **本轮不擅自选择。** 按 Issue #23 §5「若容量不足，按不可行处理，不可静默增加容量」，
 这里应如实登记 BLOCKED。
 
-## 3 G5 俯仰力矩：BLOCKED（物理缺陷）
+## 3 G5 俯仰力矩：可配平（导数可用）
+
+**本节结论已于 2026-12-13 复核修正，详见 `reports/R2_fix_decisions.md`。**
+
+升降舵导数 `CM_delta_e`（−2.33 ~ −2.91）可用，配平偏角 +2.78 ~ +3.66 deg，在合理范围内。
+但配平阻力导数 `Cdrag_delta_e` 可疑（配平阻力占总阻力 27%–71%），需先验证。
+
+### 3.0 原报告内容（保留记录）
 
 ### 3.1 实测值
 
@@ -127,12 +140,12 @@ Issue #23 §6.2 要求「增加真实 CL/CLmax 失速裕度、升力/垂向力�
 **结论**：升力/垂向力残差检查可实现（`force_x` / `force_z` 已有），
 但**力矩残差不存在**，印证 §3.2。
 
-## 5 门禁状态更新
+## 5 门禁状态更新（已复核修正）
 
 | Gate | 原状态 | 更新后 | 原因 |
 |---|---|---|---|
-| G4 燃油/CG | PARTIAL | **BLOCKED** | CG 迁移字段不存在；max_fuel 链已 PASS |
-| G5 Mission | PARTIAL | **BLOCKED** | 俯仰力矩未配平（Cm≈0.10-0.19）；下降段配平未修 |
+| G4 燃油/CG | PARTIAL | **可修复** | CG 字段存在；需决策质量口径（见 R2 §1.5）|
+| G5 Mission | PARTIAL | **可配平** | 升降舵导数可用；配平阻力导数待验证；下降段未修 |
 
 ## 6 未做
 
