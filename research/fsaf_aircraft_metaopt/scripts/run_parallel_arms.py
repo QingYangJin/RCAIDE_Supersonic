@@ -12,10 +12,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 RES = os.path.join(ROOT, 'results')
 TMP = os.path.join(RES, 'tmp', 'arms')
-OUTDIR = os.path.join(RES, 'arms')
+from arms_fixed import ALGO_VERSION
+OUTDIR = os.path.join(RES, 'arms_%s' % ALGO_VERSION)
 PY = sys.executable
 sys.path.insert(0, HERE)
 from arms_core import ARMS
+from run_gate import require_go
 
 ALL = sorted(ARMS)
 
@@ -31,6 +33,16 @@ def main():
     args = ap.parse_args()
 
     arms = ALL if args.arms == 'all' else [a.strip() for a in args.arms.split(',')]
+
+    # Issue #25 R4：P2 全局门禁 CLOSED；仅 F8 白名单可放行
+    from run_gate import GateClosed
+    try:
+        require_go('run_parallel_arms.py')
+    except GateClosed:
+        from f8_whitelist import require_f8
+        require_f8(args.task, args.B, arms)
+        sys.stderr.write('[RUN GATE] P2 全局 CLOSED，本次通过 F8 白名单放行\n')
+
     os.makedirs(TMP, exist_ok=True)
     os.makedirs(OUTDIR, exist_ok=True)
     tag = '%s_B%d_s%d' % (args.task, args.B, args.seed)

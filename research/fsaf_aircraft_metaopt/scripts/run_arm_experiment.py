@@ -19,9 +19,12 @@ RES = os.path.join(ROOT, 'results')
 sys.path.insert(0, HERE)
 import g2_evaluator as G
 from arms_core import ARMS, budget_plan
-from arms_impl import build_driver
+from run_gate import require_go
+from arms_fixed import build_driver, ALGO_VERSION
+from fsaf_policy import FSAFPolicy
 
-OUTDIR = os.path.join(RES, 'arms')
+# R1.2：新算法独立结果命名空间，旧 JSON 不会被 --skip-existing 当作已完成
+OUTDIR = os.path.join(RES, 'arms_%s' % ALGO_VERSION)
 
 
 def load_meta():
@@ -46,18 +49,67 @@ def bounds():
             'hi': {k: G.HI[k] for k in G.NAMES}}
 
 
+def assert_fsaf_identity(arm, d):
+    """R1.2：M05/M06 启动前必须断言真实 FSAF 身份。"""
+    if arm not in ('M05', 'M06'):
+        return
+    from arms_fixed import FSAFDriver as _F
+    if not isinstance(d, _F):
+        raise AssertionError('%s 驱动类不是 FSAFDriver，实际 %s' % (arm, type(d).__name__))
+    # 断言不是 EI 驱动
+    from arms_fixed import GPEIDriver as _G
+    if isinstance(d, _G):
+        raise AssertionError('%s 是 GPEIDriver，禁止启动' % arm)
+    fp = d.fsaf
+    if fp.load_info.get('policy', '').find('All keys matched') < 0:
+        raise AssertionError('%s policy_net 未完整载入' % arm)
+    if fp.load_info.get('value', '').find('All keys matched') < 0:
+        raise AssertionError('%s value_net 未完整载入' % arm)
+    if fp.load_info.get('n_policy_params') != 121801:
+        raise AssertionError('%s policy 参数数异常' % arm)
+    if fp.load_info.get('n_value_params') != 121401:
+        raise AssertionError('%s value 参数数异常' % arm)
+    for fn, v in fp.fingerprint.items():
+        if not v.get('ok'):
+            raise AssertionError('%s checkpoint 指纹不符: %s' % (arm, fn))
+    if d._svgd is None or d._svgd.theta is None:
+        raise AssertionError('%s 未载入 theta_710 五粒子' % arm)
+    if tuple(d._svgd.theta.shape) != (5, 243202):
+        raise AssertionError('%s theta 形状异常 %s' % (arm, tuple(d._svgd.theta.shape)))
+
+
 def run_one(arm, task_name, B, seed, meta):
     bd = bounds()
     ev = make_evaluator(task_name)
     d = build_driver(arm, task_name, B, seed, G.X0, bd, ev, meta=meta)
+    assert_fsaf_identity(arm, d)
     t0 = time.time()
     s = d.run()
     s['wall_s'] = round(time.time() - t0, 1)
     s['arm_name'] = ARMS[arm]['name']
+    s['algo_version'] = ALGO_VERSION
+    s['driver_class'] = type(d).__name__
     s['model_version'] = G.MODEL_VERSION
     s['descent_rates'] = list(G.FROZEN['descent_rates'])
     if getattr(d, 'adapt_log', None):
         s['adapt_log'] = d.adapt_log
+    # Issue #25 R3：决策日志必须落盘，含逐步 Q-score 与选点坐标
+    if getattr(d, 'decision_log', None):
+        s['decision_log'] = d.decision_log
+    if getattr(d, 'support_trace', None):
+        s['support_trace'] = d.support_trace
+    if hasattr(d, '_particle_hash'):
+        try:
+            s['particle_hash_final'] = d._particle_hash()
+        except Exception:
+            pass
+    if hasattr(d, '_net_hash'):
+        try:
+            s['net_hash_final'] = d._net_hash()
+        except Exception:
+            pass
+    if getattr(d, 'meta_used', None):
+        s['meta_used'] = d.meta_used
     if getattr(d, 'support_trace', None):
         s['support_trace'] = d.support_trace[:32]
     # 收敛曲线：累计最佳可行目标
@@ -90,6 +142,16 @@ def main():
     args = ap.parse_args()
 
     arms = sorted(ARMS) if args.arms == 'all' else [a.strip() for a in args.arms.split(',')]
+
+    # Issue #25 R4：P2 全局门禁 CLOSED；仅 F8 白名单可放行
+    from run_gate import GateClosed
+    try:
+        require_go('run_arm_experiment.py')
+    except GateClosed:
+        from f8_whitelist import require_f8
+        require_f8(args.task, args.B, arms)
+        sys.stderr.write('[RUN GATE] P2 全局 CLOSED，本次通过 F8 白名单放行\n')
+
     meta = load_meta()
     os.makedirs(OUTDIR, exist_ok=True)
 

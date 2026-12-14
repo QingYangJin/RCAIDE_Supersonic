@@ -1,14 +1,12 @@
 # -*- coding: utf-8 -*-
-"""六臂修正版（Issue #25 §2/§3）：M05/M06 使用真实 FSAF Q 网络，禁止 EI 替代。
+"""六臂修正版 v2（Issue #25 R1/R2）。
 
-与旧版（arms_impl.py，已作废）的差异：
-  旧 M05/M06: 继承 GPDriver.ask -> GP 后验 -> expected_improvement -> argsort(-ei)
-              所谓 FSAF 仅把 params_710 的 lengthScale 当 ARD 长度尺度初值
-  新 M05/M06: 独立 ask -> GP 后验 -> build_state(4维) -> policy_net+value_net -> af -> argmax
-              EI 完全不参与 FSAF 决策
-
-M04 保留为 GP-EI + 支持轨迹（真实的 EI 对照臂）。
-M01/M02/M03 沿用旧实现（GP-EI / DE / PSO），但 GP 协议与 FSAF 臂对齐。
+相对 v1 的修正：
+  R1.1 目标符号/归一化：统一用 TargetTransform f=(J_ref-J)/s
+       特征 = [(J_ref-mu)/s, sigma/s, (J_ref-J_best)/s, charged/B]
+  R2.1 M05/M06 同一 theta_710 五粒子元初始化，同一粒子选择规则
+  R2.2 适配用真实 loss_fn（含 value_net 梯度）
+  R2.4 SVGD 分母用参数张量数（20），不是标量总数
 """
 import os, sys, io, json, math
 import numpy as np
@@ -18,20 +16,20 @@ sys.path.insert(0, HERE)
 
 from arms_core import ArmDriver, ARMS, budget_plan, N_INIT, N_SUPPORT
 from gp_core import GPModel, expected_improvement, candidate_pool
-from fsaf_policy import FSAFPolicy, build_state, FSAFWeightError
+from fsaf_policy import FSAFPolicy
 from fsaf_svgd import SVGDMetaAdapter, INNER_LR, N_PARTICLES
+from target_transform import TargetTransform, calibrate_from_driver
 
 POOL_SIZE = 500
 XI = 0.01
+ALGO_VERSION = 'fsaf_v2'
 
 
-# ============ GP 公共层（M01/M04/M05/M06 完全一致）============
 class GPBase(ArmDriver):
-    """GP 后验 + 共享候选池。子类只实现如何把后验转成采集分数。"""
-
     def __init__(self, *a, **kw):
         super(GPBase, self).__init__(*a, **kw)
         self.gp = None
+        self.tt = None
         self._refit()
 
     def _feasible_training(self):
@@ -49,6 +47,8 @@ class GPBase(ArmDriver):
             return
         Xf, yf = self._feasible_training()
         self.gp = GPModel(self.lo, self.hi, self.dim).fit(Xf, yf)
+        if self.tt is None and len(yf) >= 2:
+            self.tt = TargetTransform.from_paid_points(yf)
 
     def after_init(self):
         self._refit()
@@ -64,126 +64,131 @@ class GPBase(ArmDriver):
         return candidate_pool(self.lo, self.hi, self.dim, POOL_SIZE, rng)
 
     def _posterior(self, cand):
-        mu, sd = self.gp.predict(cand)
-        return mu, sd
+        return self.gp.predict(cand)
 
     def _best_so_far(self):
-        """目标是最小化油耗；FSAF 原版是最大化语义，故取负号。"""
         ys = [v for v in self.y if np.isfinite(v)]
         return float(min(ys)) if ys else 1e6
 
+    def _ensure_tt(self):
+        if self.tt is None:
+            self.tt = calibrate_from_driver(self)
+        return self.tt
 
-# ============ M01 / M04：GP-EI ============
+
 class GPEIDriver(GPBase):
-    """GP-EI 对照臂（EI 采集）。"""
-
     def ask(self, n):
         if self.gp is None or self.gp.Xn is None:
             return self.sample_uniform(n)
         cand = self._candidates()
         mu, sd = self._posterior(cand)
-        best = self._best_so_far()
-        ei = expected_improvement(mu, sd, best, XI)
+        ei = expected_improvement(mu, sd, self._best_so_far(), XI)
         order = np.argsort(-ei)
         return [self._from_vec(cand[i]) for i in order[:n]]
 
 
 class GPSupportDriver(GPEIDriver):
-    """M04：与 M01 完全相同的 EI 逻辑，但先跑 16 次共享支持轨迹。"""
     pass
 
 
-# ============ M05 / M06：真实 FSAF ============
 class FSAFDriver(GPBase):
-    """真实 FSAF：policy_net + value_net 决定采集分数，不使用 EI。
-
-    adapt=False -> M05 Frozen：权重全程冻结，after_init/after_support/tell 前后哈希不变
-    adapt=True  -> M06 Adapted：在 16 次支持轨迹后做一次真实梯度更新，
-                   更新后的权重持久保存在 self.fsaf 中，不被 _refit 重置
-    """
-
     def __init__(self, *a, **kw):
         self.adapt = kw.pop('adapt', False)
         self.ckpt_dir = kw.pop('ckpt_dir', None)
+        self.zero_step = kw.pop('zero_step', False)
         self._fsaf = None
-        self._init_hash = None
+        self._svgd = None
+        self._init_particle_hash = None
         self.adapt_log = []
         self.support_trace = []
         self.decision_log = []
         super(FSAFDriver, self).__init__(*a, **kw)
 
-    @property
-    def fsaf(self):
+    def _ensure_fsaf(self):
         if self._fsaf is None:
             self._fsaf = FSAFPolicy(self.ckpt_dir)
-            self._init_hash = self._fsaf.weight_hash()
+            self._svgd = SVGDMetaAdapter(self._fsaf, ckpt_dir=self.ckpt_dir)
+            self._svgd.load_theta()
+            self._svgd.particles_to_net(None)
+            self._init_particle_hash = self._particle_hash()
         return self._fsaf
 
-    # ---- 决策：完全不用 EI ----
+    @property
+    def fsaf(self):
+        self._ensure_fsaf()
+        return self._fsaf
+
+    def _particle_hash(self):
+        import hashlib as _h
+        if self._svgd is None or self._svgd.theta is None:
+            return ''
+        hh = _h.sha256()
+        hh.update(self._svgd.theta.detach().cpu().numpy().tobytes())
+        return hh.hexdigest()
+
+    def _net_hash(self):
+        return self.fsaf.weight_hash()
+
     def ask(self, n):
         if self.gp is None or self.gp.Xn is None:
             return self.sample_uniform(n)
+        self._ensure_fsaf()
+        tt = self._ensure_tt()
         cand = self._candidates()
         mu, sd = self._posterior(cand)
-        # 原版最大化语义：incumbent = max(Y)；我们的 Y 是最小化油耗，取负
-        incumbent = -self._best_so_far()
         t_perc = self.ledger.charged / float(self.B)
-        states = build_state(mu, sd, incumbent, t_perc)
+        states = tt.build_state(mu, sd, self._best_so_far(), t_perc)
         sc = self.fsaf.score(states)
         af = sc['af']
-        order = np.argsort(-af)   # 最大化 af
+        order = np.argsort(-af)
+        top = int(order[0])
         self.decision_log.append({
-            'charged': self.ledger.charged,
-            't_perc': t_perc, 'incumbent': incumbent,
+            'charged': self.ledger.charged, 't_perc': t_perc,
+            'j_best': self._best_so_far(), 'tt': tt.to_dict(),
             'af_top5': [float(af[i]) for i in order[:5]],
-            'af_std': float(np.std(af)),
-            'value': sc['value'],
-            'weight_hash': self.fsaf.weight_hash()[:16],
-            'method': 'FSAF-Q-NET',
-        })
+            'af_argmax_idx': top,
+            'af_argmax_x': {k: float(cand[top][j]) for j, k in enumerate(self.dim)},
+            'af_std': float(np.std(af)), 'value': sc['value'],
+            'net_hash': self._net_hash()[:16],
+            'particle_hash': self._particle_hash()[:16],
+            'method': 'FSAF-Q-NET'})
         return [self._from_vec(cand[i]) for i in order[:n]]
 
-    # ---- M05：冻结，哈希必须不变 ----
     def after_init(self):
+        self._ensure_fsaf()
         self._refit()
-        if not self.adapt:
-            h = self.fsaf.weight_hash()
-            assert h == self._init_hash, 'M05 权重在 after_init 后被改动！'
+        self._ensure_tt()
+        self._assert_frozen('after_init')
 
     def after_support(self):
+        self._ensure_fsaf()
+        n = len(self.X)
         self.support_trace = [
             {'x': dict(zip(self.dim, self.X[i])),
              'y': None if not np.isfinite(self.y[i]) else float(self.y[i]),
              'feasible': bool(self.feas[i])}
-            for i in range(max(0, len(self.X) - N_SUPPORT), len(self.X))]
-        if self.adapt:
-            self._adapt_from_support()
+            for i in range(max(0, n - N_SUPPORT), n)]
+        if self.adapt and not self.zero_step:
+            self._svgd_adapt()
         self._refit()
-        if not self.adapt:
-            h = self.fsaf.weight_hash()
-            assert h == self._init_hash, 'M05 权重在 after_support 后被改动！'
+        self._assert_frozen('after_support')
 
     def tell(self, x, rec):
         self._refit()
-        if not self.adapt:
-            h = self.fsaf.weight_hash()
-            assert h == self._init_hash, 'M05 权重在 tell 后被改动！'
+        self._assert_frozen('tell')
 
-    # ---- M06：真实 SVGD 元适配 ----
-    def _adapt_from_support(self):
-        """在 16 次已付费支持观测上执行原版 SVGD 内循环（fsaf/RL/DQN.py:447-509）。
+    def _assert_frozen(self, where):
+        if self.adapt and not self.zero_step:
+            return
+        h = self._particle_hash()
+        if self._init_particle_hash and h != self._init_particle_hash:
+            raise AssertionError('Frozen 粒子在 %s 后被改动 %s -> %s' % (
+                where, self._init_particle_hash[:16], h[:16]))
 
-        - 从 theta_710 (5, 243202) 出发
-        - 每粒子展开权重、算 policy_net 的 MSE 梯度
-        - K, gradK = svgd_kernel(theta)
-        - theta = theta - inner_lr * (K @ G - gradK) / n_params
-        - 粒子均值写回 policy_net，持久保存在 self._fsaf 中
-
-        GP 完全不参与适配，_refit 也不会触碰网络权重。
-        """
+    def _svgd_adapt(self):
         n = len(self.X)
         if n < 2:
-            self.adapt_log.append({'skipped': 'support 样本不足'})
+            self.adapt_log.append({'skipped': 'support 不足'})
             return
         idx = list(range(max(0, n - N_SUPPORT), n))
         Xs = np.array([self.X[i] for i in idx], float)
@@ -194,34 +199,49 @@ class FSAFDriver(GPBase):
             self.adapt_log.append({'skipped': '可行样本不足'})
             return
         Xs, ys = Xs[keep], ys[keep]
-
+        tt = self._ensure_tt()
         mu, sd = self.gp.predict(Xs)
-        y_best = float(np.min(ys))
-        incumbent = -y_best
+        j_best = float(np.min(ys))
         t_perc = self.ledger.charged / float(self.B)
-        states = build_state(mu, sd, incumbent, t_perc)
-        targets = -(ys - y_best)
+        states = tt.build_state(mu, sd, j_best, t_perc)
+        targets = tt.f(ys)
+        import torch
+        import torch.nn.functional as F
+        st_t = torch.from_numpy(states.astype(np.float32)).unsqueeze(0)
+        tg_t = torch.from_numpy(targets.astype(np.float32)).unsqueeze(1)
 
-        h_before = self.fsaf.weight_hash()
-        ad = SVGDMetaAdapter(self.fsaf, ckpt_dir=self.ckpt_dir)
+        def loss_fn(pid):
+            net = self.fsaf.policy_net
+            vnet = self.fsaf.value_net
+            net.train(); vnet.train()
+            logits = net.forward(st_t).squeeze(2).squeeze(0).unsqueeze(1)
+            tT = st_t[:, [0], [self.fsaf.t_idx, self.fsaf.T_idx]]
+            values = vnet.forward(tT).reshape(-1)[0]
+            pred = logits + values - logits.mean()
+            loss = F.mse_loss(pred, tg_t)
+            params = list(net.parameters()) + list(vnet.parameters())
+            return loss, params
+
+        h_before_net = self._net_hash()
+        h_before_par = self._particle_hash()
         try:
-            info = ad.adapt(states, targets, inner_lr=INNER_LR, n_steps=1)
+            diag = self._svgd.adapt(loss_fn, inner_lr=INNER_LR, n_steps=1)
         except Exception as e:
-            self.adapt_log.append({'skipped': 'SVGD 失败: %s' % str(e)[:120]})
+            self.adapt_log.append({'skipped': 'SVGD 失败: %s' % str(e)[:150]})
             return
-        h_after = self.fsaf.weight_hash()
-        info.update({
-            'kind': 'SVGD_meta_adapt',
-            'weight_hash_before': h_before[:16],
-            'weight_hash_after': h_after[:16],
-            'weights_changed': h_before != h_after,
-            't_perc': t_perc,
-            'incumbent': incumbent,
-        })
-        self.adapt_log.append(info)
+        diag.update({
+            'kind': 'SVGD_meta_adapt_v2',
+            'net_hash_before': h_before_net[:16],
+            'net_hash_after': self._net_hash()[:16],
+            'particle_hash_before': h_before_par[:16],
+            'particle_hash_after': self._particle_hash()[:16],
+            't_perc': t_perc, 'j_best': j_best,
+            'n_support_used': int(len(ys)), 'tt': tt.to_dict()})
+        self.adapt_log.append(diag)
 
-def build_driver(arm, task, B, seed, x0, bounds, evaluator, meta=None, ckpt_dir=None):
-    """工厂。M05/M06 需要 PyTorch；缺失时直接报错，不回退。"""
+
+def build_driver(arm, task, B, seed, x0, bounds, evaluator, meta=None,
+                 ckpt_dir=None, zero_step=False):
     if arm == 'M01':
         return GPEIDriver(arm, task, B, seed, x0, bounds, evaluator)
     if arm == 'M02':
@@ -234,14 +254,14 @@ def build_driver(arm, task, B, seed, x0, bounds, evaluator, meta=None, ckpt_dir=
         return GPSupportDriver(arm, task, B, seed, x0, bounds, evaluator)
     if arm == 'M05':
         return FSAFDriver(arm, task, B, seed, x0, bounds, evaluator,
-                          adapt=False, ckpt_dir=ckpt_dir)
+                          adapt=False, ckpt_dir=ckpt_dir, zero_step=zero_step)
     if arm == 'M06':
         return FSAFDriver(arm, task, B, seed, x0, bounds, evaluator,
-                          adapt=True, ckpt_dir=ckpt_dir)
+                          adapt=True, ckpt_dir=ckpt_dir, zero_step=zero_step)
     raise ValueError('unknown arm %s' % arm)
 
 
 if __name__ == '__main__':
-    print('=== 修正版六臂注册 ===')
+    print('ALGO_VERSION =', ALGO_VERSION)
     for a in sorted(ARMS):
         print('  %-4s %-16s' % (a, ARMS[a]['name']))
