@@ -6,10 +6,11 @@
 import os, io, sys, json, argparse
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
+from arms_fixed import ALGO_VERSION
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 RES = os.path.join(ROOT, 'results')
 REP = os.path.join(ROOT, 'reports')
-ADIR = os.path.join(RES, 'arms')
+ADIR = os.path.join(RES, 'arms_%s' % ALGO_VERSION)
 FIG = os.path.join(ROOT, 'figures')
 sys.path.insert(0, HERE)
 from arms_core import ARMS, budget_plan

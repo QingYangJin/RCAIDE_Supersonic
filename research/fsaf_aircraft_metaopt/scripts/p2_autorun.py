@@ -11,11 +11,14 @@
 """
 import os, io, sys, json, time, argparse, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
+from arms_fixed import ALGO_VERSION
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 RES = os.path.join(ROOT, 'results')
-ADIR = os.path.join(RES, 'arms')
+ADIR = os.path.join(RES, 'arms_%s' % ALGO_VERSION)
 LOG = os.path.join(RES, 'tmp', 'p2_autorun.log')
 PY = sys.executable
+from run_gate import require_go
+
 SEED = 20261213
 B = 256
 ARMS = ['M01', 'M02', 'M03', 'M04', 'M05', 'M06']
@@ -76,6 +79,7 @@ def main():
                     help='先等待该任务当前正在跑的六臂完成')
     args = ap.parse_args()
 
+    require_go('p2_autorun')
     log('=== P2 自动续跑启动 ===')
     log('B=%d seed=%d 顺序=%s' % (B, SEED, ORDER))
 

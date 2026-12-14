@@ -13,10 +13,11 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+from arms_fixed import ALGO_VERSION
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 RES = os.path.join(ROOT, 'results')
 FIG = os.path.join(ROOT, 'figures')
-ADIR = os.path.join(RES, 'arms')
+ADIR = os.path.join(RES, 'arms_%s' % ALGO_VERSION)
 sys.path.insert(0, HERE)
 from arms_core import ARMS
 
