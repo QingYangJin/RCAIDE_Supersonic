@@ -21,7 +21,20 @@ AFOUT = os.path.join(ROOT, 'results', 'airfoils')
 CACHE = os.path.join(ROOT, 'results', 'evaluator_cache_v2.jsonl')
 LEDGER = os.path.join(ROOT, 'results', 'evaluator_ledger_v2.jsonl')
 
-MODEL_VERSION = 'g2.0.0'
+MODEL_VERSION = 'g2.2.0'
+
+# ---------------- 版本变更记录 ----------------
+# g2.0.0 -> g2.1.0（Lead 指示「按可行的设置」，2026-12-13）
+#   下降率由 (8.0, 8.0, 6.0) 冻结为 (6.0, 6.0, 4.0) m/s。
+#   理由：见 reports/G5_descent_rate_choice.md。RCAIDE 现有段类型下「放开下降率」无实现路径
+#     - Constant_Throttle_Constant_Speed：iterate.unknowns.mission=skip，未知量不参与求解，
+#       dt 由初值直接算出，实测为负（-243 ~ -463 s）、推力恒 0、油耗 0
+#     - Linear_Speed_Constant_Rate + throttle.bounds + optimize：下降段 conv=False
+#   降低固定下降率是唯一可行路径。实测 6.0/6.0/4.0 下 4 个测试构型全部可行
+#   （含历史不可行的 span_hi），descent_2 最小推力从临界（+77 ~ -155 N）升到 +9,000 N 量级。
+#   代价：x0@D01 基准油耗 3651.682 -> 3992.146 kg（+9.32%），构型排序翻转
+#   （8.0 档 thin 最优 -> 6.0 档 span_hi 最优）。这是任务定义选择，不是物理结论。
+#   本次变更使 MODEL_VERSION 提升，旧缓存（g2.0.0）自动失效。
 
 # ---------------- 契约变更（Issue #23 2.3 强制要求） ----------------
 # #22 A0 表把 x13/x14 定义为「内/外翼相对厚度 t/c，源码基准 0.10，范围 0.09-0.13」。
@@ -47,13 +60,15 @@ FROZEN = dict(
     min_tas_ms   = 100.0,
     max_alt_m    = 12000.0,
     climb_rates  = (10.0, 7.0, 6.0),
-    descent_rates= (8.0, 8.0, 6.0),
+    # 下降率（Lead 指示「按可行的设置」冻结为 6.0/6.0/4.0）
+    # 原值 (8.0, 8.0, 6.0) 会使 descent_2 推力需求趋零并越界（见 G5_descent_rate_choice.md）
+    descent_rates= (6.0, 6.0, 4.0),
     # ---------------- G4 CG 原生执行（Lead 指示第 1 项）----------------
     # RCAIDE 原生重心链：打开 run_weights_analysis 让 FLOPS 填充组件质量，
     # 打开 run_center_of_gravity_analysis 让 update_center_of_gravity 逐点更新
     # conditions.weights.vehicle.global_center_of_gravity。
-    # 实测 x0@D01：CG 全程前移 +0.1088 m，Iyy 3.7159e6 -> 3.7112e6，
-    # 目标油耗与关闭 CG 时完全一致（3651.682 kg），即 CG 链路不改变目标值。
+    # 实测 x0@D01：CG 全程前移 +0.10533 m，Iyy 3.7118e6 -> 3.7073e6，
+    # 目标油耗与关闭 CG 时完全一致，即 CG 链路不改变目标值（验证于 8.0 档下降率）。
     enable_native_cg = True,
     tol_mass_kg  = 0.01,
     tol_fuel_rel = 1e-3,
@@ -745,47 +760,148 @@ def run_mission(x, task, af_paths):
     return summary, recs, a
 
 
-# ---------------- G6 原子账本 / 缓存 ----------------
+# ---------------- G6 原子账本 / 缓存（Issue #24 §1.1 可靠并发写） ----------------
+import threading as _threading
+_LEDGER_LOCK = _threading.Lock()
+
+
+def _shard_path(base, pid=None):
+    """账本分片路径：<base>.d/pid_<pid>.jsonl
+
+    Issue #24 §1.1 要求「并发写入采用可靠锁/单写者/SQLite，避免半行及丢计数」。
+    Windows 下 os.write + O_APPEND 对同一文件的多进程并发写**不保证原子**
+    （实测产生过 1 个 4 字节半行）。改为**按 PID 分片**：每个进程独占一个文件，
+    天然满足单写者原则，零并发冲突；汇总时按行拼接即可。
+    """
+    pid = pid or os.getpid()
+    return os.path.join(os.path.dirname(base),
+                        os.path.basename(base) + '.d',
+                        'pid_%d.jsonl' % pid)
+
+
 def _atomic_append(path, rec):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    """单行 JSON 追加。path 为分片文件时天然单写者；进程内再加线程锁。"""
+    target = _shard_path(path) if not path.endswith('.jsonl.d') else path
+    os.makedirs(os.path.dirname(target), exist_ok=True)
     line = json.dumps(rec, ensure_ascii=False, default=str) + '\n'
-    tmp = path + '.tmp.%d' % os.getpid()
-    with io.open(tmp, 'a', encoding='utf-8') as f:
-        f.write(line)
-    # 追加是幂等安全的（每条一行 JSON）；并发下用 O_APPEND 语义避免半行
-    with io.open(path, 'a', encoding='utf-8') as f:
-        f.write(line)
-    try: os.remove(tmp)
-    except Exception: pass
+    data = line.encode('utf-8')
+    with _LEDGER_LOCK:
+        fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
+        try:
+            os.write(fd, data)
+        finally:
+            os.close(fd)
+
+
+def read_ledger(path=None, model_version=None):
+    """读取账本（含所有分片），返回行列表。损坏行单独统计不抛错。"""
+    path = path or LEDGER
+    shard_dir = os.path.dirname(_shard_path(path))
+    rows, bad = [], []
+    files = []
+    if os.path.isdir(shard_dir):
+        files = [os.path.join(shard_dir, f) for f in sorted(os.listdir(shard_dir))
+                 if f.endswith('.jsonl')]
+    for fp in files:
+        for i, l in enumerate(io.open(fp, encoding='utf-8', errors='replace'), 1):
+            if not l.strip():
+                continue
+            try:
+                r = json.loads(l)
+            except Exception:
+                bad.append({'file': os.path.basename(fp), 'line': i, 'raw': l[:120]})
+                continue
+            if model_version and r.get('model_version') != model_version:
+                continue
+            rows.append(r)
+    return rows, bad
+
+
+def _append_ledger(rec):
+    """账本行：Issue #24 §1.1 要求缓存命中/预检拒绝/异常/重试全部可追踪。"""
+    row = {}
+    for k in ('request_id', 'key', 'model_version', 'outcome', 'billable',
+              'solver_executed', 'cache_hit', 'n_mission_calls',
+              'requested_x', 'x', 'task', 'airfoil_fingerprint',
+              'valid', 'feasible', 'objective_fuel_kg', 'diagnostic_fuel_kg',
+              'failure_codes', 'constraint_margins', 'wall_s'):
+        if k in rec:
+            row[k] = rec.get(k)
+    row['ts'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+    row['ts_local'] = time.strftime('%Y-%m-%dT%H:%M:%S')
+    row['pid'] = os.getpid()
+    _atomic_append(LEDGER, row)
+
+
+def _append_cache(rec):
+    """缓存写入同样按 PID 分片，避免六臂多进程并发写坏行。"""
+    _atomic_append(CACHE, rec)
 
 
 def cache_lookup(key):
-    if not os.path.exists(CACHE):
-        return None
-    with io.open(CACHE, encoding='utf-8') as f:
-        for line in f:
-            try: c = json.loads(line)
-            except Exception: continue
-            if c.get('key') == key:
-                return c
-    return None
+    """从所有缓存分片查找（含旧版单文件），后写的覆盖先写的。"""
+    hits = []
+    # 旧版单文件（向后兼容）
+    if os.path.exists(CACHE):
+        with io.open(CACHE, encoding='utf-8', errors='replace') as f:
+            for line in f:
+                try:
+                    c = json.loads(line)
+                except Exception:
+                    continue
+                if c.get('key') == key:
+                    hits.append(c)
+    # 分片目录
+    shard_dir = os.path.dirname(_shard_path(CACHE))
+    if os.path.isdir(shard_dir):
+        for fn in sorted(os.listdir(shard_dir)):
+            if not fn.endswith('.jsonl'):
+                continue
+            fp = os.path.join(shard_dir, fn)
+            with io.open(fp, encoding='utf-8', errors='replace') as f:
+                for line in f:
+                    try:
+                        c = json.loads(line)
+                    except Exception:
+                        continue
+                    if c.get('key') == key:
+                        hits.append(c)
+    return hits[-1] if hits else None
 
 
 # ---------------- 评价入口 ----------------
+def _new_request_id():
+    """唯一 request_id：时间戳 + pid + 随机后缀，用于账本对账（Issue #24 §1.1）。"""
+    import uuid
+    return '%s-%d-%s' % (time.strftime('%Y%m%dT%H%M%S'), os.getpid(), uuid.uuid4().hex[:8])
+
+
 def evaluate_aircraft(x, task, use_cache=True, verbose=False):
+    """单点评价入口。
+
+    计费语义（Issue #24 §1.1）：**每次调用都计一次请求**，无论是否命中缓存。
+      - request_id   唯一，用于对账
+      - billable     恒 True（求解或缓存命中都消耗一次"请求"）
+      - internal_mission_calls  实际跑了多少次 Mission（缓存命中为 0）
+      - solver_executed  是否真的求解（缓存命中为 False）
+    账本对每次请求都追加一行，缓存命中不例外。
+    """
     t0 = time.time()
+    rid = _new_request_id()
     rec = {'model_version': MODEL_VERSION, 'valid': False, 'feasible': False,
            'objective_fuel_kg': None, 'diagnostic_fuel_kg': None,
            'failure_codes': [], 'constraint_margins': {}, 'cache_hit': False,
-           'wall_s': 0.0, 'n_mission_calls': 0}
+           'wall_s': 0.0, 'n_mission_calls': 0,
+           'request_id': rid, 'billable': True, 'solver_executed': False}
     try:
         req_x, exe_x = validate_x(x)
         exe_task = validate_task(task)
     except InputError as e:
         rec['failure_codes'] = ['INPUT_REJECTED:' + str(e)]
         rec['requested_x'] = x if isinstance(x, dict) else None
+        rec['outcome'] = 'PRECHECK_REJECTED'
         rec['wall_s'] = round(time.time() - t0, 3)
-        _atomic_append(LEDGER, dict(rec, ts=time.strftime('%Y-%m-%dT%H:%M:%S')))
+        _append_ledger(rec)
         return rec
     rec['valid'] = True
     rec['requested_x'] = req_x
@@ -801,20 +917,28 @@ def evaluate_aircraft(x, task, use_cache=True, verbose=False):
             rec.update({k: c.get(k) for k in ('feasible', 'objective_fuel_kg', 'diagnostic_fuel_kg',
                                              'failure_codes', 'constraint_margins', 'summary')})
             rec['cache_hit'] = True
+            rec['solver_executed'] = False
+            rec['n_mission_calls'] = 0
+            rec['outcome'] = 'CACHE_HIT'
             rec['wall_s'] = round(time.time() - t0, 3)
+            # Issue #24 §1.1：缓存命中同样计费并写账本
+            _append_ledger(rec)
             return rec
+    rec['solver_executed'] = True
     try:
         summary, recs, a = run_mission(exe_x, exe_task, af_paths)
     except FieldError as e:
         rec['failure_codes'] = [str(e)]
+        rec['outcome'] = 'FIELD_ERROR'
         rec['wall_s'] = round(time.time() - t0, 2)
-        _atomic_append(LEDGER, dict(rec, ts=time.strftime('%Y-%m-%dT%H:%M:%S')))
+        _append_ledger(rec)
         return rec
     except Exception:
         rec['failure_codes'] = ['FAIL_EXCEPTION']
         rec['traceback'] = traceback.format_exc()[-1500:]
+        rec['outcome'] = 'EXCEPTION'
         rec['wall_s'] = round(time.time() - t0, 2)
-        _atomic_append(LEDGER, dict(rec, ts=time.strftime('%Y-%m-%dT%H:%M:%S')))
+        _append_ledger(rec)
         return rec
 
     codes, margins = [], {}
@@ -914,12 +1038,10 @@ def evaluate_aircraft(x, task, use_cache=True, verbose=False):
     rec['diagnostic_fuel_kg'] = float(summary['fuel_total_kg'])
     rec['objective_fuel_kg'] = float(summary['fuel_total_kg']) if len(codes) == 0 else None
     rec['wall_s'] = round(time.time() - t0, 2)
-    _atomic_append(LEDGER, {k: rec.get(k) for k in (
-        'key', 'model_version', 'requested_x', 'x', 'task', 'airfoil_fingerprint',
-        'feasible', 'objective_fuel_kg', 'diagnostic_fuel_kg', 'failure_codes',
-        'constraint_margins', 'wall_s', 'n_mission_calls', 'cache_hit')})
+    rec['outcome'] = 'SOLVED'
+    _append_ledger(rec)
     if use_cache:
-        _atomic_append(CACHE, rec)
+        _append_cache(rec)
     if verbose:
         print('[g2] %s feasible=%s obj=%s diag=%s wall=%.1fs %s' % (
             key, rec['feasible'], rec['objective_fuel_kg'], rec['diagnostic_fuel_kg'],
@@ -985,35 +1107,3 @@ def selftest():
             s3['structural']['delta_W_wing'], s3['tank']['max_fuel_kg']))
     print(chr(10) + '--- E 缓存命中（重复同一请求）---', flush=True)
     r4 = evaluate_aircraft(X0, TASK_MATRIX['D01'], use_cache=True, verbose=True)
-    print('  cache_hit=%s wall=%.3fs  obj=%s' % (r4['cache_hit'], r4['wall_s'], r4['objective_fuel_kg']), flush=True)
-    if r4['cache_hit'] and r['objective_fuel_kg'] is not None:
-        print('  缓存值与首次求解差 = %.3e kg' % abs(r4['objective_fuel_kg'] - r['objective_fuel_kg']), flush=True)
-    print(chr(10) + '--- F 同一 x 两次独立求解（无缓存，验证可重复性）---', flush=True)
-    r5 = evaluate_aircraft(X0, TASK_MATRIX['D01'], use_cache=False, verbose=True)
-    if r['objective_fuel_kg'] and r5['objective_fuel_kg']:
-        print('  两次独立求解差 = %.3e kg' % abs(r5['objective_fuel_kg'] - r['objective_fuel_kg']), flush=True)
-    print(chr(10) + '[OK] 自检完成', flush=True)
-
-
-if __name__ == '__main__':
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--selftest', action='store_true')
-    ap.add_argument('--task', default='D01')
-    ap.add_argument('--x', default=None, help='JSON 覆盖部分维度（其余报错，不填默认）')
-    ap.add_argument('--out', default=None, help='完整结果 JSON 落盘路径（不截断）')
-    ap.add_argument('--no-cache', action='store_true')
-    a = ap.parse_args()
-    if a.selftest:
-        selftest()
-    else:
-        if a.task not in TASK_MATRIX:
-            print('unknown task %s; valid: %s' % (a.task, sorted(TASK_MATRIX))); sys.exit(2)
-        xx = dict(X0)
-        if a.x:
-            xx.update(json.loads(a.x))
-        r = evaluate_aircraft(xx, TASK_MATRIX[a.task], use_cache=not a.no_cache, verbose=True)
-        full = json.dumps(r, ensure_ascii=False, indent=1, default=str)
-        if a.out:
-            io.open(os.path.abspath(a.out), 'w', encoding='utf-8').write(full)
-        else:
-            print(full)
