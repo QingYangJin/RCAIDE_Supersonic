@@ -157,9 +157,23 @@ def main():
         w('|---|---|')
         w('| 支持轨迹条数 | %d |' % (len(m6.get('support_trace') or [])))
         w('| 适配次数 | %d |' % len(al))
-        w('| 长度尺度更新范数 | %.6f |' % a0.get('update_norm', 0))
-        w('| ls_before | %s |' % str([round(v, 4) for v in a0.get('ls_before', [])]))
-        w('| ls_after | %s |' % str([round(v, 4) for v in a0.get('ls_after', [])]))
+        if a0.get('kind'):  # v4: 1-step TD-SVGD 五粒子适配
+            td = a0.get('td_diag') or {}
+            w('| 适配类型 | %s |' % a0.get('kind'))
+            w('| 转移数 | %s |' % a0.get('n_transitions'))
+            w('| td_error_mean | %.4f |' % td.get('td_error_mean', 0))
+            w('| huber | %.4f |' % td.get('huber', 0))
+            w('| gamma / fail_penalty | %s / %s |' % (a0.get('gamma'), a0.get('fail_penalty')))
+            steps = a0.get('steps') or []
+            if steps:
+                s0 = steps[0]
+                w('| 粒子 delta 范数 | %s |' % str([round(float(v), 4) for v in (s0.get('delta_theta_norm_per_particle') or [])]))
+            w('| 粒子哈希 before -> after | %s -> %s |' % (a0.get('particle_hash_before'), a0.get('particle_hash_after')))
+            w('| theta 粒子间标准差均值 | %.6f |' % a0.get('theta_particle_std_mean', 0))
+        else:
+            w('| 长度尺度更新范数 | %.6f |' % a0.get('update_norm', 0))
+            w('| ls_before | %s |' % str([round(v, 4) for v in a0.get('ls_before', [])]))
+            w('| ls_after | %s |' % str([round(v, 4) for v in a0.get('ls_after', [])]))
         w()
         w('**M06 只使用已付费的 16 次支持评价做适配，未使用全局最优值。**')
         w('**这是航空短轨迹改造版，不是原版 5-shot。**')
