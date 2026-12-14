@@ -16,6 +16,16 @@ class ResumeError(Exception):
     pass
 
 
+_DRIVER_STATE_ATTRS = ('pop', 'cost', 'feasflag', 'pos', 'vel', 'pbest',
+                       'pbest_cost', 'pbest_feas', 'gbest', 'gbest_cost',
+                       'gbest_feas', '_pending')
+
+
+def _driver_state(d):
+    """DE/PSO 传统种群状态（Issue #26 §0.2「传统种群状态验证恢复」）。"""
+    return {k: getattr(d, k) for k in _DRIVER_STATE_ATTRS if hasattr(d, k)}
+
+
 def protocol_fingerprint(task, B, seed, algo_version, model_version):
     blob = json.dumps({'task': task, 'B': int(B), 'seed': int(seed),
                        'algo': algo_version, 'model': model_version},
@@ -42,13 +52,15 @@ def save_checkpoint(d, outdir, task, arm, B, seed, algo_version, model_version):
         'X': [list(map(float, v)) for v in d.X],
         'y': [float(v) if np.isfinite(v) else None for v in d.y],
         'feas': [bool(v) for v in d.feas],
-        'tt': d.tt.to_dict() if d.tt else None,
+        'tt': (getattr(d, 'tt', None).to_dict()
+               if getattr(d, 'tt', None) is not None else None),
         'init_done': bool(d._init_done),
         'support_done': bool(d._support_done),
         'records': list(d.ledger.records),
         'adapt_log': list(getattr(d, 'adapt_log', []) or []),
         'decision_log': list(getattr(d, 'decision_log', []) or []),
         'support_trace': list(getattr(d, 'support_trace', []) or []),
+        'driver_state': _driver_state(d),
         'saved_at': time.strftime('%Y-%m-%dT%H:%M:%S'),
     }
     if isinstance(d, FSAFDriver) and d._svgd is not None and d._svgd.theta is not None:
@@ -102,7 +114,13 @@ def load_checkpoint(d, outdir, task, arm, B, seed, algo_version, model_version):
         d.decision_log = list(s.get('decision_log') or [])
     if getattr(d, 'support_trace', None) is not None:
         d.support_trace = list(s.get('support_trace') or [])
-    d._refit()
+    # 初始化中（未 init_done）加载时不能提前 _refit：那会用部分 y 提前定 tt
+    # （M06 prod stop=16 的 y 序列分歧即此），等 after_init 统一拟合。
+    if d._init_done and hasattr(d, '_refit'):
+        d._refit()
+    # 恢复 DE/PSO 的种群/速度/pbest/gbest 状态（缺失则保持新建对象默认值）
+    for k, v in (s.get('driver_state') or {}).items():
+        setattr(d, k, v)
     if s.get('tt') is not None:
         from target_transform import TargetTransform
         d.tt = TargetTransform(s['tt']['j_ref'], s['tt']['s'])

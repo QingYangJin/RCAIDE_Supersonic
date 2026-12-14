@@ -79,6 +79,40 @@ def assert_fsaf_identity(arm, d):
         raise AssertionError('%s theta 形状异常 %s' % (arm, tuple(d._svgd.theta.shape)))
 
 
+def continue_run(d, ckpt):
+    """从当前 driver 状态继续跑到预算；每笔付费评价后调用 ckpt()（Issue #26 §0.2）。
+
+    初始化与支持阶段同样逐点落盘：中断在 charged=16（初始化中）或 40（支持中）
+    也能从已付费点续跑，不重复计费。after_init / after_support 完成后各再落盘一次。
+    """
+    if not d._init_done:
+        pts = d.propose_init()
+        n_done = min(len(d.X), len(pts))
+        for x in pts[n_done:]:
+            d.evaluate(x, 'init')
+            ckpt()
+        d._init_done = True
+        d.after_init()
+        ckpt()
+    if d.info['support'] and not d._support_done:
+        pts = d.propose_support()
+        n_done = max(0, len(d.X) - N_INIT)
+        for x in pts[n_done:]:
+            d.evaluate(x, 'support')
+            ckpt()
+        d._support_done = True
+        d.after_support()
+        ckpt()
+    while d.ledger.charged < d.B:
+        xs = d.ask(1)
+        if not xs:
+            break
+        x = xs[0]
+        rec = d.evaluate(x, 'self')
+        d.tell(x, rec)
+        ckpt()
+
+
 def run_one(arm, task_name, B, seed, meta):
     bd = bounds()
     ev = make_evaluator(task_name)
@@ -105,32 +139,8 @@ def run_one(arm, task_name, B, seed, meta):
     if resumed:
         print('[%s] 从 checkpoint 恢复 charged=%d' % (arm, d.ledger.charged), flush=True)
 
-    # 初始化阶段
-    if not d._init_done:
-        d.run_init()
-        _ckpt()
-    # 支持阶段：区分「完全未开始」与「中断在中途」
-    if d.info['support'] and not d._support_done:
-        n_done_supp = max(0, len(d.X) - N_INIT)
-        if n_done_supp == 0:
-            d.run_support()
-        else:
-            # 支持中断在中途：补齐剩余点后手动触发 after_support（含适配）
-            pts = d.propose_support()
-            for x in pts[n_done_supp:]:
-                d.evaluate(x, 'support')
-            d._support_done = True
-            d.after_support()
-        _ckpt()
-    # 自主阶段：每次评价后落盘
-    while d.ledger.charged < B:
-        xs = d.ask(1)
-        if not xs:
-            break
-        x = xs[0]
-        rec = d.evaluate(x, 'self')
-        d.tell(x, rec)
-        _ckpt()
+    # 初始化 → 支持 → 自主：逐笔评价落盘（Issue #26 §0.2 逐点可恢复）
+    continue_run(d, _ckpt)
 
     s = d.ledger.summary()
     s['wall_s'] = round(time.time() - t0, 1)
