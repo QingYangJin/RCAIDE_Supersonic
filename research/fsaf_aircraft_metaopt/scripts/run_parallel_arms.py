@@ -22,6 +22,23 @@ from run_gate import require_go
 ALL = sorted(ARMS)
 
 
+def ledger_lines():
+    """分片账本总行数，作为监控心跳（Issue #26 §3.2）。"""
+    import g2_evaluator as _G
+    shard = os.path.dirname(_G._shard_path(_G.LEDGER))
+    if not os.path.isdir(shard):
+        return 0
+    n = 0
+    for f in os.listdir(shard):
+        if f.endswith('.jsonl'):
+            try:
+                with io.open(os.path.join(shard, f), encoding='utf-8', errors='replace') as fh:
+                    n += sum(1 for _ in fh)
+            except Exception:
+                pass
+    return n
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--task', required=True)
@@ -50,26 +67,30 @@ def main():
 
     from adaptive_sched import AdaptiveScheduler
     sched = AdaptiveScheduler(TMP, per_worker_gb=args.per_worker_gb, min_conc=1, max_conc=(args.workers if args.workers > 0 else 8))
-    max_workers, pause, reason = sched.evaluate()
+    init_conc, pause, reason = sched.evaluate()
     if pause:
         print('[SCHED] 资源不足，拒绝启动: %s' % reason, flush=True)
         sys.stderr.write('[SCHED] refuse: %s' % reason + chr(10))
         return 2
-    print('=== 并行六臂 %s arms=%s 自适应并发=%d ===' % (tag, ','.join(arms), max_workers), flush=True)
+    print('=== 并行六臂 %s arms=%s 起始并发=%d 上限=%d ===' % (
+        tag, ','.join(arms), init_conc, sched.max_conc), flush=True)
     t_start = time.time()
     procs = {}
     pending = list(arms)
     running = []
     done = []
 
+    paused = False
     while pending or running:
         cur_conc, pause, reason = sched.evaluate()
         if pause:
-            print('[SCHED] 暂停: %s' % reason, flush=True)
-            for r in running:
-                r['p'].terminate()
-            return 3
-        limit = min(max_workers, cur_conc) if cur_conc > 0 else 0
+            if not paused:
+                print('[SCHED] 暂停新增（在跑臂自然结束，不杀）: %s' % reason, flush=True)
+            paused = True
+            pending = []
+            limit = 0
+        else:
+            limit = cur_conc
         while pending and len(running) < limit:
             arm = pending.pop(0)
             outp = os.path.join(OUTDIR, '%s_%s_B%d_s%d.json' % (args.task, arm, args.B, args.seed))
@@ -90,8 +111,8 @@ def main():
             running.append({'arm': arm, 'p': p, 'out': logp, 'err': errp, 'fo': fo, 'fe': fe})
             print('[%s] 启动 pid=%d' % (arm, p.pid), flush=True)
 
-        sched.sample(n_active=len(running), done=len(done))
-        time.sleep(20)
+        sched.sample(n_active=len(running), ledger_lines=ledger_lines(), done=len(done))
+        time.sleep(30)
         still = []
         for r in running:
             rc = r['p'].poll()
@@ -111,6 +132,12 @@ def main():
                 except Exception:
                     pass
         running = still
+
+    if paused:
+        print('', flush=True)
+        print('[SCHED] 已暂停；完成 %d/%d 臂，checkpoint 保留可恢复' % (
+            len(done), len(arms)), flush=True)
+        return 3
 
     print('', flush=True)
     print('=== 全部完成，用时 %.1f 分钟 ===' % ((time.time() - t_start) / 60), flush=True)

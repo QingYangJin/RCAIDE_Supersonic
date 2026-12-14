@@ -77,7 +77,7 @@ class AdaptiveScheduler(object):
 
     def __init__(self, outdir, per_worker_gb=1.5, min_margin_gb=None,
                  min_conc=1, max_conc=8, sample_interval=45,
-                 window_sec=300, log_every=1):
+                 window_sec=300, log_every=1, start_conc=2, step=2):
         self.outdir = outdir
         os.makedirs(outdir, exist_ok=True)
         self.per_worker_gb = float(per_worker_gb)
@@ -91,7 +91,9 @@ class AdaptiveScheduler(object):
         self._init_csv()
         self.samples = []
         self.last_change = time.time()
-        self.current_conc = self.min_conc
+        self.step = max(1, int(step))
+        self.current_conc = max(self.min_conc,
+                                min(self.max_conc, int(start_conc)))
         self.pause_reason = None
         self.consec_errors = 0
         self.low_mem_since = None
@@ -102,7 +104,8 @@ class AdaptiveScheduler(object):
             w = csv.writer(f)
             if new:
                 w.writerow(['ts', 'avail_phys_gb', 'load_pct', 'avail_commit_gb',
-                            'cpu_pct', 'disk_free_gb', 'conc', 'pause_reason'])
+                            'cpu_pct', 'disk_free_gb', 'conc', 'pause_reason',
+                            'n_active', 'ledger_lines', 'done'])
 
     def sample(self, n_active=0, ledger_lines=0, done=0):
         m = mem_snapshot()
@@ -121,7 +124,7 @@ class AdaptiveScheduler(object):
         with io.open(self.monitor_path, 'a', encoding='utf-8', newline='') as f:
             csv.writer(f).writerow([rec[k] for k in
                 ('ts','avail_phys_gb','load_pct','avail_commit_gb','cpu_pct',
-                 'disk_free_gb','conc','pause_reason')])
+                 'disk_free_gb','conc','pause_reason','n_active','ledger_lines','done')])
         return rec
 
     def evaluate(self):
@@ -152,16 +155,18 @@ class AdaptiveScheduler(object):
             self.pause_reason = '连续 5 次异常'
             return self.current_conc, True, self.pause_reason
 
-        # 软调整：可用内存能支撑几个 worker
+        # 软调整：可用内存能支撑几个 worker；按 5–10 分钟稳定窗口逐级升档
         usable = avail - self.min_margin_gb
         by_mem = max(self.min_conc, int(usable / max(0.1, self.per_worker_gb)))
-        target = min(self.max_conc, by_mem)
-        # 稳定窗口：至少 window_sec 才允许升档
-        if target > self.current_conc and (now - self.last_change) < self.window_sec:
-            target = self.current_conc
-        if target != self.current_conc:
+        cap = min(self.max_conc, by_mem)
+        if cap < self.current_conc:
+            # 降档只影响后续空闲槽位，不杀在跑求解
+            self.current_conc = max(self.min_conc, cap)
             self.last_change = now
-            self.current_conc = target
+        elif cap > self.current_conc and (now - self.last_change) >= self.window_sec:
+            # 稳定窗口已满才升一档（+step），不频繁抖动
+            self.current_conc = min(cap, self.current_conc + self.step)
+            self.last_change = now
         self.pause_reason = None
         return self.current_conc, False, 'ok'
 

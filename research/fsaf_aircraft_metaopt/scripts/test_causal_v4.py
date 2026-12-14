@@ -48,7 +48,7 @@ def cand_factory(i, hX, hy, hf):
 
 T = TD.build_causal_trajectory(X_init, y_init, f_init, X_supp, y_supp, f_supp,
                                tt, gp_factory, cand_factory, B, dims,
-                               fail_penalty=-0.1, gamma=0.98, n_steps=1)
+                               fail_penalty=-0.1, gamma=0.98, n_steps=1, n_cand=50)
 
 log('=== C1 转移数与完整性 ===')
 check('16 条一阶转移', len(T) == 16, str(len(T)))
@@ -94,7 +94,7 @@ for i in range(10, 16):
     y_supp2[i] = y_supp2[i] - 500.0
 T2 = TD.build_causal_trajectory(X_init, y_init, f_init, X_supp, y_supp2, f_supp,
                                 tt, gp_factory, cand_factory, B, dims,
-                                fail_penalty=-0.1, gamma=0.98, n_steps=1)
+                                fail_penalty=-0.1, gamma=0.98, n_steps=1, n_cand=50)
 same_st = all(np.allclose(T[i]['state'], T2[i]['state']) for i in range(10))
 same_act = all(T[i]['action'] == T2[i]['action'] for i in range(10))
 check('篡改未来 -> 前10条 state 不变', same_st, '')

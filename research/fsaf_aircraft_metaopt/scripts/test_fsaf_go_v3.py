@@ -55,12 +55,17 @@ for i in range(8):
     batch.append({'state': s, 'action': int(rng.integers(0,N)),
                   'reward': float(rng.normal(0,0.1)), 'next_state': s.copy(),
                   'done': 0.0 if i < 7 else 1.0})
-loss, tdiag = TD.td_loss(fp.policy_net, fp.value_net, tgt_p, tgt_v, batch)
+loss, tdiag = TD.td_loss_v4(fp.policy_net, fp.value_net, tgt_p, tgt_v, batch)
 check('TD loss 有限', np.isfinite(float(loss)), 'loss=%.4f' % float(loss))
 check('td_error_mean > 0', tdiag['td_error_mean'] > 0, '%.4f' % tdiag['td_error_mean'])
 check('huber 项存在', tdiag['huber'] > 0, '%.4f' % tdiag['huber'])
-check('demo 项存在', abs(tdiag['demo_loss']) > 0, '%.4f' % tdiag['demo_loss'])
-check('转移数正确', tdiag['n_transitions'] == 8, str(tdiag['n_transitions']))
+try:
+    TD.td_loss_v4(fp.policy_net, fp.value_net, tgt_p, tgt_v, batch, demo_action_mode='uniform')
+    demo_off = False
+except ValueError:
+    demo_off = True
+check('demo 严格禁用（demo_action_mode=none）', demo_off, '')
+check('转移数正确', len(tdiag['td_error_per_sample']) == 8, str(len(tdiag['td_error_per_sample'])))
 loss.backward()
 gn = sum(float(p.grad.norm()) for p in fp.policy_net.parameters() if p.grad is not None)
 check('policy 有真实梯度', gn > 0, '%.4f' % gn)
@@ -73,28 +78,34 @@ log('=== V3 因果转移：每步 state 只用当时 GP ===')
 from target_transform import TargetTransform
 tt = TargetTransform(3992.146, 60.0)
 from gp_core import GPModel, candidate_pool
-Xs = [rng.random(14) for _ in range(16)]
-ys = [4000.0 - i * 3.0 for i in range(16)]
-fs = [True] * 16
+Xs = [rng.random(14) for _ in range(48)]
+ys = [4000.0 - i * 3.0 for i in range(48)]
+fs = [True] * 48
 lo = {('x%d' % (i+1)): 0.0 for i in range(14)}
 hi = {('x%d' % (i+1)): 1.0 for i in range(14)}
 dims = list(lo.keys())
-def gp_f(k):
-    if k + 1 < 2: return None
-    return GPModel(lo, hi, dims).fit(np.array(Xs[:k+1]), np.array(ys[:k+1]))
-def cand_f(k):
+def gp_factory(hX, hy, hf):
+    pts = np.array(hX, float)
+    yy = np.array([v if v is not None else np.nan for v in hy], float)
+    ff = np.array(hf, bool)
+    ok = ff & np.isfinite(yy)
+    if ok.sum() < 2: return None
+    return GPModel(lo, hi, dims).fit(pts[ok], yy[ok])
+def cand_f(k, hX=None, hy=None, hf=None):
     r = np.random.default_rng(1000 + k)
     return candidate_pool(lo, hi, dims, 50, r)
-trans = TD.build_causal_transitions(Xs, ys, fs, gp_f, tt, cand_f, None)
-# 16 个点 -> 15 对相邻，但第 0 步无前驱，故实际 14 条转移
-check('转移数 = 14（16 点 - 1 首点 - 1 末点无后继配对）', len(trans) == 14, str(len(trans)))
-check('最后一条 done=1', trans[-1]['done'] == 1.0, str(trans[-1]['done']))
-check('其余 done=0', all(z['done'] == 0.0 for z in trans[:-1]), '')
+trans = TD.build_causal_trajectory(Xs[:32], ys[:32], fs[:32], Xs[32:], ys[32:], fs[32:],
+                                   tt, gp_factory, cand_f, 64, dims,
+                                   fail_penalty=-0.1, n_cand=50)
+# 32 初始化 + 16 支持 -> 16 条支持阶段一阶转移
+check('转移数 = 16（支持阶段）', len(trans) == 16, str(len(trans)))
+check('next_state[i] == state[i+1]', all(np.allclose(trans[i]['next_state'], trans[i+1]['state']) for i in range(15)), '')
+check('state 历史长度 32..47（GP 只用合法历史）', all(trans[i]['n_hist'] == 32+i for i in range(16)), '')
 rew = [z['reward'] for z in trans]
 check('reward 有非零项', any(abs(r) > 1e-9 for r in rew), 'first5=%s' % [round(r,4) for r in rew[:5]])
-# 验证因果性：第 k 步 state 不能包含第 k 步之后的数据
-gp_k = gp_f(3)
-check('gp_f(3) 只用前 4 个点', gp_k.Xn.shape[0] == 4, '%s' % (gp_k.Xn.shape,))
+# 验证因果性：前 4 个点拟合的 GP 只含 4 个点
+gp_k = gp_factory(Xs[:4], ys[:4], fs[:4])
+check('gp 只用前 4 个点', gp_k.Xn.shape[0] == 4, '%s' % (gp_k.Xn.shape,))
 log('')
 
 # ===== V4 M05/M06 身份 ===== 

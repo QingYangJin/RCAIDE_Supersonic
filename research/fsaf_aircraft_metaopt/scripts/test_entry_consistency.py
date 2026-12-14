@@ -44,7 +44,7 @@ log('=== 门禁状态 ===')
 from run_gate import gate_state
 from f8_whitelist import load_wl
 g = gate_state(); w = load_wl()
-check('P2 全局门禁 CLOSED', g.get('state') == 'CLOSED', g.get('state'))
+check('全局门禁 GO（Issue #26 已授权）', g.get('state') == 'GO', g.get('state'))
 check('F8 白名单状态记录', 'state' in w, w.get('state'))
 
 log('')
