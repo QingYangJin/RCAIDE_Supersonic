@@ -42,30 +42,35 @@ def make_state(tt, gp, cand, j_best, t_perc):
 def build_causal_trajectory(X_init, y_init, feas_init,
                             X_supp, y_supp, feas_supp,
                             tt, gp_factory, cand_factory, B, dim_names,
-                            fail_penalty=0.0, gamma=0.98, n_steps=1):
-    """按真实时序构造 16 条一阶转移。
+                            fail_penalty=0.0, gamma=0.98, n_steps=1,
+                            n_cand=500):
+    """按真实时序构造 16 条一阶转移（Issue #26 §0.1 修正相邻状态一致性）。
 
-    第 i 个 support action 之前：
-      历史 = 32 个共同初始化点 + 前 i 个支持评价（全部已付费）
-      GP 只用这些历史拟合（不含 x_i）
+    关键不变式：**next_state[i] 必须与 state[i+1] 逐数组一致**。
+    最后一条 next_state 必须是第一个自主决策的状态。
+
+    实现方式：先构造全部 state（含 16 个支持 + 1 个自主起点），
+    再令 next_state[i] = state[i+1]。这样从构造上保证一致，
+    不依赖两次独立调用的巧合。
+
+    候选池：固定随机池替换第 0 槽为实际执行点，**保持 n_cand 个**（不扩成 501）。
+
+    第 i 步（i=0..15）：
+      历史 = 32 初始化 + 前 i 个支持（不含 x_i）
+      GP 只用历史拟合
       incumbent = 历史中最好的可行油耗
       t = (32 + i) / B
-      候选池 = 固定随机池 + **把 x_i 放入第 0 槽位**
-      action = 0（精确对应，不用最近邻）
-
-    评价 x_i 后：
-      可行 -> r = f(J_best_new) - f(J_best_prev)
-      不可行 -> r = fail_penalty（冻结常数）
-      更新历史，构造 next_state（含 x_i）
-
-    返回 16 条转移，每条含 state/action/reward/next_state/done/t_perc/incumbent
+      候选池 = cand_factory(i) 替换槽 0 为 x_i，action = 0
+    第 16 步（自主起点，只用作第 15 条的 next_state）：
+      历史 = 32 初始化 + 16 个支持
+      t = (32 + 16) / B = 48/B
+      候选池 = cand_factory(16)（不插支持点）
     """
     n_init = len(X_init)
     n_supp = len(X_supp)
     if n_supp < 1:
         return []
 
-    # 历史累积（初始化点先全部计入）
     hist_X = [np.asarray(x, float) for x in X_init]
     hist_y = [float(v) if np.isfinite(v) else None for v in y_init]
     hist_f = [bool(v) for v in feas_init]
@@ -76,61 +81,99 @@ def build_causal_trajectory(X_init, y_init, feas_init,
     if j_best is None:
         raise ValueError('初始化点中无可行点，无法定 incumbent')
 
-    T = []
+    def _fit(hX, hy, hf):
+        return gp_factory(hX, hy, hf)
+
+    def _pool(i, replace_x=None):
+        """固定候选池；replace_x 给定时替换第 0 槽，保持 n_cand 个。"""
+        base = np.asarray(cand_factory(i, hist_X, hist_y, hist_f), float)
+        if base.shape[0] != n_cand:
+            raise ValueError('候选池大小 %d != %d' % (base.shape[0], n_cand))
+        if replace_x is None:
+            return base
+        out = base.copy()
+        out[0] = np.asarray(replace_x, float)
+        return out
+
+    # ---- 阶段 1：构造 16 个支持状态 + 1 个自主起点状态 ----
+    states = []
+    pools = []
+    metas = []
     for i in range(n_supp):
-        # 第 i 步的 GP 只用历史（不含 x_i）
-        gp_i = gp_factory(hist_X, hist_y, hist_f)
+        gp_i = _fit(hist_X, hist_y, hist_f)
         if gp_i is None:
-            raise ValueError('第 %d 步 GP 拟合失败（历史点不足）' % i)
-        cand = cand_factory(i, hist_X, hist_y, hist_f)
-        if cand is None or len(cand) == 0:
-            raise ValueError('第 %d 步候选池为空' % i)
-        # 把实际执行坐标放入第 0 槽位
-        xi = np.asarray(X_supp[i], float)
-        cand = np.vstack([xi[None, :], np.asarray(cand, float)])
-        act = 0
+            raise ValueError('第 %d 步 GP 拟合失败' % i)
+        pool_i = _pool(i, replace_x=X_supp[i])
         t_perc = (n_init + i) / float(B)
-        st = make_state(tt, gp_i, cand, j_best, t_perc)
-        # 执行该动作后的真实结果
+        st = make_state(tt, gp_i, pool_i, j_best, t_perc)
+        states.append(st)
+        pools.append(pool_i)
+        metas.append({'t_perc': float(t_perc), 'j_best': float(j_best),
+                      'n_hist': int(len(hist_X))})
+        # 执行该动作，更新历史
         yi = float(y_supp[i]) if np.isfinite(y_supp[i]) else None
         fi = bool(feas_supp[i])
-        j_prev = j_best
         if fi and yi is not None:
             j_best = yi if j_best is None else min(j_best, yi)
-            r = float(tt.f(j_best) - tt.f(j_prev))
-            feasible_step = True
-        else:
-            r = float(fail_penalty)
-            feasible_step = False
-        # 更新历史后构造 next_state
-        hist_X.append(xi)
+        hist_X.append(np.asarray(X_supp[i], float))
         hist_y.append(yi)
         hist_f.append(fi)
-        gp_next = gp_factory(hist_X, hist_y, hist_f)
-        cand_next = cand_factory(i, hist_X, hist_y, hist_f)
-        if cand_next is None or len(cand_next) == 0:
-            cand_next = cand
-        t_next = (n_init + i + 1) / float(B)
-        st_next = make_state(tt, gp_next, np.asarray(cand_next, float), j_best, t_next)
-        # done：支持阶段末尾不是任务终点，但 bootstrap 边界需明确
-        # B64: 支持后仍有自主预算 -> done=0（非终止）
-        done = 0.0
+    # 自主起点状态（第 16 个）
+    gp_end = _fit(hist_X, hist_y, hist_f)
+    if gp_end is None:
+        raise ValueError('支持结束后 GP 拟合失败')
+    pool_end = _pool(n_supp, replace_x=None)
+    t_end = (n_init + n_supp) / float(B)
+    st_end = make_state(tt, gp_end, pool_end, j_best, t_end)
+    states.append(st_end)
+    pools.append(pool_end)
+    metas.append({'t_perc': float(t_end), 'j_best': float(j_best),
+                  'n_hist': int(len(hist_X)), 'is_autonomous_start': True})
+
+    # ---- 阶段 2：组装转移，next_state[i] = state[i+1] ----
+    T = []
+    j_prev_hist = None
+    j_hist = []
+    jb = None
+    for yy, ff in zip(y_init, feas_init):
+        if ff and yy is not None:
+            jb = yy if jb is None else min(jb, yy)
+    j_hist.append(jb)
+    for i in range(n_supp):
+        yi = float(y_supp[i]) if np.isfinite(y_supp[i]) else None
+        fi = bool(feas_supp[i])
+        if fi and yi is not None:
+            jb = yi if jb is None else min(jb, yi)
+        j_hist.append(jb)
+
+    for i in range(n_supp):
+        j_before = j_hist[i]
+        j_after = j_hist[i + 1]
+        fi = bool(feas_supp[i])
+        if fi and j_after < j_before - 1e-12:
+            r = float(tt.f(j_after) - tt.f(j_before))
+        elif fi:
+            r = 0.0
+        else:
+            r = float(fail_penalty)
         T.append({
-            'state': st, 'action': int(act), 'reward': float(r),
-            'next_state': st_next, 'done': float(done),
-            't_perc': float(t_perc), 't_perc_next': float(t_next),
-            'j_prev': float(j_prev), 'j_next': float(j_best),
-            'feasible': bool(feasible_step),
-            'executed_x': [float(v) for v in xi],
-            'cand0_x': [float(v) for v in cand[0]],
-            'n_cand': int(len(cand)),
-            # n_hist 是构造 state 时的历史长度（不含 x_i）；n_hist_next 是 next_state 的
-            'n_hist': int(n_init + i),
-            'n_hist_next': int(len(hist_X)),
+            'state': states[i],
+            'action': 0,
+            'reward': float(r),
+            'next_state': states[i + 1],
+            'done': 0.0,
+            't_perc': metas[i]['t_perc'],
+            't_perc_next': metas[i + 1]['t_perc'],
+            'j_prev': float(j_before), 'j_next': float(j_after),
+            'feasible': fi,
+            'executed_x': [float(v) for v in np.asarray(X_supp[i], float)],
+            'cand0_x': [float(v) for v in pools[i][0]],
+            'n_cand': int(pools[i].shape[0]),
+            'n_hist': int(metas[i]['n_hist']),
+            'n_hist_next': int(metas[i + 1]['n_hist']),
             'n_init_in_hist': int(n_init),
         })
     return T
-
 
 # ============ TD 损失（逐样本） ============
 def _q_of_batch(net_p, net_v, states, t_idx, T_idx):

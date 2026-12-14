@@ -28,8 +28,9 @@ def main():
     ap.add_argument('--B', type=int, default=64)
     ap.add_argument('--seed', type=int, default=20261213)
     ap.add_argument('--arms', default='all')
-    ap.add_argument('--workers', type=int, default=6)
+    ap.add_argument('--workers', type=int, default=0, help='0=adaptive')
     ap.add_argument('--skip-existing', action='store_true')
+    ap.add_argument('--per-worker-gb', type=float, default=1.5)
     args = ap.parse_args()
 
     arms = ALL if args.arms == 'all' else [a.strip() for a in args.arms.split(',')]
@@ -47,7 +48,14 @@ def main():
     os.makedirs(OUTDIR, exist_ok=True)
     tag = '%s_B%d_s%d' % (args.task, args.B, args.seed)
 
-    print('=== 并行六臂 %s arms=%s workers=%d ===' % (tag, ','.join(arms), args.workers), flush=True)
+    from adaptive_sched import AdaptiveScheduler
+    sched = AdaptiveScheduler(TMP, per_worker_gb=args.per_worker_gb, min_conc=1, max_conc=(args.workers if args.workers > 0 else 8))
+    max_workers, pause, reason = sched.evaluate()
+    if pause:
+        print('[SCHED] 资源不足，拒绝启动: %s' % reason, flush=True)
+        sys.stderr.write('[SCHED] refuse: %s' % reason + chr(10))
+        return 2
+    print('=== 并行六臂 %s arms=%s 自适应并发=%d ===' % (tag, ','.join(arms), max_workers), flush=True)
     t_start = time.time()
     procs = {}
     pending = list(arms)
@@ -55,7 +63,14 @@ def main():
     done = []
 
     while pending or running:
-        while pending and len(running) < args.workers:
+        cur_conc, pause, reason = sched.evaluate()
+        if pause:
+            print('[SCHED] 暂停: %s' % reason, flush=True)
+            for r in running:
+                r['p'].terminate()
+            return 3
+        limit = min(max_workers, cur_conc) if cur_conc > 0 else 0
+        while pending and len(running) < limit:
             arm = pending.pop(0)
             outp = os.path.join(OUTDIR, '%s_%s_B%d_s%d.json' % (args.task, arm, args.B, args.seed))
             if args.skip_existing and os.path.exists(outp):
@@ -75,6 +90,7 @@ def main():
             running.append({'arm': arm, 'p': p, 'out': logp, 'err': errp, 'fo': fo, 'fe': fe})
             print('[%s] 启动 pid=%d' % (arm, p.pid), flush=True)
 
+        sched.sample(n_active=len(running), done=len(done))
         time.sleep(20)
         still = []
         for r in running:

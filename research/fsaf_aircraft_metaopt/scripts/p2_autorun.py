@@ -113,17 +113,52 @@ def arms_done(task):
     return n, (n == len(ARMS)), fails
 
 
-def wait_arms(task, poll=120, max_wait=7200):
+def ledger_lines():
+    """分片账本总行数，作为心跳。"""
+    import g2_evaluator as _G
+    shard = os.path.dirname(_G._shard_path(_G.LEDGER))
+    if not os.path.isdir(shard):
+        return 0
+    n = 0
+    for f in os.listdir(shard):
+        if f.endswith('.jsonl'):
+            try:
+                with io.open(os.path.join(shard, f), encoding='utf-8', errors='replace') as fh:
+                    n += sum(1 for _ in fh)
+            except Exception:
+                pass
+    return n
+
+
+def wait_arms(task, poll=120, stall_limit=1800):
+    """基于真实进展的等待（Issue #26 §0.2）。
+
+    不用固定总时长：只要账本/文件在增长就继续等。
+    只有在 stall_limit 秒内**毫无进展**时才判定失败。
+    """
     t0 = time.time()
+    last_progress = time.time()
+    last_sig = None
     while True:
         n, ok, fails = arms_done(task)
         if ok:
             log('%s 六臂齐备且校验通过 (%d/%d)' % (task, n, len(ARMS)))
             return True
-        log('%s 进行中 %d/%d  未通过: %s' % (task, n, len(ARMS), '; '.join(fails[:4])))
-        if time.time() - t0 > max_wait:
-            log('%s 等待超时，未通过: %s' % (task, '; '.join(fails)))
-            return False
+        # 进展签名：完成臂数 + 账本行数 + 各臂 ckpt 大小
+        sig = (n, ledger_lines())
+        now = time.time()
+        if sig != last_sig:
+            last_sig = sig
+            last_progress = now
+            log('%s 进展 %d/%d  账本=%d  未通过: %s' % (
+                task, n, len(ARMS), sig[1], '; '.join(fails[:4])))
+        else:
+            stalled = now - last_progress
+            if stalled > stall_limit:
+                log('%s 无进展 %.0f 秒（> %d），判定失败: %s' % (
+                    task, stalled, stall_limit, '; '.join(fails)))
+                return False
+            log('%s 等待中 %d/%d  无变化 %.0fs' % (task, n, len(ARMS), stalled))
         time.sleep(poll)
 
 

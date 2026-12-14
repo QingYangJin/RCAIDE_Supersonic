@@ -18,9 +18,10 @@ ROOT = os.path.abspath(os.path.join(HERE, '..'))
 RES = os.path.join(ROOT, 'results')
 sys.path.insert(0, HERE)
 import g2_evaluator as G
-from arms_core import ARMS, budget_plan
+from arms_core import ARMS, budget_plan, N_INIT, N_SUPPORT
 from run_gate import require_go
 from arms_fixed import build_driver, ALGO_VERSION
+import resume_runner as RR
 from fsaf_policy import FSAFPolicy
 
 # R1.2：新算法独立结果命名空间，旧 JSON 不会被 --skip-existing 当作已完成
@@ -84,16 +85,63 @@ def run_one(arm, task_name, B, seed, meta):
     d = build_driver(arm, task_name, B, seed, G.X0, bd, ev, meta=meta)
     assert_fsaf_identity(arm, d)
     t0 = time.time()
-    s = d.run()
+
+    # Issue #26 §0.2：从 checkpoint 恢复（指纹不符会抛错）
+    resumed = False
+    try:
+        resumed = RR.load_checkpoint(d, OUTDIR, task_name, arm, B, seed,
+                                     ALGO_VERSION, G.MODEL_VERSION)
+    except RR.ResumeError as e:
+        sys.stderr.write('[RESUME] %s %s 指纹不符，从头开始: %s\n' % (task_name, arm, e))
+        resumed = False
+
+    def _ckpt():
+        try:
+            RR.save_checkpoint(d, OUTDIR, task_name, arm, B, seed,
+                               ALGO_VERSION, G.MODEL_VERSION)
+        except Exception as e:
+            sys.stderr.write('[CKPT] 保存失败: %s\n' % str(e)[:120])
+
+    if resumed:
+        print('[%s] 从 checkpoint 恢复 charged=%d' % (arm, d.ledger.charged), flush=True)
+
+    # 初始化阶段
+    if not d._init_done:
+        d.run_init()
+        _ckpt()
+    # 支持阶段：区分「完全未开始」与「中断在中途」
+    if d.info['support'] and not d._support_done:
+        n_done_supp = max(0, len(d.X) - N_INIT)
+        if n_done_supp == 0:
+            d.run_support()
+        else:
+            # 支持中断在中途：补齐剩余点后手动触发 after_support（含适配）
+            pts = d.propose_support()
+            for x in pts[n_done_supp:]:
+                d.evaluate(x, 'support')
+            d._support_done = True
+            d.after_support()
+        _ckpt()
+    # 自主阶段：每次评价后落盘
+    while d.ledger.charged < B:
+        xs = d.ask(1)
+        if not xs:
+            break
+        x = xs[0]
+        rec = d.evaluate(x, 'self')
+        d.tell(x, rec)
+        _ckpt()
+
+    s = d.ledger.summary()
     s['wall_s'] = round(time.time() - t0, 1)
     s['arm_name'] = ARMS[arm]['name']
     s['algo_version'] = ALGO_VERSION
     s['driver_class'] = type(d).__name__
     s['model_version'] = G.MODEL_VERSION
     s['descent_rates'] = list(G.FROZEN['descent_rates'])
+    s['resumed'] = resumed
     if getattr(d, 'adapt_log', None):
         s['adapt_log'] = d.adapt_log
-    # Issue #25 R3：决策日志必须落盘，含逐步 Q-score 与选点坐标
     if getattr(d, 'decision_log', None):
         s['decision_log'] = d.decision_log
     if getattr(d, 'support_trace', None):
@@ -108,11 +156,7 @@ def run_one(arm, task_name, B, seed, meta):
             s['net_hash_final'] = d._net_hash()
         except Exception:
             pass
-    if getattr(d, 'meta_used', None):
-        s['meta_used'] = d.meta_used
-    if getattr(d, 'support_trace', None):
-        s['support_trace'] = d.support_trace[:32]
-    # 收敛曲线：累计最佳可行目标
+    # 收敛曲线
     best = None
     curve = []
     feas_n = 0
@@ -126,11 +170,12 @@ def run_one(arm, task_name, B, seed, meta):
     s['convergence'] = curve
     s['best_objective'] = best
     os.makedirs(OUTDIR, exist_ok=True)
-    p = os.path.join(OUTDIR, '%s_%s_B%d_s%d.json' % (task_name, arm, B, seed))
-    io.open(p, 'w', encoding='utf-8').write(
+    outp = os.path.join(OUTDIR, '%s_%s_B%d_s%d.json' % (task_name, arm, B, seed))
+    tmp = outp + '.tmp.%d' % os.getpid()
+    io.open(tmp, 'w', encoding='utf-8').write(
         json.dumps(s, ensure_ascii=False, indent=1, default=str))
-    return s, p
-
+    os.replace(tmp, outp)
+    return s, outp
 
 def main():
     ap = argparse.ArgumentParser()
