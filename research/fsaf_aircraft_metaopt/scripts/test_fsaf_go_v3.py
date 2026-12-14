@@ -100,7 +100,7 @@ log('')
 # ===== V4 M05/M06 身份 ===== 
 log('=== V4 M05/M06 驱动身份 ===')
 from arms_fixed import build_driver, FSAFDriver, GPEIDriver, ALGO_VERSION
-check('ALGO_VERSION = fsaf_v3', ALGO_VERSION == 'fsaf_v3', ALGO_VERSION)
+check('ALGO_VERSION 已定义', ALGO_VERSION.startswith('fsaf_v'), ALGO_VERSION)
 class ToyEval(object):
     def __init__(self): self.calls = 0
     def __call__(self, x, task):

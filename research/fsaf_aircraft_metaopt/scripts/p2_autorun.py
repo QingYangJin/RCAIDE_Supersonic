@@ -46,19 +46,84 @@ def run(cmd, tag, timeout=None):
     return rc
 
 
+def validate_arm_file(task, arm):
+    """严格校验单臂结果文件（Issue #25 §3）。
+
+    必须同时满足：
+      - 文件存在且可解析
+      - algo_version / model_version 匹配当前冻结版本
+      - task / B / seed 匹配
+      - charged == B（预算跑满）
+      - records 数量 == charged（记录完整）
+      - 无 error / skipped 状态
+      - M05/M06 必须有有效 decision_log；M06 必须有 status=OK 的 adapt_log
+    返回 (ok: bool, reason: str)
+    """
+    import json as _json
+    from arms_fixed import ALGO_VERSION as _AV
+    import g2_evaluator as _G
+    path = os.path.join(ADIR, '%s_%s_B%d_s%d.json' % (task, arm, B, SEED))
+    if not os.path.exists(path):
+        return False, 'missing'
+    try:
+        j = _json.load(io.open(path, encoding='utf-8'))
+    except Exception as e:
+        return False, 'unparsable: %s' % str(e)[:60]
+    if j.get('error'):
+        return False, 'error field'
+    if j.get('algo_version') != _AV:
+        return False, 'algo_version %s != %s' % (j.get('algo_version'), _AV)
+    if j.get('model_version') != _G.MODEL_VERSION:
+        return False, 'model_version %s != %s' % (j.get('model_version'), _G.MODEL_VERSION)
+    if j.get('task') != task:
+        return False, 'task %s != %s' % (j.get('task'), task)
+    if j.get('B') != B:
+        return False, 'B %s != %s' % (j.get('B'), B)
+    if j.get('seed') != SEED:
+        return False, 'seed %s != %s' % (j.get('seed'), SEED)
+    if j.get('charged') != B:
+        return False, 'charged %s != %s' % (j.get('charged'), B)
+    recs = j.get('records') or []
+    if len(recs) != B:
+        return False, 'records %d != %d' % (len(recs), B)
+    if arm in ('M05', 'M06'):
+        dl = j.get('decision_log') or []
+        if not dl:
+            return False, 'M05/M06 缺 decision_log'
+        if not all(z.get('method', '').startswith('FSAF-Q-NET') for z in dl):
+            return False, 'decision method 非 FSAF'
+    if arm == 'M06':
+        al = j.get('adapt_log') or []
+        if not al or al[0].get('status') != 'OK':
+            return False, 'M06 adapt_log status != OK'
+        if not al[0].get('n_transitions'):
+            return False, 'M06 无因果转移'
+    return True, 'ok'
+
+
 def arms_done(task):
-    n = sum(1 for a in ARMS
-            if os.path.exists(os.path.join(ADIR, '%s_%s_B%d_s%d.json' % (task, a, B, SEED))))
-    return n, n == len(ARMS)
-
-
-def wait_arms(task, poll=120):
-    while True:
-        n, ok = arms_done(task)
+    """返回 (完成数, 是否全部完成, 失败原因列表)。"""
+    n, fails = 0, []
+    for a in ARMS:
+        ok, reason = validate_arm_file(task, a)
         if ok:
-            log('%s 六臂齐备 (%d/%d)' % (task, n, len(ARMS)))
+            n += 1
+        else:
+            fails.append('%s:%s' % (a, reason))
+    return n, (n == len(ARMS)), fails
+
+
+def wait_arms(task, poll=120, max_wait=7200):
+    t0 = time.time()
+    while True:
+        n, ok, fails = arms_done(task)
+        if ok:
+            log('%s 六臂齐备且校验通过 (%d/%d)' % (task, n, len(ARMS)))
             return True
-        log('%s 进行中 %d/%d' % (task, n, len(ARMS)))
+        log('%s 进行中 %d/%d  未通过: %s' % (task, n, len(ARMS), '; '.join(fails[:4])))
+        if time.time() - t0 > max_wait:
+            log('%s 等待超时，未通过: %s' % (task, '; '.join(fails)))
+            return False
         time.sleep(poll)
 
 
@@ -99,8 +164,10 @@ def main():
     for task in names[idx:]:
         log('')
         log('########## %s B=%d ##########' % (task, B))
-        n, ok = arms_done(task)
+        n, ok, fails = arms_done(task)
         if not ok:
+            if fails:
+                log('%s 现有文件校验失败，将重跑: %s' % (task, '; '.join(fails[:4])))
             # 预热（幂等：已算过的点命中缓存）
             rc = run([PY, os.path.join(HERE, 'warm_shared_points.py'),
                       '--task', task, '--seed', str(SEED),

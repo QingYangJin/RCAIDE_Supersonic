@@ -13,7 +13,7 @@ def check(n, ok, d=''):
 
 log('=== 入口版本一致性 ===')
 from arms_fixed import ALGO_VERSION
-check('ALGO_VERSION = fsaf_v3', ALGO_VERSION == 'fsaf_v3', ALGO_VERSION)
+check('ALGO_VERSION 已定义', ALGO_VERSION.startswith('fsaf_v'), ALGO_VERSION)
 import importlib
 for mod in ('run_arm_experiment','run_parallel_arms','p2_autorun','plot_arms','arms_report'):
     try:

@@ -23,8 +23,9 @@ from target_transform import TargetTransform, calibrate_from_driver
 
 POOL_SIZE = 500
 XI = 0.01
-ALGO_VERSION = 'fsaf_v3'
+ALGO_VERSION = 'fsaf_v4'
 TD_GAMMA = 0.98
+FAIL_PENALTY = -0.1   # 不可行事件的冻结惩罚（最大化语义）
 TD_N_STEPS = 1
 
 
@@ -199,56 +200,64 @@ class FSAFDriver(GPBase):
                 where, self._init_particle_hash[:16], h[:16]))
 
     def _build_transitions(self):
-        """按时间顺序构造因果转移（Issue #25 §二 A）。
+        """按真实时序构造 16 条因果转移（Issue #25 §1C）。
 
-        关键：第 i 步的 state 用**只用前 i 个点**拟合的 GP 重建，
-        不能用全量拟合后反填历史。
+        第 i 步历史 = 32 共同初始化 + 前 i 个支持评价（全部已付费）。
+        GP 只用历史拟合（不含 x_i）。
+        候选池把 x_i 放入第 0 槽位，action=0 精确对应。
+        t = (32 + i) / B。
         """
         import fsaf_td as TD
         n = len(self.X)
-        lo_i = max(0, n - N_SUPPORT)
-        X_hist = [self.X[i] for i in range(lo_i, n)]
-        y_hist = [self.y[i] for i in range(lo_i, n)]
-        f_hist = [self.feas[i] for i in range(lo_i, n)]
+        if n < N_SUPPORT + N_INIT:
+            raise ValueError('观测不足: %d < %d' % (n, N_SUPPORT + N_INIT))
+        # 前 N_INIT 是共同初始化，接下来 N_SUPPORT 是支持评价
+        X_init = self.X[:N_INIT]
+        y_init = self.y[:N_INIT]
+        f_init = self.feas[:N_INIT]
+        X_supp = self.X[N_INIT:N_INIT + N_SUPPORT]
+        y_supp = self.y[N_INIT:N_INIT + N_SUPPORT]
+        f_supp = self.feas[N_INIT:N_INIT + N_SUPPORT]
         tt = self._ensure_tt()
-        base_charged = self.ledger.charged - len(X_hist)
+        from gp_core import GPModel, candidate_pool
 
-        def gp_factory(k):
-            # 只用 X_hist[:k+1] 拟合
-            pts = np.array(X_hist[:k + 1], float)
-            ys = np.array(y_hist[:k + 1], float)
-            ok = np.isfinite(ys)
+        def gp_factory(hX, hy, hf):
+            pts = np.array(hX, float)
+            ys = np.array([v if v is not None else np.nan for v in hy], float)
+            fs = np.array(hf, bool)
+            ok = fs & np.isfinite(ys)
             if ok.sum() < 2:
                 return None
-            from gp_core import GPModel
             return GPModel(self.lo, self.hi, self.dim).fit(pts[ok], ys[ok])
 
-        def cand_fn(k):
-            rng = np.random.default_rng(self.seed + 7919 + base_charged + k)
-            from gp_core import candidate_pool
+        def cand_factory(i, hX, hy, hf):
+            rng = np.random.default_rng(self.seed + 7919 + i)
             return candidate_pool(self.lo, self.hi, self.dim, POOL_SIZE, rng)
 
-        return TD.build_causal_transitions(
-            X_hist, y_hist, f_hist, gp_factory, tt, cand_fn, None,
-            gamma=TD_GAMMA, n_steps=TD_N_STEPS)
+        return TD.build_causal_trajectory(
+            X_init, y_init, f_init, X_supp, y_supp, f_supp,
+            tt, gp_factory, cand_factory, self.B, self.dim,
+            fail_penalty=FAIL_PENALTY, gamma=TD_GAMMA, n_steps=TD_N_STEPS)
 
     def _svgd_adapt(self):
-        """真实 TD 适配（Issue #25 §二 A）。"""
+        """真实 TD 适配（Issue #25 §1A/B/C 修正后）。"""
         import torch
         import copy
         import fsaf_td as TD
-        n = len(self.X)
-        if n < 2:
-            self.adapt_log.append({'status': 'BLOCKED', 'reason': 'support 不足'})
-            return
-        trans = self._build_transitions()
+        try:
+            trans = self._build_transitions()
+        except Exception as e:
+            import traceback
+            self.adapt_log.append({
+                'status': 'BLOCKED',
+                'reason': '因果轨迹构造失败: %s' % str(e)[:200],
+                'traceback': traceback.format_exc()[-800:]})
+            raise RuntimeError('M06 适配阻塞: %s' % str(e)[:200])
         if len(trans) < 2:
             self.adapt_log.append({'status': 'BLOCKED',
-                                   'reason': '因果转移不足 (%d)' % len(trans)})
-            return
+                                   'reason': '转移不足 %d' % len(trans)})
+            raise RuntimeError('M06 适配阻塞: 转移不足')
         tt = self._ensure_tt()
-        t_perc = self.ledger.charged / float(self.B)
-        # 目标网络：适配开始时的快照
         tgt_p = copy.deepcopy(self.fsaf.policy_net)
         tgt_v = copy.deepcopy(self.fsaf.value_net)
         for q in tgt_p.parameters():
@@ -260,12 +269,13 @@ class FSAFDriver(GPBase):
             net = self.fsaf.policy_net
             vnet = self.fsaf.value_net
             net.train(); vnet.train()
-            loss, diag = TD.td_loss(net, vnet, tgt_p, tgt_v, trans,
-                                    gamma=TD_GAMMA, n_steps=TD_N_STEPS,
-                                    t_idx=self.fsaf.t_idx, T_idx=self.fsaf.T_idx)
+            loss, diag = TD.td_loss_v4(
+                net, vnet, tgt_p, tgt_v, trans,
+                gamma=TD_GAMMA, n_steps=TD_N_STEPS,
+                t_idx=self.fsaf.t_idx, T_idx=self.fsaf.T_idx,
+                demo_action_mode='none')
             self._last_td_diag = diag
-            params = list(net.parameters()) + list(vnet.parameters())
-            return loss, params
+            return loss, list(net.parameters()) + list(vnet.parameters())
 
         h_before_net = self._net_hash()
         h_before_par = self._particle_hash()
@@ -276,22 +286,25 @@ class FSAFDriver(GPBase):
             self.adapt_log.append({'status': 'BLOCKED',
                                    'reason': 'TD 适配失败: %s' % str(e)[:200],
                                    'traceback': traceback.format_exc()[-800:]})
-            return
+            raise RuntimeError('M06 适配失败: %s' % str(e)[:200])
         diag.update({
             'status': 'OK',
-            'kind': 'SVGD_TD_adapt_v3',
+            'kind': 'SVGD_TD_v4',
             'n_transitions': len(trans),
             'td_diag': getattr(self, '_last_td_diag', {}),
             'gamma': TD_GAMMA, 'n_steps': TD_N_STEPS,
+            'fail_penalty': FAIL_PENALTY,
             'net_hash_before': h_before_net[:16],
             'net_hash_after': self._net_hash()[:16],
             'particle_hash_before': h_before_par[:16],
             'particle_hash_after': self._particle_hash()[:16],
-            't_perc': t_perc, 'tt': tt.to_dict(),
-            'transitions_preview': [
-                {'reward': float(z['reward']), 'action': int(z['action']),
-                 'done': float(z['done']), 'j': float(z['j']), 'j_next': float(z['j_next'])}
-                for z in trans[:8]],
+            't_perc': self.ledger.charged / float(self.B),
+            'tt': tt.to_dict(),
+            'transitions_full': [
+                {k: z[k] for k in ('action','reward','done','t_perc','t_perc_next',
+                                   'j_prev','j_next','feasible','n_cand','n_hist',
+                                   'n_init_in_hist','executed_x','cand0_x')}
+                for z in trans],
         })
         self.adapt_log.append(diag)
 
