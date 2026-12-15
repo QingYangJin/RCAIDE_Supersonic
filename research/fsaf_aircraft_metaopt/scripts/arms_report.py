@@ -6,11 +6,11 @@
 import os, io, sys, json, argparse
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
-from arms_fixed import ALGO_VERSION
+from arms_fixed import ALGO_VERSION, RESULT_NAMESPACE
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 RES = os.path.join(ROOT, 'results')
 REP = os.path.join(ROOT, 'reports')
-ADIR = os.path.join(RES, 'arms_%s' % ALGO_VERSION)
+ADIR = os.path.join(RES, 'arms_%s' % RESULT_NAMESPACE)
 FIG = os.path.join(ROOT, 'figures')
 sys.path.insert(0, HERE)
 from arms_core import ARMS, budget_plan
@@ -134,17 +134,17 @@ def main():
     w('## 3 收敛曲线')
     w()
     for ext in ('png', 'pdf'):
-        p = os.path.join(FIG, 'arms_%s_B%d_s%d_convergence.%s' % (args.task, args.B, args.seed, ext))
+        p = os.path.join(FIG, 'arms_%s_B%d_s%d_%s_convergence.%s' % (args.task, args.B, args.seed, G.MODEL_TAG, ext))
         if os.path.exists(p):
             w('- ' + BT + os.path.relpath(p, ROOT).replace(os.sep, '/') + BT)
     for ext in ('png', 'pdf'):
-        p = os.path.join(FIG, 'arms_%s_B%d_s%d_bars.%s' % (args.task, args.B, args.seed, ext))
+        p = os.path.join(FIG, 'arms_%s_B%d_s%d_%s_bars.%s' % (args.task, args.B, args.seed, G.MODEL_TAG, ext))
         if os.path.exists(p):
             w('- ' + BT + os.path.relpath(p, ROOT).replace(os.sep, '/') + BT)
     w()
-    w('![收敛](figures/arms_%s_B%d_s%d_convergence.png)' % (args.task, args.B, args.seed))
+    w('![收敛](figures/arms_%s_B%d_s%d_%s_convergence.png)' % (args.task, args.B, args.seed, G.MODEL_TAG))
     w()
-    w('![对比](figures/arms_%s_B%d_s%d_bars.png)' % (args.task, args.B, args.seed))
+    w('![对比](figures/arms_%s_B%d_s%d_%s_bars.png)' % (args.task, args.B, args.seed, G.MODEL_TAG))
     w()
 
     w('## 4 FSAF 适配审计（M06）')
@@ -217,7 +217,7 @@ def main():
     w()
 
     os.makedirs(REP, exist_ok=True)
-    p = os.path.join(REP, 'arms_%s_B%d_s%d.md' % (args.task, args.B, args.seed))
+    p = os.path.join(REP, 'arms_%s_B%d_s%d_%s.md' % (args.task, args.B, args.seed, G.MODEL_TAG))
     io.open(p, 'w', encoding='utf-8').write(NL.join(L))
     print('[OK] %s (%d lines)' % (p, len(L)))
 

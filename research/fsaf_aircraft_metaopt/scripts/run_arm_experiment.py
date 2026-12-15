@@ -20,12 +20,12 @@ sys.path.insert(0, HERE)
 import g2_evaluator as G
 from arms_core import ARMS, budget_plan, N_INIT, N_SUPPORT
 from run_gate import require_go
-from arms_fixed import build_driver, ALGO_VERSION
+from arms_fixed import build_driver, ALGO_VERSION, RESULT_NAMESPACE
 import resume_runner as RR
 from fsaf_policy import FSAFPolicy
 
 # R1.2：新算法独立结果命名空间，旧 JSON 不会被 --skip-existing 当作已完成
-OUTDIR = os.path.join(RES, 'arms_%s' % ALGO_VERSION)
+OUTDIR = os.path.join(RES, 'arms_%s' % RESULT_NAMESPACE)
 
 
 def load_meta():

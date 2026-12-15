@@ -13,13 +13,14 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-from arms_fixed import ALGO_VERSION
+from arms_fixed import ALGO_VERSION, RESULT_NAMESPACE
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 RES = os.path.join(ROOT, 'results')
 FIG = os.path.join(ROOT, 'figures')
-ADIR = os.path.join(RES, 'arms_%s' % ALGO_VERSION)
+ADIR = os.path.join(RES, 'arms_%s' % RESULT_NAMESPACE)
 sys.path.insert(0, HERE)
 from arms_core import ARMS
+import g2_evaluator as G
 
 COLORS = {
     'M01': '#1f77b4', 'M02': '#d62728', 'M03': '#2ca02c',
@@ -76,7 +77,7 @@ def plot_convergence(task, B, seed, data, x0ref):
     ax.legend(loc='upper right', framealpha=0.9)
     fig.tight_layout()
     for ext in ('png', 'pdf'):
-        fig.savefig(os.path.join(FIG, 'arms_%s_B%d_s%d_convergence.%s' % (task, B, seed, ext)))
+        fig.savefig(os.path.join(FIG, 'arms_%s_B%d_s%d_%s_convergence.%s' % (task, B, seed, G.MODEL_TAG, ext)))
     plt.close(fig)
 
 
@@ -129,7 +130,7 @@ def plot_bars(task, B, seed, data, x0ref):
     fig.suptitle('%s 六臂对比（B=%d, seed=%d）' % (task, B, seed), fontsize=12)
     fig.tight_layout()
     for ext in ('png', 'pdf'):
-        fig.savefig(os.path.join(FIG, 'arms_%s_B%d_s%d_bars.%s' % (task, B, seed, ext)))
+        fig.savefig(os.path.join(FIG, 'arms_%s_B%d_s%d_%s_bars.%s' % (task, B, seed, G.MODEL_TAG, ext)))
     plt.close(fig)
 
 

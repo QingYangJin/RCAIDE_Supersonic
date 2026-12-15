@@ -24,6 +24,8 @@ from target_transform import TargetTransform, calibrate_from_driver
 POOL_SIZE = 500
 XI = 0.01
 ALGO_VERSION = 'fsaf_v4'
+from g2_evaluator import MODEL_TAG
+RESULT_NAMESPACE = ALGO_VERSION + '_' + MODEL_TAG   # g2.3.0: arms_fsaf_v4_g230
 TD_GAMMA = 0.98
 FAIL_PENALTY = -0.1   # 不可行事件的冻结惩罚（最大化语义）
 TD_N_STEPS = 1

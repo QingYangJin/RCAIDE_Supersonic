@@ -9,7 +9,7 @@
   G5 Mission    下降段按几何配平（idle 下限、推力非负、质量单调）；逐发动机字段；禁零填充；CL/CLmax 失速裕度
   G6 数值账本   objective（仅可行）/ diagnostic 分离；缓存键含模型版本；原子写入
 """
-import os, sys, io, json, math, time, hashlib, traceback, argparse
+import os, sys, io, json, math, time, hashlib, traceback, argparse, importlib
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,12 +18,20 @@ WORK = r'D:/RCAIDE/research/boeing737_official/run/VnV/Vehicles'
 SRC  = r'D:/RCAIDE/research/boeing737_official/Boeing_737_800_official.py'
 AFDIR = os.path.join(WORK, 'Airfoils')
 AFOUT = os.path.join(ROOT, 'results', 'airfoils')
-CACHE = os.path.join(ROOT, 'results', 'evaluator_cache_v2.jsonl')
-LEDGER = os.path.join(ROOT, 'results', 'evaluator_ledger_v2.jsonl')
+CACHE = os.path.join(ROOT, 'results', 'evaluator_cache_v3.jsonl')
+LEDGER = os.path.join(ROOT, 'results', 'evaluator_ledger_v3.jsonl')
 
-MODEL_VERSION = 'g2.2.0'
+MODEL_VERSION = 'g2.3.0'
+MODEL_TAG = MODEL_VERSION.replace('.', '')
 
 # ---------------- 版本变更记录 ----------------
+# g2.2.0 -> g2.3.0（用户 2026-12-15 20:18 决定；#26 评论 7734846583）
+#   alpha-only VLM 评价器：Mach 仅 6 个亚声速点 [0.1,0.3,0.5,0.65,0.85,0.9]，
+#   AoA 仅 5 点 [-2,0,2,5,8] deg；只保留 alpha 扫掠，删除 beta/u/q/p/r 与四个控制面
+#   导数扫掠（缺失导数按 0）。VLM 调用 275 -> 30 次/几何。
+#   x0@T01: 4161.436065950838 -> 4161.444669708770 kg（+0.0086 kg，用户接受）。
+#   旧 g2.2.0 的 T01/T05 及全部旧 cache/ledger 作废；使用新的
+#   evaluator_cache_v3 / evaluator_ledger_v3 与新 arms 命名空间。
 # g2.0.0 -> g2.1.0（Lead 指示「按可行的设置」，2026-12-13）
 #   下降率由 (8.0, 8.0, 6.0) 冻结为 (6.0, 6.0, 4.0) m/s。
 #   理由：见 reports/G5_descent_rate_choice.md。RCAIDE 现有段类型下「放开下降率」无实现路径
@@ -303,7 +311,133 @@ def load_ns():
     return ns
 
 
+
+
+# ---------------- g2.3.0 alpha-only VLM 代理（#26 评论 7734846583） ----------------
+# 仅亚声速 6 Mach × 5 AoA 的 alpha 扫掠（30 次 VLM/几何）。
+# 不再训练 β/u/q/p/r 与四个控制面导数场；evaluate_surrogate 缺失的导数场按 0。
+VLM_TRAINING_MACH = [0.1, 0.3, 0.5, 0.65, 0.85, 0.9]
+VLM_TRAINING_AOA_DEG = [-2.0, 0.0, 2.0, 5.0, 8.0]
+_VLM_ALPHA_ONLY_INSTALLED = False
+_VLM_CALLS = 0
+
+
+def reset_vlm_calls():
+    global _VLM_CALLS
+    _VLM_CALLS = 0
+
+
+def vlm_call_count():
+    return _VLM_CALLS
+
+
+def _alpha_train_model(aerodynamics, Mach, vehicle):
+    """只算 6 Mach × 5 AoA 的 alpha 网格（RCAIDE train_model 的子集口径）。"""
+    import RCAIDE
+    from RCAIDE.Framework.Core import Data
+    from copy import deepcopy
+    TV = importlib.import_module(
+        'RCAIDE.Library.Methods.Aerodynamics.Vortex_Lattice_Method.train_VLM_surrogates')
+    settings = aerodynamics.settings
+    AoA = aerodynamics.training.angle_of_attack
+    training = Data()
+    training.Mach = Mach
+    len_Mach = len(Mach)
+    len_AoA = len(AoA)
+    AoAs = np.atleast_2d(np.tile(AoA, len_Mach).T.flatten()).T
+    Machs = np.atleast_2d(np.repeat(Mach, len_AoA)).T
+    conditions = RCAIDE.Framework.Mission.Common.Results()
+    conditions.freestream.mach_number = Machs
+    conditions.aerodynamics.angles.alpha = np.ones_like(Machs) * AoAs
+    conditions.aerodynamics.angles.beta = np.zeros_like(Machs) * AoAs
+    conditions.freestream.velocity = np.zeros_like(Machs) * AoAs
+    conditions.static_stability.pitch_rate = np.zeros_like(Machs) * AoAs
+    conditions.static_stability.roll_rate = np.zeros_like(Machs) * AoAs
+    conditions.static_stability.yaw_rate = np.zeros_like(Machs) * AoAs
+    clean = deepcopy(vehicle)
+    for wing in clean.wings:
+        wing.control_surfaces = []
+    V = TV.call_VLM(conditions, settings, clean)
+    training.Clift_spanwise = V.sectional_CLift.reshape(
+        len_Mach, len_AoA, np.shape(V.sectional_CLift)[1]).transpose(1, 0, 2)
+    training.Clift_alpha = np.reshape(V.CLift, (len_Mach, len_AoA)).T
+    training.Cdrag_induced_alpha = np.reshape(V.CDrag_induced, (len_Mach, len_AoA)).T
+    training.CX_alpha = np.reshape(V.CX, (len_Mach, len_AoA)).T
+    training.CY_alpha = np.reshape(V.CY, (len_Mach, len_AoA)).T
+    training.CZ_alpha = np.reshape(V.CZ, (len_Mach, len_AoA)).T
+    training.CL_alpha = np.reshape(V.CL, (len_Mach, len_AoA)).T
+    training.CM_alpha = np.reshape(V.CM, (len_Mach, len_AoA)).T
+    training.CN_alpha = np.reshape(V.CN, (len_Mach, len_AoA)).T
+    training.CM_0 = training.CM_alpha[2].copy()   # AoA[2] == 0 deg
+    dA = (AoA[0] - AoA[1])
+    for fld in ('Clift', 'CX', 'CZ', 'CM'):
+        src = getattr(training, fld + '_alpha')
+        setattr(training, 'd' + fld + '_dalpha', (src[0, :] - src[1, :]) / dA)
+    return training
+
+
+def _alpha_build_surrogates(aerodynamics, vehicle):
+    """只构建 alpha 目标量 + CM_0 + 4 个 alpha 导数；其余为 no_surrogate(None)。"""
+    from scipy.interpolate import RegularGridInterpolator, interp1d
+    BV = importlib.import_module(
+        'RCAIDE.Library.Methods.Aerodynamics.Vortex_Lattice_Method.build_VLM_surrogates')
+    training = aerodynamics.training.subsonic
+    mach = np.asarray(aerodynamics.training.Mach, float)
+    aoa = np.asarray(aerodynamics.training.angle_of_attack, float)
+    sur = BV.no_surrogate(aerodynamics, training, vehicle)
+    for fld in ('Clift_alpha', 'Cdrag_induced_alpha', 'CX_alpha', 'CY_alpha', 'CZ_alpha',
+                'CL_alpha', 'CM_alpha', 'CN_alpha', 'Clift_spanwise'):
+        setattr(sur, fld, RegularGridInterpolator(
+            (aoa, mach), np.asarray(getattr(training, fld)), method='linear',
+            bounds_error=False, fill_value=None))
+    sur.CM_0 = interp1d(mach, np.asarray(training.CM_0), kind='linear',
+                        bounds_error=False, fill_value='extrapolate')
+    for fld in ('dClift_dalpha', 'dCX_dalpha', 'dCZ_dalpha', 'dCM_dalpha'):
+        setattr(sur, fld, interp1d(mach, np.asarray(getattr(training, fld)), kind='linear',
+                                   bounds_error=False, fill_value='extrapolate'))
+    aerodynamics.surrogates.subsonic = sur
+    aerodynamics.surrogates.supersonic = BV.no_surrogate(aerodynamics, None, vehicle)
+    aerodynamics.surrogates.transonic = BV.no_surrogate(aerodynamics, None, vehicle)
+    return
+
+
+def _install_alpha_only_vlm():
+    """一次性把 g2.3.0 的 alpha-only 训练/构建/评估接到 RCAIDE（只在本进程内）。"""
+    global _VLM_ALPHA_ONLY_INSTALLED
+    if _VLM_ALPHA_ONLY_INSTALLED:
+        return True
+    TV = importlib.import_module(
+        'RCAIDE.Library.Methods.Aerodynamics.Vortex_Lattice_Method.train_VLM_surrogates')
+    BV = importlib.import_module(
+        'RCAIDE.Library.Methods.Aerodynamics.Vortex_Lattice_Method.build_VLM_surrogates')
+    EV = importlib.import_module(
+        'RCAIDE.Library.Methods.Aerodynamics.Vortex_Lattice_Method.evaluate_VLM')
+    VMOD = importlib.import_module('RCAIDE.Framework.Analyses.Aerodynamics.Vortex_Lattice_Method')
+    _orig_csd = EV.compute_stability_derivative
+
+    def _csd(sub_sur, trans_sur, sup_sur, h_sub, h_sup, Mach):
+        # g2.3.0：被删掉的 β/u/q/p/r/控制面导数场 (None) 按 0 处理。
+        if sub_sur is None:
+            return np.zeros_like(np.asarray(Mach, float))
+        return _orig_csd(sub_sur, trans_sur, sup_sur, h_sub, h_sup, Mach)
+
+    _orig_vlm = TV.VLM
+
+    def _counted_vlm(*args, **kwargs):
+        global _VLM_CALLS
+        _VLM_CALLS += 1
+        return _orig_vlm(*args, **kwargs)
+
+    TV.train_model = _alpha_train_model
+    EV.compute_stability_derivative = _csd
+    BV.build_VLM_surrogates = _alpha_build_surrogates
+    VMOD.build_VLM_surrogates = _alpha_build_surrogates
+    TV.VLM = _counted_vlm
+    _VLM_ALPHA_ONLY_INSTALLED = True
+    return True
+
 def build_env(x, af_paths, do_geometry=True):
+    _install_alpha_only_vlm()
     ns = load_ns()
     veh = ns['vehicle_setup']()
     cfgs = ns['configs_setup'](veh)
@@ -313,6 +447,10 @@ def build_env(x, af_paths, do_geometry=True):
     if do_geometry:
         from RCAIDE.Library.Mission.Common.Pre_Process.geometry import geometry_preprocess_routine
         geometry_preprocess_routine(a)
+    for _an in an.values():
+        _an.aerodynamics.training.Mach = np.asarray(VLM_TRAINING_MACH, dtype=float)
+        _an.aerodynamics.training.angle_of_attack = np.deg2rad(
+            np.asarray(VLM_TRAINING_AOA_DEG, dtype=float))
     return ns, an
 
 
@@ -446,9 +584,12 @@ AERO_DOMAIN = {
     'compressibility': 'Shevell/AA241 亚声速关联，Mcc 由 LE 后掠 + t/c + CL 决定',
     'subsonic_transonic_blend': [0.70, 0.95],
     'supersonic_drag_rise': [0.95, 1.15],
-    'vlm_training_mach': [0.1, 0.3, 0.5, 0.65, 0.85, 0.9, 1.3, 1.5, 2.0, 2.5, 3.5],
-    'note': ('VLM 代理训练 Mach 网格在 0.65 与 0.85 之间无内点；0.74-0.80 落入亚声速插值区间，'
-             '升阻力由代理插值给出，压缩性阻力由解析关联给出。'),
+    'vlm_training_mach': [0.1, 0.3, 0.5, 0.65, 0.85, 0.9],
+    'vlm_training_aoa_deg': [-2.0, 0.0, 2.0, 5.0, 8.0],
+    'vlm_alpha_only': True,
+    'vlm_calls_per_geometry': 30,
+    'note': ('g2.3.0 alpha-only VLM：仅亚声速 6 Mach × 5 AoA 的 alpha 扫掠（30 次 VLM/几何）；'
+             '删除 β/u/q/p/r 与四个控制面导数扫掠，缺失导数场按 0。g2.2.0 旧网格为 11 Mach × 7 AoA = 275 次。'),
 }
 
 

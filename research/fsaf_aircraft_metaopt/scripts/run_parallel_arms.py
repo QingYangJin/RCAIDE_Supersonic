@@ -12,8 +12,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 RES = os.path.join(ROOT, 'results')
 TMP = os.path.join(RES, 'tmp', 'arms')
-from arms_fixed import ALGO_VERSION
-OUTDIR = os.path.join(RES, 'arms_%s' % ALGO_VERSION)
+from arms_fixed import ALGO_VERSION, RESULT_NAMESPACE
+OUTDIR = os.path.join(RES, 'arms_%s' % RESULT_NAMESPACE)
 PY = sys.executable
 sys.path.insert(0, HERE)
 from arms_core import ARMS

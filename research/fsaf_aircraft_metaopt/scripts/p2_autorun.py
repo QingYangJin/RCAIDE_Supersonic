@@ -11,10 +11,10 @@
 """
 import os, io, sys, json, time, argparse, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
-from arms_fixed import ALGO_VERSION
+from arms_fixed import ALGO_VERSION, RESULT_NAMESPACE
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 RES = os.path.join(ROOT, 'results')
-ADIR = os.path.join(RES, 'arms_%s' % ALGO_VERSION)
+ADIR = os.path.join(RES, 'arms_%s' % RESULT_NAMESPACE)
 LOG = os.path.join(RES, 'tmp', 'p2_autorun.log')
 PY = sys.executable
 from run_gate import require_go

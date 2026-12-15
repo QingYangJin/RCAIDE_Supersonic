@@ -3,8 +3,12 @@
 import os, io, sys, json, math
 HERE = r'D:/RCAIDE/research/fsaf_aircraft_metaopt'
 RES = os.path.join(HERE, 'results')
-ADIR = os.path.join(RES, 'arms_fsaf_v4')
-ALGO = 'fsaf_v4'; MODEL = 'g2.2.0'; SEED = 20261213
+sys.path.insert(0, os.path.join(HERE, 'scripts'))
+import g2_evaluator as _G
+from arms_fixed import ALGO_VERSION as ALGO, RESULT_NAMESPACE
+MODEL = _G.MODEL_VERSION
+SEED = 20261213
+ADIR = os.path.join(RES, 'arms_%s' % RESULT_NAMESPACE)
 ARMS = ['M01','M02','M03','M04','M05','M06']
 
 def load(task, arm, B):
