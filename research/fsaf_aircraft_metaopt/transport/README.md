@@ -139,3 +139,11 @@ v0.2 校准后三尺度在 x15=0.40 下均可行，峰值油门 0.83–0.85，�
 - 尝试 `p4_train.py --mode aircraft ... --model tc --steps 1 --output runs/air_tc_b1_check1`：数据/模型/计数校验通过，但第一步抽到 S4_06 时 `episode()` 抛 `Too few feasible initial points`（仅 1 个可行点），**未完成任何训练步、无 checkpoint**。按 #28 不删任务、不改种子挑任务、不填假目标。
 - 审计 JSON：`validation/p4_source_b1_audit.json`；阻塞日志：`validation/p4_train_blocked_aircraft.log`；运行日志：`validation/p4_source_b1_runner.txt`。`runs/source` 本地保留、未入 git。
 - 结论：v0.2 下真实数据完整性通过，但统计可行性不足；下一步 v0.3 模型标定（分离 OEW/尾翼/油箱/推力偏差，公开机队依据；不提高 x15 上限）→ 重跑 4a → 源域 → 航空训练。
+
+### v0.3 尝试（仅 TIT=1500 K，保留 1.6 m 短舱）与 4a 重跑：仍未通过（2026-12-17 20:50–21:15）
+
+- 动机：S4_07 最接近可行的覆盖设计 X093 在 v0.2 下油门峰值 1.0028（仅超 0.28%，发生在 climb_3 爬升段）；检查发现 v0.2 同时把短舱 1.6→2.05 m 略微增加阻力/所需油门（S4_07/X093：仅 TIT1500 油门 0.9953，TIT1500+nac2.05 为 0.9968，二者 7 段全收敛）。
+- v0.3 定义：`calibration.py` 中 TIT=1500 K，`FAN_NACELLE_DIAMETER_M=None`（保持教程 1.6 m 短舱），独立 MTOW/MZFW 限值不变；`sizing.MODEL='transport-tutorial-v0.3'`；4D 任务与 17D 边界未动、未提高 x15 上限。
+- v0.3 三尺度锚点（x15=0.40，`validation/p4_anchors_v03.json`）：A1 x1=500 → 可行 3470.27 kg、A2 x1=580 → 可行 17142.49 kg、A3 x1=460 → 可行 56537.39 kg（均 CONVERGED）。
+- v0.3 重跑 4a（新目录 `runs/p4_probe_v03`，72 作业，1322.6 s，226 Mission / 6780 VLM，0 missing / 0 invalid，`validation/p4_probe_audit_v03.json`）：**可行仍为 8/72**（参考 X000 在 S4_01/S4_05 可行 + fit 仅 X007 在 S4_01/S4_02/S4_03/S4_04/S4_05/S4_08 六任务可行），失败码 throttle_margin 63（及结构/油箱）；S4_06 在 v0.2 的唯一可行点 X022 在 v0.3 变为不可行。共同可行 fit = 0；4a **未通过**，与 v0.2 的 4a 结果（8/72）持平无改善。
+- 结论：v0.3 的 TIT-only 微调不解决 4a 门禁。v0.2/v0.3 共同显示：LHS 的 96 个 fit 设计中大量 x15 数值（0.22–0.34）在分项 OEW 下本质上是动力不足的设计，其不可行是物理/契约允许的结果；而 S4_06/S4_07 在整个 96 fit 中可行点 ≤1（v0.2：S4_06=1、S4_07=0），无法满足 `episode()` 对每任务初始 ≥2 可行点的要求。

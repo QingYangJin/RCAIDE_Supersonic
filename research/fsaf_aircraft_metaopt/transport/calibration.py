@@ -1,23 +1,27 @@
-"""Calibration constants for transport model v0.2 (#28).
+"""Calibration constants for transport model v0.3 (#28).
 
-Basis (see README/P4.md and validation/calibration_v02.json):
-- The tutorial model differs from the official 737-800 model in the engine cycle
-  (turbine inlet temperature 1600 K vs 1500 K) and nacelle diameter (1.6 m vs
-  2.05 m). Tests on anchor A1 at identical mass/geometry/thrust settings show
-  the 1600 K TIT alone causes the throttle exceedance: 1.0174 -> 0.8691.
-- v0.2 therefore uses the official 1500 K TIT and 2.05 m nacelle diameter for
-  the twin turbofans, and adds independent structural mass limits anchored to
-  the public 737-800 values (MTOW 79,016 kg; MZFW 62,731 kg at wing area
-  127.56 m2) scaled with wing area**1.25 as a stated research assumption.
-- The 4-D task domain and all 17 variable bounds are unchanged; the upper
-  bounds x15<=0.40 and x1<=850 kg/m2 are not raised.
+Basis (see README and validation/calibration_v0*.json):
+- The tutorial 737-800 model differs from the official 737-800 model mainly in
+  the engine cycle: tutorial turbine inlet temperature is 1600 K, official is
+  1500 K. At the same mass/geometry/design thrust, 1600 K gave peak throttle
+  1.0694 on T01 while the official model gives 0.8955; setting TIT=1500 K alone
+  brought the A1 anchor to feasible (peak throttle 0.8691).
+- v0.2 also resized the nacelle from 1.6 m to 2.05 m. A controlled check on the
+  near-feasible source design S4_07/X093 showed the larger nacelle slightly
+  raises required throttle (0.9968 vs 0.9953 without it), so v0.3 keeps the
+  tutorial nacelle diameter 1.6 m and applies only the TIT=1500 K calibration.
+- Structural limits stay independent of the design mass: anchored at the public
+  737-800 values MTOW 79,016 kg / MZFW 62,731 kg (wing area 127.56 m2) and
+  scaled by wing area**1.25 (research assumption, not airworthiness data).
+- The 4-D task domain and all 17 variable bounds are unchanged; x15<=0.40 and
+  x1<=850 are NOT raised.
 """
 
-VERSION = "transport-v0.2"
+VERSION = "transport-v0.3"
 
 # Engine calibration (applied to the in-memory RCAIDE vehicle only).
 TURBOFAN_TIT_K = 1500.0          # official 737-800 value (tutorial had 1600 K)
-FAN_NACELLE_DIAMETER_M = 2.05    # official 737-800 value (tutorial had 1.6 m)
+FAN_NACELLE_DIAMETER_M = None    # v0.3: keep tutorial 1.6 m nacelle (v0.2 used 2.05 m)
 
 # Independent structural limits, anchored at the 737-800 official reference.
 REF_AREA_M2 = 127.56196939200002
@@ -43,7 +47,7 @@ def apply_engine(vehicle):
         if hasattr(prop, "combustor"):
             prop.combustor.turbine_inlet_temperature = TURBOFAN_TIT_K
             count += 1
-        if hasattr(prop, "nacelle"):
+        if FAN_NACELLE_DIAMETER_M is not None and hasattr(prop, "nacelle"):
             old_d = float(prop.nacelle.diameter)
             prop.nacelle.diameter = FAN_NACELLE_DIAMETER_M
             if old_d > 0 and hasattr(prop.nacelle, 'areas'):

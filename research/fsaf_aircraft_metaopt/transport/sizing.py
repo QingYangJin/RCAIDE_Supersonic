@@ -5,7 +5,7 @@ from scipy.optimize import brentq
 from design import T,X,XB,X0,ENVELOPE,scale
 from profile4 import ranges,airspeed
 
-MODEL='transport-tutorial-v0.2'
+MODEL='transport-tutorial-v0.3'
 G=9.80665
 ANCHORS=[dict(zip(T,v)) for v in [(.755,550.,17000.,10668.),
                                     (.78,3200.,34000.,10500.),
