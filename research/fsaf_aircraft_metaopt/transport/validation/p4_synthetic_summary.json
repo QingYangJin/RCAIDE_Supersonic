@@ -1,0 +1,102 @@
+{
+  "scope": "synthetic source only, no holdout or aircraft results",
+  "setup": {
+    "mode": "synthetic",
+    "model": "tc",
+    "seed": 20261217,
+    "inner": 5,
+    "source_ids": [
+      "S4_01",
+      "S4_02",
+      "S4_03",
+      "S4_04",
+      "S4_05",
+      "S4_06",
+      "S4_07",
+      "S4_08",
+      "S4_09",
+      "S4_10",
+      "S4_11",
+      "S4_12",
+      "S4_13",
+      "S4_14",
+      "S4_15",
+      "S4_16",
+      "S4_17",
+      "S4_18",
+      "S4_19",
+      "S4_20",
+      "S4_21",
+      "S4_22",
+      "S4_23",
+      "S4_24",
+      "S4_25",
+      "S4_26",
+      "S4_27",
+      "S4_28",
+      "S4_29",
+      "S4_30",
+      "S4_31",
+      "S4_32"
+    ],
+    "task_order": [
+      "cruise_mach",
+      "cruise_range_km",
+      "payload_kg",
+      "cruise_alt_m"
+    ],
+    "source_digest": "synthetic-quadratic-v1",
+    "tables": {
+      "source_jobs.csv": "764f8e1b59823ea2c183dc824292cc039c9cab2e2cff7a81782ce57b99582335",
+      "tasks.csv": "c07376d1eb7f090d95765e847f0790df76cdf90cae985acc9ad3c2e39364742e",
+      "variables.csv": "99d0f0d52af08e6c8d1eb873ea2258d41afc7e2c1a0aee7f5c050b7d99c2d712",
+      "wings.csv": "0736be6f51e3f493ae1ba5ea1f822877f1ee7308bfa466128411222821e21b4b"
+    },
+    "target_interval": 5,
+    "init": "scratch",
+    "torch_version": "2.8.0+cpu",
+    "numpy_version": "2.3.5",
+    "files": {
+      "p4_train.py": "e3ea770d0b4e53e12f9a9e1fbe53865aedfa18f1936e26a39a36511043d439bd",
+      "meta.py": "0f0bebb291fe463946a87ea7fd4c6a02a827ace319c0cd8a1f6f03f2dc368d67",
+      "policy.py": "a20463cf53c70fc025ff70cc7e806e7408fbc48820012860a5a2eeb6848f7305",
+      "design.py": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08"
+    }
+  },
+  "steps": 100,
+  "paired_best64_counts": {
+    "tc_lower": 6,
+    "equal": 294,
+    "fsaf_lower": 0
+  },
+  "tc": {
+    "sha256": "893021a427c998faa64b3b3d87307738ed41f22f5f341a706b4144bbcd613a3a",
+    "episodes": 300,
+    "source_tasks_seen": 32,
+    "total_charged": 19200,
+    "infeasible_charged": 2495,
+    "mean_query_td": 0.042317804876741624,
+    "max_grad": 0.014916003681719303,
+    "encoder_delta": 2.1016860008239746,
+    "seconds": 260.2714874410012,
+    "condition_swaps": 32,
+    "winner_changes": 0,
+    "order_changes": 31,
+    "average_std_change": 0.0006222287755690559
+  },
+  "fsaf": {
+    "sha256": "549e82f21e0e0fdebcc23267924e4080f576dce5eb9c4bde5aca7babc3a09444",
+    "episodes": 300,
+    "source_tasks_seen": 32,
+    "total_charged": 19200,
+    "infeasible_charged": 2479,
+    "mean_query_td": 0.0414911888271187,
+    "max_grad": 0.011496814899146557,
+    "encoder_delta": 0.0,
+    "seconds": 247.86452952799982,
+    "condition_swaps": 32,
+    "winner_changes": 0,
+    "order_changes": 0,
+    "average_std_change": 0.0
+  }
+}

@@ -68,7 +68,7 @@ def gp_state(x,y,seen,idx,ref,scale,budget):
                             np.full(len(idx),len(seen)/budget))).astype('float32')
 
 
-def episode(model,task,raw_x,y,seed,budget=64,adapted=True):
+def episode(model,task,raw_x,y,seed,budget=64,adapted=True,inner=None):
     # Each new state is built strictly from the charged prefix.
     x=(raw_x-XB[:,0])/np.ptp(XB,axis=1)
     if not 48<budget<=len(x):
@@ -86,8 +86,12 @@ def episode(model,task,raw_x,y,seed,budget=64,adapted=True):
     fast=None
     while len(seen)<budget:
         if len(seen)==48:
-            fast=(adapt(model,model.theta,support,task,track=False).detach()
-                  if adapted else model.theta.detach())
+            if not adapted:
+                fast=model.theta.detach()
+            elif inner is not None:
+                fast=inner(model,support,task).detach()
+            else:
+                fast=adapt(model,model.theta,support,task,track=False).detach()
         if fast is None:
             # Uniform sampling without replacement from shuffled pool.
             act=0

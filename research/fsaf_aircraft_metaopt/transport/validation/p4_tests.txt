@@ -1,0 +1,21 @@
+test_delayed_target (__main__.Checks.test_delayed_target) ... ok
+test_missing_corners (__main__.Checks.test_missing_corners) ... ok
+test_probe (__main__.Checks.test_probe) ... ok
+test_reference (__main__.Checks.test_reference) ... ../scripts/fsaf_td.py:232: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  'td_error_mean': float(td_error.mean()),
+Max abs error TD target, loss, gradient, direction, 5-step weights: [2.0489096641540527e-08, 7.450580596923828e-09, 5.960464477539063e-08, 7.450580596923828e-09] 7.450580596923828e-09
+ok
+test_restart (__main__.Checks.test_restart) ... 1 ['S4_04', 'S4_06', 'S4_02'] encoder 5.6374537962256e-06 grad 0.00013573741307482123 seconds 1.42
+2 ['S4_01', 'S4_07', 'S4_05'] encoder 0.011006881482899189 grad 0.00015187214012257755 seconds 1.34
+3 ['S4_01', 'S4_05', 'S4_03'] encoder 0.02124645747244358 grad 0.0001368523808196187 seconds 1.21
+1 ['S4_04', 'S4_06', 'S4_02'] encoder 5.6374537962256e-06 grad 0.00013573741307482123 seconds 1.26
+2 ['S4_01', 'S4_07', 'S4_05'] encoder 0.011006881482899189 grad 0.00015187214012257755 seconds 1.05
+3 ['S4_01', 'S4_05', 'S4_03'] encoder 0.02124645747244358 grad 0.0001368523808196187 seconds 1.13
+ok
+test_synthetic_pool (__main__.Checks.test_synthetic_pool) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 10.168s
+
+OK

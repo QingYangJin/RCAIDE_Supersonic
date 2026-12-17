@@ -100,8 +100,8 @@ def dataset_contract():
     check_lhs(tu, 32, 'source task LHS')
     for i in range(0, 32, 8):
         check_lhs(tu[i:i + 8], 8, 'source block %d' % (i // 8))
-    # all four parametric-boundary corners exist among edge probes
-    corners = {(lo[0], hi[0]), (lo[3], hi[3]), (lo[0], lo[3]), (hi[0], hi[3])}
+    # Mach and altitude come from task bounds, never the wing design box.
+    corners = {(float(m), float(h)) for m in ENVELOPE[0] for h in ENVELOPE[3]}
     edge_t = {(float(r['cruise_mach']), float(r['cruise_alt_m'])) for r in splits['edge']}
     missing = corners - edge_t
     return dict(splits=out, tasks=len(tasks) - 10 - 64, probes=64, edges=10, wings=len(wings),
