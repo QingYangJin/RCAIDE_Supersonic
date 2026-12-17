@@ -1,5 +1,5 @@
 """CPU reference implementation. Particle layout matches theta_710 at latent=0."""
-import hashlib,math
+import hashlib,io,math
 from pathlib import Path
 import numpy as np
 import torch
@@ -39,9 +39,13 @@ class Ensemble(nn.Module):
     def initialize_710(self,path):
         if self.width!=200 or self.particles!=5:
             raise ValueError('710 requires 5 particles and 200 hidden units')
-        if not hashlib.sha256(Path(path).read_bytes()).hexdigest().startswith('2179ae9337fefb6a'):
+        raw = Path(path).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != '2179ae9337fefb6ad620287f95c4ed61f135f00ac7f6998e7779d57c0cafebf0':
             raise ValueError('Unexpected theta_710 hash')
-        self.expand(torch.load(path,map_location='cpu',weights_only=True))
+        loaded = torch.load(io.BytesIO(raw), map_location='cpu', weights_only=True)
+        if loaded.dtype != torch.float32 or tuple(loaded.shape) != (self.particles, sum(map(math.prod, self.layout(0)))):
+            raise ValueError('Unexpected theta_710 dtype/shape')
+        self.expand(loaded)
 
     @torch.no_grad()
     def expand(self,base):

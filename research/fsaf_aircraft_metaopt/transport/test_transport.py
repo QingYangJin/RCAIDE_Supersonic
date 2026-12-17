@@ -1,5 +1,5 @@
 """Synthetic CPU tests only. Checkpoints live in temporary folders."""
-import unittest,os,tempfile,json
+import contextlib,shutil,unittest,os,tempfile,uuid,json
 from pathlib import Path
 import numpy as np
 import torch
@@ -7,6 +7,21 @@ from design import *
 from collect import metadata,MODEL
 from meta import load_sources,episode
 from policy import Ensemble,chaser
+
+
+@contextlib.contextmanager
+def scratch():
+    """Temporary directory under the workspace. tempfile.mkdtemp ACLs can be
+    unwritable for the launching account on sandboxed Windows, whereas a plain
+    os.makedirs tree inherits the workspace ACL."""
+    root=Path(__file__).resolve().parent/'_pytest_tmp'
+    root.mkdir(exist_ok=True)
+    path=root/('t'+uuid.uuid4().hex)
+    path.mkdir()
+    try:
+        yield path
+    finally:
+        shutil.rmtree(path,ignore_errors=True)
 
 
 def check_lhs(rows,keys,limits):
@@ -54,8 +69,7 @@ class DesignTests(unittest.TestCase):
         self.assertEqual(pair['top10_overlap'],0.)
 
     def test_isolation(self):
-        with tempfile.TemporaryDirectory() as d:
-            p=Path(d)
+        with scratch() as p:
             (p/'run.json').write_text(json.dumps(metadata()))
             for row in read('source_jobs'):
                 if row['use']!='fit' or row['batch']!='1':
@@ -126,9 +140,9 @@ class PolicyTests(unittest.TestCase):
             with patch('sys.argv',args),patch('meta.load_sources',return_value=(tasks,'synthetic')):
                 meta.main()
             return torch.load(path/'latest.pt',map_location='cpu',weights_only=True)
-        with tempfile.TemporaryDirectory() as d:
-            a=Path(d)/'a'
-            b=Path(d)/'b'
+        with scratch() as d:
+            a=d/'a'
+            b=d/'b'
             run(a,1)
             resumed=run(a,2)
             direct=run(b,2)
@@ -145,11 +159,13 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(a[2][:48],b[2][:48])
         self.assertEqual(len(set(a[2])),64)
         self.assertTrue(np.isnan(y[a[2]]).any())
+        self.assertEqual((a[3]['charged'],a[3]['billable'],a[3]['initial_observed']),(64,64,32))
+        self.assertGreaterEqual(a[3]['infeasible_charged'],1)
 
     def test_gradient(self):
         for z in (0,8):
             net=Ensemble(latent=z)
-            s,q,ids=episode(net,self.task,self.x,self.y,37)
+            s,q,ids,_=episode(net,self.task,self.x,self.y,37)
             self.assertEqual((len(s),len(q),len(set(ids))),(16,16,64))
             for a,b in zip(s+q,(s+q)[1:]):
                 np.testing.assert_array_equal(a[3],b[0])
@@ -162,15 +178,62 @@ class PolicyTests(unittest.TestCase):
 
     def test_causality(self):
         net=Ensemble(8,16)
-        s,q,ids=episode(net,self.task,self.x,self.y,2)
+        s,q,ids,_=episode(net,self.task,self.x,self.y,2)
         y=self.y.copy()
         y[ids[48:]]+=1000
-        a,b,_=episode(net,self.task,self.x,y,2)
+        a,b,_,_=episode(net,self.task,self.x,y,2)
         for left,right in zip(s,a):
             np.testing.assert_array_equal(left[0],right[0])
             self.assertEqual(left[2],right[2])
         np.testing.assert_array_equal(q[0][0],b[0][0])
         self.assertEqual(q[0][1],b[0][1])
+
+    def test_theta710_real_loading(self):
+        import hashlib
+        path=Path('D:/RCAIDE/research/fsaf_reproduction/checkpoints/iter_0710/theta_710')
+        if not path.exists():
+            self.skipTest('theta_710 not present on this machine')
+        self.assertTrue(hashlib.sha256(path.read_bytes()).hexdigest().startswith('2179ae9337fefb6a'))
+        raw=torch.load(path,map_location='cpu',weights_only=True)
+        self.assertEqual(tuple(raw.shape),(5,243202))
+        self.assertEqual(raw.dtype,torch.float32)
+        m=Ensemble(latent=8)
+        m.initialize_710(path)
+        self.assertEqual(tuple(m.theta.shape),(5,246402))
+        b=Ensemble(latent=0)
+        b.expand(raw)
+        torch.testing.assert_close(b.theta,raw,rtol=0,atol=0)
+        states=torch.randn(2,30,4); tasks=torch.tensor([list(self.task.values())]*2,dtype=torch.float32)
+        q=b(states,tasks); qt=m(states,tasks)
+        torch.testing.assert_close(q,qt,rtol=0,atol=0)
+        self.assertTrue(torch.isfinite(q).all())
+        with self.assertRaises(ValueError):
+            m.initialize_710(Path('D:/RCAIDE/research/fsaf_aircraft_metaopt/transport/design.py'))
+        # out-of-domain (extrapolated) task stays finite: no clipping
+        far=torch.tensor([[0.50,350.,7000.,8000.],[0.85,6500.,55000.,16500.]],dtype=torch.float32)
+        qf=m(states[:2],far)
+        self.assertTrue(torch.isfinite(qf).all())
+        self.assertGreater(float((qf[0]-qf[1]).abs().max()),0.)
+
+    def test_action_consistency_and_perturbation(self):
+        from policy import adapt
+        net=Ensemble(8,16)
+        s,q,ids,_=episode(net,self.task,self.x,self.y,11,adapted=True)
+        # query support/query are disjoint, fixed order slice at 48 and paired seeds
+        self.assertEqual(len(s),16); self.assertEqual(len(q),16)
+        self.assertEqual(len(set(ids)),64); self.assertEqual(len(s+q),32)
+        # scores deterministic for same state/task and move continuously with task
+        sc1=net.scores(s[0][0],self.task); sc2=net.scores(s[0][0],self.task)
+        np.testing.assert_array_equal(sc1,sc2)
+        tweak=dict(self.task); tweak['cruise_mach']=tweak['cruise_mach']+0.01
+        sc3=net.scores(s[0][0],tweak)
+        self.assertEqual(sc1.shape,(len(self.x)-32,))
+        self.assertTrue(np.isfinite(sc3).all())
+        self.assertGreater(float(np.abs(sc3-sc1).max()),0.)
+        # adapt changes parameters in place? it returns new theta; model.theta must stay detached from graph
+        th=adapt(net,net.theta,s[:4],self.task,track=True)
+        self.assertNotEqual(float((th-net.theta.detach()).abs().max()),0.)
+        self.assertTrue(torch.isfinite(th).all())
 
     def test_warm_start_and_task_effect(self):
         b=Ensemble(0)

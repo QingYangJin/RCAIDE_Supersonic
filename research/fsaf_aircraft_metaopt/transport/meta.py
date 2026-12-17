@@ -102,7 +102,11 @@ def episode(model,task,raw_x,y,seed,budget=64,adapted=True):
              gp_state(x,y,seen,pool,ref,scale,budget))
         (support if fast is None else query).append((state,act,reward,nxt,terminal))
         state=nxt
-    return support,query,seen
+    stats=dict(charged=len(seen),unique=len(set(seen)),
+               repeat_requests=0,billable=len(seen),
+               infeasible_charged=sum(1 for j in seen if not np.isfinite(y[j])),
+               initial_observed=32,adapted=bool(adapted))
+    return support,query,seen,stats
 
 
 def main():
@@ -138,7 +142,7 @@ def main():
              source_ids=list(data),task_order=T,init='scratch' if a.scratch else 'theta710',
              budget=64,version=VERSION,meta_batch=4,evaluator=MODEL,
              implementation=[hashlib.sha256(Path(__file__).with_name(f).read_bytes()).hexdigest()
-                             for f in ('policy.py','meta.py')])
+                             for f in ('policy.py','meta.py','design.py','collect.py')])
     a.output.mkdir(parents=True,exist_ok=True)
     final=a.output/'latest.pt'
     start=0
@@ -154,12 +158,16 @@ def main():
         ids=rng.choice(list(data),size=4,replace=False).tolist()
         opt.zero_grad(set_to_none=True)
         value=0.
+        totals={}
         for key in ids:
             t,x,y=data[key]
-            s,q,_=episode(model,t,x,y,int(rng.integers(2**31)))
+            s,q,_,stats=episode(model,t,x,y,int(rng.integers(2**31)),adapted=True)
             loss=chaser(model,t,s,q)/len(ids)
             loss.backward()
             value+=float(loss.detach())
+            for kk,vv in stats.items():
+                if isinstance(vv,(int,float)):
+                    totals[kk]=totals.get(kk,0)+vv
         norm=torch.nn.utils.clip_grad_norm_(model.parameters(),1.,error_if_nonfinite=True)
         opt.step()
         if not all(torch.isfinite(w).all() for w in model.parameters()):
@@ -167,7 +175,7 @@ def main():
         tmp=final.with_suffix('.tmp')
         torch.save(dict(step=i+1,model=model.state_dict(),optim=opt.state_dict(),config=cfg),tmp)
         tmp.replace(final)
-        info=dict(step=i+1,loss=value,grad_norm=float(norm),tasks=ids)
+        info=dict(step=i+1,loss=value,grad_norm=float(norm),tasks=ids,episode_stats=totals)
         with (a.output/'metrics.jsonl').open('a') as f:
             f.write(json.dumps(info)+'\n')
         print(info,flush=True)

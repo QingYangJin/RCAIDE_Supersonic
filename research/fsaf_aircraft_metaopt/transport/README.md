@@ -42,7 +42,7 @@ python collect.py --folder runs/dev --demo --execute
 python collect.py --folder runs/dev --large --execute
 ~~~
 
-工作机原环境用 python regress.py --execute 复核 T01，支持 --src 和 --airfoils 显式指定本地官方文件。输出独立写入 runs/official。验收条件为 g2 文件与翼型指纹一致、可行、七段、30 次 VLM、油耗 4161.444669708770 kg 误差小于 1e-5 kg。当前缺少官方本地模型，教程回放未达到该值。应对比官方与教程推进、阻力及配置后再解释差异。
+工作机原环境用 python regress.py --execute 复核 T01，支持 --src 和 --airfoils 显式指定本地官方文件。输出独立写入 runs/official。验收条件为 g2 文件与翼型指纹一致、可行、七段、30 次 VLM、油耗 4161.444669708770 kg 误差小于 1e-5 kg。开发记录（validation/development.json）对应的离线环境缺少官方本地模型，教程回放未达到该值；2026-12-17 工作机复跑 `python regress.py --execute --folder runs/official` 通过（wing_tank 指纹、七段 tag、30 VLM、4161.444669708755 kg，偏差 <1e-5 kg），官方模型为 research/boeing737_official/Boeing_737_800_official.py，翼型取自同目录 run/VnV/Vehicles/Airfoils。
 
 ## 任务和设计
 
@@ -58,6 +58,25 @@ python collect.py --folder runs/dev --large --execute
 
 policy.py 保留无任务编码的 Aero-FSAF 分支。TC 将四维任务按主域归一化，不截断外推值，4→32→32→8 的 SiLU 编码器为五个粒子共享。优势分支输入四个 GP 状态与八个潜变量，价值分支取 incumbent、预算进度及八个潜变量。每个粒子分别打分，平均 Q 选点。使用 Double DQN 目标、RBF 核 TD-SVGD 和 Chaser 元目标。实现为开发版本，尚未核对上游训练的数值等价性。
 
-meta.py 只读匹配版本和指纹的 source/fit 完整批次。每次按同一随机种子配对，32 初始、16 支持、16 查询，候选无放回。GP 基于已观测可行点，初始可行点不足两个时显式报错。不可行仍计费，奖励 −0.1。episode 的 adapted=False 可在同一前缀下冻结参数，训练查询默认使用适应后的粒子。五粒子基础权重向 TC 扩展时补零以保持初始 Q 值。真实 theta_710 未提供，仅验证合成权重、条件扰动、梯度、未来标签隔离和断点恢复。所有合成测试均使用临时数据。
+meta.py 只读匹配版本和指纹的 source/fit 完整批次。每次按同一随机种子配对，32 初始、16 支持、16 查询，候选无放回。GP 基于已观测可行点，初始可行点不足两个时显式报错。不可行仍计费，奖励 −0.1。episode 的 adapted=False 可在同一前缀下冻结参数，训练查询默认使用适应后的粒子。五粒子基础权重向 TC 扩展时补零以保持初始 Q 值。工作机已验证真实 theta_710 载入：文件 `research/fsaf_reproduction/checkpoints/iter_0710/theta_710`，sha256 `2179ae9337fefb6ad620287f95c4ed61f135f00ac7f6998e7779d57c0cafebf0`，float32 形状 (5, 243202)，`initialize_710` 要求完整 sha256/dtype/shape；`Ensemble(0)` 展开到 243202 参数后与原始权重逐位相等，`Ensemble(8)` 展开后与 base 前向差 0.0，外推任务输入保持有限不截断。所有合成测试仍使用临时数据；真实权重只读。
 
 后续优先完成工作机基线复核与尺度标定。小批探针可用 collect.py --folder runs/probe --probe W01 --execute。工作机先记录单进程 RSS、CPU 和吞吐，保留 max(4 GiB, 20% 内存) 后再决定并发。正式源数据采集时每条使用独立 job_id，失败单独追溯。用 diagnose.py 统计共有可行点、秩相关和前 10% 重合度，检查目标退化。待形成可靠源数据，再使用 meta.py 的 --source、--batches、--model、--theta710 或 --scratch、--output 和 --execute。离线有限池结论与连续优化实测分开报告。
+
+## 第二轮工作机复核与诊断（2026-12-17）
+
+以下记录不改变上方首轮快照 `validation/development.json`（它用于复现 d845725 当时的环境）。所有运行使用 `/D:/Anaconda/envs/RCAIDE/python.exe`（Python 3.11.17、RCAIDE LEADS 1.5.0、torch 2.8.0+cpu、numpy 2.4.6、scipy 1.17.1），每个进程 BLAS 单线程，未并行采样；输入表未变。
+
+- **#26 基线复核 PASS**：`python regress.py --execute --folder runs/official2` → 官方 737-800 模型、g2.3.0 + wing_tank 指纹一致、七段 tag 齐全、VLM 30、`4161.444669708755 kg`（与 4161.444669708770 差 2e-11 kg），1 次 Mission。位于 `runs/official2/replay.json`、`validation/p3_official_replay.json`。
+- **离线验证**：`python test_transport.py` → 13 项全部通过（新增真实 theta_710 载入、动作一致性/扰动/外推连续性测试）；`python contracts.py` → 56 任务/64 探针/10 边界、130 剖面最大误差 1.4e-11 km、最小时长远大于 0；`python verify_receipt.py` → 首轮 10 Mission/300 VLM 账目复核通过。日志 `validation/cpu-tests-p3.txt`、`validation/dataset_contract.json`。
+- **三尺度真实七段开发校核（当前模型，x15=0.40，x1 翼载）**：`validation/p3_anchors.json`，三例均七段收敛并燃油闭合（每例 3 次 Mission / 90 VLM / 约 61–64 s）：
+
+|锚点|Ma / km / kg / m|x1 kg/m²|x15|起飞 kg|翼展 m|面积 m²|OEW kg|单发静推力 kN|平尾 m²|垂尾 m²|耗油 kg|峰值油门|失速比|油箱容量 kg|油箱裕量 kg|
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|A1 窄体量级|0.755/550/17000/10668|500|0.40|62145.6|33.87|124.29|39441.1|121.89|28.22|22.32|4202.52|0.9810|2.54|17624.9|11920.4|
+|A2 中间量级|0.78/3200/34000/10500|580|0.40|120908.2|43.86|208.46|65213.9|237.14|51.27|40.56|20192.36|0.9778|2.26|38283.1|16588.8|
+|A3 宽体量级|0.82/6500/55000/11000|460|0.40|245357.7|70.17|533.39|118758.4|481.23|182.82|144.61|68187.93|0.9150|2.99|156685.4|85086.1|
+
+- 规律与偏差：随任务尺度增大，起飞质量、翼展、面积、OEW、单发静推力、尾翼面积、耗油、油箱容量均单调上升；推重比统一取 0.40 时三例均在油门与失速约束内闭合。OEW 中翼重扣掉机身/尾翼/推进/系统/内饰分项之和为 39441、65214、118758 kg；A3 的平尾/垂尾面积与单发推力落在宽体量级附近但本模型是同一经验律外推，不是 777/747 校正式复现，不能宣称与真机偏差已标定。
+- 首轮失败保留（不删）：`runs/p3_anchors40/anchors40.json` 中 anchor 1 使用 x15=0.41 被 `validate()` 拒绝（17D 上界 0.40，属契约拒绝而非求解失败）；`runs/p3_anchors40c/anchors_c.json` 中 x1=580、x15=0.40 时 A1 油门 1.0174 超限；`runs/p3_probe_hi/` 中 x1=580 时 A1 油门 1.0190。三例均为 `outcome=SOLVED` 但 `feasible=false` 的明确约束失败，证明油门约束按设计生效。A1 合法可达配置改为 x1=500 kg/m²（结果见上表）。
+- 迭代记账：`evaluate.py` 现在写每请求账本 `baseline.jsonl.transport.jsonl`（request_id、model_version、charge/billable、outcome、termination、failure_codes、逐迭代 Mission/VLM/wall_s/裕度），每迭代 `mission_calls=1`、`vlm_calls=30`；`tank_margin_kg` 纳入不可行判定，`tank_ok` 与 VLM 异常给出明确 code。`runs/` 为本地证据（被 .gitignore 忽略），摘录见 `validation/p3_*.json`。
+- 限制（未做）：未标定 777/747 实机重量与阻力；无独立 MTOW/MZFW 适航限值（当前按 design mass 闭环自检）；未做原生重心/配平、起降场长、单发失效、发动机可获得性；装载容积为先验经验律而非客舱布置；LHS 只生成设计坐标，无源域真值标签，未做航空元训练；无全量生产训练、无封存测试、无算法排名。
