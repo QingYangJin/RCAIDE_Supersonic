@@ -61,6 +61,18 @@ def evaluate(g,t,x,limit=7):
                             'min_thrust_N','throttle_min'):
                     if rec[key]<0:
                         codes.append(key)
+                # v0.2: independent structural limits (wing-area based, not the design mass)
+                lim=rec.get('structural_limits') or {}
+                if lim:
+                    mtow_margin=lim['mtow_kg']-d['mass_kg']
+                    mzfw_margin=lim['mzfw_kg']-(d['oew_kg']+t['payload_kg'])
+                    rec.update(mtow_limit_kg=lim['mtow_kg'],mzfw_limit_kg=lim['mzfw_kg'],
+                               mtow_margin_kg=mtow_margin,mzfw_margin_kg=mzfw_margin,
+                               oew_kg=d['oew_kg'],zfw_kg=d['oew_kg']+t['payload_kg'])
+                    if mtow_margin<0:
+                        codes.append('MTOW_EXCEEDED:%.1f>%.1f' % (d['mass_kg'],lim['mtow_kg']))
+                    if mzfw_margin<0:
+                        codes.append('MZFW_EXCEEDED:%.1f>%.1f' % (d['oew_kg']+t['payload_kg'],lim['mzfw_kg']))
                 if rec['stall_error']:
                     codes.append(rec['stall_error'])
                 r.update(outcome='SOLVED',feasible=not codes,

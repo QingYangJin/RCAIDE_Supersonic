@@ -80,3 +80,20 @@ meta.py 只读匹配版本和指纹的 source/fit 完整批次。每次按同一
 - 首轮失败保留（不删）：`runs/p3_anchors40/anchors40.json` 中 anchor 1 使用 x15=0.41 被 `validate()` 拒绝（17D 上界 0.40，属契约拒绝而非求解失败）；`runs/p3_anchors40c/anchors_c.json` 中 x1=580、x15=0.40 时 A1 油门 1.0174 超限；`runs/p3_probe_hi/` 中 x1=580 时 A1 油门 1.0190。三例均为 `outcome=SOLVED` 但 `feasible=false` 的明确约束失败，证明油门约束按设计生效。A1 合法可达配置改为 x1=500 kg/m²（结果见上表）。
 - 迭代记账：`evaluate.py` 现在写每请求账本 `baseline.jsonl.transport.jsonl`（request_id、model_version、charge/billable、outcome、termination、failure_codes、逐迭代 Mission/VLM/wall_s/裕度），每迭代 `mission_calls=1`、`vlm_calls=30`；`tank_margin_kg` 纳入不可行判定，`tank_ok` 与 VLM 异常给出明确 code。`runs/` 为本地证据（被 .gitignore 忽略），摘录见 `validation/p3_*.json`。
 - 限制（未做）：未标定 777/747 实机重量与阻力；无独立 MTOW/MZFW 适航限值（当前按 design mass 闭环自检）；未做原生重心/配平、起降场长、单发失效、发动机可获得性；装载容积为先验经验律而非客舱布置；LHS 只生成设计坐标，无源域真值标签，未做航空元训练；无全量生产训练、无封存测试、无算法排名。
+
+## P4（#28）阶段记录：v0.2 校准与 4a 探针（2026-12-17）
+
+**模型升级 `transport-tutorial-v0.2`**（`sizing.MODEL`；新增 `calibration.py`，`collect.metadata` 哈希纳入 `calibration.py`）：
+- 校准依据：同条件（T01 固定质量 73.413 t/几何/推力 35 kN）对比官方与教程模型，官方峰值油门 0.8955、油耗 4161.44 kg；教程基线峰值油门 1.0694（climb_2）、诊断耗油 5063.59 kg，失效来自发动机循环：教程 TIT=1600 K、短舱直径 1.6 m；官方 TIT=1500 K、短舱直径 2.05 m、设计静推力 134.45 kN（教程 133.85 kN）。
+- 在 A1 锚点（x1=580、x15=0.40）单独改 TIT 1500 K：峰值油门 1.0174→0.8691，可行；只改短舱 2.05 m 仍 1.0189 超限；TIT1500+短舱205 为 0.8707 可行。故 v0.2 采用官方循环参数 TIT=1500 K、短舱直径 2.05 m（同步按直径线性缩放湿面积），先后经 `design_turbofan` 刷新静推力再做推力缩放，闭合容差 0.1%。
+- 独立结构限值（`calibration.structural_limits`）：以 737-800 公开值 MTOW 79,016 kg、MZFW 62,731 kg @ 127.56 m² 为锚点，按翼面积^1.25 缩放（研究假设，非适航取证）；`backend.solve` 用它设置 FROZEN，`evaluate` 将 `MTOW_EXCEEDED`/`MZFW_EXCEEDED` 纳入不可行判定，不再把设计质量自身当作限值。
+- `backend.solve` 新增：机身实际长度回读并与设计值比对（容差 0.05 m）；`actual_geometry` 记录实际 fuselage/span/MAC/面积/AR/平尾/垂尾；`calibration` 独立文件承载常量。
+- 失败差异核实：工作区记录中不存在 x15=0.418 的运行；实际为 `x15=0.41` 被 17D 上界 0.40 拒绝（`runs/p3_anchors40/anchors40.json`，0 次 Mission，契约拒绝）与 `x15=0.40` 时油门 1.0174（`runs/p3_anchors40c/anchors_c.json`，3 次 Mission、SOLVED 但 feasible=false）。P3 进度回执的“0.418”系笔误，此处更正。
+- 17 维边界与 4 维任务范围未改，未提高推重比上限 0.40；4a 的预测下 X007 只有 6/8 可行，S4_06/S4_07 全不可行，说明当前经验律的可行域窄，需继续校准（未擅自删任务）。
+
+**4a 探针（`p4_probe.py --fit 8`，72 唯一请求，S4_01..08 × X000..X008）**，结果见 `validation/p4_probe_audit_v02.json`：
+- 72/72 记录完整、0 missing、0 invalid/数值错误；72 唯一请求；225 次 Mission、6750 次 VLM（30/几何）。
+- 8/72 可行（11.1%）：S4_01-X000、S4_05-X000、S4_01/02/03/04/05/08-X007；其余 64 不可行。失败码计数（可重叠）：throttle_margin 63、MTOW_EXCEEDED 28、MZFW_EXCEEDED 26、tank_margin_kg 16。
+- 按任务：S4_06 0/9、S4_07 0/9 全不可行；按设计：X001–X006、X008 均 0/8，X007 6/8，X000 2/8。共同可行 fit 设计 = 0 → 按 p4_probe 的规则不输出秩相关/top-10% 重合度；28 个任务对的 common_feasible 为 0 或 1。
+- 结论：4a 未通过；未启动 8×96 正式采集、未启动航空 TC 训练（无真实源域数据，p4_train aircraft 模式会拒绝）。
+- 吞吐测量（工作机 32 逻辑核/31 GiB，可用 ≈19 GiB；单进程 BLAS=1）：workers=1 单作业 63.6 s；workers=4 完成 4 作业用 113.0 s（≈28.3 s/作业）；workers=8 完成 8 作业用 181.7 s（≈22.7 s/作业）；workers=8 后续 59 作业 1043 s（≈17.7 s/作业）。workers=8 时 Python 进程总 WS 中位数 5.2 GiB、峰值 6.4 GiB、单进程峰值 0.96 GiB，最低可用内存 12.69 GiB（> max(4 GiB, 20% RAM)=6.2 GiB），满足保留要求。

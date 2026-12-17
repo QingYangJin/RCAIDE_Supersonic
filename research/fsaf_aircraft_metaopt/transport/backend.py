@@ -7,6 +7,7 @@ import numpy as np
 from profile4 import mission,check_actual
 from design import ROOT
 from sizing import G
+import calibration as C
 
 REPO=ROOT.parents[2]
 TUTORIAL=REPO/'tutorials/Simulation_Turbofan_Transonic_Aircraft_5000nmi_Mission/Boeing_737_800.py'
@@ -71,12 +72,14 @@ def rescale(a,d):
     engines=v.networks.fuel.propulsors
     if len(engines)!=2:
         raise ValueError('Expected two turbofans')
+    C.apply_engine(v)
     for p in engines.values():
+        design_turbofan(p)  # refresh sealevel thrust under the calibrated cycle
         ratio=d['engine_N']/p.sealevel_static_thrust
         p.design_thrust*=ratio
         design_turbofan(p)
         if not np.isclose(p.sealevel_static_thrust,d['engine_N'],rtol=.001):
-            raise ValueError('Engine sizing did not close')
+            raise ValueError('Engine sizing did not close: %.1f vs %.1f' % (p.sealevel_static_thrust,d['engine_N']))
         n=p.nacelle
         for obj in (p,n):
             obj.origin=(np.array(obj.origin)*[l,b,h]).tolist()
@@ -89,8 +92,10 @@ def rescale(a,d):
 def solve(g,t,d,record):
     from RCAIDE.Library.Mission.Common.Pre_Process.geometry import geometry_preprocess_routine
     g.reset_vlm_calls()
-    g.FROZEN.update(**t,enable_native_cg=False,mtow_kg=d['mass_kg'],
-                    mzfw_kg=d['oew_kg']+t['payload_kg'],fuel_start_kg=d['fuel_kg'])
+    lim=C.structural_limits(d)
+    g.FROZEN.update(**t,enable_native_cg=False,mtow_kg=lim['mtow_kg'],
+                    mzfw_kg=lim['mzfw_kg'],fuel_start_kg=d['fuel_kg'])
+    record.update(structural_limits=lim)
     x=d['wing']
     _,an=g.build_env(x,g.make_airfoils(x),do_geometry=False)
     a=an['cruise']
@@ -115,6 +120,16 @@ def solve(g,t,d,record):
     masses=np.concatenate([r['mass'] for r in rr])
     if abs(masses[0]-d['mass_kg'])>.01 or np.max(np.diff(masses))>.01 or masses[-1]<=0:
         raise ValueError('Invalid mass history')
+    fus=next(iter(a.vehicle.fuselages.values()))
+    actual_geometry=dict(fuselage_len=float(fus.lengths.total),fuselage_width=float(fus.width),
+                         fuselage_depth=float(getattr(fus.heights,'maximum',getattr(fus.heights,'max',0.0))),
+                         span_m=float(w.spans.projected),mac_m=float(w.chords.mean_aerodynamic),
+                         area_m2=float(w.areas.reference),AR=float(w.aspect_ratio),
+                         htail_m2=float(a.vehicle.wings['horizontal_stabilizer'].areas.reference),
+                         vtail_m2=float(a.vehicle.wings['vertical_stabilizer'].areas.reference))
+    if abs(actual_geometry['fuselage_len']-d['fuselage_m'])>0.05:
+        raise ValueError('Fuselage length mismatch %.3f vs %.3f' % (actual_geometry['fuselage_len'], d['fuselage_m']))
+    record['actual_geometry']=actual_geometry
     record.update(**ranges,burn_kg=float(masses[0]-masses[-1]),
         throttle_min=min(r['throttle_min'] for r in rr),
         throttle_max=max(r['throttle_max'] for r in rr),

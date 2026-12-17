@@ -13,7 +13,7 @@ from evaluate import evaluate
 
 def metadata():
     files=[G2,G2.with_name('wing_tank.py'),TUTORIAL]+[ROOT/(f+'.py') for f in
-                 ('backend','design','evaluate','sizing','profile4','collect')]
+                 ('backend','calibration','design','evaluate','sizing','profile4','collect')]
     hashes={f.name:hashlib.sha256(f.read_bytes().replace(b'\r\n',b'\n')).hexdigest() for f in files}
     return dict(version=VERSION,model=MODEL,tables=manifest(),files=hashes,
                 packages={p:version(p) for p in ['rcaide-leads','numpy','scipy','trimesh','shapely']})
