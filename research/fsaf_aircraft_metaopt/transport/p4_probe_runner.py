@@ -31,6 +31,15 @@ if __name__ == "__main__":
     a.folder.mkdir(parents=True, exist_ok=True)
     logdir = a.folder / "_logs"
     logdir.mkdir(exist_ok=True)
+    # Pre-create run.json once to avoid concurrent first-writer races (exclusive 'x' create)
+    # between isolated collect.py workers; content is the exact collector metadata.
+    from collect import metadata
+    info = a.folder / "run.json"
+    if not info.exists():
+        info.write_text(json.dumps(metadata(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    else:
+        if json.loads(info.read_text(encoding="utf-8")) != metadata():
+            raise SystemExit("Different environment or model in existing run.json")
     todo = [j for j in jobs if not (a.folder / (j + ".json")).exists()]
     print("jobs", len(jobs), "todo", len(todo), "workers", a.workers, flush=True)
     done = 0; t0 = time.time(); results = []
