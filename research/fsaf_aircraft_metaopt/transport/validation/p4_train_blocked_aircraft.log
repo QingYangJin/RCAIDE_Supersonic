@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "D:\RCAIDE\research\fsaf_aircraft_metaopt\transport\p4_train.py", line 144, in train
+    loss,rows[key]=one_task(net,target,data[key],int(rng.integers(2**31)),cfg['inner'])
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\RCAIDE\research\fsaf_aircraft_metaopt\transport\p4_train.py", line 86, in one_task
+    _,query,seen,stats=episode(model,task,x,y,seed,inner=inner)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\RCAIDE\research\fsaf_aircraft_metaopt\transport\meta.py", line 81, in episode
+    raise ValueError('Too few feasible initial points')
+ValueError: Too few feasible initial points
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\RCAIDE\research\fsaf_aircraft_metaopt\transport\p4_train.py", line 202, in <module>
+    main()
+  File "D:\RCAIDE\research\fsaf_aircraft_metaopt\transport\p4_train.py", line 198, in main
+    train(data,cfg,a.output,a.steps,a.theta710)
+  File "D:\RCAIDE\research\fsaf_aircraft_metaopt\transport\p4_train.py", line 146, in train
+    raise RuntimeError(f'Failed source {key} at step {i+1}') from e
+RuntimeError: Failed source S4_06 at step 1
