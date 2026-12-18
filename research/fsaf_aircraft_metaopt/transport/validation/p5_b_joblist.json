@@ -1,0 +1,3434 @@
+{
+  "frozen_at": "2026-12-18T12:20:30+08:00",
+  "design_file": "validation/p5_designs.csv",
+  "design_sha256": "2d7137f430706a87e443c8c723d0fa3b11a256055b15bf319dcb8f45673460b5",
+  "design_order": [
+    "D093",
+    "D022",
+    "M093",
+    "H001",
+    "H002",
+    "H003",
+    "H004",
+    "H005",
+    "H006",
+    "H007",
+    "H008",
+    "H009",
+    "H010",
+    "H011",
+    "H012",
+    "H013",
+    "H014",
+    "H015",
+    "H016",
+    "H017",
+    "H018",
+    "H019",
+    "H020",
+    "H021",
+    "H022",
+    "H023",
+    "H024",
+    "H025",
+    "H026",
+    "H027",
+    "H028",
+    "H029",
+    "H030",
+    "H031",
+    "H032",
+    "G001",
+    "G002",
+    "G003",
+    "G004",
+    "G005",
+    "G006",
+    "G007",
+    "G008",
+    "G009",
+    "G010",
+    "G011",
+    "G012",
+    "G013",
+    "G014",
+    "G015",
+    "G016"
+  ],
+  "source_tasks": [
+    "S4_01",
+    "S4_02",
+    "S4_03",
+    "S4_04",
+    "S4_05",
+    "S4_06",
+    "S4_07",
+    "S4_08"
+  ],
+  "design_strata": {
+    "paired_x15": 3,
+    "focused": 32,
+    "global": 16
+  },
+  "reused_upstream_in_pool": [
+    {
+      "task": "S4_06",
+      "design": "D022",
+      "request": "20261217T194004-10-a5c88d16",
+      "outcome": "SOLVED",
+      "feasible": true,
+      "fuel_kg": 30375.403213934536,
+      "codes": [],
+      "wall_s": 88.59719619200018,
+      "missions": 3,
+      "vlm": 90,
+      "x15": 0.4
+    },
+    {
+      "task": "S4_06",
+      "design": "D093",
+      "request": "20261217T194138-11-44ada55b",
+      "outcome": "SOLVED",
+      "feasible": true,
+      "fuel_kg": 32004.751818208693,
+      "codes": [],
+      "wall_s": 85.63965428400002,
+      "missions": 3,
+      "vlm": 90,
+      "x15": 0.4
+    },
+    {
+      "task": "S4_07",
+      "design": "D022",
+      "request": "20261217T194138-10-6be25338",
+      "outcome": "SOLVED",
+      "feasible": false,
+      "fuel_kg": null,
+      "codes": [
+        "throttle_margin"
+      ],
+      "wall_s": 115.91996882500007,
+      "missions": 4,
+      "vlm": 120,
+      "x15": 0.4
+    },
+    {
+      "task": "S4_07",
+      "design": "D093",
+      "request": "20261217T194004-9-34f70327",
+      "outcome": "SOLVED",
+      "feasible": true,
+      "fuel_kg": 26077.195266191993,
+      "codes": [],
+      "wall_s": 82.7221314100002,
+      "missions": 3,
+      "vlm": 90,
+      "x15": 0.4
+    },
+    {
+      "task": "S4_07",
+      "design": "H001",
+      "request": "20261217T194400-8-b0e9331b",
+      "outcome": "SOLVED",
+      "feasible": false,
+      "fuel_kg": null,
+      "codes": [
+        "throttle_margin"
+      ],
+      "wall_s": 92.90791272299998,
+      "missions": 3,
+      "vlm": 90,
+      "x15": 0.37803629178
+    },
+    {
+      "task": "S4_07",
+      "design": "H002",
+      "request": "20261217T194400-9-6e87c171",
+      "outcome": "SOLVED",
+      "feasible": true,
+      "fuel_kg": 25985.673809048807,
+      "codes": [],
+      "wall_s": 85.00047618399981,
+      "missions": 3,
+      "vlm": 90,
+      "x15": 0.38536726157
+    },
+    {
+      "task": "S4_07",
+      "design": "M093",
+      "request": "20261217T194400-7-59b98e9e",
+      "outcome": "SOLVED",
+      "feasible": true,
+      "fuel_kg": 25980.340539077704,
+      "codes": [],
+      "wall_s": 84.35983464000014,
+      "missions": 3,
+      "vlm": 90,
+      "x15": 0.39
+    }
+  ],
+  "upstream_out_of_pool": [
+    {
+      "task": "S4_07",
+      "design": "X093",
+      "request": "20261217T194149-5-cc63ae96",
+      "outcome": "SOLVED",
+      "feasible": false,
+      "fuel_kg": null,
+      "codes": [
+        "throttle_margin"
+      ],
+      "wall_s": 83.39951824000013,
+      "missions": 3,
+      "vlm": 90,
+      "x15": 0.3778176035
+    }
+  ],
+  "batches": {
+    "B1": {
+      "tasks": [
+        "S4_06",
+        "S4_07"
+      ],
+      "n_new": 95,
+      "first_key": "S4_06_M093",
+      "last_key": "S4_07_G016",
+      "jobs": [
+        {
+          "seq": 1,
+          "key": "S4_06_M093",
+          "task": "S4_06",
+          "design": "M093",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_06_M093"
+        },
+        {
+          "seq": 2,
+          "key": "S4_06_H001",
+          "task": "S4_06",
+          "design": "H001",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H001"
+        },
+        {
+          "seq": 3,
+          "key": "S4_06_H002",
+          "task": "S4_06",
+          "design": "H002",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H002"
+        },
+        {
+          "seq": 4,
+          "key": "S4_06_H003",
+          "task": "S4_06",
+          "design": "H003",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H003"
+        },
+        {
+          "seq": 5,
+          "key": "S4_07_H003",
+          "task": "S4_07",
+          "design": "H003",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H003"
+        },
+        {
+          "seq": 6,
+          "key": "S4_06_H004",
+          "task": "S4_06",
+          "design": "H004",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H004"
+        },
+        {
+          "seq": 7,
+          "key": "S4_07_H004",
+          "task": "S4_07",
+          "design": "H004",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H004"
+        },
+        {
+          "seq": 8,
+          "key": "S4_06_H005",
+          "task": "S4_06",
+          "design": "H005",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H005"
+        },
+        {
+          "seq": 9,
+          "key": "S4_07_H005",
+          "task": "S4_07",
+          "design": "H005",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H005"
+        },
+        {
+          "seq": 10,
+          "key": "S4_06_H006",
+          "task": "S4_06",
+          "design": "H006",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H006"
+        },
+        {
+          "seq": 11,
+          "key": "S4_07_H006",
+          "task": "S4_07",
+          "design": "H006",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H006"
+        },
+        {
+          "seq": 12,
+          "key": "S4_06_H007",
+          "task": "S4_06",
+          "design": "H007",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H007"
+        },
+        {
+          "seq": 13,
+          "key": "S4_07_H007",
+          "task": "S4_07",
+          "design": "H007",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H007"
+        },
+        {
+          "seq": 14,
+          "key": "S4_06_H008",
+          "task": "S4_06",
+          "design": "H008",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H008"
+        },
+        {
+          "seq": 15,
+          "key": "S4_07_H008",
+          "task": "S4_07",
+          "design": "H008",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H008"
+        },
+        {
+          "seq": 16,
+          "key": "S4_06_H009",
+          "task": "S4_06",
+          "design": "H009",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H009"
+        },
+        {
+          "seq": 17,
+          "key": "S4_07_H009",
+          "task": "S4_07",
+          "design": "H009",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H009"
+        },
+        {
+          "seq": 18,
+          "key": "S4_06_H010",
+          "task": "S4_06",
+          "design": "H010",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H010"
+        },
+        {
+          "seq": 19,
+          "key": "S4_07_H010",
+          "task": "S4_07",
+          "design": "H010",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H010"
+        },
+        {
+          "seq": 20,
+          "key": "S4_06_H011",
+          "task": "S4_06",
+          "design": "H011",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H011"
+        },
+        {
+          "seq": 21,
+          "key": "S4_07_H011",
+          "task": "S4_07",
+          "design": "H011",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H011"
+        },
+        {
+          "seq": 22,
+          "key": "S4_06_H012",
+          "task": "S4_06",
+          "design": "H012",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H012"
+        },
+        {
+          "seq": 23,
+          "key": "S4_07_H012",
+          "task": "S4_07",
+          "design": "H012",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H012"
+        },
+        {
+          "seq": 24,
+          "key": "S4_06_H013",
+          "task": "S4_06",
+          "design": "H013",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H013"
+        },
+        {
+          "seq": 25,
+          "key": "S4_07_H013",
+          "task": "S4_07",
+          "design": "H013",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H013"
+        },
+        {
+          "seq": 26,
+          "key": "S4_06_H014",
+          "task": "S4_06",
+          "design": "H014",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H014"
+        },
+        {
+          "seq": 27,
+          "key": "S4_07_H014",
+          "task": "S4_07",
+          "design": "H014",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H014"
+        },
+        {
+          "seq": 28,
+          "key": "S4_06_H015",
+          "task": "S4_06",
+          "design": "H015",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H015"
+        },
+        {
+          "seq": 29,
+          "key": "S4_07_H015",
+          "task": "S4_07",
+          "design": "H015",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H015"
+        },
+        {
+          "seq": 30,
+          "key": "S4_06_H016",
+          "task": "S4_06",
+          "design": "H016",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H016"
+        },
+        {
+          "seq": 31,
+          "key": "S4_07_H016",
+          "task": "S4_07",
+          "design": "H016",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H016"
+        },
+        {
+          "seq": 32,
+          "key": "S4_06_H017",
+          "task": "S4_06",
+          "design": "H017",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H017"
+        },
+        {
+          "seq": 33,
+          "key": "S4_07_H017",
+          "task": "S4_07",
+          "design": "H017",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H017"
+        },
+        {
+          "seq": 34,
+          "key": "S4_06_H018",
+          "task": "S4_06",
+          "design": "H018",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H018"
+        },
+        {
+          "seq": 35,
+          "key": "S4_07_H018",
+          "task": "S4_07",
+          "design": "H018",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H018"
+        },
+        {
+          "seq": 36,
+          "key": "S4_06_H019",
+          "task": "S4_06",
+          "design": "H019",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H019"
+        },
+        {
+          "seq": 37,
+          "key": "S4_07_H019",
+          "task": "S4_07",
+          "design": "H019",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H019"
+        },
+        {
+          "seq": 38,
+          "key": "S4_06_H020",
+          "task": "S4_06",
+          "design": "H020",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H020"
+        },
+        {
+          "seq": 39,
+          "key": "S4_07_H020",
+          "task": "S4_07",
+          "design": "H020",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H020"
+        },
+        {
+          "seq": 40,
+          "key": "S4_06_H021",
+          "task": "S4_06",
+          "design": "H021",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H021"
+        },
+        {
+          "seq": 41,
+          "key": "S4_07_H021",
+          "task": "S4_07",
+          "design": "H021",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H021"
+        },
+        {
+          "seq": 42,
+          "key": "S4_06_H022",
+          "task": "S4_06",
+          "design": "H022",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H022"
+        },
+        {
+          "seq": 43,
+          "key": "S4_07_H022",
+          "task": "S4_07",
+          "design": "H022",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H022"
+        },
+        {
+          "seq": 44,
+          "key": "S4_06_H023",
+          "task": "S4_06",
+          "design": "H023",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H023"
+        },
+        {
+          "seq": 45,
+          "key": "S4_07_H023",
+          "task": "S4_07",
+          "design": "H023",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H023"
+        },
+        {
+          "seq": 46,
+          "key": "S4_06_H024",
+          "task": "S4_06",
+          "design": "H024",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H024"
+        },
+        {
+          "seq": 47,
+          "key": "S4_07_H024",
+          "task": "S4_07",
+          "design": "H024",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H024"
+        },
+        {
+          "seq": 48,
+          "key": "S4_06_H025",
+          "task": "S4_06",
+          "design": "H025",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H025"
+        },
+        {
+          "seq": 49,
+          "key": "S4_07_H025",
+          "task": "S4_07",
+          "design": "H025",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H025"
+        },
+        {
+          "seq": 50,
+          "key": "S4_06_H026",
+          "task": "S4_06",
+          "design": "H026",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H026"
+        },
+        {
+          "seq": 51,
+          "key": "S4_07_H026",
+          "task": "S4_07",
+          "design": "H026",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H026"
+        },
+        {
+          "seq": 52,
+          "key": "S4_06_H027",
+          "task": "S4_06",
+          "design": "H027",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H027"
+        },
+        {
+          "seq": 53,
+          "key": "S4_07_H027",
+          "task": "S4_07",
+          "design": "H027",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H027"
+        },
+        {
+          "seq": 54,
+          "key": "S4_06_H028",
+          "task": "S4_06",
+          "design": "H028",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H028"
+        },
+        {
+          "seq": 55,
+          "key": "S4_07_H028",
+          "task": "S4_07",
+          "design": "H028",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H028"
+        },
+        {
+          "seq": 56,
+          "key": "S4_06_H029",
+          "task": "S4_06",
+          "design": "H029",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H029"
+        },
+        {
+          "seq": 57,
+          "key": "S4_07_H029",
+          "task": "S4_07",
+          "design": "H029",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H029"
+        },
+        {
+          "seq": 58,
+          "key": "S4_06_H030",
+          "task": "S4_06",
+          "design": "H030",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H030"
+        },
+        {
+          "seq": 59,
+          "key": "S4_07_H030",
+          "task": "S4_07",
+          "design": "H030",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H030"
+        },
+        {
+          "seq": 60,
+          "key": "S4_06_H031",
+          "task": "S4_06",
+          "design": "H031",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H031"
+        },
+        {
+          "seq": 61,
+          "key": "S4_07_H031",
+          "task": "S4_07",
+          "design": "H031",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H031"
+        },
+        {
+          "seq": 62,
+          "key": "S4_06_H032",
+          "task": "S4_06",
+          "design": "H032",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_06_H032"
+        },
+        {
+          "seq": 63,
+          "key": "S4_07_H032",
+          "task": "S4_07",
+          "design": "H032",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_07_H032"
+        },
+        {
+          "seq": 64,
+          "key": "S4_06_G001",
+          "task": "S4_06",
+          "design": "G001",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_06_G001"
+        },
+        {
+          "seq": 65,
+          "key": "S4_07_G001",
+          "task": "S4_07",
+          "design": "G001",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_07_G001"
+        },
+        {
+          "seq": 66,
+          "key": "S4_06_G002",
+          "task": "S4_06",
+          "design": "G002",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_06_G002"
+        },
+        {
+          "seq": 67,
+          "key": "S4_07_G002",
+          "task": "S4_07",
+          "design": "G002",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_07_G002"
+        },
+        {
+          "seq": 68,
+          "key": "S4_06_G003",
+          "task": "S4_06",
+          "design": "G003",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_06_G003"
+        },
+        {
+          "seq": 69,
+          "key": "S4_07_G003",
+          "task": "S4_07",
+          "design": "G003",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_07_G003"
+        },
+        {
+          "seq": 70,
+          "key": "S4_06_G004",
+          "task": "S4_06",
+          "design": "G004",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_06_G004"
+        },
+        {
+          "seq": 71,
+          "key": "S4_07_G004",
+          "task": "S4_07",
+          "design": "G004",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_07_G004"
+        },
+        {
+          "seq": 72,
+          "key": "S4_06_G005",
+          "task": "S4_06",
+          "design": "G005",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_06_G005"
+        },
+        {
+          "seq": 73,
+          "key": "S4_07_G005",
+          "task": "S4_07",
+          "design": "G005",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_07_G005"
+        },
+        {
+          "seq": 74,
+          "key": "S4_06_G006",
+          "task": "S4_06",
+          "design": "G006",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_06_G006"
+        },
+        {
+          "seq": 75,
+          "key": "S4_07_G006",
+          "task": "S4_07",
+          "design": "G006",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_07_G006"
+        },
+        {
+          "seq": 76,
+          "key": "S4_06_G007",
+          "task": "S4_06",
+          "design": "G007",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_06_G007"
+        },
+        {
+          "seq": 77,
+          "key": "S4_07_G007",
+          "task": "S4_07",
+          "design": "G007",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_07_G007"
+        },
+        {
+          "seq": 78,
+          "key": "S4_06_G008",
+          "task": "S4_06",
+          "design": "G008",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_06_G008"
+        },
+        {
+          "seq": 79,
+          "key": "S4_07_G008",
+          "task": "S4_07",
+          "design": "G008",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_07_G008"
+        },
+        {
+          "seq": 80,
+          "key": "S4_06_G009",
+          "task": "S4_06",
+          "design": "G009",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_06_G009"
+        },
+        {
+          "seq": 81,
+          "key": "S4_07_G009",
+          "task": "S4_07",
+          "design": "G009",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_07_G009"
+        },
+        {
+          "seq": 82,
+          "key": "S4_06_G010",
+          "task": "S4_06",
+          "design": "G010",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_06_G010"
+        },
+        {
+          "seq": 83,
+          "key": "S4_07_G010",
+          "task": "S4_07",
+          "design": "G010",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_07_G010"
+        },
+        {
+          "seq": 84,
+          "key": "S4_06_G011",
+          "task": "S4_06",
+          "design": "G011",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_06_G011"
+        },
+        {
+          "seq": 85,
+          "key": "S4_07_G011",
+          "task": "S4_07",
+          "design": "G011",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_07_G011"
+        },
+        {
+          "seq": 86,
+          "key": "S4_06_G012",
+          "task": "S4_06",
+          "design": "G012",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_06_G012"
+        },
+        {
+          "seq": 87,
+          "key": "S4_07_G012",
+          "task": "S4_07",
+          "design": "G012",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_07_G012"
+        },
+        {
+          "seq": 88,
+          "key": "S4_06_G013",
+          "task": "S4_06",
+          "design": "G013",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_06_G013"
+        },
+        {
+          "seq": 89,
+          "key": "S4_07_G013",
+          "task": "S4_07",
+          "design": "G013",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_07_G013"
+        },
+        {
+          "seq": 90,
+          "key": "S4_06_G014",
+          "task": "S4_06",
+          "design": "G014",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_06_G014"
+        },
+        {
+          "seq": 91,
+          "key": "S4_07_G014",
+          "task": "S4_07",
+          "design": "G014",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_07_G014"
+        },
+        {
+          "seq": 92,
+          "key": "S4_06_G015",
+          "task": "S4_06",
+          "design": "G015",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_06_G015"
+        },
+        {
+          "seq": 93,
+          "key": "S4_07_G015",
+          "task": "S4_07",
+          "design": "G015",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_07_G015"
+        },
+        {
+          "seq": 94,
+          "key": "S4_06_G016",
+          "task": "S4_06",
+          "design": "G016",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_06_G016"
+        },
+        {
+          "seq": 95,
+          "key": "S4_07_G016",
+          "task": "S4_07",
+          "design": "G016",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_07_G016"
+        }
+      ]
+    },
+    "B2": {
+      "tasks": [
+        "S4_01",
+        "S4_02",
+        "S4_03",
+        "S4_04"
+      ],
+      "n_new": 204,
+      "first_key": "S4_01_D093",
+      "last_key": "S4_04_G016",
+      "jobs": [
+        {
+          "seq": 96,
+          "key": "S4_01_D093",
+          "task": "S4_01",
+          "design": "D093",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_01_D093"
+        },
+        {
+          "seq": 97,
+          "key": "S4_02_D093",
+          "task": "S4_02",
+          "design": "D093",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_02_D093"
+        },
+        {
+          "seq": 98,
+          "key": "S4_03_D093",
+          "task": "S4_03",
+          "design": "D093",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_03_D093"
+        },
+        {
+          "seq": 99,
+          "key": "S4_04_D093",
+          "task": "S4_04",
+          "design": "D093",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_04_D093"
+        },
+        {
+          "seq": 100,
+          "key": "S4_01_D022",
+          "task": "S4_01",
+          "design": "D022",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_01_D022"
+        },
+        {
+          "seq": 101,
+          "key": "S4_02_D022",
+          "task": "S4_02",
+          "design": "D022",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_02_D022"
+        },
+        {
+          "seq": 102,
+          "key": "S4_03_D022",
+          "task": "S4_03",
+          "design": "D022",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_03_D022"
+        },
+        {
+          "seq": 103,
+          "key": "S4_04_D022",
+          "task": "S4_04",
+          "design": "D022",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_04_D022"
+        },
+        {
+          "seq": 104,
+          "key": "S4_01_M093",
+          "task": "S4_01",
+          "design": "M093",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_01_M093"
+        },
+        {
+          "seq": 105,
+          "key": "S4_02_M093",
+          "task": "S4_02",
+          "design": "M093",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_02_M093"
+        },
+        {
+          "seq": 106,
+          "key": "S4_03_M093",
+          "task": "S4_03",
+          "design": "M093",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_03_M093"
+        },
+        {
+          "seq": 107,
+          "key": "S4_04_M093",
+          "task": "S4_04",
+          "design": "M093",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_04_M093"
+        },
+        {
+          "seq": 108,
+          "key": "S4_01_H001",
+          "task": "S4_01",
+          "design": "H001",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H001"
+        },
+        {
+          "seq": 109,
+          "key": "S4_02_H001",
+          "task": "S4_02",
+          "design": "H001",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H001"
+        },
+        {
+          "seq": 110,
+          "key": "S4_03_H001",
+          "task": "S4_03",
+          "design": "H001",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H001"
+        },
+        {
+          "seq": 111,
+          "key": "S4_04_H001",
+          "task": "S4_04",
+          "design": "H001",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H001"
+        },
+        {
+          "seq": 112,
+          "key": "S4_01_H002",
+          "task": "S4_01",
+          "design": "H002",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H002"
+        },
+        {
+          "seq": 113,
+          "key": "S4_02_H002",
+          "task": "S4_02",
+          "design": "H002",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H002"
+        },
+        {
+          "seq": 114,
+          "key": "S4_03_H002",
+          "task": "S4_03",
+          "design": "H002",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H002"
+        },
+        {
+          "seq": 115,
+          "key": "S4_04_H002",
+          "task": "S4_04",
+          "design": "H002",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H002"
+        },
+        {
+          "seq": 116,
+          "key": "S4_01_H003",
+          "task": "S4_01",
+          "design": "H003",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H003"
+        },
+        {
+          "seq": 117,
+          "key": "S4_02_H003",
+          "task": "S4_02",
+          "design": "H003",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H003"
+        },
+        {
+          "seq": 118,
+          "key": "S4_03_H003",
+          "task": "S4_03",
+          "design": "H003",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H003"
+        },
+        {
+          "seq": 119,
+          "key": "S4_04_H003",
+          "task": "S4_04",
+          "design": "H003",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H003"
+        },
+        {
+          "seq": 120,
+          "key": "S4_01_H004",
+          "task": "S4_01",
+          "design": "H004",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H004"
+        },
+        {
+          "seq": 121,
+          "key": "S4_02_H004",
+          "task": "S4_02",
+          "design": "H004",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H004"
+        },
+        {
+          "seq": 122,
+          "key": "S4_03_H004",
+          "task": "S4_03",
+          "design": "H004",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H004"
+        },
+        {
+          "seq": 123,
+          "key": "S4_04_H004",
+          "task": "S4_04",
+          "design": "H004",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H004"
+        },
+        {
+          "seq": 124,
+          "key": "S4_01_H005",
+          "task": "S4_01",
+          "design": "H005",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H005"
+        },
+        {
+          "seq": 125,
+          "key": "S4_02_H005",
+          "task": "S4_02",
+          "design": "H005",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H005"
+        },
+        {
+          "seq": 126,
+          "key": "S4_03_H005",
+          "task": "S4_03",
+          "design": "H005",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H005"
+        },
+        {
+          "seq": 127,
+          "key": "S4_04_H005",
+          "task": "S4_04",
+          "design": "H005",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H005"
+        },
+        {
+          "seq": 128,
+          "key": "S4_01_H006",
+          "task": "S4_01",
+          "design": "H006",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H006"
+        },
+        {
+          "seq": 129,
+          "key": "S4_02_H006",
+          "task": "S4_02",
+          "design": "H006",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H006"
+        },
+        {
+          "seq": 130,
+          "key": "S4_03_H006",
+          "task": "S4_03",
+          "design": "H006",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H006"
+        },
+        {
+          "seq": 131,
+          "key": "S4_04_H006",
+          "task": "S4_04",
+          "design": "H006",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H006"
+        },
+        {
+          "seq": 132,
+          "key": "S4_01_H007",
+          "task": "S4_01",
+          "design": "H007",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H007"
+        },
+        {
+          "seq": 133,
+          "key": "S4_02_H007",
+          "task": "S4_02",
+          "design": "H007",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H007"
+        },
+        {
+          "seq": 134,
+          "key": "S4_03_H007",
+          "task": "S4_03",
+          "design": "H007",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H007"
+        },
+        {
+          "seq": 135,
+          "key": "S4_04_H007",
+          "task": "S4_04",
+          "design": "H007",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H007"
+        },
+        {
+          "seq": 136,
+          "key": "S4_01_H008",
+          "task": "S4_01",
+          "design": "H008",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H008"
+        },
+        {
+          "seq": 137,
+          "key": "S4_02_H008",
+          "task": "S4_02",
+          "design": "H008",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H008"
+        },
+        {
+          "seq": 138,
+          "key": "S4_03_H008",
+          "task": "S4_03",
+          "design": "H008",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H008"
+        },
+        {
+          "seq": 139,
+          "key": "S4_04_H008",
+          "task": "S4_04",
+          "design": "H008",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H008"
+        },
+        {
+          "seq": 140,
+          "key": "S4_01_H009",
+          "task": "S4_01",
+          "design": "H009",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H009"
+        },
+        {
+          "seq": 141,
+          "key": "S4_02_H009",
+          "task": "S4_02",
+          "design": "H009",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H009"
+        },
+        {
+          "seq": 142,
+          "key": "S4_03_H009",
+          "task": "S4_03",
+          "design": "H009",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H009"
+        },
+        {
+          "seq": 143,
+          "key": "S4_04_H009",
+          "task": "S4_04",
+          "design": "H009",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H009"
+        },
+        {
+          "seq": 144,
+          "key": "S4_01_H010",
+          "task": "S4_01",
+          "design": "H010",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H010"
+        },
+        {
+          "seq": 145,
+          "key": "S4_02_H010",
+          "task": "S4_02",
+          "design": "H010",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H010"
+        },
+        {
+          "seq": 146,
+          "key": "S4_03_H010",
+          "task": "S4_03",
+          "design": "H010",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H010"
+        },
+        {
+          "seq": 147,
+          "key": "S4_04_H010",
+          "task": "S4_04",
+          "design": "H010",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H010"
+        },
+        {
+          "seq": 148,
+          "key": "S4_01_H011",
+          "task": "S4_01",
+          "design": "H011",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H011"
+        },
+        {
+          "seq": 149,
+          "key": "S4_02_H011",
+          "task": "S4_02",
+          "design": "H011",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H011"
+        },
+        {
+          "seq": 150,
+          "key": "S4_03_H011",
+          "task": "S4_03",
+          "design": "H011",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H011"
+        },
+        {
+          "seq": 151,
+          "key": "S4_04_H011",
+          "task": "S4_04",
+          "design": "H011",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H011"
+        },
+        {
+          "seq": 152,
+          "key": "S4_01_H012",
+          "task": "S4_01",
+          "design": "H012",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H012"
+        },
+        {
+          "seq": 153,
+          "key": "S4_02_H012",
+          "task": "S4_02",
+          "design": "H012",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H012"
+        },
+        {
+          "seq": 154,
+          "key": "S4_03_H012",
+          "task": "S4_03",
+          "design": "H012",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H012"
+        },
+        {
+          "seq": 155,
+          "key": "S4_04_H012",
+          "task": "S4_04",
+          "design": "H012",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H012"
+        },
+        {
+          "seq": 156,
+          "key": "S4_01_H013",
+          "task": "S4_01",
+          "design": "H013",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H013"
+        },
+        {
+          "seq": 157,
+          "key": "S4_02_H013",
+          "task": "S4_02",
+          "design": "H013",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H013"
+        },
+        {
+          "seq": 158,
+          "key": "S4_03_H013",
+          "task": "S4_03",
+          "design": "H013",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H013"
+        },
+        {
+          "seq": 159,
+          "key": "S4_04_H013",
+          "task": "S4_04",
+          "design": "H013",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H013"
+        },
+        {
+          "seq": 160,
+          "key": "S4_01_H014",
+          "task": "S4_01",
+          "design": "H014",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H014"
+        },
+        {
+          "seq": 161,
+          "key": "S4_02_H014",
+          "task": "S4_02",
+          "design": "H014",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H014"
+        },
+        {
+          "seq": 162,
+          "key": "S4_03_H014",
+          "task": "S4_03",
+          "design": "H014",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H014"
+        },
+        {
+          "seq": 163,
+          "key": "S4_04_H014",
+          "task": "S4_04",
+          "design": "H014",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H014"
+        },
+        {
+          "seq": 164,
+          "key": "S4_01_H015",
+          "task": "S4_01",
+          "design": "H015",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H015"
+        },
+        {
+          "seq": 165,
+          "key": "S4_02_H015",
+          "task": "S4_02",
+          "design": "H015",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H015"
+        },
+        {
+          "seq": 166,
+          "key": "S4_03_H015",
+          "task": "S4_03",
+          "design": "H015",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H015"
+        },
+        {
+          "seq": 167,
+          "key": "S4_04_H015",
+          "task": "S4_04",
+          "design": "H015",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H015"
+        },
+        {
+          "seq": 168,
+          "key": "S4_01_H016",
+          "task": "S4_01",
+          "design": "H016",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H016"
+        },
+        {
+          "seq": 169,
+          "key": "S4_02_H016",
+          "task": "S4_02",
+          "design": "H016",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H016"
+        },
+        {
+          "seq": 170,
+          "key": "S4_03_H016",
+          "task": "S4_03",
+          "design": "H016",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H016"
+        },
+        {
+          "seq": 171,
+          "key": "S4_04_H016",
+          "task": "S4_04",
+          "design": "H016",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H016"
+        },
+        {
+          "seq": 172,
+          "key": "S4_01_H017",
+          "task": "S4_01",
+          "design": "H017",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H017"
+        },
+        {
+          "seq": 173,
+          "key": "S4_02_H017",
+          "task": "S4_02",
+          "design": "H017",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H017"
+        },
+        {
+          "seq": 174,
+          "key": "S4_03_H017",
+          "task": "S4_03",
+          "design": "H017",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H017"
+        },
+        {
+          "seq": 175,
+          "key": "S4_04_H017",
+          "task": "S4_04",
+          "design": "H017",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H017"
+        },
+        {
+          "seq": 176,
+          "key": "S4_01_H018",
+          "task": "S4_01",
+          "design": "H018",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H018"
+        },
+        {
+          "seq": 177,
+          "key": "S4_02_H018",
+          "task": "S4_02",
+          "design": "H018",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H018"
+        },
+        {
+          "seq": 178,
+          "key": "S4_03_H018",
+          "task": "S4_03",
+          "design": "H018",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H018"
+        },
+        {
+          "seq": 179,
+          "key": "S4_04_H018",
+          "task": "S4_04",
+          "design": "H018",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H018"
+        },
+        {
+          "seq": 180,
+          "key": "S4_01_H019",
+          "task": "S4_01",
+          "design": "H019",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H019"
+        },
+        {
+          "seq": 181,
+          "key": "S4_02_H019",
+          "task": "S4_02",
+          "design": "H019",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H019"
+        },
+        {
+          "seq": 182,
+          "key": "S4_03_H019",
+          "task": "S4_03",
+          "design": "H019",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H019"
+        },
+        {
+          "seq": 183,
+          "key": "S4_04_H019",
+          "task": "S4_04",
+          "design": "H019",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H019"
+        },
+        {
+          "seq": 184,
+          "key": "S4_01_H020",
+          "task": "S4_01",
+          "design": "H020",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H020"
+        },
+        {
+          "seq": 185,
+          "key": "S4_02_H020",
+          "task": "S4_02",
+          "design": "H020",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H020"
+        },
+        {
+          "seq": 186,
+          "key": "S4_03_H020",
+          "task": "S4_03",
+          "design": "H020",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H020"
+        },
+        {
+          "seq": 187,
+          "key": "S4_04_H020",
+          "task": "S4_04",
+          "design": "H020",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H020"
+        },
+        {
+          "seq": 188,
+          "key": "S4_01_H021",
+          "task": "S4_01",
+          "design": "H021",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H021"
+        },
+        {
+          "seq": 189,
+          "key": "S4_02_H021",
+          "task": "S4_02",
+          "design": "H021",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H021"
+        },
+        {
+          "seq": 190,
+          "key": "S4_03_H021",
+          "task": "S4_03",
+          "design": "H021",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H021"
+        },
+        {
+          "seq": 191,
+          "key": "S4_04_H021",
+          "task": "S4_04",
+          "design": "H021",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H021"
+        },
+        {
+          "seq": 192,
+          "key": "S4_01_H022",
+          "task": "S4_01",
+          "design": "H022",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H022"
+        },
+        {
+          "seq": 193,
+          "key": "S4_02_H022",
+          "task": "S4_02",
+          "design": "H022",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H022"
+        },
+        {
+          "seq": 194,
+          "key": "S4_03_H022",
+          "task": "S4_03",
+          "design": "H022",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H022"
+        },
+        {
+          "seq": 195,
+          "key": "S4_04_H022",
+          "task": "S4_04",
+          "design": "H022",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H022"
+        },
+        {
+          "seq": 196,
+          "key": "S4_01_H023",
+          "task": "S4_01",
+          "design": "H023",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H023"
+        },
+        {
+          "seq": 197,
+          "key": "S4_02_H023",
+          "task": "S4_02",
+          "design": "H023",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H023"
+        },
+        {
+          "seq": 198,
+          "key": "S4_03_H023",
+          "task": "S4_03",
+          "design": "H023",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H023"
+        },
+        {
+          "seq": 199,
+          "key": "S4_04_H023",
+          "task": "S4_04",
+          "design": "H023",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H023"
+        },
+        {
+          "seq": 200,
+          "key": "S4_01_H024",
+          "task": "S4_01",
+          "design": "H024",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H024"
+        },
+        {
+          "seq": 201,
+          "key": "S4_02_H024",
+          "task": "S4_02",
+          "design": "H024",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H024"
+        },
+        {
+          "seq": 202,
+          "key": "S4_03_H024",
+          "task": "S4_03",
+          "design": "H024",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H024"
+        },
+        {
+          "seq": 203,
+          "key": "S4_04_H024",
+          "task": "S4_04",
+          "design": "H024",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H024"
+        },
+        {
+          "seq": 204,
+          "key": "S4_01_H025",
+          "task": "S4_01",
+          "design": "H025",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H025"
+        },
+        {
+          "seq": 205,
+          "key": "S4_02_H025",
+          "task": "S4_02",
+          "design": "H025",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H025"
+        },
+        {
+          "seq": 206,
+          "key": "S4_03_H025",
+          "task": "S4_03",
+          "design": "H025",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H025"
+        },
+        {
+          "seq": 207,
+          "key": "S4_04_H025",
+          "task": "S4_04",
+          "design": "H025",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H025"
+        },
+        {
+          "seq": 208,
+          "key": "S4_01_H026",
+          "task": "S4_01",
+          "design": "H026",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H026"
+        },
+        {
+          "seq": 209,
+          "key": "S4_02_H026",
+          "task": "S4_02",
+          "design": "H026",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H026"
+        },
+        {
+          "seq": 210,
+          "key": "S4_03_H026",
+          "task": "S4_03",
+          "design": "H026",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H026"
+        },
+        {
+          "seq": 211,
+          "key": "S4_04_H026",
+          "task": "S4_04",
+          "design": "H026",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H026"
+        },
+        {
+          "seq": 212,
+          "key": "S4_01_H027",
+          "task": "S4_01",
+          "design": "H027",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H027"
+        },
+        {
+          "seq": 213,
+          "key": "S4_02_H027",
+          "task": "S4_02",
+          "design": "H027",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H027"
+        },
+        {
+          "seq": 214,
+          "key": "S4_03_H027",
+          "task": "S4_03",
+          "design": "H027",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H027"
+        },
+        {
+          "seq": 215,
+          "key": "S4_04_H027",
+          "task": "S4_04",
+          "design": "H027",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H027"
+        },
+        {
+          "seq": 216,
+          "key": "S4_01_H028",
+          "task": "S4_01",
+          "design": "H028",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H028"
+        },
+        {
+          "seq": 217,
+          "key": "S4_02_H028",
+          "task": "S4_02",
+          "design": "H028",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H028"
+        },
+        {
+          "seq": 218,
+          "key": "S4_03_H028",
+          "task": "S4_03",
+          "design": "H028",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H028"
+        },
+        {
+          "seq": 219,
+          "key": "S4_04_H028",
+          "task": "S4_04",
+          "design": "H028",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H028"
+        },
+        {
+          "seq": 220,
+          "key": "S4_01_H029",
+          "task": "S4_01",
+          "design": "H029",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H029"
+        },
+        {
+          "seq": 221,
+          "key": "S4_02_H029",
+          "task": "S4_02",
+          "design": "H029",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H029"
+        },
+        {
+          "seq": 222,
+          "key": "S4_03_H029",
+          "task": "S4_03",
+          "design": "H029",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H029"
+        },
+        {
+          "seq": 223,
+          "key": "S4_04_H029",
+          "task": "S4_04",
+          "design": "H029",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H029"
+        },
+        {
+          "seq": 224,
+          "key": "S4_01_H030",
+          "task": "S4_01",
+          "design": "H030",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H030"
+        },
+        {
+          "seq": 225,
+          "key": "S4_02_H030",
+          "task": "S4_02",
+          "design": "H030",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H030"
+        },
+        {
+          "seq": 226,
+          "key": "S4_03_H030",
+          "task": "S4_03",
+          "design": "H030",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H030"
+        },
+        {
+          "seq": 227,
+          "key": "S4_04_H030",
+          "task": "S4_04",
+          "design": "H030",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H030"
+        },
+        {
+          "seq": 228,
+          "key": "S4_01_H031",
+          "task": "S4_01",
+          "design": "H031",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H031"
+        },
+        {
+          "seq": 229,
+          "key": "S4_02_H031",
+          "task": "S4_02",
+          "design": "H031",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H031"
+        },
+        {
+          "seq": 230,
+          "key": "S4_03_H031",
+          "task": "S4_03",
+          "design": "H031",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H031"
+        },
+        {
+          "seq": 231,
+          "key": "S4_04_H031",
+          "task": "S4_04",
+          "design": "H031",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H031"
+        },
+        {
+          "seq": 232,
+          "key": "S4_01_H032",
+          "task": "S4_01",
+          "design": "H032",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_01_H032"
+        },
+        {
+          "seq": 233,
+          "key": "S4_02_H032",
+          "task": "S4_02",
+          "design": "H032",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_02_H032"
+        },
+        {
+          "seq": 234,
+          "key": "S4_03_H032",
+          "task": "S4_03",
+          "design": "H032",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_03_H032"
+        },
+        {
+          "seq": 235,
+          "key": "S4_04_H032",
+          "task": "S4_04",
+          "design": "H032",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_04_H032"
+        },
+        {
+          "seq": 236,
+          "key": "S4_01_G001",
+          "task": "S4_01",
+          "design": "G001",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_01_G001"
+        },
+        {
+          "seq": 237,
+          "key": "S4_02_G001",
+          "task": "S4_02",
+          "design": "G001",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_02_G001"
+        },
+        {
+          "seq": 238,
+          "key": "S4_03_G001",
+          "task": "S4_03",
+          "design": "G001",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_03_G001"
+        },
+        {
+          "seq": 239,
+          "key": "S4_04_G001",
+          "task": "S4_04",
+          "design": "G001",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_04_G001"
+        },
+        {
+          "seq": 240,
+          "key": "S4_01_G002",
+          "task": "S4_01",
+          "design": "G002",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_01_G002"
+        },
+        {
+          "seq": 241,
+          "key": "S4_02_G002",
+          "task": "S4_02",
+          "design": "G002",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_02_G002"
+        },
+        {
+          "seq": 242,
+          "key": "S4_03_G002",
+          "task": "S4_03",
+          "design": "G002",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_03_G002"
+        },
+        {
+          "seq": 243,
+          "key": "S4_04_G002",
+          "task": "S4_04",
+          "design": "G002",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_04_G002"
+        },
+        {
+          "seq": 244,
+          "key": "S4_01_G003",
+          "task": "S4_01",
+          "design": "G003",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_01_G003"
+        },
+        {
+          "seq": 245,
+          "key": "S4_02_G003",
+          "task": "S4_02",
+          "design": "G003",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_02_G003"
+        },
+        {
+          "seq": 246,
+          "key": "S4_03_G003",
+          "task": "S4_03",
+          "design": "G003",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_03_G003"
+        },
+        {
+          "seq": 247,
+          "key": "S4_04_G003",
+          "task": "S4_04",
+          "design": "G003",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_04_G003"
+        },
+        {
+          "seq": 248,
+          "key": "S4_01_G004",
+          "task": "S4_01",
+          "design": "G004",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_01_G004"
+        },
+        {
+          "seq": 249,
+          "key": "S4_02_G004",
+          "task": "S4_02",
+          "design": "G004",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_02_G004"
+        },
+        {
+          "seq": 250,
+          "key": "S4_03_G004",
+          "task": "S4_03",
+          "design": "G004",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_03_G004"
+        },
+        {
+          "seq": 251,
+          "key": "S4_04_G004",
+          "task": "S4_04",
+          "design": "G004",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_04_G004"
+        },
+        {
+          "seq": 252,
+          "key": "S4_01_G005",
+          "task": "S4_01",
+          "design": "G005",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_01_G005"
+        },
+        {
+          "seq": 253,
+          "key": "S4_02_G005",
+          "task": "S4_02",
+          "design": "G005",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_02_G005"
+        },
+        {
+          "seq": 254,
+          "key": "S4_03_G005",
+          "task": "S4_03",
+          "design": "G005",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_03_G005"
+        },
+        {
+          "seq": 255,
+          "key": "S4_04_G005",
+          "task": "S4_04",
+          "design": "G005",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_04_G005"
+        },
+        {
+          "seq": 256,
+          "key": "S4_01_G006",
+          "task": "S4_01",
+          "design": "G006",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_01_G006"
+        },
+        {
+          "seq": 257,
+          "key": "S4_02_G006",
+          "task": "S4_02",
+          "design": "G006",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_02_G006"
+        },
+        {
+          "seq": 258,
+          "key": "S4_03_G006",
+          "task": "S4_03",
+          "design": "G006",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_03_G006"
+        },
+        {
+          "seq": 259,
+          "key": "S4_04_G006",
+          "task": "S4_04",
+          "design": "G006",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_04_G006"
+        },
+        {
+          "seq": 260,
+          "key": "S4_01_G007",
+          "task": "S4_01",
+          "design": "G007",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_01_G007"
+        },
+        {
+          "seq": 261,
+          "key": "S4_02_G007",
+          "task": "S4_02",
+          "design": "G007",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_02_G007"
+        },
+        {
+          "seq": 262,
+          "key": "S4_03_G007",
+          "task": "S4_03",
+          "design": "G007",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_03_G007"
+        },
+        {
+          "seq": 263,
+          "key": "S4_04_G007",
+          "task": "S4_04",
+          "design": "G007",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_04_G007"
+        },
+        {
+          "seq": 264,
+          "key": "S4_01_G008",
+          "task": "S4_01",
+          "design": "G008",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_01_G008"
+        },
+        {
+          "seq": 265,
+          "key": "S4_02_G008",
+          "task": "S4_02",
+          "design": "G008",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_02_G008"
+        },
+        {
+          "seq": 266,
+          "key": "S4_03_G008",
+          "task": "S4_03",
+          "design": "G008",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_03_G008"
+        },
+        {
+          "seq": 267,
+          "key": "S4_04_G008",
+          "task": "S4_04",
+          "design": "G008",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_04_G008"
+        },
+        {
+          "seq": 268,
+          "key": "S4_01_G009",
+          "task": "S4_01",
+          "design": "G009",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_01_G009"
+        },
+        {
+          "seq": 269,
+          "key": "S4_02_G009",
+          "task": "S4_02",
+          "design": "G009",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_02_G009"
+        },
+        {
+          "seq": 270,
+          "key": "S4_03_G009",
+          "task": "S4_03",
+          "design": "G009",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_03_G009"
+        },
+        {
+          "seq": 271,
+          "key": "S4_04_G009",
+          "task": "S4_04",
+          "design": "G009",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_04_G009"
+        },
+        {
+          "seq": 272,
+          "key": "S4_01_G010",
+          "task": "S4_01",
+          "design": "G010",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_01_G010"
+        },
+        {
+          "seq": 273,
+          "key": "S4_02_G010",
+          "task": "S4_02",
+          "design": "G010",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_02_G010"
+        },
+        {
+          "seq": 274,
+          "key": "S4_03_G010",
+          "task": "S4_03",
+          "design": "G010",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_03_G010"
+        },
+        {
+          "seq": 275,
+          "key": "S4_04_G010",
+          "task": "S4_04",
+          "design": "G010",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_04_G010"
+        },
+        {
+          "seq": 276,
+          "key": "S4_01_G011",
+          "task": "S4_01",
+          "design": "G011",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_01_G011"
+        },
+        {
+          "seq": 277,
+          "key": "S4_02_G011",
+          "task": "S4_02",
+          "design": "G011",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_02_G011"
+        },
+        {
+          "seq": 278,
+          "key": "S4_03_G011",
+          "task": "S4_03",
+          "design": "G011",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_03_G011"
+        },
+        {
+          "seq": 279,
+          "key": "S4_04_G011",
+          "task": "S4_04",
+          "design": "G011",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_04_G011"
+        },
+        {
+          "seq": 280,
+          "key": "S4_01_G012",
+          "task": "S4_01",
+          "design": "G012",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_01_G012"
+        },
+        {
+          "seq": 281,
+          "key": "S4_02_G012",
+          "task": "S4_02",
+          "design": "G012",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_02_G012"
+        },
+        {
+          "seq": 282,
+          "key": "S4_03_G012",
+          "task": "S4_03",
+          "design": "G012",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_03_G012"
+        },
+        {
+          "seq": 283,
+          "key": "S4_04_G012",
+          "task": "S4_04",
+          "design": "G012",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_04_G012"
+        },
+        {
+          "seq": 284,
+          "key": "S4_01_G013",
+          "task": "S4_01",
+          "design": "G013",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_01_G013"
+        },
+        {
+          "seq": 285,
+          "key": "S4_02_G013",
+          "task": "S4_02",
+          "design": "G013",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_02_G013"
+        },
+        {
+          "seq": 286,
+          "key": "S4_03_G013",
+          "task": "S4_03",
+          "design": "G013",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_03_G013"
+        },
+        {
+          "seq": 287,
+          "key": "S4_04_G013",
+          "task": "S4_04",
+          "design": "G013",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_04_G013"
+        },
+        {
+          "seq": 288,
+          "key": "S4_01_G014",
+          "task": "S4_01",
+          "design": "G014",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_01_G014"
+        },
+        {
+          "seq": 289,
+          "key": "S4_02_G014",
+          "task": "S4_02",
+          "design": "G014",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_02_G014"
+        },
+        {
+          "seq": 290,
+          "key": "S4_03_G014",
+          "task": "S4_03",
+          "design": "G014",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_03_G014"
+        },
+        {
+          "seq": 291,
+          "key": "S4_04_G014",
+          "task": "S4_04",
+          "design": "G014",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_04_G014"
+        },
+        {
+          "seq": 292,
+          "key": "S4_01_G015",
+          "task": "S4_01",
+          "design": "G015",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_01_G015"
+        },
+        {
+          "seq": 293,
+          "key": "S4_02_G015",
+          "task": "S4_02",
+          "design": "G015",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_02_G015"
+        },
+        {
+          "seq": 294,
+          "key": "S4_03_G015",
+          "task": "S4_03",
+          "design": "G015",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_03_G015"
+        },
+        {
+          "seq": 295,
+          "key": "S4_04_G015",
+          "task": "S4_04",
+          "design": "G015",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_04_G015"
+        },
+        {
+          "seq": 296,
+          "key": "S4_01_G016",
+          "task": "S4_01",
+          "design": "G016",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_01_G016"
+        },
+        {
+          "seq": 297,
+          "key": "S4_02_G016",
+          "task": "S4_02",
+          "design": "G016",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_02_G016"
+        },
+        {
+          "seq": 298,
+          "key": "S4_03_G016",
+          "task": "S4_03",
+          "design": "G016",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_03_G016"
+        },
+        {
+          "seq": 299,
+          "key": "S4_04_G016",
+          "task": "S4_04",
+          "design": "G016",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_04_G016"
+        }
+      ]
+    },
+    "B3": {
+      "tasks": [
+        "S4_05",
+        "S4_08"
+      ],
+      "n_new": 102,
+      "first_key": "S4_05_D093",
+      "last_key": "S4_08_G016",
+      "jobs": [
+        {
+          "seq": 300,
+          "key": "S4_05_D093",
+          "task": "S4_05",
+          "design": "D093",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_05_D093"
+        },
+        {
+          "seq": 301,
+          "key": "S4_08_D093",
+          "task": "S4_08",
+          "design": "D093",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_08_D093"
+        },
+        {
+          "seq": 302,
+          "key": "S4_05_D022",
+          "task": "S4_05",
+          "design": "D022",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_05_D022"
+        },
+        {
+          "seq": 303,
+          "key": "S4_08_D022",
+          "task": "S4_08",
+          "design": "D022",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_08_D022"
+        },
+        {
+          "seq": 304,
+          "key": "S4_05_M093",
+          "task": "S4_05",
+          "design": "M093",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_05_M093"
+        },
+        {
+          "seq": 305,
+          "key": "S4_08_M093",
+          "task": "S4_08",
+          "design": "M093",
+          "stratum": "paired_x15",
+          "out_dir": "runs/p5_b/S4_08_M093"
+        },
+        {
+          "seq": 306,
+          "key": "S4_05_H001",
+          "task": "S4_05",
+          "design": "H001",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H001"
+        },
+        {
+          "seq": 307,
+          "key": "S4_08_H001",
+          "task": "S4_08",
+          "design": "H001",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H001"
+        },
+        {
+          "seq": 308,
+          "key": "S4_05_H002",
+          "task": "S4_05",
+          "design": "H002",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H002"
+        },
+        {
+          "seq": 309,
+          "key": "S4_08_H002",
+          "task": "S4_08",
+          "design": "H002",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H002"
+        },
+        {
+          "seq": 310,
+          "key": "S4_05_H003",
+          "task": "S4_05",
+          "design": "H003",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H003"
+        },
+        {
+          "seq": 311,
+          "key": "S4_08_H003",
+          "task": "S4_08",
+          "design": "H003",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H003"
+        },
+        {
+          "seq": 312,
+          "key": "S4_05_H004",
+          "task": "S4_05",
+          "design": "H004",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H004"
+        },
+        {
+          "seq": 313,
+          "key": "S4_08_H004",
+          "task": "S4_08",
+          "design": "H004",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H004"
+        },
+        {
+          "seq": 314,
+          "key": "S4_05_H005",
+          "task": "S4_05",
+          "design": "H005",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H005"
+        },
+        {
+          "seq": 315,
+          "key": "S4_08_H005",
+          "task": "S4_08",
+          "design": "H005",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H005"
+        },
+        {
+          "seq": 316,
+          "key": "S4_05_H006",
+          "task": "S4_05",
+          "design": "H006",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H006"
+        },
+        {
+          "seq": 317,
+          "key": "S4_08_H006",
+          "task": "S4_08",
+          "design": "H006",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H006"
+        },
+        {
+          "seq": 318,
+          "key": "S4_05_H007",
+          "task": "S4_05",
+          "design": "H007",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H007"
+        },
+        {
+          "seq": 319,
+          "key": "S4_08_H007",
+          "task": "S4_08",
+          "design": "H007",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H007"
+        },
+        {
+          "seq": 320,
+          "key": "S4_05_H008",
+          "task": "S4_05",
+          "design": "H008",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H008"
+        },
+        {
+          "seq": 321,
+          "key": "S4_08_H008",
+          "task": "S4_08",
+          "design": "H008",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H008"
+        },
+        {
+          "seq": 322,
+          "key": "S4_05_H009",
+          "task": "S4_05",
+          "design": "H009",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H009"
+        },
+        {
+          "seq": 323,
+          "key": "S4_08_H009",
+          "task": "S4_08",
+          "design": "H009",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H009"
+        },
+        {
+          "seq": 324,
+          "key": "S4_05_H010",
+          "task": "S4_05",
+          "design": "H010",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H010"
+        },
+        {
+          "seq": 325,
+          "key": "S4_08_H010",
+          "task": "S4_08",
+          "design": "H010",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H010"
+        },
+        {
+          "seq": 326,
+          "key": "S4_05_H011",
+          "task": "S4_05",
+          "design": "H011",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H011"
+        },
+        {
+          "seq": 327,
+          "key": "S4_08_H011",
+          "task": "S4_08",
+          "design": "H011",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H011"
+        },
+        {
+          "seq": 328,
+          "key": "S4_05_H012",
+          "task": "S4_05",
+          "design": "H012",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H012"
+        },
+        {
+          "seq": 329,
+          "key": "S4_08_H012",
+          "task": "S4_08",
+          "design": "H012",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H012"
+        },
+        {
+          "seq": 330,
+          "key": "S4_05_H013",
+          "task": "S4_05",
+          "design": "H013",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H013"
+        },
+        {
+          "seq": 331,
+          "key": "S4_08_H013",
+          "task": "S4_08",
+          "design": "H013",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H013"
+        },
+        {
+          "seq": 332,
+          "key": "S4_05_H014",
+          "task": "S4_05",
+          "design": "H014",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H014"
+        },
+        {
+          "seq": 333,
+          "key": "S4_08_H014",
+          "task": "S4_08",
+          "design": "H014",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H014"
+        },
+        {
+          "seq": 334,
+          "key": "S4_05_H015",
+          "task": "S4_05",
+          "design": "H015",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H015"
+        },
+        {
+          "seq": 335,
+          "key": "S4_08_H015",
+          "task": "S4_08",
+          "design": "H015",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H015"
+        },
+        {
+          "seq": 336,
+          "key": "S4_05_H016",
+          "task": "S4_05",
+          "design": "H016",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H016"
+        },
+        {
+          "seq": 337,
+          "key": "S4_08_H016",
+          "task": "S4_08",
+          "design": "H016",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H016"
+        },
+        {
+          "seq": 338,
+          "key": "S4_05_H017",
+          "task": "S4_05",
+          "design": "H017",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H017"
+        },
+        {
+          "seq": 339,
+          "key": "S4_08_H017",
+          "task": "S4_08",
+          "design": "H017",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H017"
+        },
+        {
+          "seq": 340,
+          "key": "S4_05_H018",
+          "task": "S4_05",
+          "design": "H018",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H018"
+        },
+        {
+          "seq": 341,
+          "key": "S4_08_H018",
+          "task": "S4_08",
+          "design": "H018",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H018"
+        },
+        {
+          "seq": 342,
+          "key": "S4_05_H019",
+          "task": "S4_05",
+          "design": "H019",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H019"
+        },
+        {
+          "seq": 343,
+          "key": "S4_08_H019",
+          "task": "S4_08",
+          "design": "H019",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H019"
+        },
+        {
+          "seq": 344,
+          "key": "S4_05_H020",
+          "task": "S4_05",
+          "design": "H020",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H020"
+        },
+        {
+          "seq": 345,
+          "key": "S4_08_H020",
+          "task": "S4_08",
+          "design": "H020",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H020"
+        },
+        {
+          "seq": 346,
+          "key": "S4_05_H021",
+          "task": "S4_05",
+          "design": "H021",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H021"
+        },
+        {
+          "seq": 347,
+          "key": "S4_08_H021",
+          "task": "S4_08",
+          "design": "H021",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H021"
+        },
+        {
+          "seq": 348,
+          "key": "S4_05_H022",
+          "task": "S4_05",
+          "design": "H022",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H022"
+        },
+        {
+          "seq": 349,
+          "key": "S4_08_H022",
+          "task": "S4_08",
+          "design": "H022",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H022"
+        },
+        {
+          "seq": 350,
+          "key": "S4_05_H023",
+          "task": "S4_05",
+          "design": "H023",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H023"
+        },
+        {
+          "seq": 351,
+          "key": "S4_08_H023",
+          "task": "S4_08",
+          "design": "H023",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H023"
+        },
+        {
+          "seq": 352,
+          "key": "S4_05_H024",
+          "task": "S4_05",
+          "design": "H024",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H024"
+        },
+        {
+          "seq": 353,
+          "key": "S4_08_H024",
+          "task": "S4_08",
+          "design": "H024",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H024"
+        },
+        {
+          "seq": 354,
+          "key": "S4_05_H025",
+          "task": "S4_05",
+          "design": "H025",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H025"
+        },
+        {
+          "seq": 355,
+          "key": "S4_08_H025",
+          "task": "S4_08",
+          "design": "H025",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H025"
+        },
+        {
+          "seq": 356,
+          "key": "S4_05_H026",
+          "task": "S4_05",
+          "design": "H026",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H026"
+        },
+        {
+          "seq": 357,
+          "key": "S4_08_H026",
+          "task": "S4_08",
+          "design": "H026",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H026"
+        },
+        {
+          "seq": 358,
+          "key": "S4_05_H027",
+          "task": "S4_05",
+          "design": "H027",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H027"
+        },
+        {
+          "seq": 359,
+          "key": "S4_08_H027",
+          "task": "S4_08",
+          "design": "H027",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H027"
+        },
+        {
+          "seq": 360,
+          "key": "S4_05_H028",
+          "task": "S4_05",
+          "design": "H028",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H028"
+        },
+        {
+          "seq": 361,
+          "key": "S4_08_H028",
+          "task": "S4_08",
+          "design": "H028",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H028"
+        },
+        {
+          "seq": 362,
+          "key": "S4_05_H029",
+          "task": "S4_05",
+          "design": "H029",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H029"
+        },
+        {
+          "seq": 363,
+          "key": "S4_08_H029",
+          "task": "S4_08",
+          "design": "H029",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H029"
+        },
+        {
+          "seq": 364,
+          "key": "S4_05_H030",
+          "task": "S4_05",
+          "design": "H030",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H030"
+        },
+        {
+          "seq": 365,
+          "key": "S4_08_H030",
+          "task": "S4_08",
+          "design": "H030",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H030"
+        },
+        {
+          "seq": 366,
+          "key": "S4_05_H031",
+          "task": "S4_05",
+          "design": "H031",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H031"
+        },
+        {
+          "seq": 367,
+          "key": "S4_08_H031",
+          "task": "S4_08",
+          "design": "H031",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H031"
+        },
+        {
+          "seq": 368,
+          "key": "S4_05_H032",
+          "task": "S4_05",
+          "design": "H032",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_05_H032"
+        },
+        {
+          "seq": 369,
+          "key": "S4_08_H032",
+          "task": "S4_08",
+          "design": "H032",
+          "stratum": "focused",
+          "out_dir": "runs/p5_b/S4_08_H032"
+        },
+        {
+          "seq": 370,
+          "key": "S4_05_G001",
+          "task": "S4_05",
+          "design": "G001",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_05_G001"
+        },
+        {
+          "seq": 371,
+          "key": "S4_08_G001",
+          "task": "S4_08",
+          "design": "G001",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_08_G001"
+        },
+        {
+          "seq": 372,
+          "key": "S4_05_G002",
+          "task": "S4_05",
+          "design": "G002",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_05_G002"
+        },
+        {
+          "seq": 373,
+          "key": "S4_08_G002",
+          "task": "S4_08",
+          "design": "G002",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_08_G002"
+        },
+        {
+          "seq": 374,
+          "key": "S4_05_G003",
+          "task": "S4_05",
+          "design": "G003",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_05_G003"
+        },
+        {
+          "seq": 375,
+          "key": "S4_08_G003",
+          "task": "S4_08",
+          "design": "G003",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_08_G003"
+        },
+        {
+          "seq": 376,
+          "key": "S4_05_G004",
+          "task": "S4_05",
+          "design": "G004",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_05_G004"
+        },
+        {
+          "seq": 377,
+          "key": "S4_08_G004",
+          "task": "S4_08",
+          "design": "G004",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_08_G004"
+        },
+        {
+          "seq": 378,
+          "key": "S4_05_G005",
+          "task": "S4_05",
+          "design": "G005",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_05_G005"
+        },
+        {
+          "seq": 379,
+          "key": "S4_08_G005",
+          "task": "S4_08",
+          "design": "G005",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_08_G005"
+        },
+        {
+          "seq": 380,
+          "key": "S4_05_G006",
+          "task": "S4_05",
+          "design": "G006",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_05_G006"
+        },
+        {
+          "seq": 381,
+          "key": "S4_08_G006",
+          "task": "S4_08",
+          "design": "G006",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_08_G006"
+        },
+        {
+          "seq": 382,
+          "key": "S4_05_G007",
+          "task": "S4_05",
+          "design": "G007",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_05_G007"
+        },
+        {
+          "seq": 383,
+          "key": "S4_08_G007",
+          "task": "S4_08",
+          "design": "G007",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_08_G007"
+        },
+        {
+          "seq": 384,
+          "key": "S4_05_G008",
+          "task": "S4_05",
+          "design": "G008",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_05_G008"
+        },
+        {
+          "seq": 385,
+          "key": "S4_08_G008",
+          "task": "S4_08",
+          "design": "G008",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_08_G008"
+        },
+        {
+          "seq": 386,
+          "key": "S4_05_G009",
+          "task": "S4_05",
+          "design": "G009",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_05_G009"
+        },
+        {
+          "seq": 387,
+          "key": "S4_08_G009",
+          "task": "S4_08",
+          "design": "G009",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_08_G009"
+        },
+        {
+          "seq": 388,
+          "key": "S4_05_G010",
+          "task": "S4_05",
+          "design": "G010",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_05_G010"
+        },
+        {
+          "seq": 389,
+          "key": "S4_08_G010",
+          "task": "S4_08",
+          "design": "G010",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_08_G010"
+        },
+        {
+          "seq": 390,
+          "key": "S4_05_G011",
+          "task": "S4_05",
+          "design": "G011",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_05_G011"
+        },
+        {
+          "seq": 391,
+          "key": "S4_08_G011",
+          "task": "S4_08",
+          "design": "G011",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_08_G011"
+        },
+        {
+          "seq": 392,
+          "key": "S4_05_G012",
+          "task": "S4_05",
+          "design": "G012",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_05_G012"
+        },
+        {
+          "seq": 393,
+          "key": "S4_08_G012",
+          "task": "S4_08",
+          "design": "G012",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_08_G012"
+        },
+        {
+          "seq": 394,
+          "key": "S4_05_G013",
+          "task": "S4_05",
+          "design": "G013",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_05_G013"
+        },
+        {
+          "seq": 395,
+          "key": "S4_08_G013",
+          "task": "S4_08",
+          "design": "G013",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_08_G013"
+        },
+        {
+          "seq": 396,
+          "key": "S4_05_G014",
+          "task": "S4_05",
+          "design": "G014",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_05_G014"
+        },
+        {
+          "seq": 397,
+          "key": "S4_08_G014",
+          "task": "S4_08",
+          "design": "G014",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_08_G014"
+        },
+        {
+          "seq": 398,
+          "key": "S4_05_G015",
+          "task": "S4_05",
+          "design": "G015",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_05_G015"
+        },
+        {
+          "seq": 399,
+          "key": "S4_08_G015",
+          "task": "S4_08",
+          "design": "G015",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_08_G015"
+        },
+        {
+          "seq": 400,
+          "key": "S4_05_G016",
+          "task": "S4_05",
+          "design": "G016",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_05_G016"
+        },
+        {
+          "seq": 401,
+          "key": "S4_08_G016",
+          "task": "S4_08",
+          "design": "G016",
+          "stratum": "global",
+          "out_dir": "runs/p5_b/S4_08_G016"
+        }
+      ]
+    }
+  },
+  "total_new_jobs": 401,
+  "pilot": "S4_06_M093"
+}

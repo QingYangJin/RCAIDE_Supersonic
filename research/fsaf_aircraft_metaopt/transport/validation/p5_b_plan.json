@@ -1,0 +1,118 @@
+{
+  "frozen_at": "2026-12-18T12:20:30+08:00",
+  "workdir": "D:\\RCAIDE\\research\\fsaf_aircraft_metaopt\\transport",
+  "python": "D:\\Anaconda\\envs\\RCAIDE\\python.exe",
+  "metadata_fingerprint": "3ca953b7aadc57fb089b1b5c6677f25d8476cd34ccfa3f94e0944868ce9cc717",
+  "metadata": {
+    "version": "transport-lhs-v1",
+    "model": "transport-tutorial-v0.3",
+    "tables": {
+      "source_jobs.csv": "764f8e1b59823ea2c183dc824292cc039c9cab2e2cff7a81782ce57b99582335",
+      "tasks.csv": "c07376d1eb7f090d95765e847f0790df76cdf90cae985acc9ad3c2e39364742e",
+      "variables.csv": "99d0f0d52af08e6c8d1eb873ea2258d41afc7e2c1a0aee7f5c050b7d99c2d712",
+      "wings.csv": "0736be6f51e3f493ae1ba5ea1f822877f1ee7308bfa466128411222821e21b4b"
+    },
+    "files": {
+      "g2_evaluator.py": "5f524e01f24907a2d93c55e4f4a8ddfd73d7a8fb04c0db329e453faa06f00fbd",
+      "wing_tank.py": "c0ee40ee8f28caf8953e916c5f9c20c693a55673450112b64703b3455e0d109e",
+      "Boeing_737_800.py": "f5db0deabfc22fe41f441cea44b02740d308095fc8dddb0ac02271e15f1fccb2",
+      "backend.py": "0de128d9b067afb0365b3e0074cf823ad88953502aebc61ec741eca24c44b317",
+      "calibration.py": "45ec8e3ea485944838dcb211aa601887cfecabc95ac300b4df7e2dabb4413513",
+      "design.py": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+      "evaluate.py": "a29b444c713da9b0ba391224c4d8f678fa13245959a3c6bc5f1df5e3553e79e1",
+      "sizing.py": "42988ae3285da08d20b74ee51bc53efac921484ac56dcc8e27eca41d57afe23a",
+      "profile4.py": "a50ae44a304b1db6a3185b73ee8dd857d1c9a5cb27e0059690b502aab5557e73",
+      "collect.py": "a650f52138c1af11519ff93ae3665258014cd327cb67a4b05c3db0ed07bb5fac"
+    },
+    "packages": {
+      "rcaide-leads": "1.5.0",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "trimesh": "5.1.1",
+      "shapely": "2.0.7"
+    }
+  },
+  "tables_manifest": {
+    "source_jobs.csv": "764f8e1b59823ea2c183dc824292cc039c9cab2e2cff7a81782ce57b99582335",
+    "tasks.csv": "c07376d1eb7f090d95765e847f0790df76cdf90cae985acc9ad3c2e39364742e",
+    "variables.csv": "99d0f0d52af08e6c8d1eb873ea2258d41afc7e2c1a0aee7f5c050b7d99c2d712",
+    "wings.csv": "0736be6f51e3f493ae1ba5ea1f822877f1ee7308bfa466128411222821e21b4b"
+  },
+  "design_file": "validation/p5_designs.csv",
+  "design_sha256": "2d7137f430706a87e443c8c723d0fa3b11a256055b15bf319dcb8f45673460b5",
+  "n_designs": 51,
+  "design_strata": {
+    "paired_x15": 3,
+    "focused": 32,
+    "global": 16
+  },
+  "source_tasks": [
+    "S4_01",
+    "S4_02",
+    "S4_03",
+    "S4_04",
+    "S4_05",
+    "S4_06",
+    "S4_07",
+    "S4_08"
+  ],
+  "upstream_reuse": {
+    "n_valid": 8,
+    "in_pool": 7,
+    "out_of_pool": 1,
+    "reused_keys": [
+      "S4_06_D022",
+      "S4_06_D093",
+      "S4_07_D022",
+      "S4_07_D093",
+      "S4_07_H001",
+      "S4_07_H002",
+      "S4_07_M093"
+    ],
+    "note": "p5_engine.json valid=SOLVED; x15 matched; full x not recorded upstream"
+  },
+  "batch_order": [
+    "B1",
+    "B2",
+    "B3"
+  ],
+  "batch_job_counts": {
+    "B1": 95,
+    "B2": 204,
+    "B3": 102
+  },
+  "total_new_jobs": 401,
+  "total_covered_after_all": 408,
+  "target_min_feasible_per_task_lhs48": 10,
+  "old_uniform_lhs_reference": {
+    "source": "validation/p4_coverage_v03.json",
+    "designs": 8,
+    "requests": 64,
+    "feasible": 39,
+    "by_task": {
+      "S4_01": 7,
+      "S4_02": 7,
+      "S4_03": 6,
+      "S4_04": 4,
+      "S4_05": 8,
+      "S4_06": 1,
+      "S4_07": 0,
+      "S4_08": 6
+    },
+    "note": "cited only; not mixed into targeted diagnostics"
+  },
+  "stop_rules": {
+    "memory_low_mb": 7000,
+    "memory_pause_mb": 4000,
+    "job_timeout_s": 900,
+    "stop_if_b1_both_tasks_zero_feasible": true
+  },
+  "definitions": {
+    "common_feasible": "|{d: for all t in S feasible(t,d)}|",
+    "target_scope": "LHS supplements H+G (48 designs); 51-pool secondary",
+    "tvd": "0.5*sum_s |share_feasible(s)-share_pool(s)|",
+    "smd": "(mean_feasible-mean_pool)/sd_pool (population sd over 51 designs)",
+    "failure_codes": "verbatim record failure_codes histogram; ERROR and SOLVED-infeasible separate"
+  },
+  "pilot": "S4_06_M093"
+}
