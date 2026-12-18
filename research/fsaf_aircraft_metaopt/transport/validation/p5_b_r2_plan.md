@@ -25,3 +25,12 @@
 - 逐 job：outcome、feasible、failure_codes、throttle_max、fuel_kg、Mission/VLM、wall。审计同 B 线（task/x=K 设计表、request_id 唯一、112 点/轨迹、peak=history throttle、metadata 指纹、表 manifest 不变）。
 - 汇总：新增可行数、可行率（新跑）、失败码分布；S4_06/S4_07 的 51 池 / LHS48 / LHS48+R2 口径；共同可行设计（S4_06∩S4_07 与全 8 任务 all51+R2）；分层与覆盖偏差（K 与 H/G 分开）。
 - 达标判定只看：LHS48+R2 中 S4_06≥10 且 S4_07≥10（同时给出加上之前的 51 池含 paired 口径）。
+
+## 5. R2 stage-1 后追加：同一批 K 设计覆盖其余 6 个源任务（事前约定）
+
+- 冻结：2026-12-18 ~15:05（在 stage-1 结果已知、在其余 6 任务任何 job 之前）。
+- stage-1（S4_06/S4_07）审计 64/64、0 error：S4_06 31/32 可行（K027 唯一失败，throttle 1.02285）、S4_07 32/32 可行。LHS48+R2：S4_06 37、S4_07 34，均 ≥10 → 补样目标达成。
+- 依 issue “同一批设计随后覆盖 8 个源任务”：对同一 `validation/p5_designs_r2.csv` 的 32 个 K 设计，跑其余 6 个源任务（S4_01, S4_02, S4_03, S4_04, S4_05, S4_08）。
+- 顺序：任务 S4_01→S4_02→S4_03→S4_04→S4_05→S4_08，每任务内 K001→K032；共 192 新 job；写入 `runs/p5_b_r2/<task>_<K>/`，不覆盖已有。
+- 命令：`python p5_r2_runner_rest.py --workers 8`（同 p5_r2_probe.py，v0.3 模型同指纹，BLAS=1）。
+- 汇总：新任务新增可行数/失败码/分层/覆盖偏差；全 8 任务共同可行（51+K）；其它 6 任务 LHS48 原已达标，K 只补充其共享池。
