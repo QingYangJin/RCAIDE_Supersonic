@@ -63,11 +63,11 @@ class Tests(unittest.TestCase):
 
     def test_scope(self):
         rows=list(proposals())
-        self.assertEqual(len({r['design_id'] for r in rows}),50)
+        self.assertEqual(len({r['design_id'] for r in rows}),51)
         for r in rows:
             x=np.array(list(values(r,X).values()))
             self.assertTrue(np.all((XB[:,0]<=x)&(x<=XB[:,1])))
-        for r in rows[:2]:
+        for r in rows[:3]:
             src=next(w for w in read('wings') if w['design_id']=='X'+r['design_id'][1:])
             self.assertEqual([k for k in X if r[k]!=float(src[k])],['x15'])
 

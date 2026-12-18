@@ -12,12 +12,12 @@ Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/cs
   'td_error_mean': float(td_error.mean()),
 ok
 test_restart (test_p4.Checks.test_restart) ... Max abs error TD target, loss, gradient, direction, 5-step weights: [2.0489096641540527e-08, 7.450580596923828e-09, 5.960464477539063e-08, 7.450580596923828e-09] 7.450580596923828e-09
-1 ['S4_04', 'S4_06', 'S4_02'] encoder 5.6374537962256e-06 grad 0.00013573741307482123 seconds 1.03
-2 ['S4_01', 'S4_07', 'S4_05'] encoder 0.011006881482899189 grad 0.00015187214012257755 seconds 1.03
-3 ['S4_01', 'S4_05', 'S4_03'] encoder 0.02124645747244358 grad 0.0001368523808196187 seconds 0.96
-1 ['S4_04', 'S4_06', 'S4_02'] encoder 5.6374537962256e-06 grad 0.00013573741307482123 seconds 0.87
-2 ['S4_01', 'S4_07', 'S4_05'] encoder 0.011006881482899189 grad 0.00015187214012257755 seconds 1.16
-3 ['S4_01', 'S4_05', 'S4_03'] encoder 0.02124645747244358 grad 0.0001368523808196187 seconds 1.18
+1 ['S4_04', 'S4_06', 'S4_02'] encoder 5.6374537962256e-06 grad 0.00013573741307482123 seconds 1.12
+2 ['S4_01', 'S4_07', 'S4_05'] encoder 0.011006881482899189 grad 0.00015187214012257755 seconds 1.0
+3 ['S4_01', 'S4_05', 'S4_03'] encoder 0.02124645747244358 grad 0.0001368523808196187 seconds 0.87
+1 ['S4_04', 'S4_06', 'S4_02'] encoder 5.6374537962256e-06 grad 0.00013573741307482123 seconds 0.88
+2 ['S4_01', 'S4_07', 'S4_05'] encoder 0.011006881482899189 grad 0.00015187214012257755 seconds 0.92
+3 ['S4_01', 'S4_05', 'S4_03'] encoder 0.02124645747244358 grad 0.0001368523808196187 seconds 0.85
 ok
 test_synthetic_pool (test_p4.Checks.test_synthetic_pool) ... ok
 test_billable (test_transport.DesignTests.test_billable) ... ok
@@ -39,6 +39,6 @@ test_theta710_real_loading (test_transport.PolicyTests.test_theta710_real_loadin
 test_warm_start_and_task_effect (test_transport.PolicyTests.test_warm_start_and_task_effect) ... ok
 
 ----------------------------------------------------------------------
-Ran 25 tests in 20.845s
+Ran 25 tests in 20.250s
 
 OK (skipped=1)

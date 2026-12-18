@@ -2,7 +2,7 @@
 import os
 for key in ('OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','OMP_NUM_THREADS'):
     os.environ[key]='1'
-import argparse,csv,hashlib,json
+import argparse,csv
 from pathlib import Path
 import numpy as np
 from design import ROOT,read,T,X,XB,values,verify,sliced,scale
@@ -16,6 +16,9 @@ def proposals():
     for parent in ('X093','X022'):
         x=values(next(r for r in read('wings') if r['design_id']==parent),X)
         yield dict(design_id='D'+parent[1:],stratum='paired_x15',**dict(x,x15=.40))
+    # Secondary one-variable sensitivity point, excluded from the LHS.
+    ref=values(next(r for r in read('wings') if r['design_id']=='X093'),X)
+    yield dict(design_id='M093',stratum='paired_x15',**dict(ref,x15=.39))
     for prefix,n in [('H',32),('G',16)]:
         bounds=XB.copy()
         if prefix=='H':
