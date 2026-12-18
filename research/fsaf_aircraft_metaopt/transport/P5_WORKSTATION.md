@@ -84,3 +84,12 @@ python p5_train.py --source .../transport_v02/runs/source \
 - 8 任务共同可行 ≥10 未达到（全 8 共同仅 2 all51 / 1 LHS48）；S4_06、S4_07 仍小于每任务 10 可行。
 - 16/24/32 源任务：尚无真实 source 标签（`runs/source` 只覆盖 8 任务×96），且校准未冻结为新版本，未推进。
 - 未做封存测试或正式排名；未使用 holdout；旧 #26–28 账本未改。
+
+## 10. B 线 R2：定向二轮补样（已达 ≥10 目标）
+
+- 预注册：`validation/p5_b_r2_plan.md`、`validation/p5_designs_r2.csv`（K001–K032：model-guided 16 + local-perturb 16，自适应自 B1–B3 边界；定向，不作无偏可行率）。
+- 32 K 设计 × 8 源任务 = 256 新 job：256/256 SOLVED，审计 0 errors，可行 254/256（99.2%）。
+- S4_06 31/32、S4_07 32/32 → LHS48+R2 可行 37 / 34，均 ≥10（此前 6 / 2）→ 目标达成。
+- **全 8 任务共同可行 33 个**：K 设计 31 个（K027 在 S4_06/S4_08 不可行）+ 原 D093、H002。
+- 资源：866 Mission / 25,980 VLM，wall 79.5 min（8 worker）；失败仅 throttle_margin ×2。
+- 证据：`validation/p5_b_r2_audit.json`、`p5_b_r2_report.md`、`p5_b_r2_stage1_audit.json`。
