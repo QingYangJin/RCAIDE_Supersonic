@@ -37,6 +37,9 @@ def main():
                          n_mission_calls=rec.get('n_mission_calls'), vlm_calls=rec.get('vlm_calls'),
                          x1=float(next(r for r in drows if r['design_id'] == d['design_id'])['x1']),
                          x15=float(next(r for r in drows if r['design_id'] == d['design_id'])['x15']),
+                         throttle_max=(rec.get('history') or [{}])[-1].get('throttle_max'),
+                         peak_margin_N=(d.get('peaks') or [{}])[-1].get('margin_N'),
+                         peak_tag=(d.get('peaks') or [{}])[-1].get('tag'),
                          points_sha256=hashlib.sha256(pp.read_bytes()).hexdigest() if pp.exists() else None))
     engine = rj(VAL / 'p5_engine.json')
     for r in engine['records']:
@@ -48,6 +51,9 @@ def main():
                              n_mission_calls=r.get('missions'), vlm_calls=r.get('vlm'),
                              x1=float(next(x for x in drows if x['design_id'] == r['design'])['x1']),
                              x15=float(next(x for x in drows if x['design_id'] == r['design'])['x15']),
+                             throttle_max=(r.get('peak') or {}).get('throttle'),
+                             peak_margin_N=(r.get('peak') or {}).get('margin_N'),
+                             peak_tag=(r.get('peak') or {}).get('tag'),
                              points_sha256=None))
     rows.sort(key=lambda z: (torder.index(z['task']) if z['task'] in torder else 99, didx.get(z['design'], 99)))
     rec_out = dict(schema='p5_b_records_v1', generated_at=now_iso(),

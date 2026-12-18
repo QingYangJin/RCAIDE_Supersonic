@@ -109,19 +109,26 @@ def main():
         L.append('- B1 的 S4_06∩S4_07 共同可行：%d（all51），%d（LHS48）；设计：%s' % (
             b1c['count_all51'], b1c['count_lhs48'], ', '.join(b1c['designs']) or '-'))
     L.append('')
-    L.append('## 6. 失败码分布（原样计数；新 job）')
+    L.append('## 6. 失败码分布（规范化类别：取 ":" 前前缀；同记录可多码）')
+    def norm(h):
+        c = {}
+        for z, n in h.items():
+            kk = z.split(':')[0]
+            c[kk] = c.get(kk, 0) + n
+        return c
     codes = set()
     per = {}
     for k in sorted(audits):
-        h = audits[k]['batch_summary']['failure_codes']['new_scope']
+        h = norm(audits[k]['batch_summary']['failure_codes']['new_scope'])
         per[k] = h; codes.update(h)
-    cum = cs['failure_codes']['new_scope']; codes.update(cum)
+    cum = norm(cs['failure_codes']['new_scope']); codes.update(cum)
     if codes:
         fh = ['code'] + ['B%d' % k for k in sorted(audits)] + ['累计']
         fr = [[c] + [per[k].get(c, 0) for k in sorted(audits)] + [cum.get(c, 0)] for c in sorted(codes, key=lambda z: -cum.get(z, 0))]
         L.append(table(fh, fr))
     else:
         L.append('- （无失败码）')
+    L.append('- 注：带数值的 codes 原始串见 JSON 的 `failure_codes`；不可行记录可同时有多个码（throttle_margin 为主）。')
     L.append('- cited 上游 7 条：%s' % json.dumps(cs['failure_codes']['cited_in_pool'], ensure_ascii=False))
     L.append('')
     L.append('## 7. Mission / VLM / 耗时（仅新跑；cited 单列）')
@@ -140,12 +147,16 @@ def main():
         rh = ['段', 'workers', 'start', 'end', 'wall_s', 'completed', 'feasible', 'mem start MB', 'mem min MB', 'mem max MB']
         rr = []
         for x in res['runs']:
+            if not x.get('finished_at'):
+                continue
             rr.append([x['tag'], x['requested_workers'], x['started_at'], x['finished_at'], x['wall_s'],
                        x['completed_new'], x['feasible_new'], x['memory_at_start_mb'],
                        x['memory_min_mb'], x['memory_max_mb']])
         L.append(table(rh, rr))
         L.append('- 初始 Get-Counter 可用内存：19066 MB（12:18:22）→ 18178 MB（12:19:22）→ 17657 MB（12:20:4x）；runner 约每 10–15 s 采样可用物理内存。')
-        L.append('- 内存门：<7000 MB 降 worker；<4000 MB 暂停；本次 8 worker 期间最低可用 %s MB。' % min(x['memory_min_mb'] for x in res['runs']))
+        mmins = [x['memory_min_mb'] for x in res['runs'] if x.get('memory_min_mb') is not None]
+        if mmins:
+            L.append('- 内存门：<7000 MB 降 worker；<4000 MB 暂停；已结算的 8 worker 段最低可用 %s MB。' % min(mmins))
     L.append('')
     L.append('## 9. 原均匀 LHS 参照（仅对照，不混池）')
     old = plan['old_uniform_lhs_reference']
@@ -164,6 +175,35 @@ def main():
     L.append('- 未完成批次：%s' % (','.join(missing_batches) or '无'))
     L.append('- 未做：封存测试、正式排名；未扩到其他设计或 holdout。')
     L.append('')
+    bp = VAL / 'p5_b_boundary1.json'
+    if bp.exists() and 1 in audits:
+        bj = rj(bp)
+        L.append('## 11. 边界诊断（B1：S4_06 / S4_07，51 设计池）')
+        for t in ('S4_06', 'S4_07'):
+            b = bj['tasks'][t]
+            L.append('')
+            L.append('### %s：可行 %d/%d（new %d + cited %d）' % (t, b['n_feasible'], b['n'], b['feasible_new'], b['feasible_cited']))
+            L.append('- 可行范围：x15 %s，x1 %s；可行最大油门 %s，不可行最小油门 %s' % (
+                b['throttle']['feasible_range_x15'], b['throttle']['feasible_range_x1'],
+                b['throttle']['max_feasible_throttle'], b['throttle']['min_infeasible_throttle']))
+            L.append('')
+            L.append('| x15 区间 | n | 可行 | 率 |')
+            L.append('| --- | --- | --- | --- |')
+            for z in b['x15_bins']:
+                L.append('| [%s, %s] | %d | %d | %s |' % (z['lo'], z['hi'], z['n'], z['feasible'], ('%.1f%%' % (100 * z['rate'])) if z['rate'] is not None else '-'))
+            L.append('')
+            L.append('| x1 区间 | n | 可行 | 率 |')
+            L.append('| --- | --- | --- | --- |')
+            for z in b['x1_bins']:
+                L.append('| [%s, %s] | %d | %d | %s |' % (z['lo'], z['hi'], z['n'], z['feasible'], ('%.1f%%' % (100 * z['rate'])) if z['rate'] is not None else '-'))
+            L.append('')
+            L.append('- 可行设计（按耗油升序）：%s' % '; '.join('%s %s kg (x1 %s, x15 %s, thr %s)' % (
+                x['design'], x['fuel_kg'], x['x1'], x['x15'], x['throttle_max']) for x in b['feasible_designs']))
+            L.append('- near-miss（不可行、油门最低前 10）：%s' % '; '.join('%s thr %s (x1 %s, x15 %s)' % (
+                x['design'], x['throttle_max'], x['x1'], x['x15']) for x in b['near_miss_top']))
+        L.append('')
+        L.append('- 说明：x15 分层内样本很少，仅描述性边界，非随机抽样推断；全部不可行记录均含 throttle_margin。')
+        L.append('')
     (VAL / 'p5_b_report.md').write_text('\n'.join(L) + '\n', encoding='utf-8')
     print('wrote p5_b_report.md with batches', sorted(audits))
 
