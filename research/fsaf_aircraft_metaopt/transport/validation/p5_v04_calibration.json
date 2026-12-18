@@ -1,0 +1,113 @@
+{
+ "schema": "p5_v04_calibration_v1",
+ "generated_at": "2026-12-18T16:45:00+08:00",
+ "version": "transport-v0.4",
+ "based_on": "transport-tutorial-v0.3",
+ "change": "separate log-log area exponents for independent MTOW/MZFW limits only (v0.3: single 1.25 exponent)",
+ "exponents": {
+  "v03_AREA_EXPONENT": 1.25,
+  "MTOW_AREA_EXPONENT": 1.0957630363486348,
+  "MZFW_AREA_EXPONENT": 0.9931891718273884
+ },
+ "fit": {
+  "anchor": "737-800 official (79,016 kg MTOW / 62,731 kg MZFW / 127.561969 m2)",
+  "types": [
+   "777-200ER (area 427.8 m2, MTOW 297,550 kg, MZFW 208,652 kg)"
+  ],
+  "reference_only": "747-400 (not in fit)"
+ },
+ "residuals_v04": [
+  {
+   "reference": "777-200ER",
+   "area_m2": 427.8,
+   "mtow_actual_kg": 297550.0,
+   "mtow_pred_kg": 297550.0,
+   "mtow_residual_pct": 0.0,
+   "mzfw_actual_kg": 208652.0,
+   "mzfw_pred_kg": 208652.0,
+   "mzfw_residual_pct": 0.0
+  },
+  {
+   "reference": "747-400",
+   "area_m2": 541.2,
+   "mtow_actual_kg": 396890.0,
+   "mtow_pred_kg": 384995.8,
+   "mtow_residual_pct": -2.997,
+   "mzfw_actual_kg": 276691.0,
+   "mzfw_pred_kg": 263538.5,
+   "mzfw_residual_pct": -4.754
+  }
+ ],
+ "residuals_v03": [
+  {
+   "reference": "777-200ER",
+   "mtow_residual_pct": 20.5187,
+   "mzfw_residual_pct": 36.4455
+  },
+  {
+   "reference": "747-400",
+   "mtow_residual_pct": 21.2246,
+   "mzfw_residual_pct": 38.0489
+  }
+ ],
+ "anchor_limits": [
+  {
+   "anchor": 1,
+   "area_m2": 121.9995294721829,
+   "x1": 500.0,
+   "mtow_limit_v03": 74732.79341311434,
+   "mtow_limit_v04": 75248.47718596789,
+   "mtow_margin_v03": 13733.028677022892,
+   "mtow_margin_v04": 14248.712449876439,
+   "mzfw_limit_v03": 59330.55157940259,
+   "mzfw_limit_v04": 60013.78655213161,
+   "mzfw_margin_v03": 3303.0544280896574,
+   "mzfw_margin_v04": 3986.2894008186777,
+   "throttle_max": 0.8318004070452263,
+   "feasible_v04": true
+  },
+  {
+   "anchor": 2,
+   "area_m2": 200.70066900563592,
+   "x1": 580.0,
+   "mtow_limit_v03": 139235.3614218363,
+   "mtow_limit_v04": 129834.90197550885,
+   "mtow_margin_v03": 22828.973398567483,
+   "mtow_margin_v04": 13428.513952240028,
+   "mzfw_limit_v03": 110539.30162692635,
+   "mzfw_limit_v04": 98394.14500928936,
+   "mzfw_margin_v03": 12777.290088476584,
+   "mzfw_margin_v04": 632.1334708396025,
+   "throttle_max": 0.8453018052099455,
+   "feasible_v04": true
+  },
+  {
+   "anchor": 3,
+   "area_m2": 493.17157739842503,
+   "x1": 460.0,
+   "mtow_limit_v03": 428362.13096890517,
+   "mtow_limit_v04": 347721.285307952,
+   "mtow_margin_v03": 201503.20536562966,
+   "mtow_margin_v04": 120862.35970467652,
+   "mzfw_limit_v03": 340077.76700681366,
+   "mzfw_limit_v04": 240303.0001122239,
+   "mzfw_margin_v03": 172585.08745443172,
+   "mzfw_margin_v04": 72810.32055984196,
+   "throttle_max": 0.832628189325269,
+   "feasible_v04": true
+  }
+ ],
+ "unchanged": [
+  "OEW 7-component laws",
+  "tail volume x17 default 0.90 / V_V 0.083",
+  "engine cycle TIT 1500 K / tutorial 1.6 m nacelle",
+  "4D task domain",
+  "17D bounds (x15<=0.40)",
+  "7-segment profile"
+ ],
+ "notes": [
+  "747-400 is scale reference only and is not used in the fit; V0.4 predictions there are -3.0% MTOW and -4.7% MZFW residuals.",
+  "No re-calibration of OEW/tail/propulsion: no defensible public fit available (see p5_a_calibration.json).",
+  "Constants are estimated from 3 public data points (anchor + 777-200ER) and the 747 check; no new data collection."
+ ]
+}
