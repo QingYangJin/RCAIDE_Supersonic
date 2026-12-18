@@ -1,0 +1,531 @@
+{
+ "schema": "p5-a-calibration-v1",
+ "scope": "P5 A-line public-reference calibration audit of transport-tutorial-v0.3; no model file or calibration constant was changed",
+ "units": "SI (kg, m, N, K, km, s); source pounds converted where quoted; TSFC reported as lb/(lbf h) with kg/(N s) underlying value",
+ "retrieval": {
+  "date": "2026-12-18",
+  "tool": "anysearch_* (search snippets + included content)",
+  "note": "public values are as returned by search; unavailable full texts are marked; no independent type-certificate review"
+ },
+ "sources": [
+  {
+   "id": "B737_ACAP",
+   "title": "Boeing 737NG Airplane Characteristics for Airport Planning (Rev C)",
+   "url": "https://www.boeing.com/content/dam/boeing/v2/airports/acaps/737NG_REV_C.pdf",
+   "used": "737-800 weight definitions (MTOW, MZFW, OEW), airport-planning context"
+  },
+  {
+   "id": "BOEING_737NG",
+   "title": "Boeing 737 Next Generation technical specifications",
+   "url": "https://www.boeing.com/commercial/737ng",
+   "used": "737-800 MTOW 79,010 kg (174,200 lb)"
+  },
+  {
+   "id": "SKYBRARY_B738",
+   "title": "SKYbrary Boeing 737-800",
+   "url": "https://skybrary.aero/aircraft/b738",
+   "used": "737-800 wing span 34.32 m, length 39.50 m, 2 x CFM56-7B (117 kN)"
+  },
+  {
+   "id": "SKYTAMER_777ER",
+   "title": "Boeing 777-200ER photos and specifications",
+   "url": "https://www.skytamer.com/Boeing_777-200ER.html",
+   "used": "777-200ER OEW 138,100 kg, MTOW 297,550 kg, MLW 213,180 kg"
+  },
+  {
+   "id": "AVSTREAM_777",
+   "title": "Boeing 777-200/200ER",
+   "url": "https://aviationstream.com/aircraft/boeing-commercial-airplanes/boeing-777-200-200er/",
+   "used": "777-200ER wing area 427.8 m2"
+  },
+  {
+   "id": "WIKI_777",
+   "title": "Boeing 777 (Wikipedia infobox)",
+   "url": "https://en.wikipedia.org/wiki/Boeing_777",
+   "used": "777-200ER MZFW 208,652 kg, span 60.93 m (commonly quoted infobox values)"
+  },
+  {
+   "id": "AIRLINERS_744",
+   "title": "Boeing 747-400 aircraft data",
+   "url": "https://www.airliners.net/aircraft-data/boeing-747-400/100",
+   "used": "747-400 span 64.44 m, wing area 541.2 m2"
+  },
+  {
+   "id": "AC_744_SPEC",
+   "title": "747-400 series specifications (Aircraft Commerce, Issue 51)",
+   "url": "https://www.aircraft-commerce.com/wp-content/uploads/aircraft-commerce-docs/Aircraft%20guides/747-400/ISSUE%2051-747-400%20SPECS.pdf",
+   "used": "747-400 MTOW 800,000/875,000/910,000 lb; MZFW 535,000/542,500/555,000 lb options; OEW 380,000-407,107 lb"
+  },
+  {
+   "id": "WIKI_744",
+   "title": "Boeing 747-400 (Wikipedia infobox)",
+   "url": "https://en.wikipedia.org/wiki/Boeing_747-400",
+   "used": "747-400 OEW 183,380 kg, MTOW 396,890 kg, MZFW 276,691 kg (commonly quoted); 4 x CF6-80C2B5F class 62,000 lbf engines"
+  },
+  {
+   "id": "ERAU_TAIL",
+   "title": "Aircraft Stability & Control - Introduction to Aerospace Flight Vehicles (Leishman)",
+   "url": "https://eaglepubs.erau.edu/introductiontoaerospaceflightvehicles/chapter/aircraft-stability-control/",
+   "used": "typical class table of horizontal/vertical tail volume coefficients"
+  },
+  {
+   "id": "DLR_TAIL",
+   "title": "Global Aero-Structural Design Optimization of More Flexible Wings for Commercial Aircraft (Wunderlich et al., 2021)",
+   "url": "https://elib.dlr.de/147835/1/Global_Aero-Structural_Design_Optimization_of_More_Flexible_Wings_for_Commercial_Aircraft_2021_Wunderlich_preprint.pdf",
+   "used": "a published commercial-aircraft design with cHTP 0.7222, cVTP 0.0648"
+  },
+  {
+   "id": "HH_TAIL",
+   "title": "Empennage Statistics and Sizing Methods for Dorsal Fins (Barua, 2013)",
+   "url": "https://www.fzt.haw-hamburg.de/pers/Scholz/Aero/AERO_TN_TailSizing_13-04-15.pdf",
+   "used": "suggested horizontal/vertical tail volume coefficient ranges"
+  },
+  {
+   "id": "CFM56_WIKI",
+   "title": "CFM International CFM56 (Wikipedia)",
+   "url": "https://en.wikipedia.org/wiki/CFM_International_CFM56",
+   "used": "CFM56-7B family takeoff thrust 19,500-27,300 lbf, bypass ratio 5.1-5.5"
+  },
+  {
+   "id": "CFM56_7B26",
+   "title": "Boeing 737-800 explained: history, use, and specs",
+   "url": "https://readyfortakeoffbook.com/blogs/aircraft-type/boeing-737-800",
+   "used": "CFM56-7B26 bypass ratio ~5.3, overall pressure ratio ~32.8"
+  },
+  {
+   "id": "ECFR_25121",
+   "title": "14 CFR 25.121 - Climb: One-engine-inoperative (eCFR)",
+   "url": "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-C/part-25/subpart-B/subject-group-ECFR14f0e2fcc647a42/section-25.121",
+   "used": "1.2% steady climb gradient for two-engine aeroplanes (used as basis for the 2.4% AEO research floor in the climb rule)"
+  },
+  {
+   "id": "FLTOPS",
+   "title": "Aircraft Commerce FLTOPS 2023: widebody values",
+   "url": "https://www.aircraft-commerce.com/wp-content/uploads/aircraft-commerce-docs/General%20Articles/2023/145_FLTOPS.pdf",
+   "used": "777-200ER MTOW 632,500 lb cross-check"
+  },
+  {
+   "id": "P4_ANCHORS_V03",
+   "title": "validation/p4_anchors_v03.json (this repo)",
+   "url": "validation/p4_anchors_v03.json",
+   "used": "v0.3 three-scale anchor outputs"
+  },
+  {
+   "id": "CAL_V02_OFFICIAL",
+   "title": "validation/calibration_v02_official.json (this repo)",
+   "url": "validation/calibration_v02_official.json",
+   "used": "official 737-800 model areas, throttle and fuel; OEW 41,413 kg"
+  }
+ ],
+ "public_reference": {
+  "737-800": {
+   "mtow_kg": 79016.0,
+   "mzfw_kg": 62731.0,
+   "oew_kg": 41413.0,
+   "oew_public_directory_kg": 41145.0,
+   "wing_area_m2": 127.561969392,
+   "span_m": 34.32,
+   "engine_count": 2,
+   "engine_class": "CFM56-7B (CFM56-7B26, 26,300 lbf)",
+   "engine_thrust_each_kN": 117.0,
+   "sources": [
+    "B737_ACAP",
+    "BOEING_737NG",
+    "SKYBRARY_B738",
+    "CAL_V02_OFFICIAL"
+   ],
+   "note": "MTOW/MZFW from Boeing ACAP / calibration.py anchor; OEW 41,413 kg is the fixed value of the official RCAIDE 737-800 baseline (used for residual); a public aircraft directory listing quotes 41,145 kg; area is the RCAIDE official model area 127.562 m2."
+  },
+  "777-200ER": {
+   "mtow_kg": 297550.0,
+   "mzfw_kg": 208652.0,
+   "oew_kg": 138100.0,
+   "wing_area_m2": 427.8,
+   "span_m": 60.93,
+   "engine_count": 2,
+   "engine_class": "GE90-94B 94,000 lbf class",
+   "engine_thrust_each_kN": 418.0,
+   "sources": [
+    "SKYTAMER_777ER",
+    "AVSTREAM_777",
+    "WIKI_777",
+    "FLTOPS"
+   ],
+   "note": "MTOW 297,550 kg and OEW 138,100 kg from skytamer snippet; MZFW 208,652 kg from the commonly quoted Wikipedia infobox; wing area 427.8 m2 from aviationstream."
+  },
+  "747-400": {
+   "mtow_kg": 396890.0,
+   "mzfw_kg": 276691.0,
+   "mzfw_alt_low_kg": 242672.0,
+   "oew_kg": 183380.0,
+   "oew_range_kg": [
+    172365.0,
+    184662.0
+   ],
+   "wing_area_m2": 541.2,
+   "span_m": 64.44,
+   "engine_count": 4,
+   "engine_class": "CF6-80C2B5F 62,000 lbf class",
+   "engine_thrust_each_kN": 276.0,
+   "sources": [
+    "AIRLINERS_744",
+    "AC_744_SPEC",
+    "WIKI_744"
+   ],
+   "note": "747 only a scale reference. Sources disagree by option: Aircraft Commerce lists MTOW 800/875/910 klb, MZFW 535/542.5/555 klb, OEW 380-407.1 klb; the commonly quoted Wikipedia values (396,890 kg MTOW, 276,691 kg MZFW, 183,380 kg OEW) are used for residuals; the AC low MZFW (242,672 kg) is reported separately."
+  }
+ },
+ "blocks": {
+  "oew": {
+   "model": "sizing.components: 7 power-law component masses, normalized near the 737 reference point (w=mass/73413, a=area/127.56); calibrated only by construction, no fleet fit",
+   "anchor_rows": [
+    {
+     "anchor": 1,
+     "x1": 500.0,
+     "x15": 0.4,
+     "mass_kg": 60999.76473609145,
+     "oew_kg": 39027.497151312935,
+     "area_m2": 121.9995294721829,
+     "span_m": 33.55675277836412,
+     "engine_N": 119640.66856983824,
+     "throttle_max": 0.8318004070452263,
+     "stall_ratio": 2.537094166202988,
+     "mtow_limit_kg": 74732.79341311434,
+     "mzfw_limit_kg": 59330.55157940259,
+     "mtow_margin_kg": 13733.028677022892,
+     "mzfw_margin_kg": 3303.0544280896574,
+     "capacity_kg": 17139.69218973197,
+     "burn_kg": 3470.2693804655573,
+     "fuel_kg": 3470.2693804655573,
+     "oew_fraction": 0.6397975028290841,
+     "oew_per_area_kg_m2": 319.89875141454206,
+     "tw_at_takeoff": 0.4,
+     "mtow_kg_per_m2_required": 500.0
+    },
+    {
+     "anchor": 2,
+     "x1": 580.0,
+     "x15": 0.4,
+     "mass_kg": 116406.38802326882,
+     "oew_kg": 63762.01153844976,
+     "area_m2": 200.70066900563592,
+     "span_m": 43.040297105410644,
+     "engine_N": 228311.34102167786,
+     "throttle_max": 0.8453018052099455,
+     "stall_ratio": 2.254931225407604,
+     "mtow_limit_kg": 139235.3614218363,
+     "mzfw_limit_kg": 110539.30162692635,
+     "mtow_margin_kg": 22828.973398567483,
+     "mzfw_margin_kg": 12777.290088476584,
+     "capacity_kg": 36165.04542115801,
+     "burn_kg": 17142.49116589765,
+     "fuel_kg": 17142.49116589765,
+     "oew_fraction": 0.5477535436088282,
+     "oew_per_area_kg_m2": 317.69705529312034,
+     "tw_at_takeoff": 0.4,
+     "mtow_kg_per_m2_required": 580.0
+    },
+    {
+     "anchor": 3,
+     "x1": 460.0,
+     "x15": 0.4,
+     "mass_kg": 226858.9256032755,
+     "oew_kg": 112492.67955238195,
+     "area_m2": 493.17157739842503,
+     "span_m": 67.46831596673704,
+     "engine_N": 444945.2165534724,
+     "throttle_max": 0.832628189325269,
+     "stall_ratio": 2.97345706058569,
+     "mtow_limit_kg": 428362.13096890517,
+     "mzfw_limit_kg": 340077.76700681366,
+     "mtow_margin_kg": 201503.20536562966,
+     "mzfw_margin_kg": 172585.08745443172,
+     "capacity_kg": 139303.76153090995,
+     "burn_kg": 56537.39268133207,
+     "fuel_kg": 56537.39268133207,
+     "oew_fraction": 0.4958706352559651,
+     "oew_per_area_kg_m2": 228.10049221774392,
+     "tw_at_takeoff": 0.4,
+     "mtow_kg_per_m2_required": 460.0
+    }
+   ],
+   "residual_rows": [
+    {
+     "anchor": 1,
+     "reference": "737-800",
+     "anchor_oew_kg": 39027.497151312935,
+     "ref_oew_kg": 41413.0,
+     "abs_residual_kg": -2385.502848687065,
+     "rel_residual_pct": -5.760275393444248,
+     "anchor_oew_fraction": 0.6397975028290841,
+     "ref_oew_fraction": 0.5241090412068442,
+     "fraction_ratio": 1.2207335736011133,
+     "anchor_oew_per_area": 319.89875141454206,
+     "ref_oew_per_area": 324.65005202872953,
+     "per_area_ratio": 0.9853648549122456
+    },
+    {
+     "anchor": 3,
+     "reference": "777-200ER",
+     "anchor_oew_kg": 112492.67955238195,
+     "ref_oew_kg": 138100.0,
+     "abs_residual_kg": -25607.320447618054,
+     "rel_residual_pct": -18.542592648528643,
+     "anchor_oew_fraction": 0.4958706352559651,
+     "ref_oew_fraction": 0.46412367669299276,
+     "fraction_ratio": 1.0684019371499813,
+     "anchor_oew_per_area": 228.10049221774392,
+     "ref_oew_per_area": 322.8143992519869,
+     "per_area_ratio": 0.7065994972538078
+    },
+    {
+     "anchor": 3,
+     "reference": "747-400",
+     "anchor_oew_kg": 112492.67955238195,
+     "ref_oew_kg": 183380.0,
+     "abs_residual_kg": -70887.32044761805,
+     "rel_residual_pct": -38.65597145142221,
+     "anchor_oew_fraction": 0.4958706352559651,
+     "ref_oew_fraction": 0.4620423795006173,
+     "fraction_ratio": 1.0732146167888537,
+     "anchor_oew_per_area": 228.10049221774392,
+     "ref_oew_per_area": 338.83961566888394,
+     "per_area_ratio": 0.6731812977873434
+    }
+   ],
+   "verdict": "A1 OEW is 5.8% below the 737-800 official OEW (41,413 kg) although its area is 4.4% smaller and TOW 23% lower; OEW/TOW is 0.640 vs 0.524 (+22%). A3 OEW is 18.5% below the 777-200ER and 38.7% below the 747-400; OEW/TOW is 0.496 vs 0.464/0.462 (+6.9%/+7.3%). The anchors are not type replicas, so these are residuals of scale/role, not pure model error. No OEW coefficient was refitted in this pass."
+  },
+  "tail_volume": {
+   "model_definition": "sizing.shape: S_H = x17 * S * MAC / (0.46*L); S_V = 0.083 * S * b / (0.41*L). Therefore V_H = x17 directly, V_V = 0.083 fixed.",
+   "x17_bound": [
+    0.65,
+    1.15
+   ],
+   "x17_default_X0": 0.9,
+   "vv_default": 0.083,
+   "anchor_implied": {
+    "all_anchors": {
+     "V_H": 0.9,
+     "V_V": 0.083
+    },
+    "note": "anchors set only x1 and x15 from X0; other 15 variables equal X0: x17=0.90 and V_V=0.083 by construction"
+   },
+   "public_typical": {
+    "DLR_design": {
+     "V_H": 0.7222,
+     "V_V": 0.0648
+    },
+    "model_vs_DLR_pct": {
+     "V_H": 24.619219052893946,
+     "V_V": 28.08641975308643
+    },
+    "ERAU_qualitative": "the cited ERAU chapter tabulates typical tail-volume coefficients by aircraft class; 0.90 / 0.083 sit inside the usual jet-transport band; no numeric band is quoted here because the page content was not retrieved in full."
+   },
+   "official_737_800_geometry_check": {
+    "official_areas": {
+     "htail_m2": 41.02073445600001,
+     "vtail_m2": 34.89245973941,
+     "wing_area_m2": 127.561969392,
+     "wing_mac_m": 4.235,
+     "wing_origin_x_m": 13.61,
+     "htail_origin_x_m": 33.02,
+     "vtail_origin_x_m": 26.944,
+     "fuselage_m": 38.02,
+     "source_file_htail_m2": 41.49,
+     "source_file_wing_area_m2": 124.862,
+     "anchor1_htail_m2": 27.4406,
+     "anchor1_vtail_m2": 21.7057
+    },
+    "tail_arm_used_m": {
+     "H": 19.410000000000004,
+     "V": 13.334
+    },
+    "implied_V_H": 1.4738535678084175,
+    "implied_V_V": 0.10627314720693988,
+    "anchor1_implied": {
+     "V_H": 0.9,
+     "V_V": 0.083
+    },
+    "anchor1_vs_official_pct": {
+     "V_H": -38.93558901253148,
+     "V_V": -21.899367637641664
+    },
+    "caveat": "areas are those recorded by the official 737-800 run (calibration_v02_official.json); arms are origin-x differences from the RCAIDE official 737-800 source file; the file stores horizontal-tail MAC=8.0 m which is inconsistent with its chords 4.27->1.42 m, so wing MAC 4.235 m is used for V_H. Using the source-file htail 41.49 m2/wing 124.86 m2 would give V_H ~1.52 instead of ~1.47. This is a geometry cross-check, not an independent public dataset."
+   },
+   "verdict": "The v0.3 default (V_H=0.90, V_V=0.083) is inside the usual jet-transport design band and exceeds the single DLR reference design by ~25-28%. The official 737-800 RCAIDE geometry implies larger tail volumes (V_H ~1.47, V_V ~0.106) if origin-x arm conventions are used; the model tail areas at A1 (27.44/21.71 m2) are 33%/38% smaller than the official model (41.02/34.89 m2). No tail volume was changed here."
+  },
+  "structural_limits": {
+   "model": "MTOW_limit = 79,016 * (S/127.561969)^1.25; MZFW_limit = 62,731 * same factor (calibration.structural_limits; area exponent 1.25 is a research assumption)",
+   "residuals": [
+    {
+     "reference": "777-200ER",
+     "wing_area_m2": 427.8,
+     "area_ratio_to_737": 3.3536641213602127,
+     "mtow_actual_kg": 297550.0,
+     "mtow_pred_kg": 358603.47737320076,
+     "mtow_residual_pct": 20.5187287424637,
+     "mzfw_actual_kg": 208652.0,
+     "mzfw_pred_kg": 284696.19746757945,
+     "mzfw_residual_pct": 36.44546779689601,
+     "mtow_exponent_fit": 1.0957630363486348,
+     "mzfw_exponent_fit": 0.9931891718273884
+    },
+    {
+     "reference": "747-400",
+     "wing_area_m2": 541.2,
+     "area_ratio_to_737": 4.242643811314042,
+     "mtow_actual_kg": 396890.0,
+     "mtow_pred_kg": 481128.1375040027,
+     "mtow_residual_pct": 21.224555293406922,
+     "mzfw_actual_kg": 276691.0,
+     "mzfw_pred_kg": 381968.8315501113,
+     "mzfw_residual_pct": 38.04888180320694,
+     "mtow_exponent_fit": 1.1168168757476717,
+     "mzfw_exponent_fit": 1.0268885699639352
+    }
+   ],
+   "747_low_mzfw_option_residual_pct": 57.40127890737756,
+   "fitted_exponents": {
+    "MTOW": [
+     1.0957630363486348,
+     1.1168168757476717
+    ],
+    "MZFW": [
+     0.9931891718273884,
+     1.0268885699639352
+    ]
+   },
+   "alternative_exp_1_10_anchor_limits": [
+    {
+     "anchor": 1,
+     "area_m2": 121.9995294721829,
+     "current_mtow_limit_kg": 74732.79341311434,
+     "exp110_mtow_limit_kg": 75234.26368343555,
+     "current_margin_kg": 13733.028677022892,
+     "exp110_margin_kg": 14234.498947344102
+    },
+    {
+     "anchor": 2,
+     "area_m2": 200.70066900563592,
+     "current_mtow_limit_kg": 139235.3614218363,
+     "exp110_mtow_limit_kg": 130084.45620273541,
+     "current_margin_kg": 22828.973398567483,
+     "exp110_margin_kg": 13678.068179466587
+    },
+    {
+     "anchor": 3,
+     "area_m2": 493.17157739842503,
+     "current_mtow_limit_kg": 428362.13096890517,
+     "exp110_mtow_limit_kg": 349719.25683426583,
+     "current_margin_kg": 201503.20536562966,
+     "exp110_margin_kg": 122860.33123099033
+    }
+   ],
+   "verdict": "The 1.25 area exponent is too generous at large scale: at the 777-200ER area it predicts MTOW +20.5% and MZFW +36.4% above public limits; at the 747-400 area +21.2% / +38.0%. The public data fit an area exponent ~1.10 for MTOW and ~1.01 for MZFW. With MTOW exponent 1.10 the anchor margins remain positive (A1 14.2 t, A2 13.7 t, A3 122.9 t) but A2/A3 margins shrink sharply (from 22.8/201.5 t). No limit was changed in v0.3."
+  },
+  "propulsion": {
+   "anchor_vs_public": [
+    {
+     "anchor": 1,
+     "reference": "737-800",
+     "model_engine_each_kN": 119.64066856983824,
+     "ref_engine_each_kN": 117.0,
+     "residual_pct": 2.2569816836224277,
+     "model_tw": 0.4,
+     "ref_tw_at_mtow": 0.301981363061703
+    },
+    {
+     "anchor": 3,
+     "reference": "777-200ER",
+     "model_engine_each_kN": 444.9452165534724,
+     "ref_engine_each_kN": 418.0,
+     "residual_pct": 6.4462240558546435,
+     "model_tw": 0.4,
+     "ref_tw_at_mtow": 0.28650067351690406
+    },
+    {
+     "anchor": 3,
+     "reference": "747-400 (4 engines)",
+     "model_total_kN": 889.8904331069448,
+     "ref_total_kN": 1104.0,
+     "residual_pct": -19.39398250842892,
+     "model_tw": 0.4,
+     "ref_tw_at_mtow": 0.2836470304436073
+    }
+   ],
+   "high_altitude_lapse": {
+    "case": "S4_07/X093 peak",
+    "static_total_N": 601849.3911023426,
+    "static_tw_at_takeoff": 0.3778176035,
+    "peak_full_total_N": 118623.69378081868,
+    "peak_lapse_ratio_vs_sls": 0.1970986355299761,
+    "peak_available_tw": 0.07666866375573352,
+    "peak_required_tw": 0.07677383989824314,
+    "note": "the sea-level static rating must not be used at altitude: only 19.7% is available at 12.43 km / M0.737."
+   },
+   "sfc_model": {
+    "cruise_kg_per_s": 1.1625631335767261,
+    "cruise_mean_thrust_N": 66481.51816372488,
+    "cruise_TSFC_lb_lbf_h": 0.6173604371206967,
+    "climb_kg_per_s": 2.6616975559440874,
+    "climb_mean_thrust_N": 158481.26256431793,
+    "climb_TSFC_lb_lbf_h": 0.5929307306916528,
+    "note": "derived from the S4_07/X093 point history; order-of-magnitude only; no engine deck comparison."
+   },
+   "cycle_calibration": {
+    "TIT_K": 1500.0,
+    "tutorial_TIT_K": 1600.0,
+    "T01_official": {
+     "throttle_max": 0.8955403723341488,
+     "fuel_kg": 4161.444669708755
+    },
+    "T01_tutorial": {
+     "throttle_max": 1.0694,
+     "fuel_kg": 5063.59
+    },
+    "anchor1_v02_variants": {
+     "v0_tutorial": {
+      "throttle_max": 1.0174
+     },
+     "v1_TIT1500": {
+      "throttle_max": 0.8691
+     }
+    },
+    "note": "TIT=1500 K copied from the official 737-800 model; bypass ratio/OPR not independently calibrated. On S4_07/X093 reverting TIT to 1600 K gave throttle 0.99438 but 30,762 kg fuel (see attribution)."
+   },
+   "public_cycle": {
+    "CFM56-7B": {
+     "takeoff_thrust_lbf_range": [
+      19500,
+      27300
+     ],
+     "bypass_ratio": [
+      5.1,
+      5.5
+     ],
+     "OPR_7B26_approx": 32.8
+    },
+    "note": "public CFM56-7B data reported for context; the tutorial RCAIDE engine cycle was not matched to these values."
+   },
+   "verdict": "Anchor-1 engine matches CFM56-7B thrust class within +2.3%; anchor-3 engine is +6.4% above a GE90-94B and its twin total is 19.4% below a 747-400 four-engine total. All anchors sit at the x15=0.40 design boundary (T/W 0.40), above public MTOW T/W 0.28-0.30, because they are not MTOW-limited type designs. The only high-altitude evidence is the model FD2 reconstruction (19.7% lapse at the S4_07/X093 peak); no public engine deck was available, so high-altitude thrust/SFC residuals are unquantified."
+  }
+ },
+ "assumptions": [
+  "737-800 is the anchor type (frozen official RCAIDE model OEW 41,413 kg, area 127.562 m2); 777-200ER and 747-400 are scale references only (747 explicitly scale-only).",
+  "public values carry option/source spread (notably 747-400 MZFW and OEW); both ends are reported where known.",
+  "anchors are not type replicas: they only set x1 and x15 from X0. OEW/structural residual comparisons are therefore scale-level, not a type certification check.",
+  "no public high-altitude turbofan deck was obtained; the FD2 throttle linear reconstruction is a model relation, not engine data."
+ ],
+ "proposed_changes_not_applied": [
+  "MTOW area exponent 1.25 -> ~1.10 and MZFW exponent 1.25 -> ~1.01 (fits 777-200ER and 747-400 public limits); would reduce anchor margins to 14.2/13.7/122.9 t (still positive). Requires a new model version and full anchor re-run.",
+  "tail volumes: raise default x17 above 0.90 only after checking the official 737-800 geometry and tail arm definition; coverage of x17 is [0.65,1.15] so a joint tail calibration is possible in a new version.",
+  "OEW: refit the 7 component laws against 737/777/747 class data before any claim of 777/747 weight fidelity; current anchors only show OEW/TOW +7% for A3 and +22% for A1 relative to public type fractions.",
+  "propulsion: document the engine cycle (BPR/OPR/TIT) and obtain a public thrust-lapse/SFC deck before treating high-altitude thrust as calibrated."
+ ],
+ "limitations": [
+  "No re-fit, no new model version; all residuals are descriptive.",
+  "Some values are from search snippets; 777-200ER MZFW and 747-400 values rely on commonly quoted Wikipedia infobox data (URLs listed) rather than primary type-certificate data.",
+  "The public 737-800 wing area 127.562 m2 is the RCAIDE official-model area; a separate public brochure area was not obtained.",
+  "747-400 is used only for scale ordering; no conclusion is drawn from its residual as a design target."
+ ]
+}

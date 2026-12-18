@@ -1,0 +1,593 @@
+{
+ "schema": "p5-a-attribution-v1",
+ "scope": "P5 A-line attribution of the S4_07/X093 climb_3 end throttle peak (frozen transport-tutorial-v0.3); no model change",
+ "focus_case": "S4_07/X093",
+ "peak": {
+  "tag": "climb_3",
+  "i": 15,
+  "alt_m": 12427.72207069,
+  "tas_ms": 217.3905093759104,
+  "mach": 0.7367434199999999,
+  "mass_kg": 157773.0690298928,
+  "time_s": 1752.2393927340443,
+  "tas_rate_ms2": 0.037116841037368176,
+  "drag_N": 70325.93347098568,
+  "required_body_x_N": 118786.42496603745,
+  "throttle": 1.0013718269936818,
+  "full_per_engine_N": [
+   59311.84689040934,
+   59311.84689040934
+  ],
+  "full_total_N": 118623.69378081868,
+  "margin_N": -162.7311852187704,
+  "climb_rate_ms": 5.999999999999887,
+  "climb_gradient": 0.027600100930002983,
+  "ld_ratio": 21.99239693417105,
+  "gamma_deg": 1.581570138393464
+ },
+ "force_balance_at_peak": {
+  "required_body_x_N": 118786.42496603745,
+  "drag_N": 70325.93347098568,
+  "acceleration_N": 5856.0379231602465,
+  "climb_potential_N": 42703.57354174601,
+  "m_g_rc_over_V_N": 42703.57354174601,
+  "closure_residual_N": -99.11996985448786,
+  "share_of_required": {
+   "drag": 0.5920367877987132,
+   "climb_potential": 0.3594987689372376,
+   "acceleration": 0.04929888179423333,
+   "closure_residual": -0.0008344385301841311
+  },
+  "identity_check_residual_rel": -0.0008344385301841311
+ },
+ "throttle_waterfall": [
+  {
+   "step": "drag only",
+   "throttle": 0.5928489598454681
+  },
+  {
+   "step": "+ climb (6 m/s)",
+   "throttle": 0.9528408988981292
+  },
+  {
+   "step": "+ acceleration (0.0371 m/s^2)",
+   "throttle": 1.002207410229166
+  },
+  {
+   "step": "+ closure residual",
+   "throttle": 1.0013718269936818
+  }
+ ],
+ "relief_needed_to_1": {
+  "deficit_N": 162.7311852187704,
+  "deficit_per_engine_N": 81.3655926093852,
+  "climb_rate_reduction_ms": 0.022864295194361454,
+  "climb_rate_needed_ms": 5.977135704805526,
+  "climb_gradient_needed": 0.027494924787493356,
+  "tas_accel_reduction_ms2": 0.001031425617942047,
+  "ld_ratio_increase_needed": 0.050889460576813116,
+  "relative_relief_of_required": 0.001369947662498449,
+  "x15_linear_threshold": 0.37834785408907545
+ },
+ "thrust_lapse": {
+  "static_total_N": 601849.3911023426,
+  "static_per_engine_N": 300924.6955511713,
+  "static_tw_at_takeoff": 0.3778176035,
+  "peak_full_total_N": 118623.69378081868,
+  "peak_lapse_ratio_vs_static": 0.1970986355299761,
+  "peak_available_tw": 0.07666866375573352,
+  "peak_required_tw": 0.07677383989824314,
+  "climb3_start_full_total_N": 199497.46630140033,
+  "climb3_lapse_fraction_change": 0.6817674441162855,
+  "no_lapse_throttle_counterfactual": 0.19736902075861398,
+  "samples": [
+   {
+    "tag": "climb_1",
+    "i": 0,
+    "alt_m": 0.0,
+    "mach": 0.36732943714524596,
+    "tas_ms": 125.0,
+    "full_per_engine_N": 191760.77315812866,
+    "full_total_N": 383521.5463162573,
+    "lapse_ratio_vs_static": 0.6372384054651983,
+    "throttle": 0.5166413440205987,
+    "required_body_x_N": 198143.08714968947
+   },
+   {
+    "tag": "climb_1",
+    "i": 15,
+    "alt_m": 3000.0,
+    "mach": 0.38042075623350946,
+    "tas_ms": 125.0,
+    "full_per_engine_N": 131066.243804267,
+    "full_total_N": 262132.487608534,
+    "lapse_ratio_vs_static": 0.43554499096262966,
+    "throttle": 0.7606976790174081,
+    "required_body_x_N": 199403.5749188713
+   },
+   {
+    "tag": "climb_2",
+    "i": 0,
+    "alt_m": 3000.0,
+    "mach": 0.38042075623350946,
+    "tas_ms": 125.0,
+    "full_per_engine_N": 131066.243804267,
+    "full_total_N": 262132.487608534,
+    "lapse_ratio_vs_static": 0.43554499096262966,
+    "throttle": 0.6725002532711576,
+    "required_body_x_N": 176284.1643073377
+   },
+   {
+    "tag": "climb_2",
+    "i": 15,
+    "alt_m": 8000.0,
+    "mach": 0.6166726681785059,
+    "tas_ms": 189.99999999999997,
+    "full_per_engine_N": 99748.73315070021,
+    "full_total_N": 199497.46630140042,
+    "lapse_ratio_vs_static": 0.33147406851405536,
+    "throttle": 0.7120420803624149,
+    "required_body_x_N": 142050.5909322799
+   },
+   {
+    "tag": "climb_3",
+    "i": 0,
+    "alt_m": 8000.0,
+    "mach": 0.6166726681785061,
+    "tas_ms": 190.00000000000003,
+    "full_per_engine_N": 99748.73315070017,
+    "full_total_N": 199497.46630140033,
+    "lapse_ratio_vs_static": 0.3314740685140552,
+    "throttle": 0.6280276404683398,
+    "required_body_x_N": 125289.92304068059
+   },
+   {
+    "tag": "climb_3",
+    "i": 5,
+    "alt_m": 9106.9305176725,
+    "mach": 0.64882873314945,
+    "tas_ms": 196.84762734397762,
+    "full_per_engine_N": 89721.17362685199,
+    "full_total_N": 179442.34725370398,
+    "lapse_ratio_vs_static": 0.298151580622253,
+    "throttle": 0.6827629666306417,
+    "required_body_x_N": 122516.58935010471
+   },
+   {
+    "tag": "climb_3",
+    "i": 10,
+    "alt_m": 11320.7915530175,
+    "mach": 0.7135365909495013,
+    "tas_ms": 210.54288203193278,
+    "full_per_engine_N": 70054.48298265552,
+    "full_total_N": 140108.96596531104,
+    "lapse_ratio_vs_static": 0.2327973875801196,
+    "throttle": 0.851251629770821,
+    "required_body_x_N": 119267.98562347551
+   },
+   {
+    "tag": "climb_3",
+    "i": 14,
+    "alt_m": 12379.343895425773,
+    "mach": 0.7357291702117724,
+    "tas_ms": 217.091235202417,
+    "full_per_engine_N": 59744.25112528814,
+    "full_total_N": 119488.50225057628,
+    "lapse_ratio_vs_static": 0.19853555393937022,
+    "throttle": 0.9941223602360965,
+    "required_body_x_N": 118786.191878419
+   },
+   {
+    "tag": "climb_3",
+    "i": 15,
+    "alt_m": 12427.72207069,
+    "mach": 0.7367434199999999,
+    "tas_ms": 217.3905093759104,
+    "full_per_engine_N": 59311.84689040934,
+    "full_total_N": 118623.69378081868,
+    "lapse_ratio_vs_static": 0.1970986355299761,
+    "throttle": 1.0013718269936818,
+    "required_body_x_N": 118786.42496603745
+   },
+   {
+    "tag": "cruise",
+    "i": 0,
+    "alt_m": 12427.72207069,
+    "mach": 0.73674342,
+    "tas_ms": 217.39050937591043,
+    "full_per_engine_N": 59311.84689040934,
+    "full_total_N": 118623.69378081868,
+    "lapse_ratio_vs_static": 0.1970986355299761,
+    "throttle": 0.5940183586164646,
+    "required_body_x_N": 70464.65187270402
+   },
+   {
+    "tag": "cruise",
+    "i": 15,
+    "alt_m": 12427.72207069,
+    "mach": 0.73674342,
+    "tas_ms": 217.39050937591043,
+    "full_per_engine_N": 59311.84689040933,
+    "full_total_N": 118623.69378081866,
+    "lapse_ratio_vs_static": 0.19709863552997609,
+    "throttle": 0.5286499241162198,
+    "required_body_x_N": 62710.40671561548
+   }
+  ]
+ },
+ "last_step_crossing": {
+  "i13": {
+   "alt_m": 12236.323728036372,
+   "tas_ms": 216.20649239939524,
+   "throttle": 0.9730764723489473,
+   "full_total_N": 122082.9048810521,
+   "required_body_x_N": 118796.00241576627,
+   "margin_N": 3286.902465285835
+  },
+  "i14": {
+   "alt_m": 12379.343895425773,
+   "tas_ms": 217.091235202417,
+   "throttle": 0.9941223602360965,
+   "full_total_N": 119488.50225057628,
+   "required_body_x_N": 118786.191878419,
+   "margin_N": 702.3103721572697
+  },
+  "i15": {
+   "alt_m": 12427.72207069,
+   "tas_ms": 217.3905093759104,
+   "throttle": 1.0013718269936818,
+   "full_total_N": 118623.69378081868,
+   "required_body_x_N": 118786.42496603745,
+   "margin_N": -162.7311852187704
+  },
+  "delta_full_14_15_N": -864.8084697575978,
+  "delta_required_14_15_N": 0.2330876184423687,
+  "delta_alt_14_15_m": 48.37817526422805,
+  "crossing_fraction_14_15": 0.811880500039341,
+  "crossing_alt_m": 12418.621192550285,
+  "dthrottle_dalt_per_m": 0.00014984994200361532,
+  "note": "from i=14 to i=15, available full-throttle thrust falls 864.9 N while required thrust is flat (+0.2 N); the 1.0 line is crossed by thrust lapse, not by drag growth."
+ },
+ "mass_fuel_closure_path": {
+  "path": [
+   {
+    "iteration": 1,
+    "fuel_target_kg": 39076.60623279456,
+    "burn_kg": 28460.49426533826,
+    "reserve_margin_kg": 9116.111967456301,
+    "takeoff_mass_kg": 180693.91186147614,
+    "oew_kg": 96732.86860522162,
+    "peak_mass_kg": 175534.04740341855,
+    "peak_drag_N": 77425.32849812784,
+    "peak_required_N": 131341.36518566223,
+    "peak_full_total_N": 131956.26134431091,
+    "peak_throttle": 0.9953401517109957,
+    "peak_margin_N": 614.8961586486839,
+    "required_tw": 0.07629911205013683,
+    "available_tw": 0.07665631886644801,
+    "ld_ratio": 22.233046980360673
+   },
+   {
+    "iteration": 2,
+    "fuel_target_kg": 29962.49426533826,
+    "burn_kg": 26437.918602596357,
+    "reserve_margin_kg": 2024.5756627419032,
+    "takeoff_mass_kg": 166490.609340323,
+    "oew_kg": 91643.67805152477,
+    "peak_mass_kg": 161716.80550940463,
+    "peak_drag_N": 71897.57902893727,
+    "peak_required_N": 121569.43811221606,
+    "peak_full_total_N": 121583.94342764303,
+    "peak_throttle": 0.9998806971133026,
+    "peak_margin_N": 14.5053154269699,
+    "required_tw": 0.07665642828842197,
+    "available_tw": 0.07666557471279552,
+    "ld_ratio": 22.057767899396325
+   },
+   {
+    "iteration": 3,
+    "fuel_target_kg": 27363.060199037693,
+    "burn_kg": 25862.930355739227,
+    "reserve_margin_kg": 0.12984329846585752,
+    "takeoff_mass_kg": 162437.00033896195,
+    "oew_kg": 90189.50311646427,
+    "peak_mass_kg": 157773.0690298928,
+    "peak_drag_N": 70325.93347098568,
+    "peak_required_N": 118786.42496603745,
+    "peak_full_total_N": 118623.69378081868,
+    "peak_throttle": 1.0013718269936818,
+    "peak_margin_N": -162.7311852187704,
+    "required_tw": 0.07677383989824314,
+    "available_tw": 0.07666866375573352,
+    "ld_ratio": 22.00077824833048
+   }
+  ],
+  "delta_takeoff_mass_kg": -18256.911522514187,
+  "delta_takeoff_mass_rel": -0.10103777894027954,
+  "delta_peak_mass_rel": -0.10118252633181102,
+  "delta_required_tw_rel": 0.006221931492392363,
+  "delta_available_tw_rel": 0.00016104203108180393,
+  "delta_ld_ratio_rel": -0.010447004058209641,
+  "throttle_elasticity_wrt_peak_mass": -0.05663566218862306,
+  "note": "Fuel closure reduced takeoff mass 180.69 -> 162.44 t; required T/W rose 0.62% because L/D fell 22.23 -> 22.00 while full-throttle T/W stayed flat. This is the mass/fuel-closure path that moved peak throttle 0.99534 -> 1.00137."
+ },
+ "ld_ratio_note": "peak L/D (W*cos(gamma)/D) = 21.992; delta throttle per unit L/D = -0.0270",
+ "x15_sensitivity": {
+  "entries": [
+   {
+    "design": "X093",
+    "x15": 0.3778176035,
+    "throttle_peak": 1.0013718250871928,
+    "feasible": false,
+    "fuel_kg": null,
+    "margin_N": -162.73095835882123
+   },
+   {
+    "design": "M093",
+    "x15": 0.39,
+    "throttle_peak": 0.9698544303211272,
+    "feasible": true,
+    "fuel_kg": 25980.340539077704,
+    "margin_N": 3709.672095698261
+   },
+   {
+    "design": "D093",
+    "x15": 0.4,
+    "throttle_peak": 0.9454194303516327,
+    "feasible": true,
+    "fuel_kg": 26077.195266191993,
+    "margin_N": 6916.989893926919
+   }
+  ],
+  "elasticity_X093_to_M093": -0.976122676893521,
+  "elasticity_M093_to_D093": -0.9825856015265572,
+  "dthrottle_dx15": -2.587126003169045,
+  "x15_for_throttle_1_linear": 0.37834785408907545,
+  "delta_x15_needed": 0.000530250589075465,
+  "relative_x15_needed": 0.0014034565466600757,
+  "note": "upstream p5_engine peaks re-used (not re-run); the local x15 slope is ~-2.59 throttle per unit x15."
+ },
+ "cycle_design_point_variant": {
+  "TIT_1600K": {
+   "run": "p5_a_s407_x093_tit1600",
+   "outcome": "SOLVED",
+   "feasible": true,
+   "failure_codes": [],
+   "iterations": 3,
+   "throttle_max": 0.9943778387804888,
+   "throttle_min": 0.08515765874905327,
+   "fuel_kg": 30762.370371527766,
+   "burn_kg": 30762.370371527766,
+   "fuel_target_kg": 32301.603990122865,
+   "takeoff_mass_kg": 170137.17383869382,
+   "oew_kg": 92951.13282511095,
+   "wall_s": 164.32731659995625,
+   "n_mission_calls": 3,
+   "vlm_calls": 90,
+   "peak_tag": "climb_3",
+   "peak_i": 15,
+   "peak_throttle": 0.9943778387804888,
+   "peak_margin_N": 697.1334982539556,
+   "peak_required_N": 123300.28867359964,
+   "peak_full_total_N": 123997.4221718536,
+   "peak_mass_kg": 164162.27216939593,
+   "peak_drag_N": 72879.22247166703,
+   "iterations_detail": [
+    {
+     "iteration": 1,
+     "fuel_target_kg": 39076.60623279456,
+     "burn_kg": 32477.705541640345,
+     "reserve_margin_kg": 4975.015414072199,
+     "throttle_max": 0.9911116517579796,
+     "takeoff_mass_kg": 180693.91186147614
+    },
+    {
+     "iteration": 2,
+     "fuel_target_kg": 34103.59081872236,
+     "burn_kg": 31217.989455441886,
+     "reserve_margin_kg": 1324.7018905083808,
+     "throttle_max": 0.9934568168476143,
+     "takeoff_mass_kg": 172945.73084384232
+    },
+    {
+     "iteration": 3,
+     "fuel_target_kg": 32301.603990122865,
+     "burn_kg": 30762.370371527766,
+     "reserve_margin_kg": 1.1151000187105637,
+     "throttle_max": 0.9943778387804888,
+     "takeoff_mass_kg": 170137.17383869382
+    }
+   ]
+  },
+  "note": "TIT=1500 K is the v0.3 calibration (from the official 737-800 model); this OAT reverts only TIT to the tutorial 1600 K and re-closes fuel."
+ },
+ "nacelle_drag_variant": {
+  "nacelle_2_05m": {
+   "run": "p5_a_s407_x093_nac205",
+   "outcome": "SOLVED",
+   "feasible": false,
+   "failure_codes": [
+    "throttle_margin"
+   ],
+   "iterations": 3,
+   "throttle_max": 1.0027608029011388,
+   "throttle_min": 0.0707795292720492,
+   "fuel_kg": null,
+   "burn_kg": 25945.657188790734,
+   "fuel_target_kg": 27445.828405459084,
+   "takeoff_mass_kg": 162566.09133699368,
+   "oew_kg": 90235.82590807459,
+   "wall_s": 170.2099739999976,
+   "n_mission_calls": 3,
+   "vlm_calls": 90,
+   "peak_tag": "climb_3",
+   "peak_i": 15,
+   "peak_throttle": 1.0027608029011388,
+   "peak_margin_N": -327.75690417713486,
+   "peak_required_N": 119045.72262419945,
+   "peak_full_total_N": 118717.96572002232,
+   "peak_mass_kg": 157892.4460212629,
+   "peak_drag_N": 70548.47674994337,
+   "iterations_detail": [
+    {
+     "iteration": 1,
+     "fuel_target_kg": 39076.60623279456,
+     "burn_kg": 28530.749409499433,
+     "reserve_margin_kg": 9045.85682329513,
+     "throttle_max": 0.9967510053773232,
+     "takeoff_mass_kg": 180693.91186147614
+    },
+    {
+     "iteration": 2,
+     "fuel_target_kg": 30032.749409499433,
+     "burn_kg": 26519.212131336535,
+     "reserve_margin_kg": 2013.5372781628976,
+     "throttle_max": 1.0012733684838924,
+     "takeoff_mass_kg": 166600.14851264693
+    },
+    {
+     "iteration": 3,
+     "fuel_target_kg": 27445.828405459084,
+     "burn_kg": 25945.657188790734,
+     "reserve_margin_kg": 0.1712166683500982,
+     "throttle_max": 1.0027608029011388,
+     "takeoff_mass_kg": 162566.09133699368
+    }
+   ]
+  },
+  "note": "v0.2 used the official 2.05 m nacelle; v0.3 reverted to the 1.6 m tutorial nacelle. This OAT sets 2.05 m only."
+ },
+ "discretization": {
+  "throttle_i13_i14_i15": [
+   0.9730764723489473,
+   0.9941223602360965,
+   1.0013718269936818
+  ],
+  "quadratic_vertex_index": 15.025459950048257,
+  "quadratic_vertex_throttle": 1.0013762984762433,
+  "grid_value_above_quadratic_peak": -4.471482561552165e-06,
+  "crossing_fraction_i14_i15": 0.811880500039341,
+  "ncp8_peak": 1.0012668713571222,
+  "ncp16_peak": 1.0013718269936818,
+  "ncp24_peak": 1.0013685298257362,
+  "ncp8_peak_i": 7,
+  "ncp24_peak_i": 23,
+  "ncp8_iterations": 4,
+  "ncp24_iterations": 3,
+  "note": "grid peak is at the final climb_3 point for all three grids; 16 vs 24 points changes peak by 3.3e-6, 8 points by 1.05e-4. The 1.00137 value is not a discretisation artefact."
+ },
+ "recheck_vs_upstream": {
+  "coverage_v03": {
+   "S4_07/X093": {
+    "throttle_prev": 1.0013718269936818,
+    "fuel_prev": null,
+    "feasible_prev": false,
+    "throttle_recheck": 1.0013718269936818,
+    "feasible_recheck": false,
+    "match": true
+   },
+   "S4_07/X022": {
+    "throttle_prev": 1.023949687387728,
+    "fuel_prev": null,
+    "feasible_prev": false,
+    "throttle_recheck": 1.023949687387728,
+    "match": true
+   },
+   "S4_06/X022": {
+    "throttle_prev": 0.9700477205154887,
+    "fuel_prev": 30289.95483784011,
+    "feasible_prev": true,
+    "throttle_recheck": 0.9700477205154887,
+    "fuel_recheck": 31805.699654622535,
+    "match": true
+   }
+  },
+  "p5_engine_S4_07_X093_peak": {
+   "upstream_throttle": 1.0013718250871928,
+   "recheck": 1.0013718269936818,
+   "abs_diff": 1.906488966696429e-09,
+   "upstream_required_N": 118786.42422512652,
+   "recheck_required_N": 118786.42496603745,
+   "upstream_margin_N": -162.73095835882123,
+   "recheck_margin_N": -162.7311852187704,
+   "upstream_mass_kg": 157773.06832391268,
+   "recheck_mass_kg": 157773.0690298928,
+   "upstream_full_per_engine_N": 59311.84663338385,
+   "recheck_full_per_engine_N": 59311.84689040934
+  },
+  "note": "re-run values reproduce the published diagnostics to <1e-8 relative (cached re-computation is deterministic)."
+ },
+ "cross_case": [
+  {
+   "case": "S4_07/X093",
+   "feasible": false,
+   "failure_codes": [
+    "throttle_margin"
+   ],
+   "throttle_peak": 1.0013718269936818,
+   "margin_N": -162.7311852187704,
+   "rect": 118786.42496603745,
+   "full_total_N": 118623.69378081868,
+   "mass_kg": 157773.0690298928,
+   "alt_m": 12427.72207069,
+   "mach": 0.7367434199999999,
+   "tas_ms": 217.3905093759104,
+   "drag_N": 70325.93347098568,
+   "ld_ratio": 21.99239693417105,
+   "climb_gradient": 0.027600100930002983,
+   "tas_rate_ms2": 0.037116841037368176,
+   "fuel_kg": 27363.060199037693,
+   "burn_kg": 25862.930355739227
+  },
+  {
+   "case": "S4_07/X022",
+   "feasible": false,
+   "failure_codes": [
+    "throttle_margin"
+   ],
+   "throttle_peak": 1.023949687387728,
+   "margin_N": -3059.3527496782044,
+   "rect": 130800.17458795522,
+   "full_total_N": 127740.82183827701,
+   "mass_kg": 163125.05171895766,
+   "alt_m": 12427.72207069,
+   "mach": 0.7367434199999999,
+   "tas_ms": 217.3905093759104,
+   "drag_N": 80584.27020888963,
+   "ld_ratio": 19.843833866126154,
+   "climb_gradient": 0.027600100930002983,
+   "tas_rate_ms2": 0.037116841037368176,
+   "fuel_kg": 30172.08120908317,
+   "burn_kg": 28670.101678544044
+  },
+  {
+   "case": "S4_06/X022",
+   "feasible": true,
+   "failure_codes": [],
+   "throttle_peak": 0.9700477205154887,
+   "margin_N": 4002.82064906336,
+   "rect": 129637.11320416059,
+   "full_total_N": 133639.93385322395,
+   "mass_kg": 159437.9050887571,
+   "alt_m": 12251.93070095,
+   "mach": 0.84536075,
+   "tas_ms": 249.4401701597846,
+   "drag_N": 78742.34238399267,
+   "ld_ratio": 19.850810792904433,
+   "climb_gradient": 0.024053864283994687,
+   "tas_rate_ms2": 0.08387743028808863,
+   "fuel_kg": 31805.699654622535,
+   "burn_kg": 30289.95483784011
+  }
+ ],
+ "conclusion_points": [
+  "Peak required thrust 118,786.4 N vs same-altitude/same-Mach full-throttle available 118,623.7 N: deficit 162.7 N (0.137% of required), throttle 1.001372.",
+  "Required thrust splits as drag 59.2%, 6 m/s climb 35.9%, TAS acceleration 4.9% (closure residual <0.1%).",
+  "At the peak the full-throttle available thrust is only 19.71% of the 601.85 kN sea-level static rating; the T/W at the peak is 0.07667 available vs 0.07677 required.",
+  "The 1.0 crossing happens in the last 48.4 m of climb: full-throttle thrust falls 864.9 N from i=14 to i=15 while required thrust stays flat (+0.2 N).",
+  "Fuel closure reduced takeoff mass from 180.69 t to 162.44 t; L/D fell 22.23 -> 22.00, rising required T/W 0.62%; this moved throttle from 0.99534 to 1.00137.",
+  "x15 = 0.390 (M093) gives 0.96985 and is feasible; x15 = 0.400 (D093) gives 0.94542. Linear x15 threshold is about 0.37835 (+0.14%).",
+  "OAT cycle point: reverting TIT to 1600 K gives 0.99438 (feasible) but burns 30,762 kg instead of 25,863 kg; the 1500 K calibration trades SFC against throttle margin. Nacelle 2.05 m gives 1.00276 (+0.00139 throttle).",
+  "Discretisation: NCP 8/16/24 give 1.00127/1.00137/1.00137; quadratic vertex i=15.03, 1.00138. Not a grid artefact."
+ ]
+}

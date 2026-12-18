@@ -1,0 +1,322 @@
+{
+ "schema": "p5-a-probe-audit-v1",
+ "scope": "P5 A-line recheck diagnostics; separate from training pool; no model change",
+ "counts": {
+  "recheck_runs": 3,
+  "recheck_missions": 10,
+  "recheck_vlm": 300,
+  "recheck_wall_s": 259.2985555000487,
+  "variant_runs": 4,
+  "variant_missions": 13,
+  "variant_vlm": 390,
+  "variant_wall_s": 691.55819469993
+ },
+ "recheck": [
+  {
+   "run": "p5_a_s407_x093",
+   "task_id": "S4_07",
+   "design_id": "X093",
+   "x15": 0.3778176035,
+   "request_id": "20261218T121931-26108-87fdceef",
+   "outcome": "SOLVED",
+   "feasible": false,
+   "failure_codes": [
+    "throttle_margin"
+   ],
+   "fuel_kg": null,
+   "wall_s": 74.8759696999914,
+   "n_mission_calls": 3,
+   "vlm_calls": 90,
+   "throttle_max": 1.0013718269936818,
+   "throttle_min": 0.06975019232668586,
+   "peak": {
+    "tag": "climb_3",
+    "i": 15,
+    "throttle": 1.0013718269936818,
+    "margin_N": -162.7311852187704,
+    "required_body_x_N": 118786.42496603745,
+    "alt_m": 12427.72207069,
+    "mach": 0.7367434199999999
+   },
+   "points_sha256": "10579438a4879167c67bd6c2c55ece32c87f8c19bddbd931692d0eda9ab1d3ae",
+   "points_file": "runs/p5_a_s407_x093/points.json",
+   "summary_sha256": "3b126d8275c0b0e5141337e69f516c758ae72b803b2cfe7dc279935dc5aabf9c",
+   "fuel_residual_kg": [
+    9116.111967456301,
+    2024.5756627419032,
+    0.12984329846585752
+   ],
+   "variant": null
+  },
+  {
+   "run": "p5_a_s407_x022",
+   "task_id": "S4_07",
+   "design_id": "X022",
+   "x15": 0.39291581337,
+   "request_id": "20261218T121948-27732-b80a913c",
+   "outcome": "SOLVED",
+   "feasible": false,
+   "failure_codes": [
+    "throttle_margin"
+   ],
+   "fuel_kg": null,
+   "wall_s": 102.92927970003802,
+   "n_mission_calls": 4,
+   "vlm_calls": 120,
+   "throttle_max": 1.023949687387728,
+   "throttle_min": 0.07362616700061005,
+   "peak": {
+    "tag": "climb_3",
+    "i": 15,
+    "throttle": 1.023949687387728,
+    "margin_N": -3059.3527496782044,
+    "required_body_x_N": 130800.17458795522,
+    "alt_m": 12427.72207069,
+    "mach": 0.7367434199999999
+   },
+   "points_sha256": "15bdc1a0a116e045b6f9743e9f7fb590501f48171e7c45560927767cd2fdee43",
+   "points_file": "runs/p5_a_s407_x022/points.json",
+   "summary_sha256": "b43f07071c24f13d94d527436a0f196a1241e8c782f116db7f599bea55a11f9c",
+   "fuel_residual_kg": [
+    7098.711252338617,
+    1755.5493713374963,
+    -15.410425696227321,
+    1.979530539127154
+   ],
+   "variant": null
+  },
+  {
+   "run": "p5_a_s406_x022",
+   "task_id": "S4_06",
+   "design_id": "X022",
+   "x15": 0.39291581337,
+   "request_id": "20261218T121948-19528-cad4668a",
+   "outcome": "SOLVED",
+   "feasible": true,
+   "failure_codes": [],
+   "fuel_kg": 30289.95483784011,
+   "wall_s": 81.49330610001925,
+   "n_mission_calls": 3,
+   "vlm_calls": 90,
+   "throttle_max": 0.9700477205154887,
+   "throttle_min": 0.07533305624955454,
+   "peak": {
+    "tag": "climb_3",
+    "i": 15,
+    "throttle": 0.9700477205154887,
+    "margin_N": 4002.82064906336,
+    "required_body_x_N": 129637.11320416059,
+    "alt_m": 12251.93070095,
+    "mach": 0.84536075
+   },
+   "points_sha256": "72ce3e9fd46573ab078d99e6848095ddf5529d603bf1870e71216bea5c493290",
+   "points_file": "runs/p5_a_s406_x022/points.json",
+   "summary_sha256": "cde37a97677888f643e743e3bcc87bffb32836c9ca9028c7bd13e469c6ba5c83",
+   "fuel_residual_kg": [
+    4807.261385061545,
+    1302.8798416908364,
+    1.2470748904204356
+   ],
+   "variant": null
+  }
+ ],
+ "variants": [
+  {
+   "run": "p5_a_s407_x093_tit1600",
+   "task_id": "S4_07",
+   "design_id": "X093",
+   "x15": 0.3778176035,
+   "request_id": "20261218T122206-27972-a8971dd6",
+   "outcome": "SOLVED",
+   "feasible": true,
+   "failure_codes": [],
+   "fuel_kg": 30762.370371527766,
+   "wall_s": 164.32731659995625,
+   "n_mission_calls": 3,
+   "vlm_calls": 90,
+   "throttle_max": 0.9943778387804888,
+   "throttle_min": 0.08515765874905327,
+   "peak": {
+    "tag": "climb_3",
+    "i": 15,
+    "throttle": 0.9943778387804888,
+    "margin_N": 697.1334982539556,
+    "required_body_x_N": 123300.28867359964,
+    "alt_m": 12427.72207069,
+    "mach": 0.7367434199999999
+   },
+   "points_sha256": "4f90c30c0a7ff05e56a2e287c3ef889881bd28a289da5c2f995f924a6361ca07",
+   "points_file": "runs/p5_a_s407_x093_tit1600/points.json",
+   "summary_sha256": "5158521396b0a1441f255a819d5a69b840b7c4ea091004e437eec1543116775c",
+   "fuel_residual_kg": [
+    4975.015414072199,
+    1324.7018905083808,
+    1.1151000187105637
+   ],
+   "variant": {
+    "tags": [
+     "TIT=1600K"
+    ],
+    "tit_K": 1600.0,
+    "nacelle_diameter_m": null,
+    "ncp": null
+   }
+  },
+  {
+   "run": "p5_a_s407_x093_nac205",
+   "task_id": "S4_07",
+   "design_id": "X093",
+   "x15": 0.3778176035,
+   "request_id": "20261218T122206-632-ec07f20b",
+   "outcome": "SOLVED",
+   "feasible": false,
+   "failure_codes": [
+    "throttle_margin"
+   ],
+   "fuel_kg": null,
+   "wall_s": 170.2099739999976,
+   "n_mission_calls": 3,
+   "vlm_calls": 90,
+   "throttle_max": 1.0027608029011388,
+   "throttle_min": 0.0707795292720492,
+   "peak": {
+    "tag": "climb_3",
+    "i": 15,
+    "throttle": 1.0027608029011388,
+    "margin_N": -327.75690417713486,
+    "required_body_x_N": 119045.72262419945,
+    "alt_m": 12427.72207069,
+    "mach": 0.7367434199999999
+   },
+   "points_sha256": "4e041cf90f0201bed47eeb912dc17d86523ac45fb01a23449085aebe887374eb",
+   "points_file": "runs/p5_a_s407_x093_nac205/points.json",
+   "summary_sha256": "cb018b229fc47c30e0f8fa14f23f758b8a7ca7cea744089939cac1dcb7117e6a",
+   "fuel_residual_kg": [
+    9045.85682329513,
+    2013.5372781628976,
+    0.1712166683500982
+   ],
+   "variant": {
+    "tags": [
+     "nacelle_d=2.05"
+    ],
+    "tit_K": null,
+    "nacelle_diameter_m": 2.05,
+    "ncp": null
+   }
+  },
+  {
+   "run": "p5_a_s407_x093_ncp8",
+   "task_id": "S4_07",
+   "design_id": "X093",
+   "x15": 0.3778176035,
+   "request_id": "20261218T122206-13316-e59ea27f",
+   "outcome": "SOLVED",
+   "feasible": false,
+   "failure_codes": [
+    "throttle_margin"
+   ],
+   "fuel_kg": null,
+   "wall_s": 173.35561279999092,
+   "n_mission_calls": 4,
+   "vlm_calls": 120,
+   "throttle_max": 1.0012668713571222,
+   "throttle_min": 0.06975341111719593,
+   "peak": {
+    "tag": "climb_3",
+    "i": 7,
+    "throttle": 1.0012668713571222,
+    "margin_N": -150.3064820310392,
+    "required_body_x_N": 118794.14603687654,
+    "alt_m": 12427.72207069,
+    "mach": 0.7367434199999999
+   },
+   "points_sha256": "99ba0d96cbce4bf13f224c85c70c65360db2c319d1efa9b96df10951fac07b80",
+   "points_file": "runs/p5_a_s407_x093_ncp8/points.json",
+   "summary_sha256": "e2d9a1c22307574ea08ec156c7cc46bda46fcccd6074b429d65ae7343b0f051b",
+   "fuel_residual_kg": [
+    9102.183061524564,
+    2023.2512024096795,
+    -0.10602088286395883,
+    1.9988175129401498
+   ],
+   "variant": {
+    "tags": [
+     "NCP=8"
+    ],
+    "tit_K": null,
+    "nacelle_diameter_m": null,
+    "ncp": 8
+   }
+  },
+  {
+   "run": "p5_a_s407_x093_ncp24",
+   "task_id": "S4_07",
+   "design_id": "X093",
+   "x15": 0.3778176035,
+   "request_id": "20261218T122206-19588-ab2e69c0",
+   "outcome": "SOLVED",
+   "feasible": false,
+   "failure_codes": [
+    "throttle_margin"
+   ],
+   "fuel_kg": null,
+   "wall_s": 183.66529129998526,
+   "n_mission_calls": 3,
+   "vlm_calls": 90,
+   "throttle_max": 1.0013685298257362,
+   "throttle_min": 0.06975078990118287,
+   "peak": {
+    "tag": "climb_3",
+    "i": 23,
+    "throttle": 1.0013685298257362,
+    "margin_N": -162.3397316311457,
+    "required_body_x_N": 118785.79139356958,
+    "alt_m": 12427.72207069,
+    "mach": 0.7367434199999999
+   },
+   "points_sha256": "38ae5816740f9cc67032669e9838056744b66450eaa3cd16df5951e4fcfb1225",
+   "points_file": "runs/p5_a_s407_x093_ncp24/points.json",
+   "summary_sha256": "35c6d773b1064ffb2d4673956cfe560680a93a86d4f41d2a44f4f0840a5c9793",
+   "fuel_residual_kg": [
+    9116.285651933817,
+    2024.607759620325,
+    0.11340419539919822
+   ],
+   "variant": {
+    "tags": [
+     "NCP=24"
+    ],
+    "tit_K": null,
+    "nacelle_diameter_m": null,
+    "ncp": 24
+   }
+  }
+ ],
+ "upstream_match": {
+  "S4_07_X093": {
+   "prev_throttle_max": 1.0013718269936818,
+   "prev_feasible": false,
+   "prev_fuel": null,
+   "throttle_equal": true,
+   "feasible_equal": true,
+   "fuel_equal": true
+  },
+  "S4_07_X022": {
+   "prev_throttle_max": 1.023949687387728,
+   "prev_feasible": false,
+   "prev_fuel": null,
+   "throttle_equal": true,
+   "feasible_equal": true,
+   "fuel_equal": true
+  },
+  "S4_06_X022": {
+   "prev_throttle_max": 0.9700477205154887,
+   "prev_feasible": true,
+   "prev_fuel": 30289.95483784011,
+   "throttle_equal": true,
+   "feasible_equal": true,
+   "fuel_equal": true
+  }
+ }
+}
