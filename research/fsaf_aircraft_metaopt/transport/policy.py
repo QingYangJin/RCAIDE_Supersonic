@@ -9,8 +9,9 @@ from design import BOUNDS,T
 
 
 class Ensemble(nn.Module):
-    def __init__(self,latent=8,width=200,particles=5):
+    def __init__(self,latent=8,width=200,particles=5,features=4):
         super().__init__()
+        self.features=features
         self.latent=latent
         self.width=width
         self.particles=particles
@@ -21,15 +22,15 @@ class Ensemble(nn.Module):
         rows=[]
         for _ in range(particles):
             layers=[]
-            for n in [4+latent,2+latent]:
+            for n in [features+latent,2+latent]:
                 dims=[n]+[width]*4+[1]
                 for a,b in zip(dims,dims[1:]):
                     layers.extend(p.detach().flatten() for p in nn.Linear(a,b).parameters())
             rows.append(torch.cat(layers))
         self.theta=nn.Parameter(torch.stack(rows))
 
-    def layout(self,z):
-        for n in (4+z,2+z):
+    def layout(self,z,features=None):
+        for n in ((features or self.features)+z,2+z):
             dims=[n]+[self.width]*4+[1]
             for a,b in zip(dims,dims[1:]):
                 yield (b,a)
@@ -43,31 +44,31 @@ class Ensemble(nn.Module):
         if hashlib.sha256(raw).hexdigest() != '2179ae9337fefb6ad620287f95c4ed61f135f00ac7f6998e7779d57c0cafebf0':
             raise ValueError('Unexpected theta_710 hash')
         loaded = torch.load(io.BytesIO(raw), map_location='cpu', weights_only=True)
-        if loaded.dtype != torch.float32 or tuple(loaded.shape) != (self.particles, sum(map(math.prod, self.layout(0)))):
+        if loaded.dtype != torch.float32 or tuple(loaded.shape) != (self.particles, sum(map(math.prod, self.layout(0,4)))):
             raise ValueError('Unexpected theta_710 dtype/shape')
         self.expand(loaded)
 
     @torch.no_grad()
     def expand(self,base):
         # Zero new columns preserve the four-feature model exactly before training.
-        if base.shape!=(self.particles,sum(map(math.prod,self.layout(0)))):
+        if base.shape!=(self.particles,sum(map(math.prod,self.layout(0,4)))):
             raise ValueError('Incompatible base weights')
         offset=0
         pieces=[]
-        for a,b in zip(self.layout(0),self.layout(self.latent)):
+        for a,b in zip(self.layout(0,4),self.layout(self.latent)):
             n=math.prod(a)
             x=base[:,offset:offset+n].reshape(self.particles,*a)
             if a!=b:
-                x=F.pad(x,(0,self.latent))
+                x=F.pad(x,(0,b[1]-a[1]))
             pieces.append(x.flatten(1))
             offset+=n
         self.theta.copy_(torch.cat(pieces,1))
 
     def forward(self,states,task,theta=None,mask=None):
-        # [batch,candidates,4], [batch,4] in physical units; result [particles,batch,N].
+        # [batch,candidates,features], [batch,4] in physical units; result [particles,batch,N].
         w=self.theta if theta is None else theta
         b,n,_=states.shape
-        if task.shape!=(b,4) or states.shape[-1]!=4 or n==0:
+        if task.shape!=(b,4) or states.shape[-1]!=self.features or n==0:
             raise ValueError('Invalid input dimensions')
         if mask is None:
             mask=torch.ones((b,n),device=states.device,dtype=torch.bool)
@@ -106,7 +107,7 @@ class Ensemble(nn.Module):
 
 def pad(states):
     n=max(map(len,states))
-    x=np.zeros((len(states),n,4),dtype='float32')
+    x=np.zeros((len(states),n,states[0].shape[-1]),dtype='float32')
     mask=np.zeros((len(states),n),dtype=bool)
     for j,s in enumerate(states):
         x[j,:len(s)]=s

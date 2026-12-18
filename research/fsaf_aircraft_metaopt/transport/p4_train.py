@@ -103,15 +103,15 @@ def encvec(net):
     return torch.nn.utils.parameters_to_vector(net.encoder.parameters()).detach().clone()
 
 
-def train(data,cfg,out,steps,theta710=None):
+def train(data,cfg,out,steps,theta710=None,*,task_fn=one_task,features=4):
     torch.set_num_threads(1)
     torch.manual_seed(cfg['seed'])
     base=Ensemble(0)
     if theta710:
         base.initialize_710(theta710)
     net=base
-    if cfg['model']=='tc':
-        net=Ensemble(8)
+    if cfg['model']=='tc' or features!=4:
+        net=Ensemble(8 if cfg['model']=='tc' else 0,features=features)
         net.expand(base.theta.detach())
     initial=encvec(net)
     target=copy.deepcopy(net).requires_grad_(False).eval()
@@ -141,7 +141,7 @@ def train(data,cfg,out,steps,theta710=None):
         rows={}
         for key in keys:
             try:
-                loss,rows[key]=one_task(net,target,data[key],int(rng.integers(2**31)),cfg['inner'])
+                loss,rows[key]=task_fn(net,target,data[key],int(rng.integers(2**31)),cfg['inner'])
             except Exception as e:
                 raise RuntimeError(f'Failed source {key} at step {i+1}') from e
             (loss/len(keys)).backward()

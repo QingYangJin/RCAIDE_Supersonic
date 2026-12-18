@@ -1,0 +1,104 @@
+{
+  "config": {
+    "mode": "aircraft_coverage_v03",
+    "model": "tc",
+    "source_sha": "0b40cb9d5401a7001ab913dedc5737a04332ec857dea07d26a967ce1214b0477",
+    "tables": {
+      "source_jobs.csv": "764f8e1b59823ea2c183dc824292cc039c9cab2e2cff7a81782ce57b99582335",
+      "tasks.csv": "c07376d1eb7f090d95765e847f0790df76cdf90cae985acc9ad3c2e39364742e",
+      "variables.csv": "99d0f0d52af08e6c8d1eb873ea2258d41afc7e2c1a0aee7f5c050b7d99c2d712",
+      "wings.csv": "0736be6f51e3f493ae1ba5ea1f822877f1ee7308bfa466128411222821e21b4b"
+    },
+    "seed": 20261217,
+    "inner": 5,
+    "features": 5,
+    "tasks": [
+      "S4_01",
+      "S4_02",
+      "S4_03",
+      "S4_04",
+      "S4_05",
+      "S4_06",
+      "S4_07",
+      "S4_08"
+    ],
+    "init": "scratch",
+    "files": {
+      "policy.py": "fc569a061eb3d728506dac31da7b2939671594a3b5ecaf32a9a4bd0707bd6ac5",
+      "p4_train.py": "d547307ba766943db5b2b0de6627854d69c9cef796e43a8ba172be5e0ffde2c5",
+      "p5_train.py": "ec56ba92bfcc882d222732329481073be5a7b77d4c14d238bf7952dc8803c1a2",
+      "meta.py": "0f0bebb291fe463946a87ea7fd4c6a02a827ace319c0cd8a1f6f03f2dc368d67",
+      "design.py": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08"
+    }
+  },
+  "history": [
+    {
+      "step": 1,
+      "target_version": 0,
+      "tasks": {
+        "S4_06": {
+          "seed": 1956850849,
+          "charged": 6,
+          "unique": 6,
+          "order": [
+            0,
+            2,
+            4,
+            3,
+            6,
+            7
+          ],
+          "first_feasible": 2,
+          "feasible": 1,
+          "min_violation": 0.0,
+          "best_kg": 30289.95483784011,
+          "chaser": 1.320002593274694e-05,
+          "query_td": 0.009774606674909592
+        },
+        "S4_03": {
+          "seed": 1841603113,
+          "charged": 6,
+          "unique": 6,
+          "order": [
+            7,
+            3,
+            0,
+            1,
+            5,
+            6
+          ],
+          "first_feasible": 1,
+          "feasible": 5,
+          "min_violation": 0.0,
+          "best_kg": 14570.921694060016,
+          "chaser": 2.650339865795104e-06,
+          "query_td": 0.0004119108780287206
+        },
+        "S4_01": {
+          "seed": 305154231,
+          "charged": 6,
+          "unique": 6,
+          "order": [
+            7,
+            6,
+            3,
+            4,
+            0,
+            5
+          ],
+          "first_feasible": 1,
+          "feasible": 6,
+          "min_violation": 0.0,
+          "best_kg": 13884.764028732548,
+          "chaser": 1.276898586866082e-07,
+          "query_td": 0.0011532579082995653
+        }
+      },
+      "grad": 0.001572767156176269,
+      "encoder_delta": 0.0004212302446831018,
+      "particle_delta": 1.0199249982833862,
+      "step_seconds": 0.4172723319998113
+    }
+  ],
+  "checkpoint_sha256": "8a1dfc5a27488155c99022939068cce47c55c39abb01187216e8e9c95d410473"
+}

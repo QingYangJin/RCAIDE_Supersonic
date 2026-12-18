@@ -1,0 +1,44 @@
+test_equivalence (test_p5.Tests.test_equivalence) ... ok
+test_full_size (test_p5.Tests.test_full_size) ... ok
+test_no_future_labels (test_p5.Tests.test_no_future_labels) ... ok
+test_pinned (test_p5.Tests.test_pinned) ... ok
+test_scope (test_p5.Tests.test_scope) ... ok
+test_sparse (test_p5.Tests.test_sparse) ... ok
+test_delayed_target (test_p4.Checks.test_delayed_target) ... ok
+test_missing_corners (test_p4.Checks.test_missing_corners) ... ok
+test_probe (test_p4.Checks.test_probe) ... ok
+test_reference (test_p4.Checks.test_reference) ... scripts/fsaf_td.py:232: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:835.)
+  'td_error_mean': float(td_error.mean()),
+ok
+test_restart (test_p4.Checks.test_restart) ... Max abs error TD target, loss, gradient, direction, 5-step weights: [2.0489096641540527e-08, 7.450580596923828e-09, 5.960464477539063e-08, 7.450580596923828e-09] 7.450580596923828e-09
+1 ['S4_04', 'S4_06', 'S4_02'] encoder 5.6374537962256e-06 grad 0.00013573741307482123 seconds 1.03
+2 ['S4_01', 'S4_07', 'S4_05'] encoder 0.011006881482899189 grad 0.00015187214012257755 seconds 1.03
+3 ['S4_01', 'S4_05', 'S4_03'] encoder 0.02124645747244358 grad 0.0001368523808196187 seconds 0.96
+1 ['S4_04', 'S4_06', 'S4_02'] encoder 5.6374537962256e-06 grad 0.00013573741307482123 seconds 0.87
+2 ['S4_01', 'S4_07', 'S4_05'] encoder 0.011006881482899189 grad 0.00015187214012257755 seconds 1.16
+3 ['S4_01', 'S4_05', 'S4_03'] encoder 0.02124645747244358 grad 0.0001368523808196187 seconds 1.18
+ok
+test_synthetic_pool (test_p4.Checks.test_synthetic_pool) ... ok
+test_billable (test_transport.DesignTests.test_billable) ... ok
+test_closure (test_transport.DesignTests.test_closure) ... ok
+test_diagnostics (test_transport.DesignTests.test_diagnostics) ... ok
+test_isolation (test_transport.DesignTests.test_isolation) ... ok
+test_lhs (test_transport.DesignTests.test_lhs) ... ok
+test_pairs (test_transport.DesignTests.test_pairs) ... ok
+test_action_consistency_and_perturbation (test_transport.PolicyTests.test_action_consistency_and_perturbation) ... ok
+test_causality (test_transport.PolicyTests.test_causality) ... ok
+test_gradient (test_transport.PolicyTests.test_gradient) ... ok
+test_paired (test_transport.PolicyTests.test_paired) ... ok
+test_resume (test_transport.PolicyTests.test_resume) ... {'step': 1, 'loss': 1.276631955704488e-08, 'grad_norm': 0.00010070658754557371, 'tasks': ['S4_05', 'S4_01', 'S4_04', 'S4_03'], 'episode_stats': {'charged': 256, 'unique': 256, 'repeat_requests': 0, 'billable': 256, 'infeasible_charged': 0, 'initial_observed': 128, 'adapted': 4}}
+{'step': 2, 'loss': 1.304172747573773e-08, 'grad_norm': 0.00010160119563806802, 'tasks': ['S4_05', 'S4_07', 'S4_04', 'S4_06'], 'episode_stats': {'charged': 256, 'unique': 256, 'repeat_requests': 0, 'billable': 256, 'infeasible_charged': 0, 'initial_observed': 128, 'adapted': 4}}
+{'step': 1, 'loss': 1.276631955704488e-08, 'grad_norm': 0.00010070658754557371, 'tasks': ['S4_05', 'S4_01', 'S4_04', 'S4_03'], 'episode_stats': {'charged': 256, 'unique': 256, 'repeat_requests': 0, 'billable': 256, 'infeasible_charged': 0, 'initial_observed': 128, 'adapted': 4}}
+{'step': 2, 'loss': 1.304172747573773e-08, 'grad_norm': 0.00010160119563806802, 'tasks': ['S4_05', 'S4_07', 'S4_04', 'S4_06'], 'episode_stats': {'charged': 256, 'unique': 256, 'repeat_requests': 0, 'billable': 256, 'infeasible_charged': 0, 'initial_observed': 128, 'adapted': 4}}
+ok
+test_theta710_real_loading (test_transport.PolicyTests.test_theta710_real_loading) ... skipped 'theta_710 not present on this machine'
+test_warm_start_and_task_effect (test_transport.PolicyTests.test_warm_start_and_task_effect) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 20.845s
+
+OK (skipped=1)
