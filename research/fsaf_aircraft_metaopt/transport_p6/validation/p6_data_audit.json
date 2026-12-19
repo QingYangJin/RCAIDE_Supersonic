@@ -1,0 +1,497 @@
+{
+ "schema": "p6_v03_data_audit_v1",
+ "generated_at": "2026-12-19T15:36:57+08:00",
+ "source_dir": "D:\\RCAIDE\\research\\fsaf_aircraft_metaopt\\transport\\validation",
+ "expected_index_sha": "12c3dd27045f1e291710eade77d2e30dd3830203a0c042e37cd3c7582e91f264",
+ "actual_index_sha": "12c3dd27045f1e291710eade77d2e30dd3830203a0c042e37cd3c7582e91f264",
+ "design_sha256": {
+  "p5_designs.csv": "2d7137f430706a87e443c8c723d0fa3b11a256055b15bf319dcb8f45673460b5",
+  "p5_designs_r2.csv": "6724598f28190e7ebecaa2d0ed3270aa9c6b775f391cf565933f9f9447efb35b"
+ },
+ "n_requests": 640,
+ "n_unique_request": 640,
+ "n_feasible": 438,
+ "n_infeasible": 202,
+ "per_task": {
+  "S4_01": {
+   "n": 80,
+   "feasible": 66,
+   "infeasible": 14,
+   "min_throttle_max": 1.4742693628003607,
+   "min_violation_infeasible": 0.1478220680616189,
+   "best_fuel": 12424.699695358257
+  },
+  "S4_02": {
+   "n": 80,
+   "feasible": 60,
+   "infeasible": 20,
+   "min_throttle_max": 1.6888391545406636,
+   "min_violation_infeasible": 0.0004240806081874382,
+   "best_fuel": 27498.763597566765
+  },
+  "S4_03": {
+   "n": 80,
+   "feasible": 60,
+   "infeasible": 20,
+   "min_throttle_max": 1.6150811307193855,
+   "min_violation_infeasible": 0.008652656140226256,
+   "best_fuel": 12889.304814479066
+  },
+  "S4_04": {
+   "n": 80,
+   "feasible": 54,
+   "infeasible": 26,
+   "min_throttle_max": 1.67910679674506,
+   "min_violation_infeasible": 0.002289428243771103,
+   "best_fuel": 3665.3488673038664
+  },
+  "S4_05": {
+   "n": 80,
+   "feasible": 66,
+   "infeasible": 14,
+   "min_throttle_max": 1.4518441131330009,
+   "min_violation_infeasible": 0.11333389903467561,
+   "best_fuel": 37556.23774562747
+  },
+  "S4_06": {
+   "n": 80,
+   "feasible": 37,
+   "infeasible": 43,
+   "min_throttle_max": 1.9975276087187828,
+   "min_violation_infeasible": 0.0001362320459641353,
+   "best_fuel": 25956.30379762716
+  },
+  "S4_07": {
+   "n": 80,
+   "feasible": 34,
+   "infeasible": 46,
+   "min_throttle_max": 2.000195654326315,
+   "min_violation_infeasible": 0.012255170164524376,
+   "best_fuel": 22518.39249950988
+  },
+  "S4_08": {
+   "n": 80,
+   "feasible": 61,
+   "infeasible": 19,
+   "min_throttle_max": 1.5475692105027425,
+   "min_violation_infeasible": 0.0007623584172056219,
+   "best_fuel": 4039.945506448137
+  }
+ },
+ "strata": {
+  "focused": {
+   "n": 256,
+   "feasible": 178,
+   "rate": 0.6953125
+  },
+  "global": {
+   "n": 128,
+   "feasible": 6,
+   "rate": 0.046875
+  },
+  "r2_model_guided": {
+   "n": 128,
+   "feasible": 128,
+   "rate": 1.0
+  },
+  "r2_local_perturb": {
+   "n": 128,
+   "feasible": 126,
+   "rate": 0.984375
+  }
+ },
+ "n_raw_summary": 638,
+ "n_cited_only": 2,
+ "cited_only": [
+  "S4_07/H001",
+  "S4_07/H002"
+ ],
+ "errors": [],
+ "raw_vs_cited_note": "S4_07/H001,H002 have no local summary.json. Records come from p5_engine.json (same model transport-tutorial-v0.3 and same request_id); H001 infeasible with only throttle_margin failing -> violation=throttle_max-1; H002 feasible -> violation 0. Other margins are unknown and NOT set to zero.",
+ "checks": [
+  "640 unique task/design pairs in canonical order H001-032,G001-016,K001-032",
+  "640 unique request_id; index SHA256=12c3...f264",
+  "638 raw summary: model v0.3, outcome SOLVED, mission/vlm counts, x, feasible/fuel/codes, normalized margin sign",
+  "2 engine citations: v0.3, outcome, feasible, fuel, codes, x15 all match; throttle_margin=1-throttle_max",
+  "no unknown fuel regression; infeasible stay NaN"
+ ],
+ "files": {
+  "p6_data.py": "2f215267839e256c6bd0d5370edd0b53ccd64ab2536afba63287a7f97ae568de",
+  "p5_train.py": "ec56ba92bfcc882d222732329481073be5a7b77d4c14d238bf7952dc8803c1a2",
+  "p4_train.py": "d547307ba766943db5b2b0de6627854d69c9cef796e43a8ba172be5e0ffde2c5",
+  "policy.py": "fc569a061eb3d728506dac31da7b2939671594a3b5ecaf32a9a4bd0707bd6ac5",
+  "design.py": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+  "meta.py": "0f0bebb291fe463946a87ea7fd4c6a02a827ace319c0cd8a1f6f03f2dc368d67"
+ },
+ "pool_npz_sha256": "90a3e159ceeb0520bc811662d0ae059717db8de99eaf3f73127a7422c210a580",
+ "training_input": {
+  "tasks": {
+   "S4_01": {
+    "cruise_mach": 0.63372083,
+    "cruise_range_km": 3290.42704551,
+    "payload_kg": 21707.99220512,
+    "cruise_alt_m": 8875.33555093
+   },
+   "S4_02": {
+    "cruise_mach": 0.6041039,
+    "cruise_range_km": 5749.81216642,
+    "payload_kg": 27537.03362463,
+    "cruise_alt_m": 10002.58063221
+   },
+   "S4_03": {
+    "cruise_mach": 0.70957083,
+    "cruise_range_km": 2411.42048428,
+    "payload_kg": 35846.64145416,
+    "cruise_alt_m": 11202.384039
+   },
+   "S4_04": {
+    "cruise_mach": 0.68044457,
+    "cruise_range_km": 1580.56308011,
+    "payload_kg": 7471.03531278,
+    "cruise_alt_m": 10921.14117209
+   },
+   "S4_05": {
+    "cruise_mach": 0.76555607,
+    "cruise_range_km": 5251.51756883,
+    "payload_kg": 51446.77085176,
+    "cruise_alt_m": 9656.64432224
+   },
+   "S4_06": {
+    "cruise_mach": 0.84536075,
+    "cruise_range_km": 4536.08402622,
+    "payload_kg": 41954.39828788,
+    "cruise_alt_m": 12251.93070095
+   },
+   "S4_07": {
+    "cruise_mach": 0.73674342,
+    "cruise_range_km": 3791.57185294,
+    "payload_kg": 44884.43702346,
+    "cruise_alt_m": 12427.72207069
+   },
+   "S4_08": {
+    "cruise_mach": 0.79521105,
+    "cruise_range_km": 930.91547243,
+    "payload_kg": 14769.69403252,
+    "cruise_alt_m": 8183.79800272
+   },
+   "S4_09": {
+    "cruise_mach": 0.69966485,
+    "cruise_range_km": 782.75481888,
+    "payload_kg": 23656.5493747,
+    "cruise_alt_m": 9526.33770993
+   },
+   "S4_10": {
+    "cruise_mach": 0.66596311,
+    "cruise_range_km": 2845.55084338,
+    "payload_kg": 39658.22880695,
+    "cruise_alt_m": 9023.00142729
+   },
+   "S4_11": {
+    "cruise_mach": 0.60862551,
+    "cruise_range_km": 6045.58840263,
+    "payload_kg": 9639.96995619,
+    "cruise_alt_m": 11743.33934935
+   },
+   "S4_12": {
+    "cruise_mach": 0.7493461,
+    "cruise_range_km": 1239.17090509,
+    "payload_kg": 49041.35810777,
+    "cruise_alt_m": 8505.83172668
+   },
+   "S4_13": {
+    "cruise_mach": 0.8404499,
+    "cruise_range_km": 4278.16563653,
+    "payload_kg": 30800.01465198,
+    "cruise_alt_m": 10124.64915764
+   },
+   "S4_14": {
+    "cruise_mach": 0.64005289,
+    "cruise_range_km": 3542.24934745,
+    "payload_kg": 17032.12998418,
+    "cruise_alt_m": 12894.59554628
+   },
+   "S4_15": {
+    "cruise_mach": 0.75731431,
+    "cruise_range_km": 2054.44928061,
+    "payload_kg": 43530.1443259,
+    "cruise_alt_m": 10598.7821116
+   },
+   "S4_16": {
+    "cruise_mach": 0.80417404,
+    "cruise_range_km": 5085.9843475,
+    "payload_kg": 33726.31264769,
+    "cruise_alt_m": 11873.08275527
+   },
+   "S4_17": {
+    "cruise_mach": 0.78720494,
+    "cruise_range_km": 2518.59345321,
+    "payload_kg": 11148.83302626,
+    "cruise_alt_m": 11927.37141321
+   },
+   "S4_18": {
+    "cruise_mach": 0.64715953,
+    "cruise_range_km": 6124.33200289,
+    "payload_kg": 13577.97367368,
+    "cruise_alt_m": 8003.69623521
+   },
+   "S4_19": {
+    "cruise_mach": 0.70782189,
+    "cruise_range_km": 5526.96666487,
+    "payload_kg": 28547.46107846,
+    "cruise_alt_m": 10249.74646941
+   },
+   "S4_20": {
+    "cruise_mach": 0.69256306,
+    "cruise_range_km": 726.31675895,
+    "payload_kg": 19747.48767714,
+    "cruise_alt_m": 11533.98351505
+   },
+   "S4_21": {
+    "cruise_mach": 0.74166892,
+    "cruise_range_km": 4788.53211739,
+    "payload_kg": 37253.95711262,
+    "cruise_alt_m": 12599.70932844
+   },
+   "S4_22": {
+    "cruise_mach": 0.79564994,
+    "cruise_range_km": 3054.27993206,
+    "payload_kg": 53537.98011708,
+    "cruise_alt_m": 9399.5305667
+   },
+   "S4_23": {
+    "cruise_mach": 0.831253,
+    "cruise_range_km": 1398.63946982,
+    "payload_kg": 47998.78569067,
+    "cruise_alt_m": 9236.03879538
+   },
+   "S4_24": {
+    "cruise_mach": 0.6269947,
+    "cruise_range_km": 3848.8000353,
+    "payload_kg": 35279.85069468,
+    "cruise_alt_m": 11046.71751838
+   },
+   "S4_25": {
+    "cruise_mach": 0.77883411,
+    "cruise_range_km": 2254.74995412,
+    "payload_kg": 31424.55553787,
+    "cruise_alt_m": 10732.57503691
+   },
+   "S4_26": {
+    "cruise_mach": 0.71832985,
+    "cruise_range_km": 3030.5423247,
+    "payload_kg": 12648.78987557,
+    "cruise_alt_m": 8743.50565017
+   },
+   "S4_27": {
+    "cruise_mach": 0.82432792,
+    "cruise_range_km": 1840.86466305,
+    "payload_kg": 26200.67643881,
+    "cruise_alt_m": 12108.41423562
+   },
+   "S4_28": {
+    "cruise_mach": 0.62106563,
+    "cruise_range_km": 5608.82193922,
+    "payload_kg": 52362.79715363,
+    "cruise_alt_m": 11432.26995657
+   },
+   "S4_29": {
+    "cruise_mach": 0.72946528,
+    "cruise_range_km": 6345.02065115,
+    "payload_kg": 40032.90630176,
+    "cruise_alt_m": 10432.77577941
+   },
+   "S4_30": {
+    "cruise_mach": 0.67181418,
+    "cruise_range_km": 4084.97112971,
+    "payload_kg": 23321.79909638,
+    "cruise_alt_m": 9864.22460912
+   },
+   "S4_31": {
+    "cruise_mach": 0.66190237,
+    "cruise_range_km": 468.23347901,
+    "payload_kg": 47291.2772108,
+    "cruise_alt_m": 12760.17825263
+   },
+   "S4_32": {
+    "cruise_mach": 0.81140083,
+    "cruise_range_km": 4601.54683162,
+    "payload_kg": 18660.35550609,
+    "cruise_alt_m": 8436.86469589
+   }
+  },
+  "task_order": [
+   "S4_01",
+   "S4_02",
+   "S4_03",
+   "S4_04",
+   "S4_05",
+   "S4_06",
+   "S4_07",
+   "S4_08"
+  ],
+  "design_order": [
+   "H001",
+   "H002",
+   "H003",
+   "H004",
+   "H005",
+   "H006",
+   "H007",
+   "H008",
+   "H009",
+   "H010",
+   "H011",
+   "H012",
+   "H013",
+   "H014",
+   "H015",
+   "H016",
+   "H017",
+   "H018",
+   "H019",
+   "H020",
+   "H021",
+   "H022",
+   "H023",
+   "H024",
+   "H025",
+   "H026",
+   "H027",
+   "H028",
+   "H029",
+   "H030",
+   "H031",
+   "H032",
+   "G001",
+   "G002",
+   "G003",
+   "G004",
+   "G005",
+   "G006",
+   "G007",
+   "G008",
+   "G009",
+   "G010",
+   "G011",
+   "G012",
+   "G013",
+   "G014",
+   "G015",
+   "G016",
+   "K001",
+   "K002",
+   "K003",
+   "K004",
+   "K005",
+   "K006",
+   "K007",
+   "K008",
+   "K009",
+   "K010",
+   "K011",
+   "K012",
+   "K013",
+   "K014",
+   "K015",
+   "K016",
+   "K017",
+   "K018",
+   "K019",
+   "K020",
+   "K021",
+   "K022",
+   "K023",
+   "K024",
+   "K025",
+   "K026",
+   "K027",
+   "K028",
+   "K029",
+   "K030",
+   "K031",
+   "K032"
+  ],
+  "strata": {
+   "H001": "focused",
+   "H002": "focused",
+   "H003": "focused",
+   "H004": "focused",
+   "H005": "focused",
+   "H006": "focused",
+   "H007": "focused",
+   "H008": "focused",
+   "H009": "focused",
+   "H010": "focused",
+   "H011": "focused",
+   "H012": "focused",
+   "H013": "focused",
+   "H014": "focused",
+   "H015": "focused",
+   "H016": "focused",
+   "H017": "focused",
+   "H018": "focused",
+   "H019": "focused",
+   "H020": "focused",
+   "H021": "focused",
+   "H022": "focused",
+   "H023": "focused",
+   "H024": "focused",
+   "H025": "focused",
+   "H026": "focused",
+   "H027": "focused",
+   "H028": "focused",
+   "H029": "focused",
+   "H030": "focused",
+   "H031": "focused",
+   "H032": "focused",
+   "G001": "global",
+   "G002": "global",
+   "G003": "global",
+   "G004": "global",
+   "G005": "global",
+   "G006": "global",
+   "G007": "global",
+   "G008": "global",
+   "G009": "global",
+   "G010": "global",
+   "G011": "global",
+   "G012": "global",
+   "G013": "global",
+   "G014": "global",
+   "G015": "global",
+   "G016": "global",
+   "K001": "r2_model_guided",
+   "K002": "r2_model_guided",
+   "K003": "r2_model_guided",
+   "K004": "r2_model_guided",
+   "K005": "r2_model_guided",
+   "K006": "r2_model_guided",
+   "K007": "r2_model_guided",
+   "K008": "r2_model_guided",
+   "K009": "r2_model_guided",
+   "K010": "r2_model_guided",
+   "K011": "r2_model_guided",
+   "K012": "r2_model_guided",
+   "K013": "r2_model_guided",
+   "K014": "r2_model_guided",
+   "K015": "r2_model_guided",
+   "K016": "r2_model_guided",
+   "K017": "r2_local_perturb",
+   "K018": "r2_local_perturb",
+   "K019": "r2_local_perturb",
+   "K020": "r2_local_perturb",
+   "K021": "r2_local_perturb",
+   "K022": "r2_local_perturb",
+   "K023": "r2_local_perturb",
+   "K024": "r2_local_perturb",
+   "K025": "r2_local_perturb",
+   "K026": "r2_local_perturb",
+   "K027": "r2_local_perturb",
+   "K028": "r2_local_perturb",
+   "K029": "r2_local_perturb",
+   "K030": "r2_local_perturb",
+   "K031": "r2_local_perturb",
+   "K032": "r2_local_perturb"
+  }
+ }
+}

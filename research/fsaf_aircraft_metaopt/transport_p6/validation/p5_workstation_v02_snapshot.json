@@ -1,0 +1,64 @@
+{
+  "scope": "P5 C-line v0.2 snapshot verification (workstation)",
+  "candidate_commit": "416ddc33b2720b4d0de420858adfbf024ddefacb",
+  "snapshot_path": "research/fsaf_aircraft_metaopt/transport_v02 (local working copy; not committed)",
+  "snapshot_construction": "8c0598a3 baseline transport; restore 416ddc33 calibration.py/sizing.py/README.md; copy upstream 9368 policy.py/p4_train.py/p5_train.py only",
+  "run_json_model": "transport-tutorial-v0.2",
+  "files_match": "10/10",
+  "tables_match": "4/4",
+  "metadata_equals_run_json": true,
+  "file_sha256": {
+    "g2_evaluator.py": "5f524e01f24907a2d93c55e4f4a8ddfd73d7a8fb04c0db329e453faa06f00fbd",
+    "wing_tank.py": "c0ee40ee8f28caf8953e916c5f9c20c693a55673450112b64703b3455e0d109e",
+    "Boeing_737_800.py": "f5db0deabfc22fe41f441cea44b02740d308095fc8dddb0ac02271e15f1fccb2",
+    "backend.py": "0de128d9b067afb0365b3e0074cf823ad88953502aebc61ec741eca24c44b317",
+    "calibration.py": "3933b4ffe64dfb40c17d2ee067baf61e4f34717c815e34c0e68e9f8d986ef621",
+    "design.py": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+    "evaluate.py": "a29b444c713da9b0ba391224c4d8f678fa13245959a3c6bc5f1df5e3553e79e1",
+    "sizing.py": "ac22acfafa767b2202ac1691a09f703a30f0238f96167fa2eab1e17a56bcb7fb",
+    "profile4.py": "a50ae44a304b1db6a3185b73ee8dd857d1c9a5cb27e0059690b502aab5557e73",
+    "collect.py": "a650f52138c1af11519ff93ae3665258014cd327cb67a4b05c3db0ed07bb5fac"
+  },
+  "table_sha256": {
+    "source_jobs.csv": "764f8e1b59823ea2c183dc824292cc039c9cab2e2cff7a81782ce57b99582335",
+    "tasks.csv": "c07376d1eb7f090d95765e847f0790df76cdf90cae985acc9ad3c2e39364742e",
+    "variables.csv": "99d0f0d52af08e6c8d1eb873ea2258d41afc7e2c1a0aee7f5c050b7d99c2d712",
+    "wings.csv": "0736be6f51e3f493ae1ba5ea1f822877f1ee7308bfa466128411222821e21b4b"
+  },
+  "packages": {
+    "rcaide-leads": "1.5.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "trimesh": "5.1.1",
+    "shapely": "2.0.7"
+  },
+  "training_files_sha256": {
+    "policy.py": "fc569a061eb3d728506dac31da7b2939671594a3b5ecaf32a9a4bd0707bd6ac5",
+    "p4_train.py": "d547307ba766943db5b2b0de6627854d69c9cef796e43a8ba172be5e0ffde2c5",
+    "p5_train.py": "ec56ba92bfcc882d222732329481073be5a7b77d4c14d238bf7952dc8803c1a2"
+  },
+  "note": "filenames are the same as in runs/source/run.json; g2_evaluator.py, wing_tank.py, Boeing_737_800.py are shared files under research/fsaf_aircraft_metaopt/scripts and tutorials/.",
+  "source_digest": "0447f6da88458259a74201ace865a4f3ba9dc1b654feb30256284b25599dd4a3",
+  "source_records": {
+    "files": 776,
+    "unique_request_ids": 776,
+    "model_versions": [
+      "transport-tutorial-v0.2"
+    ],
+    "fit_records": 768,
+    "fit_feasible": 69,
+    "reference_x000": 8,
+    "reference_feasible": 2
+  },
+  "fit_feasible_by_task": {
+    "S4_01": 19,
+    "S4_02": 11,
+    "S4_03": 7,
+    "S4_04": 4,
+    "S4_05": 21,
+    "S4_06": 1,
+    "S4_07": 0,
+    "S4_08": 6
+  },
+  "design_linkage": "python design.py in transport_v02; collect.metadata() == runs/source/run.json after regeneration"
+}

@@ -1,0 +1,1738 @@
+{
+ "schema": "p6_a_calibration_v1",
+ "scope": "audit/comparison only; no model constant changed; read-only public anchors",
+ "sources": [
+  {
+   "id": "CFM56_WIKI",
+   "url": "https://en.wikipedia.org/wiki/CFM_International_CFM56",
+   "used": "CFM56-7B family rated thrust 19,500-27,300 lbf (86.7-121.4 kN); bypass ratio 5.1-5.5; OPR 32.8:1 (CFM56-7B26 class)"
+  },
+  {
+   "id": "SKYBRARY_B738",
+   "url": "https://skybrary.aero/aircraft/b738",
+   "used": "737-800: 2 x CFM56-7B rated 117 kN (26,300 lbf class), span 34.32 m, length 39.50 m"
+  },
+  {
+   "id": "ICAO_DOC9889",
+   "url": "https://www.icao.int/sites/default/files/2025-04/9889_cons_en.pdf",
+   "used": "ICAO EEDB fuel-flow convention: CFM56-7B26 3CM033 max-rated fuel flow 1.388 kg/s (from EEDB), 90% power fuel flow 1.853 kg/s early in the extracted text (value inconsistent/OCR-like -> treated as ORDER-OF-MAGNITUDE ONLY)"
+  },
+  {
+   "id": "WIKI_737NG",
+   "url": "https://en.wikipedia.org/wiki/Boeing_737_Next_Generation",
+   "used": "737-800 long-range cruise: 4,440 lb (2,010 kg) fuel per hour at Mach 0.785, FL410; 4,620-4,752 lb/h at other typical cruise conditions"
+  },
+  {
+   "id": "FLYAWAY_737",
+   "url": "https://flyawaysimulation.com/ask/answers/boeing-737-fuel-consumption-per-hour/",
+   "used": "737-800 steady cruise ~850 US gal/h ~= 2,580 kg/h (secondary/crowd reference; consistent with Wikipedia 2,010-2,155 kg/h)"
+  },
+  {
+   "id": "AIRINVEST_738",
+   "url": "https://aircraftinvestigation.info/airplanes/Boeing_737-800.html",
+   "used": "737-800 econ cruise fuel consumption ~2,540 kg/h (secondary)"
+  },
+  {
+   "id": "ACAR_2026",
+   "url": "https://arc.aiaa.org/doi/10.2514/1.C038340",
+   "used": "public survey: CFM56-7B on 737-800 cruise TSFC 0.667 lb/(lbf h); paper-style KPP survey, secondary citation"
+  },
+  {
+   "id": "IBA_EVB_2018",
+   "url": "https://www.scribd.com/document/929996967/2018-Engine-Values-Book-EVB-2018-IBA",
+   "used": "CFM56-7B26 26,300 lbf, typical SFC 0.603 lb/lb/h for CFM56-7B26; another CFM56-7B variant quoted 0.567 lb/lb/h cruise (secondary; snippet only)"
+  },
+  {
+   "id": "ECFR_25121",
+   "url": "https://www.ecfr.gov/current/title-14/chapter-I/subchapter-C/part-25/subpart-B/subject-group-ECFR14f0e2fcc647a42/section-25.121",
+   "used": "14 CFR 25.121 one-engine-inoperative climb gradient 1.2% for two-engine aeroplanes (public basis for the 2.4% AEO research floor)"
+  },
+  {
+   "id": "NASA_TM_20210016661",
+   "url": "https://ntrs.nasa.gov/api/citations/20210016661/downloads/TM-20210016661.pdf",
+   "used": "qualitative: high bypass turbofan thrust lapse with altitude; no tabulated deck for CFM56 class extracted"
+  }
+ ],
+ "model_assumptions": {
+  "model_version": "transport-tutorial-v0.3 (transport-tutorial-v0.3 frozen; TIT 1500 K; tutorial 1.6 m nacelle)",
+  "static_thrust_definition": "sea-level static total = x15 * TOW * g; per engine = /2 (both engines identical)",
+  "full_throttle_available_definition": "FD2 pointwise reconstruction full_per_engine_N = thrust_by_engine/throttle_by_engine summed over two engines; theta = required/full",
+  "tsfc_definition": "pointwise (-dm/dt)/(throttle*F_full); central difference inside each segment; converted with 35297.5 -> lb/(lbf h)",
+  "cruise_fuel_flow_definition": "mean(-dm/dt) over cruise segment, kg/s and kg/h"
+ },
+ "queries_used": 23,
+ "cases": {
+  "S4_14/K027": {
+   "role": "boundary_primary_fail",
+   "feasible": false,
+   "throttle_max": 0.666229827794093,
+   "static_total_kN": 313.8058261370867,
+   "static_per_engine_kN": 156.90291306854334,
+   "cruise": {
+    "alt_m": 12894.59554628,
+    "mach": 0.64005289,
+    "full_total_kN": 55.92200947960381,
+    "lapse_vs_static": 0.17820577191952508,
+    "mdot_kg_s": 0.5719008700174306,
+    "mdot_kg_h": 2058.84313206275,
+    "cruise_burn_kg": 10726.541292299298,
+    "cruise_duration_s": 18755.945050358765,
+    "throttle_cruise": 0.666229827794093,
+    "tsfc_lb_lbf_h": 0.6031077819904765,
+    "specific_range_km_per_kg": 0.3302322016876972
+   },
+   "climb3_end": {
+    "alt_m": 12894.59554628,
+    "mach": 0.6400528899999999,
+    "full_total_kN": 55.92200947960384,
+    "lapse_vs_static": 0.1782057719195252,
+    "throttle": 1.1188904603326595,
+    "tsfc_lb_lbf_h": 0.6023163678756199
+   },
+   "tsfc_by_phase": {
+    "climb_1": {
+     "tsfc_lb_lbf_h_median": 0.6498580243724608,
+     "n": 16,
+     "min": 0.608743149556865,
+     "max": 0.6928223876933045
+    },
+    "climb_2": {
+     "tsfc_lb_lbf_h_median": 0.6182283945900957,
+     "n": 16,
+     "min": 0.6013531218752786,
+     "max": 0.727837654351515
+    },
+    "climb_3": {
+     "tsfc_lb_lbf_h_median": 0.6006955189956726,
+     "n": 16,
+     "min": 0.5988158269297307,
+     "max": 0.6033530416188513
+    },
+    "cruise": {
+     "tsfc_lb_lbf_h_median": 0.6031077819904765,
+     "n": 16,
+     "min": 0.6023513393619274,
+     "max": 0.6037717784044437
+    },
+    "descent_1": {
+     "tsfc_lb_lbf_h_median": 0.6019698112484708,
+     "n": 16,
+     "min": 0.5950419235438095,
+     "max": 0.6100742348190629
+    },
+    "descent_2": {
+     "tsfc_lb_lbf_h_median": 0.6189222998912657,
+     "n": 16,
+     "min": 0.6022429923779101,
+     "max": 0.6805071713819831
+    },
+    "descent_3": {
+     "tsfc_lb_lbf_h_median": 0.7160438320469794,
+     "n": 16,
+     "min": 0.6926746445181143,
+     "max": 0.7872091696889829
+    }
+   },
+   "lapse_points": {
+    "climb_1_i0": {
+     "alt_m": 0.0,
+     "mach": 0.36732943714524596,
+     "full_total_kN": 199.96912427328635,
+     "lapse_vs_static": 0.6372384054651983,
+     "throttle": 0.4951376064114415
+    },
+    "climb_1_i5": {
+     "alt_m": 749.9999999999999,
+     "mach": 0.37047634323482026,
+     "full_total_kN": 182.2654873914214,
+     "lapse_vs_static": 0.5808225093685748,
+     "throttle": 0.539278929646054
+    },
+    "climb_1_i10": {
+     "alt_m": 2249.9999999999995,
+     "mach": 0.3770183019016514,
+     "full_total_kN": 150.69360563959992,
+     "lapse_vs_static": 0.48021289946914225,
+     "throttle": 0.6444694434952314
+    },
+    "climb_1_i15": {
+     "alt_m": 3000.0,
+     "mach": 0.38042075623350946,
+     "full_total_kN": 136.67655570889798,
+     "lapse_vs_static": 0.4355449909626297,
+     "throttle": 0.7073697543809012
+    },
+    "climb_2_i0": {
+     "alt_m": 3000.0,
+     "mach": 0.38042075623350946,
+     "full_total_kN": 136.67655570889798,
+     "lapse_vs_static": 0.4355449909626297,
+     "throttle": 0.6136151777224819
+    },
+    "climb_2_i5": {
+     "alt_m": 4250.0,
+     "mach": 0.42823783717389585,
+     "full_total_kN": 126.0726423535674,
+     "lapse_vs_static": 0.4017536701134807,
+     "throttle": 0.6312209179691152
+    },
+    "climb_2_i10": {
+     "alt_m": 6750.0,
+     "mach": 0.5288409401576041,
+     "full_total_kN": 114.9743431942809,
+     "lapse_vs_static": 0.3663868979413217,
+     "throttle": 0.6363953107112723
+    },
+    "climb_2_i15": {
+     "alt_m": 8000.0,
+     "mach": 0.5818828229863129,
+     "full_total_kN": 103.37705177571156,
+     "lapse_vs_static": 0.32942999512874277,
+     "throttle": 0.68277168795547
+    },
+    "climb_3_i0": {
+     "alt_m": 8000.0,
+     "mach": 0.5818828229863128,
+     "full_total_kN": 103.37705177571158,
+     "lapse_vs_static": 0.3294299951287428,
+     "throttle": 0.5912090478519413
+    },
+    "climb_3_i5": {
+     "alt_m": 9223.64888657,
+     "mach": 0.5998123840748587,
+     "full_total_kN": 91.46092295886146,
+     "lapse_vs_static": 0.2914570582858031,
+     "throttle": 0.6567679089753659
+    },
+    "climb_3_i10": {
+     "alt_m": 11670.94665971,
+     "mach": 0.6319369947121218,
+     "full_total_kN": 67.6488294322061,
+     "lapse_vs_static": 0.21557544123687997,
+     "throttle": 0.8865348386944044
+    },
+    "climb_3_i15": {
+     "alt_m": 12894.59554628,
+     "mach": 0.6400528899999999,
+     "full_total_kN": 55.92200947960384,
+     "lapse_vs_static": 0.1782057719195252,
+     "throttle": 1.1188904603326595
+    },
+    "cruise_i0": {
+     "alt_m": 12894.59554628,
+     "mach": 0.64005289,
+     "full_total_kN": 55.92200947960381,
+     "lapse_vs_static": 0.17820577191952508,
+     "throttle": 0.666229827794093
+    },
+    "cruise_i5": {
+     "alt_m": 12894.59554628,
+     "mach": 0.64005289,
+     "full_total_kN": 55.92200947960381,
+     "lapse_vs_static": 0.17820577191952508,
+     "throttle": 0.6286462267464287
+    },
+    "cruise_i10": {
+     "alt_m": 12894.59554628,
+     "mach": 0.64005289,
+     "full_total_kN": 55.92200947960381,
+     "lapse_vs_static": 0.17820577191952508,
+     "throttle": 0.5676645565776234
+    },
+    "cruise_i15": {
+     "alt_m": 12894.59554628,
+     "mach": 0.64005289,
+     "full_total_kN": 55.92200947960381,
+     "lapse_vs_static": 0.17820577191952508,
+     "throttle": 0.5381879883209657
+    }
+   },
+   "burn_by_phase_kg": {
+    "climb_1": 539.7520136756939,
+    "climb_2": 995.3667489639047,
+    "climb_3": 834.507731098216,
+    "cruise": 10726.541292299298,
+    "descent_1": 104.67499541028519,
+    "descent_2": 126.87241594911029,
+    "descent_3": 264.2654033607687
+   },
+   "total_burn_kg": 10726.541292299298
+  },
+  "S4_14/L016": {
+   "role": "boundary_nearest_L_fail",
+   "feasible": false,
+   "throttle_max": 0.6152694318362656,
+   "static_total_kN": 326.61041177155124,
+   "static_per_engine_kN": 163.30520588577562,
+   "cruise": {
+    "alt_m": 12894.59554628,
+    "mach": 0.64005289,
+    "full_total_kN": 58.203860546703226,
+    "lapse_vs_static": 0.17820577191952505,
+    "mdot_kg_s": 0.5529114551332669,
+    "mdot_kg_h": 1990.4812384797608,
+    "cruise_burn_kg": 10370.37687019346,
+    "cruise_duration_s": 18755.945050358765,
+    "throttle_cruise": 0.6152694318362656,
+    "tsfc_lb_lbf_h": 0.6030848120245221,
+    "specific_range_km_per_kg": 0.34157383013062215
+   },
+   "climb3_end": {
+    "alt_m": 12894.59554628,
+    "mach": 0.6400528899999999,
+    "full_total_kN": 58.203860546703254,
+    "lapse_vs_static": 0.17820577191952516,
+    "throttle": 1.0609609361483683,
+    "tsfc_lb_lbf_h": 0.6025369361717602
+   },
+   "tsfc_by_phase": {
+    "climb_1": {
+     "tsfc_lb_lbf_h_median": 0.6498508719824969,
+     "n": 16,
+     "min": 0.6089996264607855,
+     "max": 0.6928510851948735
+    },
+    "climb_2": {
+     "tsfc_lb_lbf_h_median": 0.6182841129883662,
+     "n": 16,
+     "min": 0.6013466337922413,
+     "max": 0.7278049975486015
+    },
+    "climb_3": {
+     "tsfc_lb_lbf_h_median": 0.6016118623656077,
+     "n": 16,
+     "min": 0.5989026934336884,
+     "max": 0.6031815183201615
+    },
+    "cruise": {
+     "tsfc_lb_lbf_h_median": 0.6030848120245221,
+     "n": 16,
+     "min": 0.6023822103933467,
+     "max": 0.6037388076537611
+    },
+    "descent_1": {
+     "tsfc_lb_lbf_h_median": 0.6017479249515764,
+     "n": 16,
+     "min": 0.5736078584039883,
+     "max": 0.607925534729108
+    },
+    "descent_2": {
+     "tsfc_lb_lbf_h_median": 0.6176925589978267,
+     "n": 16,
+     "min": 0.6024447549966256,
+     "max": 0.6806550204955847
+    },
+    "descent_3": {
+     "tsfc_lb_lbf_h_median": 0.716041212094289,
+     "n": 16,
+     "min": 0.6926672866236612,
+     "max": 0.7872138391454757
+    }
+   },
+   "lapse_points": {
+    "climb_1_i0": {
+     "alt_m": 0.0,
+     "mach": 0.36732943714524596,
+     "full_total_kN": 208.12869800563516,
+     "lapse_vs_static": 0.6372384054651983,
+     "throttle": 0.48994006992356154
+    },
+    "climb_1_i5": {
+     "alt_m": 749.9999999999999,
+     "mach": 0.37047634323482026,
+     "full_total_kN": 189.70267895105593,
+     "lapse_vs_static": 0.5808225093685748,
+     "throttle": 0.5303468940294735
+    },
+    "climb_1_i10": {
+     "alt_m": 2249.9999999999995,
+     "mach": 0.3770183019016514,
+     "full_total_kN": 156.84253283362708,
+     "lapse_vs_static": 0.4802128994691422,
+     "throttle": 0.6320943001565417
+    },
+    "climb_1_i15": {
+     "alt_m": 3000.0,
+     "mach": 0.38042075623350946,
+     "full_total_kN": 142.25352884334106,
+     "lapse_vs_static": 0.43554499096262966,
+     "throttle": 0.6928707358120287
+    },
+    "climb_2_i0": {
+     "alt_m": 3000.0,
+     "mach": 0.38042075623350946,
+     "full_total_kN": 142.25352884334106,
+     "lapse_vs_static": 0.43554499096262966,
+     "throttle": 0.6006134768822338
+    },
+    "climb_2_i5": {
+     "alt_m": 4250.0,
+     "mach": 0.42823783717389585,
+     "full_total_kN": 131.2169316264959,
+     "lapse_vs_static": 0.40175367011348073,
+     "throttle": 0.6186827806282978
+    },
+    "climb_2_i10": {
+     "alt_m": 6750.0,
+     "mach": 0.5288409401576041,
+     "full_total_kN": 119.6657756043164,
+     "lapse_vs_static": 0.3663868979413217,
+     "throttle": 0.6260101887822277
+    },
+    "climb_2_i15": {
+     "alt_m": 8000.0,
+     "mach": 0.5818828229863129,
+     "full_total_kN": 107.59526635889878,
+     "lapse_vs_static": 0.3294299951287427,
+     "throttle": 0.6753162130710357
+    },
+    "climb_3_i0": {
+     "alt_m": 8000.0,
+     "mach": 0.5818828229863128,
+     "full_total_kN": 107.5952663588988,
+     "lapse_vs_static": 0.32942999512874277,
+     "throttle": 0.585193460351731
+    },
+    "climb_3_i5": {
+     "alt_m": 9223.64888657,
+     "mach": 0.5998123840748587,
+     "full_total_kN": 95.19290982045115,
+     "lapse_vs_static": 0.2914570582858031,
+     "throttle": 0.6421433955916449
+    },
+    "climb_3_i10": {
+     "alt_m": 11670.94665971,
+     "mach": 0.6319369947121218,
+     "full_total_kN": 70.4091836302112,
+     "lapse_vs_static": 0.21557544123687994,
+     "throttle": 0.8437514297033105
+    },
+    "climb_3_i15": {
+     "alt_m": 12894.59554628,
+     "mach": 0.6400528899999999,
+     "full_total_kN": 58.203860546703254,
+     "lapse_vs_static": 0.17820577191952516,
+     "throttle": 1.0609609361483683
+    },
+    "cruise_i0": {
+     "alt_m": 12894.59554628,
+     "mach": 0.64005289,
+     "full_total_kN": 58.203860546703226,
+     "lapse_vs_static": 0.17820577191952505,
+     "throttle": 0.6152694318362656
+    },
+    "cruise_i5": {
+     "alt_m": 12894.59554628,
+     "mach": 0.64005289,
+     "full_total_kN": 58.20386054670323,
+     "lapse_vs_static": 0.17820577191952508,
+     "throttle": 0.5849512537841524
+    },
+    "cruise_i10": {
+     "alt_m": 12894.59554628,
+     "mach": 0.64005289,
+     "full_total_kN": 58.203860546703226,
+     "lapse_vs_static": 0.17820577191952505,
+     "throttle": 0.5268602589127666
+    },
+    "cruise_i15": {
+     "alt_m": 12894.59554628,
+     "mach": 0.64005289,
+     "full_total_kN": 58.203860546703226,
+     "lapse_vs_static": 0.17820577191952505,
+     "throttle": 0.5006260006857155
+    }
+   },
+   "burn_by_phase_kg": {
+    "climb_1": 551.821803527957,
+    "climb_2": 1016.9705810934101,
+    "climb_3": 842.106651358321,
+    "cruise": 10370.37687019346,
+    "descent_1": 106.56792449233762,
+    "descent_2": 159.86094104553922,
+    "descent_3": 312.518723991001
+   },
+   "total_burn_kg": 10370.37687019346
+  },
+  "S4_14/M018": {
+   "role": "boundary_nearest_M_fail",
+   "feasible": false,
+   "throttle_max": 0.6084371143174339,
+   "static_total_kN": 326.2702647622626,
+   "static_per_engine_kN": 163.1351323811313,
+   "cruise": {
+    "alt_m": 12894.59554628,
+    "mach": 0.64005289,
+    "full_total_kN": 58.14324438634684,
+    "lapse_vs_static": 0.17820577191952508,
+    "mdot_kg_s": 0.5464382854957469,
+    "mdot_kg_h": 1967.1778277846888,
+    "cruise_burn_kg": 10248.966456170485,
+    "cruise_duration_s": 18755.945050358765,
+    "throttle_cruise": 0.6084371143174339,
+    "tsfc_lb_lbf_h": 0.6031123267483659,
+    "specific_range_km_per_kg": 0.34562015229519555
+   },
+   "climb3_end": {
+    "alt_m": 12894.59554628,
+    "mach": 0.6400528899999999,
+    "full_total_kN": 58.143244386346865,
+    "lapse_vs_static": 0.17820577191952516,
+    "throttle": 1.054220883803117,
+    "tsfc_lb_lbf_h": 0.6025554866559821
+   },
+   "tsfc_by_phase": {
+    "climb_1": {
+     "tsfc_lb_lbf_h_median": 0.6499293863696539,
+     "n": 16,
+     "min": 0.6086922524580806,
+     "max": 0.6928516879675904
+    },
+    "climb_2": {
+     "tsfc_lb_lbf_h_median": 0.6183811992384447,
+     "n": 16,
+     "min": 0.6013461888575695,
+     "max": 0.7277968274389369
+    },
+    "climb_3": {
+     "tsfc_lb_lbf_h_median": 0.6009464453020261,
+     "n": 16,
+     "min": 0.5988826944286735,
+     "max": 0.6030752691225748
+    },
+    "cruise": {
+     "tsfc_lb_lbf_h_median": 0.6031123267483659,
+     "n": 16,
+     "min": 0.6025139982166188,
+     "max": 0.6034378429424748
+    },
+    "descent_1": {
+     "tsfc_lb_lbf_h_median": 0.6024527668329758,
+     "n": 16,
+     "min": 0.5918990050577483,
+     "max": 0.6076438524097559
+    },
+    "descent_2": {
+     "tsfc_lb_lbf_h_median": 0.6176933282422656,
+     "n": 16,
+     "min": 0.6035412650451428,
+     "max": 0.6806767886336539
+    },
+    "descent_3": {
+     "tsfc_lb_lbf_h_median": 0.7160418084181371,
+     "n": 16,
+     "min": 0.6926702366766107,
+     "max": 0.7872148524206117
+    }
+   },
+   "lapse_points": {
+    "climb_1_i0": {
+     "alt_m": 0.0,
+     "mach": 0.36732943714524596,
+     "full_total_kN": 207.91194326781235,
+     "lapse_vs_static": 0.6372384054651984,
+     "throttle": 0.490004463818469
+    },
+    "climb_1_i5": {
+     "alt_m": 749.9999999999999,
+     "mach": 0.37047634323482026,
+     "full_total_kN": 189.50511391156667,
+     "lapse_vs_static": 0.5808225093685748,
+     "throttle": 0.5303601428532871
+    },
+    "climb_1_i10": {
+     "alt_m": 2249.9999999999995,
+     "mach": 0.3770183019016514,
+     "full_total_kN": 156.67918985205088,
+     "lapse_vs_static": 0.48021289946914236,
+     "throttle": 0.6311745429667157
+    },
+    "climb_1_i15": {
+     "alt_m": 3000.0,
+     "mach": 0.38042075623350946,
+     "full_total_kN": 142.10537951725448,
+     "lapse_vs_static": 0.4355449909626297,
+     "throttle": 0.6918665567401713
+    },
+    "climb_2_i0": {
+     "alt_m": 3000.0,
+     "mach": 0.38042075623350946,
+     "full_total_kN": 142.10537951725448,
+     "lapse_vs_static": 0.4355449909626297,
+     "throttle": 0.5996068222732932
+    },
+    "climb_2_i5": {
+     "alt_m": 4250.0,
+     "mach": 0.42823783717389585,
+     "full_total_kN": 131.08027631713608,
+     "lapse_vs_static": 0.4017536701134807,
+     "throttle": 0.6175487615170743
+    },
+    "climb_2_i10": {
+     "alt_m": 6750.0,
+     "mach": 0.5288409401576041,
+     "full_total_kN": 119.54115019673914,
+     "lapse_vs_static": 0.36638689794132173,
+     "throttle": 0.6258708382186091
+    },
+    "climb_2_i15": {
+     "alt_m": 8000.0,
+     "mach": 0.5818828229863129,
+     "full_total_kN": 107.48321173128582,
+     "lapse_vs_static": 0.3294299951287428,
+     "throttle": 0.6751601206798945
+    },
+    "climb_3_i0": {
+     "alt_m": 8000.0,
+     "mach": 0.5818828229863128,
+     "full_total_kN": 107.48321173128582,
+     "lapse_vs_static": 0.3294299951287428,
+     "throttle": 0.5850329630416261
+    },
+    "climb_3_i5": {
+     "alt_m": 9223.64888657,
+     "mach": 0.5998123840748587,
+     "full_total_kN": 95.09377157373918,
+     "lapse_vs_static": 0.29145705828580304,
+     "throttle": 0.640428527147379
+    },
+    "climb_3_i10": {
+     "alt_m": 11670.94665971,
+     "mach": 0.6319369947121218,
+     "full_total_kN": 70.3358562885984,
+     "lapse_vs_static": 0.21557544123687997,
+     "throttle": 0.8410261699373991
+    },
+    "climb_3_i15": {
+     "alt_m": 12894.59554628,
+     "mach": 0.6400528899999999,
+     "full_total_kN": 58.143244386346865,
+     "lapse_vs_static": 0.17820577191952516,
+     "throttle": 1.054220883803117
+    },
+    "cruise_i0": {
+     "alt_m": 12894.59554628,
+     "mach": 0.64005289,
+     "full_total_kN": 58.14324438634684,
+     "lapse_vs_static": 0.17820577191952508,
+     "throttle": 0.6084371143174339
+    },
+    "cruise_i5": {
+     "alt_m": 12894.59554628,
+     "mach": 0.64005289,
+     "full_total_kN": 58.14324438634682,
+     "lapse_vs_static": 0.17820577191952502,
+     "throttle": 0.5783494566059307
+    },
+    "cruise_i10": {
+     "alt_m": 12894.59554628,
+     "mach": 0.64005289,
+     "full_total_kN": 58.14324438634683,
+     "lapse_vs_static": 0.17820577191952505,
+     "throttle": 0.5214483258436551
+    },
+    "cruise_i15": {
+     "alt_m": 12894.59554628,
+     "mach": 0.64005289,
+     "full_total_kN": 58.14324438634683,
+     "lapse_vs_static": 0.17820577191952505,
+     "throttle": 0.4964407109882334
+    }
+   },
+   "burn_by_phase_kg": {
+    "climb_1": 550.7540477492003,
+    "climb_2": 1014.6318045899534,
+    "climb_3": 838.6065172014642,
+    "cruise": 10248.966456170485,
+    "descent_1": 106.04901054083894,
+    "descent_2": 165.6248164314311,
+    "descent_3": 319.92563779401826
+   },
+   "total_burn_kg": 10248.966456170485
+  },
+  "S4_11/K027": {
+   "role": "same_design_feasible_control",
+   "feasible": true,
+   "throttle_max": 0.5379091276448906,
+   "static_total_kN": 265.60385363309905,
+   "static_per_engine_kN": 132.80192681654952,
+   "cruise": {
+    "alt_m": 11743.33934935,
+    "mach": 0.60862551,
+    "full_total_kN": 56.33664127805991,
+    "lapse_vs_static": 0.2121077706797223,
+    "mdot_kg_s": 0.4328556596736071,
+    "mdot_kg_h": 1558.2803748249855,
+    "cruise_burn_kg": 14571.598978264708,
+    "cruise_duration_s": 33663.875364948115,
+    "throttle_cruise": 0.5379091276448906,
+    "tsfc_lb_lbf_h": 0.5977620277208995,
+    "specific_range_km_per_kg": 0.4148884697998971
+   },
+   "climb3_end": {
+    "alt_m": 11743.33934935,
+    "mach": 0.60862551,
+    "full_total_kN": 56.33664127805991,
+    "lapse_vs_static": 0.2121077706797223,
+    "throttle": 0.9402282395463181,
+    "tsfc_lb_lbf_h": 0.5973560925396451
+   },
+   "tsfc_by_phase": {
+    "climb_1": {
+     "tsfc_lb_lbf_h_median": 0.6498602281037339,
+     "n": 16,
+     "min": 0.6086783298505666,
+     "max": 0.6928233317964292
+    },
+    "climb_2": {
+     "tsfc_lb_lbf_h_median": 0.61628851939081,
+     "n": 16,
+     "min": 0.5969704565918031,
+     "max": 0.7256742624471303
+    },
+    "climb_3": {
+     "tsfc_lb_lbf_h_median": 0.5963234065099374,
+     "n": 16,
+     "min": 0.5944629853544778,
+     "max": 0.5976427113335137
+    },
+    "cruise": {
+     "tsfc_lb_lbf_h_median": 0.5977620277208995,
+     "n": 16,
+     "min": 0.5956573044214082,
+     "max": 0.5990380773062534
+    },
+    "descent_1": {
+     "tsfc_lb_lbf_h_median": 0.596956519817407,
+     "n": 16,
+     "min": 0.5960516604834852,
+     "max": 0.5985261681101466
+    },
+    "descent_2": {
+     "tsfc_lb_lbf_h_median": 0.61628601204306,
+     "n": 16,
+     "min": 0.59687799905212,
+     "max": 0.6824282089013355
+    },
+    "descent_3": {
+     "tsfc_lb_lbf_h_median": 0.7195721952279109,
+     "n": 16,
+     "min": 0.678317742115477,
+     "max": 0.786378019809282
+    }
+   },
+   "lapse_points": {
+    "climb_1_i0": {
+     "alt_m": 0.0,
+     "mach": 0.36732943714524596,
+     "full_total_kN": 169.252976174568,
+     "lapse_vs_static": 0.6372384054651985,
+     "throttle": 0.49490235628648876
+    },
+    "climb_1_i5": {
+     "alt_m": 749.9999999999999,
+     "mach": 0.37047634323482026,
+     "full_total_kN": 154.26869676514028,
+     "lapse_vs_static": 0.5808225093685749,
+     "throttle": 0.539038672605751
+    },
+    "climb_1_i10": {
+     "alt_m": 2249.9999999999995,
+     "mach": 0.3770183019016514,
+     "full_total_kN": 127.54639666332817,
+     "lapse_vs_static": 0.48021289946914225,
+     "throttle": 0.6440354035747157
+    },
+    "climb_1_i15": {
+     "alt_m": 3000.0,
+     "mach": 0.38042075623350946,
+     "full_total_kN": 115.68242803026774,
+     "lapse_vs_static": 0.4355449909626297,
+     "throttle": 0.7068668470364626
+    },
+    "climb_2_i0": {
+     "alt_m": 3000.0,
+     "mach": 0.38042075623350946,
+     "full_total_kN": 115.68242803026779,
+     "lapse_vs_static": 0.43554499096262983,
+     "throttle": 0.6066062619851798
+    },
+    "climb_2_i5": {
+     "alt_m": 4250.0,
+     "mach": 0.4221479898261112,
+     "full_total_kN": 106.06172990476152,
+     "lapse_vs_static": 0.3993230085105373,
+     "throttle": 0.6307785680609611
+    },
+    "climb_2_i10": {
+     "alt_m": 6750.0,
+     "mach": 0.509974631880637,
+     "full_total_kN": 97.1567149378651,
+     "lapse_vs_static": 0.3657955771683789,
+     "throttle": 0.6362192594506211
+    },
+    "climb_2_i15": {
+     "alt_m": 8000.0,
+     "mach": 0.5562997614049574,
+     "full_total_kN": 87.18515368999742,
+     "lapse_vs_static": 0.3282525930908879,
+     "throttle": 0.6849906140167799
+    },
+    "climb_3_i0": {
+     "alt_m": 8000.0,
+     "mach": 0.5562997614049574,
+     "full_total_kN": 87.18515368999742,
+     "lapse_vs_static": 0.3282525930908879,
+     "throttle": 0.600770836487834
+    },
+    "climb_3_i5": {
+     "alt_m": 8935.8348373375,
+     "mach": 0.5703150445490741,
+     "full_total_kN": 79.4472864995194,
+     "lapse_vs_static": 0.2991194796791865,
+     "throttle": 0.6506820881133374
+    },
+    "climb_3_i10": {
+     "alt_m": 10807.5045120125,
+     "mach": 0.5997944542395893,
+     "full_total_kN": 64.64940717696969,
+     "lapse_vs_static": 0.24340538095608863,
+     "throttle": 0.7985714227511818
+    },
+    "climb_3_i15": {
+     "alt_m": 11743.33934935,
+     "mach": 0.60862551,
+     "full_total_kN": 56.33664127805991,
+     "lapse_vs_static": 0.2121077706797223,
+     "throttle": 0.9402282395463181
+    },
+    "cruise_i0": {
+     "alt_m": 11743.33934935,
+     "mach": 0.60862551,
+     "full_total_kN": 56.33664127805991,
+     "lapse_vs_static": 0.2121077706797223,
+     "throttle": 0.5379091276448906
+    },
+    "cruise_i5": {
+     "alt_m": 11743.33934935,
+     "mach": 0.60862551,
+     "full_total_kN": 56.33664127805991,
+     "lapse_vs_static": 0.2121077706797223,
+     "throttle": 0.4916318185865513
+    },
+    "cruise_i10": {
+     "alt_m": 11743.33934935,
+     "mach": 0.60862551,
+     "full_total_kN": 56.33664127805991,
+     "lapse_vs_static": 0.2121077706797223,
+     "throttle": 0.41354769514957423
+    },
+    "cruise_i15": {
+     "alt_m": 11743.33934935,
+     "mach": 0.60862551,
+     "full_total_kN": 56.33664127805991,
+     "lapse_vs_static": 0.2121077706797223,
+     "throttle": 0.39193708987528314
+    }
+   },
+   "burn_by_phase_kg": {
+    "climb_1": 456.58537220739527,
+    "climb_2": 835.853059284258,
+    "climb_3": 544.5179304271151,
+    "cruise": 14571.598978264708,
+    "descent_1": 54.88584314715263,
+    "descent_2": 101.79659361291851,
+    "descent_3": 241.58174529604003
+   },
+   "total_burn_kg": 14571.598978264708
+  },
+  "S4_11/D093": {
+   "role": "S4_11_boundary_fail_1.0004",
+   "feasible": false,
+   "throttle_max": 0.6067236956205345,
+   "static_total_kN": 289.1292830740732,
+   "static_per_engine_kN": 144.5646415370366,
+   "cruise": {
+    "alt_m": 11743.33934935,
+    "mach": 0.60862551,
+    "full_total_kN": 61.32656767106803,
+    "lapse_vs_static": 0.21210777067972228,
+    "mdot_kg_s": 0.5147177609069992,
+    "mdot_kg_h": 1852.983939265197,
+    "cruise_burn_kg": 17327.394551298385,
+    "cruise_duration_s": 33663.875364948115,
+    "throttle_cruise": 0.6067236956205345,
+    "tsfc_lb_lbf_h": 0.5977933399784241,
+    "specific_range_km_per_kg": 0.3489034883306779
+   },
+   "climb3_end": {
+    "alt_m": 11743.33934935,
+    "mach": 0.60862551,
+    "full_total_kN": 61.32656767106802,
+    "lapse_vs_static": 0.21210777067972225,
+    "throttle": 1.0004473769625606,
+    "tsfc_lb_lbf_h": 0.5969594772981881
+   },
+   "tsfc_by_phase": {
+    "climb_1": {
+     "tsfc_lb_lbf_h_median": 0.6500813764521279,
+     "n": 16,
+     "min": 0.6084666134437952,
+     "max": 0.6926990401271236
+    },
+    "climb_2": {
+     "tsfc_lb_lbf_h_median": 0.6163625289927028,
+     "n": 16,
+     "min": 0.5969724712832334,
+     "max": 0.725653979027138
+    },
+    "climb_3": {
+     "tsfc_lb_lbf_h_median": 0.5964768960939346,
+     "n": 16,
+     "min": 0.594361397933568,
+     "max": 0.5977110640433619
+    },
+    "cruise": {
+     "tsfc_lb_lbf_h_median": 0.5977933399784241,
+     "n": 16,
+     "min": 0.5952803160197755,
+     "max": 0.5988568927475155
+    },
+    "descent_1": {
+     "tsfc_lb_lbf_h_median": 0.5972990567942862,
+     "n": 16,
+     "min": 0.5956244745145532,
+     "max": 0.6056403224030342
+    },
+    "descent_2": {
+     "tsfc_lb_lbf_h_median": 0.6147959288699569,
+     "n": 16,
+     "min": 0.5974848567957878,
+     "max": 0.6830344669931583
+    },
+    "descent_3": {
+     "tsfc_lb_lbf_h_median": 0.7195820859763866,
+     "n": 16,
+     "min": 0.6781231495678501,
+     "max": 0.7864094511760426
+    }
+   },
+   "lapse_points": {
+    "climb_1_i0": {
+     "alt_m": 0.0,
+     "mach": 0.36732943714524596,
+     "full_total_kN": 184.24428331941834,
+     "lapse_vs_static": 0.6372384054651983,
+     "throttle": 0.49642715635689794
+    },
+    "climb_1_i5": {
+     "alt_m": 749.9999999999999,
+     "mach": 0.37047634323482026,
+     "full_total_kN": 167.9327957270202,
+     "lapse_vs_static": 0.5808225093685747,
+     "throttle": 0.5402611328268331
+    },
+    "climb_1_i10": {
+     "alt_m": 2249.9999999999995,
+     "mach": 0.3770183019016514,
+     "full_total_kN": 138.84361134643507,
+     "lapse_vs_static": 0.4802128994691422,
+     "throttle": 0.6568236653366993
+    },
+    "climb_1_i15": {
+     "alt_m": 3000.0,
+     "mach": 0.38042075623350946,
+     "full_total_kN": 125.9288109835288,
+     "lapse_vs_static": 0.43554499096262966,
+     "throttle": 0.7286240473971449
+    },
+    "climb_2_i0": {
+     "alt_m": 3000.0,
+     "mach": 0.38042075623350946,
+     "full_total_kN": 125.92881098352879,
+     "lapse_vs_static": 0.4355449909626296,
+     "throttle": 0.6302729467538499
+    },
+    "climb_2_i5": {
+     "alt_m": 4250.0,
+     "mach": 0.4221479898261112,
+     "full_total_kN": 115.45597516563367,
+     "lapse_vs_static": 0.39932300851053726,
+     "throttle": 0.6498706662939387
+    },
+    "climb_2_i10": {
+     "alt_m": 6750.0,
+     "mach": 0.509974631880637,
+     "full_total_kN": 105.7622129783602,
+     "lapse_vs_static": 0.36579557716837885,
+     "throttle": 0.6455206939256181
+    },
+    "climb_2_i15": {
+     "alt_m": 8000.0,
+     "mach": 0.5562997614049574,
+     "full_total_kN": 94.90743690757387,
+     "lapse_vs_static": 0.3282525930908878,
+     "throttle": 0.6908541874913239
+    },
+    "climb_3_i0": {
+     "alt_m": 8000.0,
+     "mach": 0.5562997614049574,
+     "full_total_kN": 94.90743690757388,
+     "lapse_vs_static": 0.32825259309088783,
+     "throttle": 0.6082462235906025
+    },
+    "climb_3_i5": {
+     "alt_m": 8935.8348373375,
+     "mach": 0.5703150445490741,
+     "full_total_kN": 86.48420071313298,
+     "lapse_vs_static": 0.2991194796791864,
+     "throttle": 0.6737389039219334
+    },
+    "climb_3_i10": {
+     "alt_m": 10807.5045120125,
+     "mach": 0.5997944542395893,
+     "full_total_kN": 70.37562329220556,
+     "lapse_vs_static": 0.2434053809560886,
+     "throttle": 0.8425888386994019
+    },
+    "climb_3_i15": {
+     "alt_m": 11743.33934935,
+     "mach": 0.60862551,
+     "full_total_kN": 61.32656767106802,
+     "lapse_vs_static": 0.21210777067972225,
+     "throttle": 1.0004473769625606
+    },
+    "cruise_i0": {
+     "alt_m": 11743.33934935,
+     "mach": 0.60862551,
+     "full_total_kN": 61.32656767106803,
+     "lapse_vs_static": 0.21210777067972228,
+     "throttle": 0.6067236956205345
+    },
+    "cruise_i5": {
+     "alt_m": 11743.33934935,
+     "mach": 0.60862551,
+     "full_total_kN": 61.32656767106802,
+     "lapse_vs_static": 0.21210777067972225,
+     "throttle": 0.5396052182353239
+    },
+    "cruise_i10": {
+     "alt_m": 11743.33934935,
+     "mach": 0.60862551,
+     "full_total_kN": 61.32656767106802,
+     "lapse_vs_static": 0.21210777067972225,
+     "throttle": 0.44951568280941934
+    },
+    "cruise_i15": {
+     "alt_m": 11743.33934935,
+     "mach": 0.60862551,
+     "full_total_kN": 61.32656767106802,
+     "lapse_vs_static": 0.21210777067972225,
+     "throttle": 0.41172121099558623
+    }
+   },
+   "burn_by_phase_kg": {
+    "climb_1": 502.70892409901717,
+    "climb_2": 931.2931317632028,
+    "climb_3": 620.0683498788421,
+    "cruise": 17327.394551298385,
+    "descent_1": 71.30781826956081,
+    "descent_2": 96.324889323776,
+    "descent_3": 207.26920929284097
+   },
+   "total_burn_kg": 17327.394551298385
+  },
+  "S4_07/X093": {
+   "role": "historical_boundary_fail_1.00137",
+   "feasible": false,
+   "throttle_max": 0.5940183586164646,
+   "static_total_kN": 601.8493911023427,
+   "static_per_engine_kN": 300.92469555117134,
+   "cruise": {
+    "alt_m": 12427.72207069,
+    "mach": 0.73674342,
+    "full_total_kN": 118.62369378081868,
+    "lapse_vs_static": 0.1970986355299761,
+    "mdot_kg_s": 1.1625631335767261,
+    "mdot_kg_h": 4185.2272808762145,
+    "cruise_burn_kg": 20276.605759789876,
+    "cruise_duration_s": 17441.294304084066,
+    "throttle_cruise": 0.5940183586164646,
+    "tsfc_lb_lbf_h": 0.617801999235708,
+    "specific_range_km_per_kg": 0.18699243344065908
+   },
+   "climb3_end": {
+    "alt_m": 12427.72207069,
+    "mach": 0.7367434199999999,
+    "full_total_kN": 118.62369378081868,
+    "lapse_vs_static": 0.1970986355299761,
+    "throttle": 1.0013718269936818,
+    "tsfc_lb_lbf_h": 0.6177209025675638
+   },
+   "tsfc_by_phase": {
+    "climb_1": {
+     "tsfc_lb_lbf_h_median": 0.6500738757242918,
+     "n": 16,
+     "min": 0.6085034434015164,
+     "max": 0.692689369413348
+    },
+    "climb_2": {
+     "tsfc_lb_lbf_h_median": 0.6208244417003372,
+     "n": 16,
+     "min": 0.6067156925380107,
+     "max": 0.7310535894310067
+    },
+    "climb_3": {
+     "tsfc_lb_lbf_h_median": 0.6102581740891713,
+     "n": 16,
+     "min": 0.6067939914418756,
+     "max": 0.6177209025675638
+    },
+    "cruise": {
+     "tsfc_lb_lbf_h_median": 0.617801999235708,
+     "n": 16,
+     "min": 0.6172868568903979,
+     "max": 0.6181693347718086
+    },
+    "descent_1": {
+     "tsfc_lb_lbf_h_median": 0.6138336282686346,
+     "n": 16,
+     "min": 0.6108824261936946,
+     "max": 0.6184535738328274
+    },
+    "descent_2": {
+     "tsfc_lb_lbf_h_median": 0.6227378024531831,
+     "n": 16,
+     "min": 0.6118102384658156,
+     "max": 0.6815483669744785
+    },
+    "descent_3": {
+     "tsfc_lb_lbf_h_median": 0.7163264417198598,
+     "n": 16,
+     "min": 0.6875854019236335,
+     "max": 0.7976813270094142
+    }
+   },
+   "lapse_points": {
+    "climb_1_i0": {
+     "alt_m": 0.0,
+     "mach": 0.36732943714524596,
+     "full_total_kN": 383.52154631625734,
+     "lapse_vs_static": 0.6372384054651983,
+     "throttle": 0.5166413440205987
+    },
+    "climb_1_i5": {
+     "alt_m": 749.9999999999999,
+     "mach": 0.37047634323482026,
+     "full_total_kN": 349.5676736020115,
+     "lapse_vs_static": 0.5808225093685749,
+     "throttle": 0.5627359126518063
+    },
+    "climb_1_i10": {
+     "alt_m": 2249.9999999999995,
+     "mach": 0.3770183019016514,
+     "full_total_kN": 289.0158411449937,
+     "lapse_vs_static": 0.48021289946914225,
+     "throttle": 0.6852742699560884
+    },
+    "climb_1_i15": {
+     "alt_m": 3000.0,
+     "mach": 0.38042075623350946,
+     "full_total_kN": 262.132487608534,
+     "lapse_vs_static": 0.43554499096262966,
+     "throttle": 0.7606976790174081
+    },
+    "climb_2_i0": {
+     "alt_m": 3000.0,
+     "mach": 0.38042075623350946,
+     "full_total_kN": 262.132487608534,
+     "lapse_vs_static": 0.43554499096262966,
+     "throttle": 0.6725002532711576
+    },
+    "climb_2_i5": {
+     "alt_m": 4250.0,
+     "mach": 0.43651928721848005,
+     "full_total_kN": 243.51280958505677,
+     "lapse_vs_static": 0.40460755329342546,
+     "throttle": 0.665005018607949
+    },
+    "climb_2_i10": {
+     "alt_m": 6750.0,
+     "mach": 0.5544968196236577,
+     "full_total_kN": 221.17024537891515,
+     "lapse_vs_static": 0.36748437175257664,
+     "throttle": 0.6645893398508157
+    },
+    "climb_2_i15": {
+     "alt_m": 8000.0,
+     "mach": 0.6166726681785059,
+     "full_total_kN": 199.4974663014004,
+     "lapse_vs_static": 0.33147406851405536,
+     "throttle": 0.7120420803624149
+    },
+    "climb_3_i0": {
+     "alt_m": 8000.0,
+     "mach": 0.6166726681785061,
+     "full_total_kN": 199.49746630140032,
+     "lapse_vs_static": 0.3314740685140552,
+     "throttle": 0.6280276404683398
+    },
+    "climb_3_i5": {
+     "alt_m": 9106.9305176725,
+     "mach": 0.64882873314945,
+     "full_total_kN": 179.44234725370399,
+     "lapse_vs_static": 0.298151580622253,
+     "throttle": 0.6827629666306417
+    },
+    "climb_3_i10": {
+     "alt_m": 11320.7915530175,
+     "mach": 0.7135365909495013,
+     "full_total_kN": 140.10896596531103,
+     "lapse_vs_static": 0.2327973875801196,
+     "throttle": 0.851251629770821
+    },
+    "climb_3_i15": {
+     "alt_m": 12427.72207069,
+     "mach": 0.7367434199999999,
+     "full_total_kN": 118.62369378081868,
+     "lapse_vs_static": 0.1970986355299761,
+     "throttle": 1.0013718269936818
+    },
+    "cruise_i0": {
+     "alt_m": 12427.72207069,
+     "mach": 0.73674342,
+     "full_total_kN": 118.62369378081868,
+     "lapse_vs_static": 0.1970986355299761,
+     "throttle": 0.5940183586164646
+    },
+    "cruise_i5": {
+     "alt_m": 12427.72207069,
+     "mach": 0.73674342,
+     "full_total_kN": 118.62369378081867,
+     "lapse_vs_static": 0.19709863552997609,
+     "throttle": 0.5762793327843917
+    },
+    "cruise_i10": {
+     "alt_m": 12427.72207069,
+     "mach": 0.73674342,
+     "full_total_kN": 118.62369378081867,
+     "lapse_vs_static": 0.19709863552997609,
+     "throttle": 0.5436855362764819
+    },
+    "cruise_i15": {
+     "alt_m": 12427.72207069,
+     "mach": 0.73674342,
+     "full_total_kN": 118.62369378081867,
+     "lapse_vs_static": 0.19709863552997609,
+     "throttle": 0.5286499241162198
+    }
+   },
+   "burn_by_phase_kg": {
+    "climb_1": 1090.9121742714196,
+    "climb_2": 2027.7012359343644,
+    "climb_3": 1545.3178988633736,
+    "cruise": 20276.605759789876,
+    "descent_1": 285.52642252409714,
+    "descent_2": 235.70800633486942,
+    "descent_3": 401.1588580212265
+   },
+   "total_burn_kg": 20276.605759789876
+  },
+  "S4_07/K001": {
+   "role": "normal_control_feasible",
+   "feasible": true,
+   "throttle_max": 0.5211782421108404,
+   "static_total_kN": 667.6531070365022,
+   "static_per_engine_kN": 333.8265535182511,
+   "cruise": {
+    "alt_m": 12427.72207069,
+    "mach": 0.73674342,
+    "full_total_kN": 131.59351640424367,
+    "lapse_vs_static": 0.1970986355299761,
+    "mdot_kg_s": 1.1408398631136938,
+    "mdot_kg_h": 4107.023507209297,
+    "cruise_burn_kg": 19897.723806396913,
+    "cruise_duration_s": 17441.294304084066,
+    "throttle_cruise": 0.5211782421108404,
+    "tsfc_lb_lbf_h": 0.6178037474008384,
+    "specific_range_km_per_kg": 0.19055304465132045
+   },
+   "climb3_end": {
+    "alt_m": 12427.72207069,
+    "mach": 0.7367434199999999,
+    "full_total_kN": 131.5935164042437,
+    "lapse_vs_static": 0.19709863552997617,
+    "throttle": 0.9097341985579361,
+    "tsfc_lb_lbf_h": 0.6178954086091218
+   },
+   "tsfc_by_phase": {
+    "climb_1": {
+     "tsfc_lb_lbf_h_median": 0.6498733448573771,
+     "n": 16,
+     "min": 0.6083570978356003,
+     "max": 0.6926264701795979
+    },
+    "climb_2": {
+     "tsfc_lb_lbf_h_median": 0.6207726718829327,
+     "n": 16,
+     "min": 0.6067050412962098,
+     "max": 0.7320856929660229
+    },
+    "climb_3": {
+     "tsfc_lb_lbf_h_median": 0.6101531096986929,
+     "n": 16,
+     "min": 0.606781674954449,
+     "max": 0.6178954086091218
+    },
+    "cruise": {
+     "tsfc_lb_lbf_h_median": 0.6178037474008384,
+     "n": 16,
+     "min": 0.6174968250487384,
+     "max": 0.6181256804048489
+    },
+    "descent_1": {
+     "tsfc_lb_lbf_h_median": 0.6128770785687443,
+     "n": 16,
+     "min": 0.6106675207792972,
+     "max": 0.6199263038565929
+    },
+    "descent_2": {
+     "tsfc_lb_lbf_h_median": 0.6231464114171383,
+     "n": 16,
+     "min": 0.6122011042659727,
+     "max": 0.6813677192688137
+    },
+    "descent_3": {
+     "tsfc_lb_lbf_h_median": 0.7163220994850326,
+     "n": 16,
+     "min": 0.6877055757002568,
+     "max": 0.7976109874372072
+    }
+   },
+   "lapse_points": {
+    "climb_1_i0": {
+     "alt_m": 0.0,
+     "mach": 0.36732943714524596,
+     "full_total_kN": 425.45420133182614,
+     "lapse_vs_static": 0.6372384054651985,
+     "throttle": 0.4885074225098585
+    },
+    "climb_1_i5": {
+     "alt_m": 749.9999999999999,
+     "mach": 0.37047634323482026,
+     "full_total_kN": 387.787953016667,
+     "lapse_vs_static": 0.580822509368575,
+     "throttle": 0.5317775084998565
+    },
+    "climb_1_i10": {
+     "alt_m": 2249.9999999999995,
+     "mach": 0.3770183019016514,
+     "full_total_kN": 320.6156343695804,
+     "lapse_vs_static": 0.48021289946914236,
+     "throttle": 0.6379468864767261
+    },
+    "climb_1_i15": {
+     "alt_m": 3000.0,
+     "mach": 0.38042075623350946,
+     "full_total_kN": 290.792966470385,
+     "lapse_vs_static": 0.4355449909626297,
+     "throttle": 0.7099921221551949
+    },
+    "climb_2_i0": {
+     "alt_m": 3000.0,
+     "mach": 0.38042075623350946,
+     "full_total_kN": 290.792966470385,
+     "lapse_vs_static": 0.4355449909626297,
+     "throttle": 0.6259577961500606
+    },
+    "climb_2_i5": {
+     "alt_m": 4250.0,
+     "mach": 0.43651928721848005,
+     "full_total_kN": 270.1374900867928,
+     "lapse_vs_static": 0.4046075532934257,
+     "throttle": 0.6214091926193062
+    },
+    "climb_2_i10": {
+     "alt_m": 6750.0,
+     "mach": 0.5544968196236577,
+     "full_total_kN": 245.3520825879649,
+     "lapse_vs_static": 0.36748437175257676,
+     "throttle": 0.6262166252682488
+    },
+    "climb_2_i15": {
+     "alt_m": 8000.0,
+     "mach": 0.6166726681785059,
+     "full_total_kN": 221.30969174543955,
+     "lapse_vs_static": 0.3314740685140555,
+     "throttle": 0.6691888937111159
+    },
+    "climb_3_i0": {
+     "alt_m": 8000.0,
+     "mach": 0.6166726681785061,
+     "full_total_kN": 221.30969174543947,
+     "lapse_vs_static": 0.3314740685140553,
+     "throttle": 0.589085765072574
+    },
+    "climb_3_i5": {
+     "alt_m": 9106.9305176725,
+     "mach": 0.64882873314945,
+     "full_total_kN": 199.06182917029147,
+     "lapse_vs_static": 0.2981515806222531,
+     "throttle": 0.6391568675672258
+    },
+    "climb_3_i10": {
+     "alt_m": 11320.7915530175,
+     "mach": 0.7135365909495013,
+     "full_total_kN": 155.42789912784772,
+     "lapse_vs_static": 0.23279738758011964,
+     "throttle": 0.784347969195308
+    },
+    "climb_3_i15": {
+     "alt_m": 12427.72207069,
+     "mach": 0.7367434199999999,
+     "full_total_kN": 131.5935164042437,
+     "lapse_vs_static": 0.19709863552997617,
+     "throttle": 0.9097341985579361
+    },
+    "cruise_i0": {
+     "alt_m": 12427.72207069,
+     "mach": 0.73674342,
+     "full_total_kN": 131.59351640424367,
+     "lapse_vs_static": 0.1970986355299761,
+     "throttle": 0.5211782421108404
+    },
+    "cruise_i5": {
+     "alt_m": 12427.72207069,
+     "mach": 0.73674342,
+     "full_total_kN": 131.59351640424367,
+     "lapse_vs_static": 0.1970986355299761,
+     "throttle": 0.5075629618233969
+    },
+    "cruise_i10": {
+     "alt_m": 12427.72207069,
+     "mach": 0.73674342,
+     "full_total_kN": 131.59351640424367,
+     "lapse_vs_static": 0.1970986355299761,
+     "throttle": 0.48301771346951805
+    },
+    "cruise_i15": {
+     "alt_m": 12427.72207069,
+     "mach": 0.73674342,
+     "full_total_kN": 131.59351640424367,
+     "lapse_vs_static": 0.1970986355299761,
+     "throttle": 0.47126786579530455
+    }
+   },
+   "burn_by_phase_kg": {
+    "climb_1": 1135.7469711773447,
+    "climb_2": 2109.785316182417,
+    "climb_3": 1591.1367199878732,
+    "cruise": 19897.723806396913,
+    "descent_1": 267.9418807379261,
+    "descent_2": 245.5606209843245,
+    "descent_3": 425.08296458263067
+   },
+   "total_burn_kg": 19897.723806396913
+  },
+  "S4_07/K027": {
+   "role": "same_design_feasible_control_507",
+   "feasible": true,
+   "throttle_max": 0.539373686604813,
+   "static_total_kN": 624.1282050803751,
+   "static_per_engine_kN": 312.06410254018755,
+   "cruise": {
+    "alt_m": 12427.72207069,
+    "mach": 0.73674342,
+    "full_total_kN": 123.014817617115,
+    "lapse_vs_static": 0.19709863552997606,
+    "mdot_kg_s": 1.0955223056170775,
+    "mdot_kg_h": 3943.880300221479,
+    "cruise_burn_kg": 19107.32694895618,
+    "cruise_duration_s": 17441.294304084066,
+    "throttle_cruise": 0.539373686604813,
+    "tsfc_lb_lbf_h": 0.6178031761693852,
+    "specific_range_km_per_kg": 0.19843549351873754
+   },
+   "climb3_end": {
+    "alt_m": 12427.72207069,
+    "mach": 0.7367434199999999,
+    "full_total_kN": 123.01481761711503,
+    "lapse_vs_static": 0.1970986355299761,
+    "throttle": 0.9310400064566682,
+    "tsfc_lb_lbf_h": 0.6177061103048634
+   },
+   "tsfc_by_phase": {
+    "climb_1": {
+     "tsfc_lb_lbf_h_median": 0.6498600160039643,
+     "n": 16,
+     "min": 0.6086038987161067,
+     "max": 0.6928093818526784
+    },
+    "climb_2": {
+     "tsfc_lb_lbf_h_median": 0.6209275690198193,
+     "n": 16,
+     "min": 0.606697575111835,
+     "max": 0.7309595247403323
+    },
+    "climb_3": {
+     "tsfc_lb_lbf_h_median": 0.6102155971504069,
+     "n": 16,
+     "min": 0.6068055121752747,
+     "max": 0.6177061103048634
+    },
+    "cruise": {
+     "tsfc_lb_lbf_h_median": 0.6178031761693852,
+     "n": 16,
+     "min": 0.6176641290269275,
+     "max": 0.6181252850745222
+    },
+    "descent_1": {
+     "tsfc_lb_lbf_h_median": 0.6129113682612846,
+     "n": 16,
+     "min": 0.6093802074718715,
+     "max": 0.6196983798361502
+    },
+    "descent_2": {
+     "tsfc_lb_lbf_h_median": 0.6226285900227475,
+     "n": 16,
+     "min": 0.6121014895589776,
+     "max": 0.6811456198985983
+    },
+    "descent_3": {
+     "tsfc_lb_lbf_h_median": 0.716313648486882,
+     "n": 16,
+     "min": 0.6876709646266111,
+     "max": 0.797660521058565
+    }
+   },
+   "lapse_points": {
+    "climb_1_i0": {
+     "alt_m": 0.0,
+     "mach": 0.36732943714524596,
+     "full_total_kN": 397.7184622112745,
+     "lapse_vs_static": 0.6372384054651984,
+     "throttle": 0.4836921677122675
+    },
+    "climb_1_i5": {
+     "alt_m": 749.9999999999999,
+     "mach": 0.37047634323482026,
+     "full_total_kN": 362.5077102424879,
+     "lapse_vs_static": 0.5808225093685747,
+     "throttle": 0.5274896901001733
+    },
+    "climb_1_i10": {
+     "alt_m": 2249.9999999999995,
+     "mach": 0.3770183019016514,
+     "full_total_kN": 299.71441500211836,
+     "lapse_vs_static": 0.4802128994691422,
+     "throttle": 0.6314794622395559
+    },
+    "climb_1_i15": {
+     "alt_m": 3000.0,
+     "mach": 0.38042075623350946,
+     "full_total_kN": 271.8359134412543,
+     "lapse_vs_static": 0.4355449909626298,
+     "throttle": 0.6937629890689755
+    },
+    "climb_2_i0": {
+     "alt_m": 3000.0,
+     "mach": 0.38042075623350946,
+     "full_total_kN": 271.8359134412543,
+     "lapse_vs_static": 0.4355449909626298,
+     "throttle": 0.6088465930183935
+    },
+    "climb_2_i5": {
+     "alt_m": 4250.0,
+     "mach": 0.43651928721848005,
+     "full_total_kN": 252.5269859989879,
+     "lapse_vs_static": 0.40460755329342557,
+     "throttle": 0.6160744905489055
+    },
+    "climb_2_i10": {
+     "alt_m": 6750.0,
+     "mach": 0.5544968196236577,
+     "full_total_kN": 229.35736133702494,
+     "lapse_vs_static": 0.36748437175257664,
+     "throttle": 0.6212133814080351
+    },
+    "climb_2_i15": {
+     "alt_m": 8000.0,
+     "mach": 0.6166726681785059,
+     "full_total_kN": 206.88231541236664,
+     "lapse_vs_static": 0.33147406851405536,
+     "throttle": 0.6688659225462226
+    },
+    "climb_3_i0": {
+     "alt_m": 8000.0,
+     "mach": 0.6166726681785061,
+     "full_total_kN": 206.88231541236652,
+     "lapse_vs_static": 0.3314740685140552,
+     "throttle": 0.5880936102147387
+    },
+    "climb_3_i5": {
+     "alt_m": 9106.9305176725,
+     "mach": 0.64882873314945,
+     "full_total_kN": 186.0848108556435,
+     "lapse_vs_static": 0.298151580622253,
+     "throttle": 0.6374670010662375
+    },
+    "climb_3_i10": {
+     "alt_m": 11320.7915530175,
+     "mach": 0.7135365909495013,
+     "full_total_kN": 145.29541565778047,
+     "lapse_vs_static": 0.2327973875801196,
+     "throttle": 0.7914057484538642
+    },
+    "climb_3_i15": {
+     "alt_m": 12427.72207069,
+     "mach": 0.7367434199999999,
+     "full_total_kN": 123.01481761711503,
+     "lapse_vs_static": 0.1970986355299761,
+     "throttle": 0.9310400064566682
+    },
+    "cruise_i0": {
+     "alt_m": 12427.72207069,
+     "mach": 0.73674342,
+     "full_total_kN": 123.014817617115,
+     "lapse_vs_static": 0.19709863552997606,
+     "throttle": 0.539373686604813
+    },
+    "cruise_i5": {
+     "alt_m": 12427.72207069,
+     "mach": 0.73674342,
+     "full_total_kN": 123.01481761711501,
+     "lapse_vs_static": 0.19709863552997609,
+     "throttle": 0.5229737771593861
+    },
+    "cruise_i10": {
+     "alt_m": 12427.72207069,
+     "mach": 0.73674342,
+     "full_total_kN": 123.01481761711501,
+     "lapse_vs_static": 0.19709863552997609,
+     "throttle": 0.4946443821501658
+    },
+    "cruise_i15": {
+     "alt_m": 12427.72207069,
+     "mach": 0.73674342,
+     "full_total_kN": 123.01481761711501,
+     "lapse_vs_static": 0.19709863552997609,
+     "throttle": 0.48342432952188397
+    }
+   },
+   "burn_by_phase_kg": {
+    "climb_1": 1050.9869082953956,
+    "climb_2": 1951.7425021031522,
+    "climb_3": 1494.2331840510014,
+    "cruise": 19107.32694895618,
+    "descent_1": 289.988445452851,
+    "descent_2": 324.4478566444013,
+    "descent_3": 479.4202572774084
+   },
+   "total_burn_kg": 19107.32694895618
+  }
+ },
+ "model_ranges": {
+  "tsfc_by_phase_lb_lbf_h": {
+   "climb_1": {
+    "min": 0.6498508719824969,
+    "median": 0.6498667864805555,
+    "max": 0.6500813764521279,
+    "n_cases": 8
+   },
+   "climb_2": {
+    "min": 0.61628851939081,
+    "median": 0.6183326561134055,
+    "max": 0.6209275690198193,
+    "n_cases": 8
+   },
+   "climb_3": {
+    "min": 0.5963234065099374,
+    "median": 0.6012791538338169,
+    "max": 0.6102581740891713,
+    "n_cases": 8
+   },
+   "cruise": {
+    "min": 0.5977620277208995,
+    "median": 0.6031100543694212,
+    "max": 0.6178037474008384,
+    "n_cases": 8
+   },
+   "descent_1": {
+    "min": 0.596956519817407,
+    "median": 0.6022112890407233,
+    "max": 0.6138336282686346,
+    "n_cases": 8
+   },
+   "descent_2": {
+    "min": 0.6147959288699569,
+    "median": 0.6183078140667657,
+    "max": 0.6231464114171383,
+    "n_cases": 8
+   },
+   "descent_3": {
+    "min": 0.716041212094289,
+    "median": 0.7163178739859573,
+    "max": 0.7195820859763866,
+    "n_cases": 8
+   }
+  },
+  "cruise_mdot_kg_h": {
+   "min": 1558.2803748249855,
+   "max": 4185.2272808762145,
+   "median": 2024.6621852712553
+  },
+  "cruise_lapse_vs_static": {
+   "min": 0.17820577191952505,
+   "max": 0.2121077706797223
+  },
+  "climb3_end_lapse_vs_static": {
+   "min": 0.17820577191952516,
+   "max": 0.2121077706797223
+  }
+ },
+ "anchors": {
+  "engine_static_thrust": {
+   "kind": "same quantity (rated static thrust, sea-level)",
+   "public": "CFM56-7B family 86.7-121.4 kN (19,500-27,300 lbf); 737-800 2 x 117 kN class",
+   "model_examples": {
+    "S4_07/K001 (x15=0.3964) per engine kN": 333.8265535182511,
+    "S4_14/L016 (x15=0.40) per engine kN": 163.30520588577562,
+    "S4_14/K027 (x15=0.3934) per engine kN": 156.90291306854334
+   },
+   "residual": "model engines are 158-164 kN class (S4_14) and 312-334 kN class (S4_07) - i.e. 35-50% above the largest CFM56-7B rating; design x15 is a free variable up to 0.40, not a CFM56-7B reproduction. For 737-800-class anchors (P5 A1: 119.64 kN) residual was +2.3% vs 117 kN. High static thrust here is a DESIGN choice, not a calibration error."
+  },
+  "high_altitude_thrust_lapse": {
+   "kind": "NO INDEPENDENT PUBLIC DECK - model-only; no residual computed",
+   "model": "full-throttle available thrust at cruise = 17.8-21.2% of sea-level static; climb_3 end = 17.8-21.2%",
+   "missing": "no public CFM56-class thrust-vs-Mach-vs-altitude deck was extracted; publicly quoted lapse values vary strongly with engine sizing/throttle setting. Therefore the 0.178-0.212 cruise and 0.197-0.212 climb-end lapse is NOT validated by an independent anchor."
+  },
+  "cruise_tsfc": {
+   "kind": "same quantity (cruise TSFC), secondary sources only",
+   "model_median_lb_lbf_h": 0.6031100543694212,
+   "public": "0.667 lb/(lbf h) (Acar 2026 survey for CFM56-7B on 737-800); 0.603 lb/lb/h for CFM56-7B26 and 0.567 lb/h/lb for another 7B variant (IBA EVB 2018 snippet); order 0.55-0.67",
+   "residual": "model cruise median 0.603 vs 0.667 -> -9.6%; vs 0.603 -> 0.0%; vs 0.567 -> 6.4%"
+  },
+  "cruise_fuel_flow": {
+   "kind": "same quantity but different aircraft size/mission -> order-of-magnitude check only, NOT a calibration residual",
+   "model_kg_h": {
+    "min": 1558.2803748249855,
+    "max": 4185.2272808762145,
+    "median": 2024.6621852712553
+   },
+   "public_737_800_kg_h": "2,010 kg/h at Mach 0.785 FL410 (Wikipedia 737NG); 2,155-2,580 kg/h at other cruise conditions (Wikipedia/FLYAWAY); ~2,540 kg/h (aircraftinvestigation)",
+   "residual": "S4_14 (81-83 t, 12,895 m, Mach 0.640): cruise flow 2,059 / 1,990 / 1,967 kg/h for K027/L016/M018 = +2.4% / -1.0% / -2.1% vs 2,010 kg/h (737-800 at Mach 0.785, FL410) - same order. S4_07 (162-172 t, 12,428 m, Mach 0.737): 4,185 / 4,107 / 3,944 kg/h = about 2x the 737-800 figure, roughly in proportion to its ~2.2x TOW. S4_11 (67-69 t, 11,743 m, Mach 0.609): 1,853 / 1,558 kg/h. These are different designs and missions; the comparison only shows the model fuel flow is in the right order of magnitude, not a validated residual."
+  },
+  "icao_eedb_max_fuel_flow": {
+   "kind": "different conditions (sea-level static certification points, not cruise)",
+   "public": "1.388 kg/s (4,997 kg/h) at 100% max rated thrust for CFM56-7B26 (ICAO Doc 9889 example, from EEDB); the same extract gives 1.853 kg/s at 90% which is inconsistent with the max-rated value -> source text could not be independently verified here",
+   "residual": "not comparable: EEDB is sea-level static certification; model cruise flow is at 11.7-12.9 km. Ratio check only: model cruise flow is 1558-4185 kg/h = 1.2-3.2 times less than 4,997 kg/h, consistent with cruise thrust being ~18-21% of static."
+  }
+ },
+ "missing_independent_data": [
+  "No public high-altitude, part-throttle thrust deck (thrust and TSFC at 8-13 km, Mach 0.60-0.74, 50-100% throttle) for CFM56-7B or any comparable engine was obtained. The v0.3 high-altitude full-throttle thrust is a model reconstruction only; residual is UNKNOWN.",
+  "No public cruise TSFC table by Mach/altitude for the exact engine; only single-point or variant values (0.567-0.667 lb/lbf/h) from secondary sources.",
+  "ICAO EEDB values are sea-level static certifications; they cannot validate cruise fuel flow or high-altitude thrust.",
+  "No independent structural, aerodynamic, or propulsion data were used here; v0.4 structural-limit change is a separate item (P5_V04) and is NOT part of this propulsion calibration.",
+  "Public fuel-flow figures are for the 737-800 weight class; S4_11/S4_14 are 67-83 t designs (payload 9.6-17 t, 3,542-6,046 km) and have no like-for-like public reference at their weight/range."
+ ]
+}

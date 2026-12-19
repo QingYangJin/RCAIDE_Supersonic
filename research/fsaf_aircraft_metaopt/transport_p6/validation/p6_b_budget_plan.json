@@ -1,0 +1,167 @@
+{
+ "schema": "p6_b_budget_plan_v1",
+ "goal": "16-task independent candidate pools; no common-feasible gate; per task target = 80 valid (v0.3) observations",
+ "basis": "measured 428 existing P5 v0.3 records in p6_b_audit.json (not a promise of throughput; measured on this machine while C-line training was idle/other workloads may vary)",
+ "per_task_observed": {
+  "S4_09": {
+   "n": 33,
+   "feasible": 33,
+   "wall_s": 4468.230366999749,
+   "mis": 99,
+   "vlm": 2970,
+   "wall_per_job_s": 135.4,
+   "mis_per_job": 3.0,
+   "vlm_per_job": 90.0
+  },
+  "S4_10": {
+   "n": 33,
+   "feasible": 33,
+   "wall_s": 4281.31311059976,
+   "mis": 103,
+   "vlm": 3090,
+   "wall_per_job_s": 129.7,
+   "mis_per_job": 3.12,
+   "vlm_per_job": 93.6
+  },
+  "S4_11": {
+   "n": 83,
+   "feasible": 10,
+   "wall_s": 12884.62228689983,
+   "mis": 300,
+   "vlm": 9000,
+   "wall_per_job_s": 155.2,
+   "mis_per_job": 3.61,
+   "vlm_per_job": 108.4
+  },
+  "S4_12": {
+   "n": 33,
+   "feasible": 33,
+   "wall_s": 4035.026489100186,
+   "mis": 99,
+   "vlm": 2970,
+   "wall_per_job_s": 122.3,
+   "mis_per_job": 3.0,
+   "vlm_per_job": 90.0
+  },
+  "S4_13": {
+   "n": 33,
+   "feasible": 33,
+   "wall_s": 4080.5671440002043,
+   "mis": 100,
+   "vlm": 3000,
+   "wall_per_job_s": 123.7,
+   "mis_per_job": 3.03,
+   "vlm_per_job": 90.9
+  },
+  "S4_14": {
+   "n": 147,
+   "feasible": 0,
+   "wall_s": 20763.470576300635,
+   "mis": 485,
+   "vlm": 14550,
+   "wall_per_job_s": 141.2,
+   "mis_per_job": 3.3,
+   "vlm_per_job": 99.0
+  },
+  "S4_15": {
+   "n": 33,
+   "feasible": 33,
+   "wall_s": 4479.667730599991,
+   "mis": 99,
+   "vlm": 2970,
+   "wall_per_job_s": 135.7,
+   "mis_per_job": 3.0,
+   "vlm_per_job": 90.0
+  },
+  "S4_16": {
+   "n": 33,
+   "feasible": 33,
+   "wall_s": 5591.627754000248,
+   "mis": 125,
+   "vlm": 3750,
+   "wall_per_job_s": 169.4,
+   "mis_per_job": 3.79,
+   "vlm_per_job": 113.6
+  }
+ },
+ "in_c80_pool_observed": {
+  "S4_09": 32,
+  "S4_10": 32,
+  "S4_11": 80,
+  "S4_12": 32,
+  "S4_13": 32,
+  "S4_14": 80,
+  "S4_15": 32,
+  "S4_16": 32
+ },
+ "in_c80_pool_feasible": {
+  "S4_09": 32,
+  "S4_10": 32,
+  "S4_11": 10,
+  "S4_12": 32,
+  "S4_13": 32,
+  "S4_14": 0,
+  "S4_15": 32,
+  "S4_16": 32
+ },
+ "missing_c80_to_80": {
+  "S4_09": 48,
+  "S4_10": 48,
+  "S4_11": 0,
+  "S4_12": 48,
+  "S4_13": 48,
+  "S4_14": 0,
+  "S4_15": 48,
+  "S4_16": 48
+ },
+ "total_missing_c80_to_80": 288,
+ "budget_if_fill_c80_with_existing_pool": {
+  "jobs": 288,
+  "note": "Fill remaining 48 C80 designs (H001,H003-H032,G001-G016,K027) for the six tasks S4_09/10/12/13/15/16. S4_11 and S4_14 already have all 80 C80 designs observed.",
+  "wall_s_if_4workers": 9794.4,
+  "wall_h_if_4workers": 2.72,
+  "wall_s_if_8workers": 4897.2,
+  "missions": 909,
+  "vlm": 27269,
+  "memory_per_job_gb": 0.95,
+  "note_memory": "P5 measured 8-worker peak WS ~0.95 GB/job (p4_memory_w8.json); workers<=4 keeps need ~11 GiB <= reserve gate 6.21 + 4*1.2"
+ },
+ "wider_plan": {
+  "why": "The C80 H/G/K pool is a biased 8-task pool (focused/global/r2 strata; not a random sample of 16-task design space). After reaching 80 via reused C80 designs, add per-task wide coverage and local boundary strata for the 6 saturated tasks (they now only have common33: 31 r2 + H002).",
+  "proposed": [
+   {
+    "step": "P6-B-1",
+    "what": "fill the 48 missing C80 designs for S4_09,S4_10,S4_12,S4_13,S4_15,S4_16 (288 jobs) — gives all 16 tasks the complete C80 80-design pool; reuse judged same model/task/design only",
+    "jobs": 288,
+    "wall_h_4w": 2.8,
+    "missions": 893,
+    "vlm": 26817
+   },
+   {
+    "step": "P6-B-2",
+    "what": "new task-specific wide LHS + boundary samples for S4_09,S4_10,S4_12,S4_13,S4_15,S4_16 (~16 global + 16 focused each = 32×6=192 jobs); then consider S4_11 (only 10/83 feasible) and S4_14 (0/155) for targeted boundary design",
+    "jobs": 192,
+    "wall_h_4w": 1.9,
+    "missions": 595,
+    "vlm": 17855
+   },
+   {
+    "step": "P6-B-3",
+    "what": "only if feasible floor needed: S4_14 boundary search already done N=8+8; stop unless A-line model/calibration changes or a new mechanism is found. S4_11 needs local boundary fill toward >=10 + coverage (10/83 feasible now).",
+    "jobs": "0 (S4_14) / 32-48 (S4_11 boundary)",
+    "wall_h_4w": "~0.3-0.5"
+   }
+  ],
+  "extra_note": "All budgets assume BLAS=1 per process and <=4 concurrent workers, and availability gate avail >= max(4 GiB, 20% total) + 1.2 GiB*workers."
+ },
+ "gate": {
+  "reserve_rule": "max(4 GiB, 20% total RAM)",
+  "total_ram_gib": 31.05,
+  "reserve_gib": 6.21,
+  "need_at_4workers_gib": 11.01,
+  "measured_avail_gib_at_1602": 18.43,
+  "c_line_training_processes_at_start": 0,
+  "worker_cap": 4,
+  "blas_threads_per_process": 1
+ }
+}

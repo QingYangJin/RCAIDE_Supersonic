@@ -1,0 +1,548 @@
+{
+ "schema": "p6_a_versions_v1",
+ "model_frozen": "transport-tutorial-v0.3",
+ "no_new_frozen_version": true,
+ "why_no_new_version": "This P6-A step did only read-only point-history analysis and pointwise counterfactuals; it changed no model source, calibration constant, task table or profile, so no new fingerprint/cache/re-solve was created and v0.3 labels remain untouched.",
+ "v03_fingerprints": {
+  "S4_14/K027": {
+   "request_id": "20261219T142239-13116-d1ae6360",
+   "version": "transport-lhs-v1",
+   "model": "transport-tutorial-v0.3",
+   "packages": {
+    "rcaide-leads": "1.5.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "trimesh": "5.1.1",
+    "shapely": "2.0.7"
+   },
+   "files": {
+    "backend.py": {
+     "recorded": "0de128d9b067afb0365b3e0074cf823ad88953502aebc61ec741eca24c44b317",
+     "current": "0de128d9b067afb0365b3e0074cf823ad88953502aebc61ec741eca24c44b317",
+     "match": true
+    },
+    "calibration.py": {
+     "recorded": "45ec8e3ea485944838dcb211aa601887cfecabc95ac300b4df7e2dabb4413513",
+     "current": "45ec8e3ea485944838dcb211aa601887cfecabc95ac300b4df7e2dabb4413513",
+     "match": true
+    },
+    "evaluate.py": {
+     "recorded": "a29b444c713da9b0ba391224c4d8f678fa13245959a3c6bc5f1df5e3553e79e1",
+     "current": "a29b444c713da9b0ba391224c4d8f678fa13245959a3c6bc5f1df5e3553e79e1",
+     "match": true
+    },
+    "profile4.py": {
+     "recorded": "a50ae44a304b1db6a3185b73ee8dd857d1c9a5cb27e0059690b502aab5557e73",
+     "current": "a50ae44a304b1db6a3185b73ee8dd857d1c9a5cb27e0059690b502aab5557e73",
+     "match": true
+    },
+    "sizing.py": {
+     "recorded": "42988ae3285da08d20b74ee51bc53efac921484ac56dcc8e27eca41d57afe23a",
+     "current": "42988ae3285da08d20b74ee51bc53efac921484ac56dcc8e27eca41d57afe23a",
+     "match": true
+    },
+    "design.py": {
+     "recorded": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+     "current": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+     "match": true
+    },
+    "Boeing_737_800.py": {
+     "recorded": "f5db0deabfc22fe41f441cea44b02740d308095fc8dddb0ac02271e15f1fccb2",
+     "current_lf": "f5db0deabfc22fe41f441cea44b02740d308095fc8dddb0ac02271e15f1fccb2",
+     "match_lf": true
+    }
+   },
+   "recorded_core_match": true
+  },
+  "S4_14/L016": {
+   "request_id": "20261219T142856-30928-70547812",
+   "version": "transport-lhs-v1",
+   "model": "transport-tutorial-v0.3",
+   "packages": {
+    "rcaide-leads": "1.5.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "trimesh": "5.1.1",
+    "shapely": "2.0.7"
+   },
+   "files": {
+    "backend.py": {
+     "recorded": "0de128d9b067afb0365b3e0074cf823ad88953502aebc61ec741eca24c44b317",
+     "current": "0de128d9b067afb0365b3e0074cf823ad88953502aebc61ec741eca24c44b317",
+     "match": true
+    },
+    "calibration.py": {
+     "recorded": "45ec8e3ea485944838dcb211aa601887cfecabc95ac300b4df7e2dabb4413513",
+     "current": "45ec8e3ea485944838dcb211aa601887cfecabc95ac300b4df7e2dabb4413513",
+     "match": true
+    },
+    "evaluate.py": {
+     "recorded": "a29b444c713da9b0ba391224c4d8f678fa13245959a3c6bc5f1df5e3553e79e1",
+     "current": "a29b444c713da9b0ba391224c4d8f678fa13245959a3c6bc5f1df5e3553e79e1",
+     "match": true
+    },
+    "profile4.py": {
+     "recorded": "a50ae44a304b1db6a3185b73ee8dd857d1c9a5cb27e0059690b502aab5557e73",
+     "current": "a50ae44a304b1db6a3185b73ee8dd857d1c9a5cb27e0059690b502aab5557e73",
+     "match": true
+    },
+    "sizing.py": {
+     "recorded": "42988ae3285da08d20b74ee51bc53efac921484ac56dcc8e27eca41d57afe23a",
+     "current": "42988ae3285da08d20b74ee51bc53efac921484ac56dcc8e27eca41d57afe23a",
+     "match": true
+    },
+    "design.py": {
+     "recorded": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+     "current": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+     "match": true
+    },
+    "Boeing_737_800.py": {
+     "recorded": "f5db0deabfc22fe41f441cea44b02740d308095fc8dddb0ac02271e15f1fccb2",
+     "current_lf": "f5db0deabfc22fe41f441cea44b02740d308095fc8dddb0ac02271e15f1fccb2",
+     "match_lf": true
+    }
+   },
+   "recorded_core_match": true
+  },
+  "S4_14/M018": {
+   "request_id": "20261219T144226-17936-a555ec0e",
+   "version": "transport-lhs-v1",
+   "model": "transport-tutorial-v0.3",
+   "packages": {
+    "rcaide-leads": "1.5.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "trimesh": "5.1.1",
+    "shapely": "2.0.7"
+   },
+   "files": {
+    "backend.py": {
+     "recorded": "0de128d9b067afb0365b3e0074cf823ad88953502aebc61ec741eca24c44b317",
+     "current": "0de128d9b067afb0365b3e0074cf823ad88953502aebc61ec741eca24c44b317",
+     "match": true
+    },
+    "calibration.py": {
+     "recorded": "45ec8e3ea485944838dcb211aa601887cfecabc95ac300b4df7e2dabb4413513",
+     "current": "45ec8e3ea485944838dcb211aa601887cfecabc95ac300b4df7e2dabb4413513",
+     "match": true
+    },
+    "evaluate.py": {
+     "recorded": "a29b444c713da9b0ba391224c4d8f678fa13245959a3c6bc5f1df5e3553e79e1",
+     "current": "a29b444c713da9b0ba391224c4d8f678fa13245959a3c6bc5f1df5e3553e79e1",
+     "match": true
+    },
+    "profile4.py": {
+     "recorded": "a50ae44a304b1db6a3185b73ee8dd857d1c9a5cb27e0059690b502aab5557e73",
+     "current": "a50ae44a304b1db6a3185b73ee8dd857d1c9a5cb27e0059690b502aab5557e73",
+     "match": true
+    },
+    "sizing.py": {
+     "recorded": "42988ae3285da08d20b74ee51bc53efac921484ac56dcc8e27eca41d57afe23a",
+     "current": "42988ae3285da08d20b74ee51bc53efac921484ac56dcc8e27eca41d57afe23a",
+     "match": true
+    },
+    "design.py": {
+     "recorded": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+     "current": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+     "match": true
+    },
+    "Boeing_737_800.py": {
+     "recorded": "f5db0deabfc22fe41f441cea44b02740d308095fc8dddb0ac02271e15f1fccb2",
+     "current_lf": "f5db0deabfc22fe41f441cea44b02740d308095fc8dddb0ac02271e15f1fccb2",
+     "match_lf": true
+    }
+   },
+   "recorded_core_match": true
+  },
+  "S4_11/K027": {
+   "request_id": "20261219T140802-3512-f8164c5a",
+   "version": "transport-lhs-v1",
+   "model": "transport-tutorial-v0.3",
+   "packages": {
+    "rcaide-leads": "1.5.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "trimesh": "5.1.1",
+    "shapely": "2.0.7"
+   },
+   "files": {
+    "backend.py": {
+     "recorded": "0de128d9b067afb0365b3e0074cf823ad88953502aebc61ec741eca24c44b317",
+     "current": "0de128d9b067afb0365b3e0074cf823ad88953502aebc61ec741eca24c44b317",
+     "match": true
+    },
+    "calibration.py": {
+     "recorded": "45ec8e3ea485944838dcb211aa601887cfecabc95ac300b4df7e2dabb4413513",
+     "current": "45ec8e3ea485944838dcb211aa601887cfecabc95ac300b4df7e2dabb4413513",
+     "match": true
+    },
+    "evaluate.py": {
+     "recorded": "a29b444c713da9b0ba391224c4d8f678fa13245959a3c6bc5f1df5e3553e79e1",
+     "current": "a29b444c713da9b0ba391224c4d8f678fa13245959a3c6bc5f1df5e3553e79e1",
+     "match": true
+    },
+    "profile4.py": {
+     "recorded": "a50ae44a304b1db6a3185b73ee8dd857d1c9a5cb27e0059690b502aab5557e73",
+     "current": "a50ae44a304b1db6a3185b73ee8dd857d1c9a5cb27e0059690b502aab5557e73",
+     "match": true
+    },
+    "sizing.py": {
+     "recorded": "42988ae3285da08d20b74ee51bc53efac921484ac56dcc8e27eca41d57afe23a",
+     "current": "42988ae3285da08d20b74ee51bc53efac921484ac56dcc8e27eca41d57afe23a",
+     "match": true
+    },
+    "design.py": {
+     "recorded": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+     "current": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+     "match": true
+    },
+    "Boeing_737_800.py": {
+     "recorded": "f5db0deabfc22fe41f441cea44b02740d308095fc8dddb0ac02271e15f1fccb2",
+     "current_lf": "f5db0deabfc22fe41f441cea44b02740d308095fc8dddb0ac02271e15f1fccb2",
+     "match_lf": true
+    }
+   },
+   "recorded_core_match": true
+  },
+  "S4_11/D093": {
+   "request_id": "20261218T170540-27148-d9962d65",
+   "version": "transport-lhs-v1",
+   "model": "transport-tutorial-v0.3",
+   "packages": {
+    "rcaide-leads": "1.5.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "trimesh": "5.1.1",
+    "shapely": "2.0.7"
+   },
+   "files": {
+    "backend.py": {
+     "recorded": "0de128d9b067afb0365b3e0074cf823ad88953502aebc61ec741eca24c44b317",
+     "current": "0de128d9b067afb0365b3e0074cf823ad88953502aebc61ec741eca24c44b317",
+     "match": true
+    },
+    "calibration.py": {
+     "recorded": "45ec8e3ea485944838dcb211aa601887cfecabc95ac300b4df7e2dabb4413513",
+     "current": "45ec8e3ea485944838dcb211aa601887cfecabc95ac300b4df7e2dabb4413513",
+     "match": true
+    },
+    "evaluate.py": {
+     "recorded": "a29b444c713da9b0ba391224c4d8f678fa13245959a3c6bc5f1df5e3553e79e1",
+     "current": "a29b444c713da9b0ba391224c4d8f678fa13245959a3c6bc5f1df5e3553e79e1",
+     "match": true
+    },
+    "profile4.py": {
+     "recorded": "a50ae44a304b1db6a3185b73ee8dd857d1c9a5cb27e0059690b502aab5557e73",
+     "current": "a50ae44a304b1db6a3185b73ee8dd857d1c9a5cb27e0059690b502aab5557e73",
+     "match": true
+    },
+    "sizing.py": {
+     "recorded": "42988ae3285da08d20b74ee51bc53efac921484ac56dcc8e27eca41d57afe23a",
+     "current": "42988ae3285da08d20b74ee51bc53efac921484ac56dcc8e27eca41d57afe23a",
+     "match": true
+    },
+    "design.py": {
+     "recorded": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+     "current": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+     "match": true
+    },
+    "Boeing_737_800.py": {
+     "recorded": "f5db0deabfc22fe41f441cea44b02740d308095fc8dddb0ac02271e15f1fccb2",
+     "current_lf": "f5db0deabfc22fe41f441cea44b02740d308095fc8dddb0ac02271e15f1fccb2",
+     "match_lf": true
+    }
+   },
+   "recorded_core_match": true
+  },
+  "S4_07/X093": {
+   "request_id": "20261218T121931-26108-87fdceef",
+   "version": "transport-lhs-v1",
+   "model": "transport-tutorial-v0.3",
+   "packages": {
+    "rcaide-leads": "1.5.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "trimesh": "5.1.1",
+    "shapely": "2.0.7"
+   },
+   "files": {
+    "backend.py": {
+     "recorded": "0de128d9b067afb0365b3e0074cf823ad88953502aebc61ec741eca24c44b317",
+     "current": "0de128d9b067afb0365b3e0074cf823ad88953502aebc61ec741eca24c44b317",
+     "match": true
+    },
+    "calibration.py": {
+     "recorded": "45ec8e3ea485944838dcb211aa601887cfecabc95ac300b4df7e2dabb4413513",
+     "current": "45ec8e3ea485944838dcb211aa601887cfecabc95ac300b4df7e2dabb4413513",
+     "match": true
+    },
+    "evaluate.py": {
+     "recorded": "a29b444c713da9b0ba391224c4d8f678fa13245959a3c6bc5f1df5e3553e79e1",
+     "current": "a29b444c713da9b0ba391224c4d8f678fa13245959a3c6bc5f1df5e3553e79e1",
+     "match": true
+    },
+    "profile4.py": {
+     "recorded": "a50ae44a304b1db6a3185b73ee8dd857d1c9a5cb27e0059690b502aab5557e73",
+     "current": "a50ae44a304b1db6a3185b73ee8dd857d1c9a5cb27e0059690b502aab5557e73",
+     "match": true
+    },
+    "sizing.py": {
+     "recorded": "42988ae3285da08d20b74ee51bc53efac921484ac56dcc8e27eca41d57afe23a",
+     "current": "42988ae3285da08d20b74ee51bc53efac921484ac56dcc8e27eca41d57afe23a",
+     "match": true
+    },
+    "design.py": {
+     "recorded": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+     "current": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+     "match": true
+    },
+    "Boeing_737_800.py": {
+     "recorded": "f5db0deabfc22fe41f441cea44b02740d308095fc8dddb0ac02271e15f1fccb2",
+     "current_lf": "f5db0deabfc22fe41f441cea44b02740d308095fc8dddb0ac02271e15f1fccb2",
+     "match_lf": true
+    }
+   },
+   "recorded_core_match": true
+  },
+  "S4_07/K001": {
+   "request_id": "20261218T143821-2676-ba82f35a",
+   "version": "transport-lhs-v1",
+   "model": "transport-tutorial-v0.3",
+   "packages": {
+    "rcaide-leads": "1.5.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "trimesh": "5.1.1",
+    "shapely": "2.0.7"
+   },
+   "files": {
+    "backend.py": {
+     "recorded": "0de128d9b067afb0365b3e0074cf823ad88953502aebc61ec741eca24c44b317",
+     "current": "0de128d9b067afb0365b3e0074cf823ad88953502aebc61ec741eca24c44b317",
+     "match": true
+    },
+    "calibration.py": {
+     "recorded": "45ec8e3ea485944838dcb211aa601887cfecabc95ac300b4df7e2dabb4413513",
+     "current": "45ec8e3ea485944838dcb211aa601887cfecabc95ac300b4df7e2dabb4413513",
+     "match": true
+    },
+    "evaluate.py": {
+     "recorded": "a29b444c713da9b0ba391224c4d8f678fa13245959a3c6bc5f1df5e3553e79e1",
+     "current": "a29b444c713da9b0ba391224c4d8f678fa13245959a3c6bc5f1df5e3553e79e1",
+     "match": true
+    },
+    "profile4.py": {
+     "recorded": "a50ae44a304b1db6a3185b73ee8dd857d1c9a5cb27e0059690b502aab5557e73",
+     "current": "a50ae44a304b1db6a3185b73ee8dd857d1c9a5cb27e0059690b502aab5557e73",
+     "match": true
+    },
+    "sizing.py": {
+     "recorded": "42988ae3285da08d20b74ee51bc53efac921484ac56dcc8e27eca41d57afe23a",
+     "current": "42988ae3285da08d20b74ee51bc53efac921484ac56dcc8e27eca41d57afe23a",
+     "match": true
+    },
+    "design.py": {
+     "recorded": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+     "current": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+     "match": true
+    },
+    "Boeing_737_800.py": {
+     "recorded": "f5db0deabfc22fe41f441cea44b02740d308095fc8dddb0ac02271e15f1fccb2",
+     "current_lf": "f5db0deabfc22fe41f441cea44b02740d308095fc8dddb0ac02271e15f1fccb2",
+     "match_lf": true
+    }
+   },
+   "recorded_core_match": true
+  },
+  "S4_07/K027": {
+   "request_id": "20261218T145450-12016-787eee22",
+   "version": "transport-lhs-v1",
+   "model": "transport-tutorial-v0.3",
+   "packages": {
+    "rcaide-leads": "1.5.0",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "trimesh": "5.1.1",
+    "shapely": "2.0.7"
+   },
+   "files": {
+    "backend.py": {
+     "recorded": "0de128d9b067afb0365b3e0074cf823ad88953502aebc61ec741eca24c44b317",
+     "current": "0de128d9b067afb0365b3e0074cf823ad88953502aebc61ec741eca24c44b317",
+     "match": true
+    },
+    "calibration.py": {
+     "recorded": "45ec8e3ea485944838dcb211aa601887cfecabc95ac300b4df7e2dabb4413513",
+     "current": "45ec8e3ea485944838dcb211aa601887cfecabc95ac300b4df7e2dabb4413513",
+     "match": true
+    },
+    "evaluate.py": {
+     "recorded": "a29b444c713da9b0ba391224c4d8f678fa13245959a3c6bc5f1df5e3553e79e1",
+     "current": "a29b444c713da9b0ba391224c4d8f678fa13245959a3c6bc5f1df5e3553e79e1",
+     "match": true
+    },
+    "profile4.py": {
+     "recorded": "a50ae44a304b1db6a3185b73ee8dd857d1c9a5cb27e0059690b502aab5557e73",
+     "current": "a50ae44a304b1db6a3185b73ee8dd857d1c9a5cb27e0059690b502aab5557e73",
+     "match": true
+    },
+    "sizing.py": {
+     "recorded": "42988ae3285da08d20b74ee51bc53efac921484ac56dcc8e27eca41d57afe23a",
+     "current": "42988ae3285da08d20b74ee51bc53efac921484ac56dcc8e27eca41d57afe23a",
+     "match": true
+    },
+    "design.py": {
+     "recorded": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+     "current": "fcdf8091031bb73e30aa0d49741914a2f3fa976a7e1f66e8c7e13c0804535b08",
+     "match": true
+    },
+    "Boeing_737_800.py": {
+     "recorded": "f5db0deabfc22fe41f441cea44b02740d308095fc8dddb0ac02271e15f1fccb2",
+     "current_lf": "f5db0deabfc22fe41f441cea44b02740d308095fc8dddb0ac02271e15f1fccb2",
+     "match_lf": true
+    }
+   },
+   "recorded_core_match": true
+  }
+ },
+ "v04_structural_recompute_readonly": {
+  "S4_14/K027": {
+   "area_m2": 188.8331180019225,
+   "tow_kg": 81333.70501622063,
+   "zfw_kg": 66241.54624475216,
+   "v03_mtow_margin_kg": 47687.53946935381,
+   "v04_mtow_limit_kg": 121446.74743578596,
+   "v04_mtow_margin_kg": 40113.04241956533,
+   "v03_mzfw_margin_kg": 36188.74240342759,
+   "v04_mzfw_limit_kg": 92614.47889895992,
+   "v04_mzfw_margin_kg": 26372.93265420776,
+   "throttle_max": 1.1188904603326595,
+   "v03_feasible": false,
+   "structural_flip": false,
+   "note": "v0.4 would shrink MTOW/MZFW margins but none becomes negative; throttle failure (if any) remains. Offline arithmetic, no re-run."
+  },
+  "S4_14/L016": {
+   "area_m2": 208.15620763177998,
+   "tow_kg": 83262.48305271199,
+   "zfw_kg": 68400.26732098756,
+   "v03_mtow_margin_kg": 62467.94145066841,
+   "v04_mtow_limit_kg": 135129.1173614343,
+   "v04_mtow_margin_kg": 51866.63430872231,
+   "v03_mzfw_margin_kg": 47295.48112896632,
+   "v04_mzfw_limit_kg": 102023.8987906066,
+   "v04_mzfw_margin_kg": 33623.63146961904,
+   "throttle_max": 1.0609609361483683,
+   "v03_feasible": false,
+   "structural_flip": false,
+   "note": "v0.4 would shrink MTOW/MZFW margins but none becomes negative; throttle failure (if any) remains. Offline arithmetic, no re-run."
+  },
+  "S4_14/M018": {
+   "area_m2": 207.93942424417529,
+   "tow_kg": 83175.76969767011,
+   "zfw_kg": 68429.2105596747,
+   "v03_mtow_margin_kg": 62364.966603948254,
+   "v04_mtow_limit_kg": 134974.91871765204,
+   "v04_mtow_margin_kg": 51799.14901998192,
+   "v03_mzfw_margin_kg": 47115.94395253576,
+   "v04_mzfw_limit_kg": 101918.36973190735,
+   "v04_mzfw_margin_kg": 33489.159172232656,
+   "throttle_max": 1.054220883803117,
+   "v03_feasible": false,
+   "structural_flip": false,
+   "note": "v0.4 would shrink MTOW/MZFW margins but none becomes negative; throttle failure (if any) remains. Offline arithmetic, no re-run."
+  },
+  "S4_11/K027": {
+   "area_m2": 159.82751006335403,
+   "tow_kg": 68840.48568661312,
+   "zfw_kg": 50531.6549012245,
+   "v03_mtow_margin_kg": 35903.220922986045,
+   "v04_mtow_limit_kg": 101163.41080042897,
+   "v04_mtow_margin_kg": 32322.925113815858,
+   "v03_mzfw_margin_kg": 32624.63571493887,
+   "v04_mzfw_limit_kg": 78477.56914805045,
+   "v04_mzfw_margin_kg": 27945.914246825945,
+   "throttle_max": 0.9402282395463181,
+   "v03_feasible": true,
+   "structural_flip": false,
+   "note": "v0.4 would shrink MTOW/MZFW margins but none becomes negative; throttle failure (if any) remains. Offline arithmetic, no re-run."
+  },
+  "S4_11/D093": {
+   "area_m2": 166.33703314340391,
+   "tow_kg": 73707.45439932933,
+   "zfw_kg": 52449.09132602525,
+   "v03_mtow_margin_kg": 36395.68695205216,
+   "v04_mtow_limit_kg": 105686.90123865512,
+   "v04_mtow_margin_kg": 31979.446839325785,
+   "v03_mzfw_margin_kg": 34962.06793429561,
+   "v04_mzfw_limit_kg": 81651.6334685437,
+   "v04_mzfw_margin_kg": 29202.542142518454,
+   "throttle_max": 1.0004473769625606,
+   "v03_feasible": false,
+   "structural_flip": false,
+   "note": "v0.4 would shrink MTOW/MZFW margins but none becomes negative; throttle failure (if any) remains. Offline arithmetic, no re-run."
+  },
+  "S4_07/X093": {
+   "area_m2": 366.5747098348152,
+   "tow_kg": 162437.00033896195,
+   "zfw_kg": 135073.94013992426,
+   "v03_mtow_margin_kg": 133205.34959729057,
+   "v04_mtow_limit_kg": 251222.2228559425,
+   "v04_mtow_margin_kg": 88785.22251698055,
+   "v03_mzfw_margin_kg": 99637.26080483448,
+   "v04_mzfw_limit_kg": 178978.60955063102,
+   "v04_mzfw_margin_kg": 43904.66941070676,
+   "throttle_max": 1.0013718269936818,
+   "v03_feasible": false,
+   "structural_flip": false,
+   "note": "v0.4 would shrink MTOW/MZFW margins but none becomes negative; throttle failure (if any) remains. Offline arithmetic, no re-run."
+  },
+  "S4_07/K001": {
+   "area_m2": 426.3191369250167,
+   "tow_kg": 171742.71670144156,
+   "zfw_kg": 144567.73253440496,
+   "v03_mtow_margin_kg": 185309.76526398852,
+   "v04_mtow_limit_kg": 296421.55950921465,
+   "v04_mtow_margin_kg": 124678.8428077731,
+   "v03_mzfw_margin_kg": 138897.1258002791,
+   "v04_mzfw_limit_kg": 207934.64558195104,
+   "v04_mzfw_margin_kg": 63366.913047546084,
+   "throttle_max": 0.9097341985579361,
+   "v03_feasible": true,
+   "structural_flip": false,
+   "note": "v0.4 would shrink MTOW/MZFW margins but none becomes negative; throttle failure (if any) remains. Offline arithmetic, no re-run."
+  },
+  "S4_07/K027": {
+   "area_m2": 375.57006652510296,
+   "tow_kg": 161764.55341569954,
+   "zfw_kg": 135565.4792961272,
+   "v03_mtow_margin_kg": 142973.8831781513,
+   "v04_mtow_limit_kg": 257985.18323737694,
+   "v04_mtow_margin_kg": 96220.6298216774,
+   "v03_mzfw_margin_kg": 106367.12759322251,
+   "v04_mzfw_limit_kg": 183340.28148917877,
+   "v04_mzfw_margin_kg": 47774.80219305158,
+   "throttle_max": 0.9310400064566682,
+   "v03_feasible": true,
+   "structural_flip": false,
+   "note": "v0.4 would shrink MTOW/MZFW margins but none becomes negative; throttle failure (if any) remains. Offline arithmetic, no re-run."
+  }
+ },
+ "v05_or_later_requirements": [
+  "Any propulsion calibration (thrust lapse / TSFC / cycle) must be a NEW model version with its own VERSION constant, file SHA manifest, task-independent cache namespace, and full re-solve of anchors and all affected label pools; do not edit v0.3 labels or relax throttle limit.",
+  "Any residual-thrust climb rule must be a new profile4/segments version (new spec builder, new point schema, new fuel closure) with its own fingerprint; no editing of frozen v0.3 runs.",
+  "v0.4 structural-limit calibration (P5_V04.md) changes MTOW/MZFW limits only; it is already a separate candidate in transport_v04 and was NOT merged into this analysis."
+ ],
+ "files_sha256": {
+  "p6_a_analyze.py": "806c85bbcb52d88809cd7ec3e5a33351da05d6f50e2f68e5e302678ff2c31cc5",
+  "p6_a_climb_rule.py": "7ed2671d0a85d9571d2e4834207d725e35a77f718dd857a32980e27399be51d2",
+  "p6_a_calibration.py": "ba076b328b175a59fdc7d35553673db88d33190c2d6da47c156f4c3543b10410",
+  "p6_a_attribution.py": "2bf664966fb23c4375881320687a867cbfda1f8a3e3cc5481ab74e8d39b59c04",
+  "p6_a_versions.py": "71300f23748b0f87f2fdc64c7cc49cf6799ac7d094600922db687b81f441137f",
+  "validation/p6_a_points.json": "19c92a88e8740b9898861174432cbe997f5f45d77c28baf78d16276973797003",
+  "validation/p6_a_summary.json": "55b90562f7dcc0e05b473f74f6aadb772d84a961b5f239d4aad46497a00a79d1",
+  "validation/p6_a_inventory.json": "c81448c21dd146152ce082c88f405bb4d117e6b474e94af6c0eb669ebbf7dac4",
+  "validation/p6_a_climb_rule.json": "66b50651900a4e0a81aa188a192e8bc6b5b3742700809a58ab664b0f7c95c7de",
+  "validation/p6_a_calibration.json": "6b82a3a078e366ebb6cde14328c0389848e4d5384a5ed2e3423b01f6a0dcfb4f",
+  "validation/p6_a_attribution.json": "2542b5d640e7d0f8887ee1a3d57778c7ca0170b0335c5aef2a12b4f50b541488"
+ }
+}

@@ -1,0 +1,1011 @@
+{
+ "schema": "p6_a_climb_rule_v1",
+ "scope": "PROPOSAL / pointwise counterfactual on frozen v0.3 fixed-profile state histories (8 cases); not a re-solved RCAIDE Mission, not a new frozen model, not a feasibility relabel",
+ "rule_name": "R-EXCESS-0.98 (same constants as P5 p5_a_climb_rule.py)",
+ "rule_definition": {
+  "throttle_cap": 0.98,
+  "max_climb_rate_ms": 10.0,
+  "min_gradient": 0.024,
+  "max_total_climb_time_s": 1800.0,
+  "equation": "rc_i = clip((cap*F_full_i - D_i)/(m_i*g/V_i + m_i*dVdh_seg), gradmin*V_i, rcmax); theta_i=(D_i+(m_i*g/V_i+m_i*dVdh_seg)*rc_i)/F_full_i",
+  "acceleration_condition": "keep fixed-profile V(h); a=(dV/dh)*rc scales with achieved rc",
+  "minimum_climb_performance_basis": "2.4% gradient floor used uniformly as 2x the public two-engine OEI 1.2% lower bound (14 CFR 25.121); research screening assumption, no OEI model, not an airworthiness finding",
+  "max_time_basis": "1800 s total climb research guard to forbid buying throttle margin by climbing arbitrarily slowly",
+  "uniform": "same constants for all cases, no per-task tuning"
+ },
+ "fixed_profile": {
+  "climb_1": [
+   0,
+   3000,
+   125,
+   125,
+   10.0
+  ],
+  "climb_2": [
+   3000,
+   8000,
+   125,
+   "190-ish",
+   7.0
+  ],
+  "climb_3": [
+   8000,
+   "cruise_alt",
+   "190-ish",
+   "cruise_tas",
+   6.0
+  ],
+  "source": "profile4.legs unchanged; climb_2 vc=min(190,125+0.85*(v-125)); climb_3 vc->v"
+ },
+ "cases": [
+  {
+   "case": "S4_14/K027",
+   "segments": {
+    "climb_1": {
+     "fixed_duration_s": 299.99999999999943,
+     "rule_duration_s": 299.99999999999994,
+     "fixed_km": 37.379807383131194,
+     "rule_km": 37.49999999999999,
+     "rc_min_ms": 10.0,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.08,
+     "theta_max_in_segment": 0.7074223485169956,
+     "dv_dh": 0.0
+    },
+    "climb_2": {
+     "fixed_duration_s": 714.2857142857129,
+     "rule_duration_s": 500.0,
+     "fixed_km": 108.55547679371007,
+     "rule_km": 76.07026773375527,
+     "rc_min_ms": 10.0,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.05577833704275682,
+     "theta_max_in_segment": 0.8481268769066314,
+     "dv_dh": 0.010856214187004219
+    },
+    "climb_3": {
+     "fixed_duration_s": 815.7659243799982,
+     "rule_duration_s": 596.4584181318525,
+     "fixed_km": 150.07869272588863,
+     "rule_km": 110.16897478834134,
+     "rc_min_ms": 4.530130109997767,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.024,
+     "theta_max_in_segment": 1.0071352660594584,
+     "dv_dh": 0.0019570590516360714
+    }
+   },
+   "floor_violations": [
+    {
+     "tag": "climb_3",
+     "i": 14,
+     "rc_reg": 4.32087009384775,
+     "rc_min": 4.530130109997767,
+     "gradient": 0.022891369504704384
+    },
+    {
+     "tag": "climb_3",
+     "i": 15,
+     "rc_reg": 4.17599444902991,
+     "rc_min": 4.5326420028711825,
+     "gradient": 0.0221115779082556
+    }
+   ],
+   "cap_hits": 6,
+   "rc_max_hits": 40,
+   "theta_max": 1.0071352660594584,
+   "fixed": {
+    "climb_time_s": 1830.0516386657105,
+    "climb_km": 296.0139769027299,
+    "total_time_s": 22693.429280071137,
+    "total_km": 4201.930272941995,
+    "climb_burn_kg": 2369.6264937378146,
+    "throttle_max": 1.1188904603326595
+   },
+   "rule": {
+    "throttle_cap": 0.98,
+    "rc_max_ms": 10.0,
+    "min_gradient": 0.024,
+    "max_time_s": 1800.0,
+    "climb_time_s": 1396.4584181318523,
+    "climb_km": 223.73924252209662,
+    "total_time_s": 22259.83605953728,
+    "total_km": 4129.655538561362,
+    "min_gradient_observed": 0.024,
+    "min_rc_ms": 4.530130109997767,
+    "theta_max": 1.0071352660594584,
+    "floor_pass": false,
+    "time_pass": true,
+    "approx_climb_burn_kg": 1848.8919571085594,
+    "approx_burn_kg": 13071.246064128021,
+    "pass": false
+   },
+   "delta": {
+    "climb_time_s": -433.59322053385813,
+    "climb_km": -72.27473438063328,
+    "total_time_s": -433.5932205338577,
+    "total_km": -72.27473438063316
+   },
+   "baseline_feasible": false
+  },
+  {
+   "case": "S4_14/L016",
+   "segments": {
+    "climb_1": {
+     "fixed_duration_s": 299.99999999999943,
+     "rule_duration_s": 299.99999999999994,
+     "fixed_km": 37.379807383131194,
+     "rule_km": 37.49999999999999,
+     "rc_min_ms": 10.0,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.08,
+     "theta_max_in_segment": 0.6930690306060437,
+     "dv_dh": 0.0
+    },
+    "climb_2": {
+     "fixed_duration_s": 714.2857142857129,
+     "rule_duration_s": 500.0,
+     "fixed_km": 108.55547679371007,
+     "rule_km": 76.07026773375527,
+     "rc_min_ms": 10.0,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.05577833704275682,
+     "theta_max_in_segment": 0.8319880770693251,
+     "dv_dh": 0.010856214187004219
+    },
+    "climb_3": {
+     "fixed_duration_s": 815.7659243799982,
+     "rule_duration_s": 567.3815733963027,
+     "fixed_km": 150.07869272588863,
+     "rule_km": 104.72009171937694,
+     "rc_min_ms": 4.912002218951922,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.02600868393757337,
+     "theta_max_in_segment": 0.98,
+     "dv_dh": 0.0019570590516360714
+    }
+   },
+   "floor_violations": [],
+   "cap_hits": 7,
+   "rc_max_hits": 41,
+   "theta_max": 0.98,
+   "fixed": {
+    "climb_time_s": 1830.0516386657105,
+    "climb_km": 296.0139769027299,
+    "total_time_s": 22693.429280071137,
+    "total_km": 4201.930272941995,
+    "climb_burn_kg": 2410.899035979688,
+    "throttle_max": 1.0609609361483683
+   },
+   "rule": {
+    "throttle_cap": 0.98,
+    "rc_max_ms": 10.0,
+    "min_gradient": 0.024,
+    "max_time_s": 1800.0,
+    "climb_time_s": 1367.3815733963027,
+    "climb_km": 218.2903594531322,
+    "total_time_s": 22230.75921480173,
+    "total_km": 4124.206655492398,
+    "min_gradient_observed": 0.02600868393757337,
+    "min_rc_ms": 4.912002218951922,
+    "theta_max": 0.98,
+    "floor_pass": true,
+    "time_pass": true,
+    "approx_climb_burn_kg": 1849.5611693214623,
+    "approx_burn_kg": 12798.885629043802,
+    "pass": true
+   },
+   "delta": {
+    "climb_time_s": -462.6700652694078,
+    "climb_km": -77.7236174495977,
+    "total_time_s": -462.67006526940895,
+    "total_km": -77.72361744959744
+   },
+   "baseline_feasible": false
+  },
+  {
+   "case": "S4_14/M018",
+   "segments": {
+    "climb_1": {
+     "fixed_duration_s": 299.99999999999943,
+     "rule_duration_s": 299.99999999999994,
+     "fixed_km": 37.379807383131194,
+     "rule_km": 37.49999999999999,
+     "rc_min_ms": 10.0,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.08,
+     "theta_max_in_segment": 0.6920823102583006,
+     "dv_dh": 0.0
+    },
+    "climb_2": {
+     "fixed_duration_s": 714.2857142857129,
+     "rule_duration_s": 500.0,
+     "fixed_km": 108.55547679371007,
+     "rule_km": 76.07026773375527,
+     "rc_min_ms": 10.0,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.05577833704275682,
+     "theta_max_in_segment": 0.8308192344687101,
+     "dv_dh": 0.010856214187004219
+    },
+    "climb_3": {
+     "fixed_duration_s": 815.7659243799982,
+     "rule_duration_s": 564.4362778650257,
+     "fixed_km": 150.07869272588863,
+     "rule_km": 104.16736557733452,
+     "rc_min_ms": 5.001369798537953,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.026481878579617927,
+     "theta_max_in_segment": 0.9800000000000001,
+     "dv_dh": 0.0019570590516360714
+    }
+   },
+   "floor_violations": [],
+   "cap_hits": 7,
+   "rc_max_hits": 41,
+   "theta_max": 0.9800000000000001,
+   "fixed": {
+    "climb_time_s": 1830.0516386657105,
+    "climb_km": 296.0139769027299,
+    "total_time_s": 22693.429280071137,
+    "total_km": 4201.930272941995,
+    "climb_burn_kg": 2403.992369540618,
+    "throttle_max": 1.054220883803117
+   },
+   "rule": {
+    "throttle_cap": 0.98,
+    "rc_max_ms": 10.0,
+    "min_gradient": 0.024,
+    "max_time_s": 1800.0,
+    "climb_time_s": 1364.4362778650257,
+    "climb_km": 217.73763331108978,
+    "total_time_s": 22227.81391927045,
+    "total_km": 4123.653929350355,
+    "min_gradient_observed": 0.026481878579617927,
+    "min_rc_ms": 5.001369798537953,
+    "theta_max": 0.9800000000000001,
+    "floor_pass": true,
+    "time_pass": true,
+    "approx_climb_burn_kg": 1841.1650519805403,
+    "approx_burn_kg": 12681.730972917314,
+    "pass": true
+   },
+   "delta": {
+    "climb_time_s": -465.6153608006848,
+    "climb_km": -78.27634359164011,
+    "total_time_s": -465.6153608006862,
+    "total_km": -78.2763435916404
+   },
+   "baseline_feasible": false
+  },
+  {
+   "case": "S4_11/K027",
+   "segments": {
+    "climb_1": {
+     "fixed_duration_s": 299.99999999999943,
+     "rule_duration_s": 299.99999999999994,
+     "fixed_km": 37.379807383131194,
+     "rule_km": 37.49999999999999,
+     "rc_min_ms": 10.0,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.08,
+     "theta_max_in_segment": 0.7069182275807024,
+     "dv_dh": 0.0
+    },
+    "climb_2": {
+     "fixed_duration_s": 714.2857142857129,
+     "rule_duration_s": 500.0,
+     "fixed_km": 105.73758146425452,
+     "rule_km": 74.09969973581923,
+     "rc_min_ms": 10.0,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.05834346600823859,
+     "theta_max_in_segment": 0.8401913753553694,
+     "dv_dh": 0.009279759788655395
+    },
+    "climb_3": {
+     "fixed_duration_s": 623.8898915583324,
+     "rule_duration_s": 403.72314865432276,
+     "fixed_km": 109.42416891159478,
+     "rule_km": 70.94296625329754,
+     "rc_min_ms": 6.58594318654348,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.03667275306006271,
+     "theta_max_in_segment": 0.98,
+     "dv_dh": 0.0021873580188109384
+    }
+   },
+   "floor_violations": [],
+   "cap_hits": 7,
+   "rc_max_hits": 41,
+   "theta_max": 0.98,
+   "fixed": {
+    "climb_time_s": 1638.1756058440446,
+    "climb_km": 252.5415577589805,
+    "total_time_s": 37217.60752901716,
+    "total_km": 6615.529101608757,
+    "climb_burn_kg": 1836.9563619187684,
+    "throttle_max": 0.9402282395463181
+   },
+   "rule": {
+    "throttle_cap": 0.98,
+    "rc_max_ms": 10.0,
+    "min_gradient": 0.024,
+    "max_time_s": 1800.0,
+    "climb_time_s": 1203.7231486543228,
+    "climb_km": 182.54266598911676,
+    "total_time_s": 36783.15507182744,
+    "total_km": 6545.530209838893,
+    "min_gradient_observed": 0.03667275306006271,
+    "min_rc_ms": 6.58594318654348,
+    "theta_max": 0.98,
+    "floor_pass": true,
+    "time_pass": true,
+    "approx_climb_burn_kg": 1394.412942028895,
+    "approx_burn_kg": 16364.276102349715,
+    "pass": true
+   },
+   "delta": {
+    "climb_time_s": -434.4524571897218,
+    "climb_km": -69.99889176986375,
+    "total_time_s": -434.45245718972,
+    "total_km": -69.9988917698638
+   },
+   "baseline_feasible": true
+  },
+  {
+   "case": "S4_11/D093",
+   "segments": {
+    "climb_1": {
+     "fixed_duration_s": 299.99999999999943,
+     "rule_duration_s": 299.99999999999994,
+     "fixed_km": 37.379807383131194,
+     "rule_km": 37.49999999999999,
+     "rc_min_ms": 10.0,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.08,
+     "theta_max_in_segment": 0.7281873504708806,
+     "dv_dh": 0.0
+    },
+    "climb_2": {
+     "fixed_duration_s": 714.2857142857129,
+     "rule_duration_s": 500.0,
+     "fixed_km": 105.73758146425452,
+     "rule_km": 74.09969973581923,
+     "rc_min_ms": 10.0,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.05834346600823859,
+     "theta_max_in_segment": 0.857231738414277,
+     "dv_dh": 0.009279759788655395
+    },
+    "climb_3": {
+     "fixed_duration_s": 623.8898915583324,
+     "rule_duration_s": 421.5840928408606,
+     "fixed_km": 109.42416891159478,
+     "rule_km": 74.12552131677216,
+     "rc_min_ms": 5.705058275698605,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.03176768875951506,
+     "theta_max_in_segment": 0.9800000000000001,
+     "dv_dh": 0.0021873580188109384
+    }
+   },
+   "floor_violations": [],
+   "cap_hits": 8,
+   "rc_max_hits": 40,
+   "theta_max": 0.9800000000000001,
+   "fixed": {
+    "climb_time_s": 1638.1756058440446,
+    "climb_km": 252.5415577589805,
+    "total_time_s": 37217.60752901716,
+    "total_km": 6615.529101608757,
+    "climb_burn_kg": 2054.070405741062,
+    "throttle_max": 1.0004473769625606
+   },
+   "rule": {
+    "throttle_cap": 0.98,
+    "rc_max_ms": 10.0,
+    "min_gradient": 0.024,
+    "max_time_s": 1800.0,
+    "climb_time_s": 1221.5840928408606,
+    "climb_km": 185.7252210525914,
+    "total_time_s": 36801.01601601397,
+    "total_km": 6548.712764902368,
+    "min_gradient_observed": 0.03176768875951506,
+    "min_rc_ms": 5.705058275698605,
+    "theta_max": 0.9800000000000001,
+    "floor_pass": true,
+    "time_pass": true,
+    "approx_climb_burn_kg": 1574.6878798606922,
+    "approx_burn_kg": 19276.984348045255,
+    "pass": true
+   },
+   "delta": {
+    "climb_time_s": -416.591513003184,
+    "climb_km": -66.81633670638911,
+    "total_time_s": -416.59151300318626,
+    "total_km": -66.81633670638894
+   },
+   "baseline_feasible": false
+  },
+  {
+   "case": "S4_07/X093",
+   "segments": {
+    "climb_1": {
+     "fixed_duration_s": 299.99999999999943,
+     "rule_duration_s": 299.99999999999994,
+     "fixed_km": 37.379807383131194,
+     "rule_km": 37.49999999999999,
+     "rc_min_ms": 10.0,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.08,
+     "theta_max_in_segment": 0.7602477013256056,
+     "dv_dh": 0.0
+    },
+    "climb_2": {
+     "fixed_duration_s": 714.2857142857129,
+     "rule_duration_s": 500.0,
+     "fixed_km": 112.38721036839414,
+     "rule_km": 78.75,
+     "rc_min_ms": 10.0,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.05263157894736843,
+     "theta_max_in_segment": 0.9114298084007171,
+     "dv_dh": 0.012999999999999994
+    },
+    "climb_3": {
+     "fixed_duration_s": 737.953678448332,
+     "rule_duration_s": 504.1118470279472,
+     "fixed_km": 150.2523386965971,
+     "rule_km": 103.28979437324368,
+     "rc_min_ms": 5.674504187588729,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.02610281471752941,
+     "theta_max_in_segment": 0.9800000000000001,
+     "dv_dh": 0.006186140172895253
+    }
+   },
+   "floor_violations": [],
+   "cap_hits": 8,
+   "rc_max_hits": 40,
+   "theta_max": 0.9800000000000001,
+   "fixed": {
+    "climb_time_s": 1752.2393927340443,
+    "climb_km": 300.0193564481224,
+    "total_time_s": 21223.154041933107,
+    "total_km": 4467.20893190497,
+    "climb_burn_kg": 4663.931309069158,
+    "throttle_max": 1.0013718269936818
+   },
+   "rule": {
+    "throttle_cap": 0.98,
+    "rc_max_ms": 10.0,
+    "min_gradient": 0.024,
+    "max_time_s": 1800.0,
+    "climb_time_s": 1304.111847027947,
+    "climb_km": 219.5397943732437,
+    "total_time_s": 20775.02649622701,
+    "total_km": 4386.729369830091,
+    "min_gradient_observed": 0.02610281471752941,
+    "min_rc_ms": 5.674504187588729,
+    "theta_max": 0.9800000000000001,
+    "floor_pass": true,
+    "time_pass": true,
+    "approx_climb_burn_kg": 3564.8535941133637,
+    "approx_burn_kg": 24763.852640783432,
+    "pass": true
+   },
+   "delta": {
+    "climb_time_s": -448.1275457060972,
+    "climb_km": -80.47956207487869,
+    "total_time_s": -448.1275457060983,
+    "total_km": -80.47956207487914
+   },
+   "baseline_feasible": false
+  },
+  {
+   "case": "S4_07/K001",
+   "segments": {
+    "climb_1": {
+     "fixed_duration_s": 299.99999999999943,
+     "rule_duration_s": 299.99999999999994,
+     "fixed_km": 37.379807383131194,
+     "rule_km": 37.49999999999999,
+     "rc_min_ms": 10.0,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.08,
+     "theta_max_in_segment": 0.7097798974252166,
+     "dv_dh": 0.0
+    },
+    "climb_2": {
+     "fixed_duration_s": 714.2857142857129,
+     "rule_duration_s": 500.0,
+     "fixed_km": 112.38721036839414,
+     "rule_km": 78.75,
+     "rc_min_ms": 10.0,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.05263157894736843,
+     "theta_max_in_segment": 0.8498065803339772,
+     "dv_dh": 0.012999999999999994
+    },
+    "climb_3": {
+     "fixed_duration_s": 737.953678448332,
+     "rule_duration_s": 468.6212272022411,
+     "fixed_km": 150.2523386965971,
+     "rule_km": 95.73633458325043,
+     "rc_min_ms": 7.065978773897467,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.03250362122147209,
+     "theta_max_in_segment": 0.9800000000000001,
+     "dv_dh": 0.006186140172895253
+    }
+   },
+   "floor_violations": [],
+   "cap_hits": 6,
+   "rc_max_hits": 42,
+   "theta_max": 0.9800000000000001,
+   "fixed": {
+    "climb_time_s": 1752.2393927340443,
+    "climb_km": 300.0193564481224,
+    "total_time_s": 21223.154041933107,
+    "total_km": 4467.20893190497,
+    "climb_burn_kg": 4836.669007347635,
+    "throttle_max": 0.9097341985579361
+   },
+   "rule": {
+    "throttle_cap": 0.98,
+    "rc_max_ms": 10.0,
+    "min_gradient": 0.024,
+    "max_time_s": 1800.0,
+    "climb_time_s": 1268.621227202241,
+    "climb_km": 211.98633458325043,
+    "total_time_s": 20739.535876401304,
+    "total_km": 4379.175910040098,
+    "min_gradient_observed": 0.03250362122147209,
+    "min_rc_ms": 7.065978773897467,
+    "theta_max": 0.9800000000000001,
+    "floor_pass": true,
+    "time_pass": true,
+    "approx_climb_burn_kg": 3621.682102900217,
+    "approx_burn_kg": 24457.99137560201,
+    "pass": true
+   },
+   "delta": {
+    "climb_time_s": -483.61816553180324,
+    "climb_km": -88.03302186487196,
+    "total_time_s": -483.61816553180324,
+    "total_km": -88.03302186487235
+   },
+   "baseline_feasible": true
+  },
+  {
+   "case": "S4_07/K027",
+   "segments": {
+    "climb_1": {
+     "fixed_duration_s": 299.99999999999943,
+     "rule_duration_s": 299.99999999999994,
+     "fixed_km": 37.379807383131194,
+     "rule_km": 37.49999999999999,
+     "rc_min_ms": 10.0,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.08,
+     "theta_max_in_segment": 0.6938191678447995,
+     "dv_dh": 0.0
+    },
+    "climb_2": {
+     "fixed_duration_s": 714.2857142857129,
+     "rule_duration_s": 500.0,
+     "fixed_km": 112.38721036839414,
+     "rule_km": 78.75,
+     "rc_min_ms": 10.0,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.05263157894736843,
+     "theta_max_in_segment": 0.8450488142476819,
+     "dv_dh": 0.012999999999999994
+    },
+    "climb_3": {
+     "fixed_duration_s": 737.953678448332,
+     "rule_duration_s": 473.25538776990777,
+     "fixed_km": 150.2523386965971,
+     "rule_km": 96.72944796431632,
+     "rc_min_ms": 6.728015941911672,
+     "rc_max_ms": 10.0,
+     "gradient_min": 0.030948986509239124,
+     "theta_max_in_segment": 0.98,
+     "dv_dh": 0.006186140172895253
+    }
+   },
+   "floor_violations": [],
+   "cap_hits": 6,
+   "rc_max_hits": 42,
+   "theta_max": 0.98,
+   "fixed": {
+    "climb_time_s": 1752.2393927340443,
+    "climb_km": 300.0193564481224,
+    "total_time_s": 21223.154041933107,
+    "total_km": 4467.20893190497,
+    "climb_burn_kg": 4496.962594449549,
+    "throttle_max": 0.9310400064566682
+   },
+   "rule": {
+    "throttle_cap": 0.98,
+    "rc_max_ms": 10.0,
+    "min_gradient": 0.024,
+    "max_time_s": 1800.0,
+    "climb_time_s": 1273.2553877699079,
+    "climb_km": 212.9794479643163,
+    "total_time_s": 20744.170036968968,
+    "total_km": 4380.169023421164,
+    "min_gradient_observed": 0.030948986509239124,
+    "min_rc_ms": 6.728015941911672,
+    "theta_max": 0.98,
+    "floor_pass": true,
+    "time_pass": true,
+    "approx_climb_burn_kg": 3374.7529011068254,
+    "approx_burn_kg": 23575.936409437665,
+    "pass": true
+   },
+   "delta": {
+    "climb_time_s": -478.9840049641364,
+    "climb_km": -87.03990848380607,
+    "total_time_s": -478.9840049641389,
+    "total_km": -87.03990848380636
+   },
+   "baseline_feasible": true
+  }
+ ],
+ "throttle_cap_scan": [
+  {
+   "throttle_cap": 0.9,
+   "cases": {
+    "S4_14/K027": {
+     "floor_violations": 4,
+     "min_gradient_observed": 0.024,
+     "climb_time_s": 1456.8827221762265,
+     "climb_km": 235.00044435513513,
+     "approx_burn_kg": 13133.209161398694,
+     "pass": false
+    },
+    "S4_14/L016": {
+     "floor_violations": 3,
+     "min_gradient_observed": 0.024,
+     "climb_time_s": 1426.6900472430166,
+     "climb_km": 229.3684894673827,
+     "approx_burn_kg": 12859.778712551659,
+     "pass": false
+    },
+    "S4_14/M018": {
+     "floor_violations": 3,
+     "min_gradient_observed": 0.024,
+     "climb_time_s": 1423.528792772097,
+     "climb_km": 228.77799351215364,
+     "approx_burn_kg": 12742.059790670046,
+     "pass": false
+    },
+    "S4_11/K027": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.030077892377689253,
+     "climb_time_s": 1241.2249858593195,
+     "climb_km": 189.21259480509877,
+     "approx_burn_kg": 16397.184485119426,
+     "pass": true
+    },
+    "S4_11/D093": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.025054570369407853,
+     "climb_time_s": 1273.909491811307,
+     "climb_km": 195.0209884725238,
+     "approx_burn_kg": 19329.732536715324,
+     "pass": true
+    },
+    "S4_07/X093": {
+     "floor_violations": 3,
+     "min_gradient_observed": 0.023999999999999997,
+     "climb_time_s": 1363.9292384539917,
+     "climb_km": 232.06151341661518,
+     "approx_burn_kg": 24889.14977872151,
+     "pass": false
+    },
+    "S4_07/K001": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.026847473459162444,
+     "climb_time_s": 1306.4114623343671,
+     "climb_km": 220.0056658371109,
+     "approx_burn_kg": 24537.900997290555,
+     "pass": true
+    },
+    "S4_07/K027": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.02533751811998141,
+     "climb_time_s": 1313.8595393726232,
+     "climb_km": 221.5941307804976,
+     "approx_burn_kg": 23657.26615194656,
+     "pass": true
+    }
+   }
+  },
+  {
+   "throttle_cap": 0.95,
+   "cases": {
+    "S4_14/K027": {
+     "floor_violations": 3,
+     "min_gradient_observed": 0.024,
+     "climb_time_s": 1417.9052169631523,
+     "climb_km": 227.74375855346585,
+     "approx_burn_kg": 13093.326376273453,
+     "pass": false
+    },
+    "S4_14/L016": {
+     "floor_violations": 1,
+     "min_gradient_observed": 0.024,
+     "climb_time_s": 1387.5715644303732,
+     "climb_km": 222.06833713106317,
+     "approx_burn_kg": 12819.664012469728,
+     "pass": false
+    },
+    "S4_14/M018": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.02435974524074752,
+     "climb_time_s": 1384.0050184028219,
+     "climb_km": 221.39961984031146,
+     "approx_burn_kg": 12701.742559377519,
+     "pass": true
+    },
+    "S4_11/K027": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.03419968030417266,
+     "climb_time_s": 1214.7909189941763,
+     "climb_km": 184.5142142846663,
+     "approx_burn_kg": 16374.011449067777,
+     "pass": true
+    },
+    "S4_11/D093": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.029250269363224855,
+     "climb_time_s": 1237.6420180450305,
+     "climb_km": 188.58106726971636,
+     "approx_burn_kg": 19293.194180484817,
+     "pass": true
+    },
+    "S4_07/X093": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.024080130131138234,
+     "climb_time_s": 1323.5122229168078,
+     "climb_km": 223.64471590030212,
+     "approx_burn_kg": 24804.1475843587,
+     "pass": true
+    },
+    "S4_07/K001": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.030382565810605968,
+     "climb_time_s": 1279.6520745019095,
+     "climb_km": 214.33615088263778,
+     "approx_burn_kg": 24481.27862869738,
+     "pass": true
+    },
+    "S4_07/K027": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.028844685863267487,
+     "climb_time_s": 1285.4344407724875,
+     "climb_km": 215.57158335133704,
+     "approx_burn_kg": 23600.320496323355,
+     "pass": true
+    }
+   }
+  },
+  {
+   "throttle_cap": 0.98,
+   "cases": {
+    "S4_14/K027": {
+     "floor_violations": 2,
+     "min_gradient_observed": 0.024,
+     "climb_time_s": 1396.4584181318523,
+     "climb_km": 223.73924252209662,
+     "approx_burn_kg": 13071.246064128021,
+     "pass": false
+    },
+    "S4_14/L016": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.02600868393757337,
+     "climb_time_s": 1367.3815733963027,
+     "climb_km": 218.2903594531322,
+     "approx_burn_kg": 12798.885629043802,
+     "pass": true
+    },
+    "S4_14/M018": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.026481878579617927,
+     "climb_time_s": 1364.4362778650257,
+     "climb_km": 217.73763331108978,
+     "approx_burn_kg": 12681.730972917314,
+     "pass": true
+    },
+    "S4_11/K027": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.03667275306006271,
+     "climb_time_s": 1203.7231486543228,
+     "climb_km": 182.54266598911676,
+     "approx_burn_kg": 16364.276102349715,
+     "pass": true
+    },
+    "S4_11/D093": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.03176768875951506,
+     "climb_time_s": 1221.5840928408606,
+     "climb_km": 185.7252210525914,
+     "approx_burn_kg": 19276.984348045255,
+     "pass": true
+    },
+    "S4_07/X093": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.02610281471752941,
+     "climb_time_s": 1304.111847027947,
+     "climb_km": 219.5397943732437,
+     "approx_burn_kg": 24763.852640783432,
+     "pass": true
+    },
+    "S4_07/K001": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.03250362122147209,
+     "climb_time_s": 1268.621227202241,
+     "climb_km": 211.98633458325043,
+     "approx_burn_kg": 24457.99137560201,
+     "pass": true
+    },
+    "S4_07/K027": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.030948986509239124,
+     "climb_time_s": 1273.2553877699079,
+     "climb_km": 212.9794479643163,
+     "approx_burn_kg": 23575.936409437665,
+     "pass": true
+    }
+   }
+  },
+  {
+   "throttle_cap": 0.99,
+   "cases": {
+    "S4_14/K027": {
+     "floor_violations": 2,
+     "min_gradient_observed": 0.024,
+     "climb_time_s": 1389.7747750931544,
+     "climb_km": 222.4896947087808,
+     "approx_burn_kg": 13064.341980677193,
+     "pass": false
+    },
+    "S4_14/L016": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.026716100216944236,
+     "climb_time_s": 1361.6253786982024,
+     "climb_km": 217.21228942436562,
+     "approx_burn_kg": 12792.958541055856,
+     "pass": true
+    },
+    "S4_14/M018": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.027189256359241392,
+     "climb_time_s": 1358.8083418528054,
+     "climb_km": 216.68364964543161,
+     "approx_burn_kg": 12675.974067017065,
+     "pass": true
+    },
+    "S4_11/K027": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.0374971106453594,
+     "climb_time_s": 1200.3072074377756,
+     "climb_km": 181.9342112088387,
+     "approx_burn_kg": 16361.271840992516,
+     "pass": true
+    },
+    "S4_11/D093": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.032606828558278456,
+     "climb_time_s": 1216.9382251820975,
+     "climb_km": 184.89854506881628,
+     "approx_burn_kg": 19272.290786486737,
+     "pass": true
+    },
+    "S4_07/X093": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.02677704291299313,
+     "climb_time_s": 1298.2113737975462,
+     "climb_km": 218.29144097685884,
+     "approx_burn_kg": 24751.597231199456,
+     "pass": true
+    },
+    "S4_07/K001": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.03321063969176078,
+     "climb_time_s": 1265.55999618637,
+     "climb_km": 211.33255900949473,
+     "approx_burn_kg": 24451.535949977297,
+     "pass": true
+    },
+    "S4_07/K027": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.031650420057896346,
+     "climb_time_s": 1270.0404696586916,
+     "climb_km": 212.29266603101695,
+     "approx_burn_kg": 23569.502519120924,
+     "pass": true
+    }
+   }
+  },
+  {
+   "throttle_cap": 1.0,
+   "cases": {
+    "S4_14/K027": {
+     "floor_violations": 1,
+     "min_gradient_observed": 0.024,
+     "climb_time_s": 1383.6411941626266,
+     "climb_km": 221.3413049366829,
+     "approx_burn_kg": 13057.983167712651,
+     "pass": false
+    },
+    "S4_14/L016": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.0274235164963151,
+     "climb_time_s": 1356.1043098876264,
+     "climb_km": 216.17830473575629,
+     "approx_burn_kg": 12787.274063714167,
+     "pass": true
+    },
+    "S4_14/M018": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.02789663413886486,
+     "climb_time_s": 1353.407167000029,
+     "climb_km": 215.67217966832936,
+     "approx_burn_kg": 12670.449530641714,
+     "pass": true
+    },
+    "S4_11/K027": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.038321468230656075,
+     "climb_time_s": 1197.5920851953365,
+     "climb_km": 181.44981101137307,
+     "approx_burn_kg": 16358.875619392424,
+     "pass": true
+    },
+    "S4_11/D093": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.03344596835704186,
+     "climb_time_s": 1212.9406786961604,
+     "climb_km": 184.1863367101573,
+     "approx_burn_kg": 19268.244109525273,
+     "pass": true
+    },
+    "S4_07/X093": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.02745127110845686,
+     "climb_time_s": 1293.3690604106148,
+     "climb_km": 217.26183605654697,
+     "approx_burn_kg": 24741.54250642468,
+     "pass": true
+    },
+    "S4_07/K001": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.03391765816204949,
+     "climb_time_s": 1262.609264939105,
+     "climb_km": 210.7024260826537,
+     "approx_burn_kg": 24445.31335392472,
+     "pass": true
+    },
+    "S4_07/K027": {
+     "floor_violations": 0,
+     "min_gradient_observed": 0.032351853606553564,
+     "climb_time_s": 1266.9446063078308,
+     "climb_km": 211.6313656367446,
+     "approx_burn_kg": 23563.30686403774,
+     "pass": true
+    }
+   }
+  }
+ ],
+ "limits": [
+  "drag and full-throttle thrust are taken at the fixed-profile V(h), alt, mass; not a new nonlinear trajectory",
+  "no re-closure of fuel/mass/OEW/engine size; approximate burn uses fixed-profile point mass flow applied to new durations",
+  "2.4% gradient, 1800 s, 0.98 cap are research assumptions, not airworthiness findings; no OEI, no field length",
+  "cruise distance stays exactly cruise_range_km; total air range/time change and are reported separately",
+  "passing the rule is a proposal-level screening result, NOT a v0.3 feasibility label; a new profile version + new fingerprint + full re-solve is required before any feasibility claim"
+ ]
+}
