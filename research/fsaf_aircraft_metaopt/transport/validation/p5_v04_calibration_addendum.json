@@ -1,0 +1,35 @@
+{
+ "schema": "p5_v04_calibration_addendum_v1",
+ "scope": "additional reference-point checks for v0.4; no model change beyond structural-limits exponents",
+ "oew_reference_check": {
+  "design": "X0 with mass 73413 kg (737-800 T01 reference m_start)",
+  "area_m2": 126.57,
+  "oew_model_kg": 41538.3,
+  "official_737_800_oew_kg": 41413.0,
+  "residual_pct": 0.3,
+  "verdict": "OEW model is anchored to the 737-800 reference within +0.30% — no OEW change made"
+ },
+ "tail_volume_check": {
+  "model": "V_H=x17=0.90 default; V_V=0.083 fixed",
+  "model_at_ref": {
+   "htail_m2": 29.0,
+   "vtail_m2": 22.94
+  },
+  "official_737_800_geometry": {
+   "htail_m2": 41.02,
+   "vtail_m2": 34.89,
+   "implied_VH": 1.474,
+   "implied_VV": 0.106
+  },
+  "model_area_ratio_vs_official": [
+   -0.293,
+   -0.343
+  ],
+  "verdict": "model tails are 29%/34% smaller than official 737-800 geometry; V_H implied by official geometry (~1.47) exceeds x17 bound 1.15, cannot be calibrated without changing bounds; V_V could be raised but evidence conflicts (DLR design V_V .065). No tail-volume change."
+ },
+ "propulsion_check": {
+  "TIT_K": 1500.0,
+  "note": "TIT 1500 K from official 737-800 model; no public high-altitude thrust deck -> high-altitude available thrust remains FD2 reconstruction; no propulsion change."
+ },
+ "conclusion": "After 737-reference OEW check (+0.30%) and tail/propulsion review, v0.4 remains structural-limits-only candidate."
+}
