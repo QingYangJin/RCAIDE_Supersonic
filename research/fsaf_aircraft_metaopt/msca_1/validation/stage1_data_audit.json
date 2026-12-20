@@ -1,0 +1,930 @@
+{
+  "schema": "msca1_stage1_data_audit_v1",
+  "generated_at": "2026-12-20T17:24:20+08:00",
+  "p6_expected_index_sha": "12c3dd27045f1e291710eade77d2e30dd3830203a0c042e37cd3c7582e91f264",
+  "p6_actual_index_sha": "12c3dd27045f1e291710eade77d2e30dd3830203a0c042e37cd3c7582e91f264",
+  "inputs_sha256": {
+    "p6_v03_pool.npz": "90a3e159ceeb0520bc811662d0ae059717db8de99eaf3f73127a7422c210a580",
+    "p6_data_records.json": "27b357dadd7d71d422a0c2f19dea7c1d264e74e998745487d58a7358184f8d84",
+    "p6_b_audit.json": "1e43ee7721a87883e0ac59c876dba6452ad0bfeae46a8bbd014ecb6fced361f6",
+    "p6_b_new_runs_audit.json": "9acefbe46f22fed63c738955ca215d7fbef1195a5f364d9d75adda4dce246166",
+    "tasks.csv": "c07376d1eb7f090d95765e847f0790df76cdf90cae985acc9ad3c2e39364742e"
+  },
+  "totals": {
+    "n_total_valid": 1100,
+    "n_total_feasible": 662,
+    "n_total_infeasible": 438,
+    "n_c80_s1_8": 640,
+    "n_c80_feasible": 438,
+    "n_b_ext_428": 428,
+    "n_b_s414_n32": 32,
+    "n_b_total": 460,
+    "n_b_feasible": 224,
+    "n_numerical_failures": 0,
+    "n_full_4class": 1098,
+    "n_partial_or_missing_margins": 2
+  },
+  "partial_margin_records": [
+    {
+      "task": "S4_07",
+      "design": "H001",
+      "feasible": false,
+      "fuel_kg": null,
+      "throttle_max": 1.210252019970982,
+      "codes": [
+        "throttle_margin"
+      ],
+      "g4": [
+        0.21025201997098208,
+        null,
+        null,
+        null
+      ],
+      "margin_status": "partial_throttle_only_cited"
+    },
+    {
+      "task": "S4_07",
+      "design": "H002",
+      "feasible": true,
+      "fuel_kg": 25985.673809048807,
+      "throttle_max": 0.997745592499669,
+      "codes": [],
+      "g4": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "margin_status": "missing_margins_cited_feasible"
+    }
+  ],
+  "numerical_failures": [],
+  "per_task": {
+    "S4_01": {
+      "n_valid": 80,
+      "n_feasible": 66,
+      "n_infeasible": 14,
+      "feasible_rate": 0.825,
+      "best_fuel_kg": 12424.699695358257,
+      "median_fuel_kg": 14316.3106353236,
+      "min_infeasible_violation": 0.1478220680616189,
+      "constraints": {
+        "throttle": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 14,
+          "viol_rate": 0.175,
+          "min_g": -0.13678499551150272,
+          "median_g": -0.07086443495563953,
+          "max_g": 0.4742693628003607
+        },
+        "mass": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 8,
+          "viol_rate": 0.1,
+          "min_g": -0.43317012098292934,
+          "median_g": -0.31025878207163804,
+          "max_g": 0.3724246112629298
+        },
+        "tank": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 6,
+          "viol_rate": 0.075,
+          "min_g": -2.3424946465911054,
+          "median_g": -0.9609450955780696,
+          "max_g": 0.46828301474290385
+        },
+        "stall_thrust": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.07805476786111877,
+          "median_g": -0.03526480131996643,
+          "max_g": -0.019894002128256566
+        }
+      },
+      "dominant_infeasible_constraint": {
+        "throttle": 11,
+        "mass": 2,
+        "tank": 1,
+        "stall_thrust": 0
+      },
+      "multi_constraint_infeasible_count": 8
+    },
+    "S4_02": {
+      "n_valid": 80,
+      "n_feasible": 60,
+      "n_infeasible": 20,
+      "feasible_rate": 0.75,
+      "best_fuel_kg": 27498.763597566765,
+      "median_fuel_kg": 32681.698090851656,
+      "min_infeasible_violation": 0.0004240806081874382,
+      "constraints": {
+        "throttle": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 20,
+          "viol_rate": 0.25,
+          "min_g": -0.10439244307350257,
+          "median_g": -0.05126701300956028,
+          "max_g": 0.6888391545406636
+        },
+        "mass": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 6,
+          "viol_rate": 0.075,
+          "min_g": -0.5048913403889385,
+          "median_g": -0.399074329856658,
+          "max_g": 0.19037697032668763
+        },
+        "tank": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 10,
+          "viol_rate": 0.125,
+          "min_g": -1.7375885764173125,
+          "median_g": -0.6056654450683414,
+          "max_g": 0.5406506256727395
+        },
+        "stall_thrust": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.06183812423081722,
+          "median_g": -0.022974957347529704,
+          "max_g": -0.010597351560066425
+        }
+      },
+      "dominant_infeasible_constraint": {
+        "throttle": 17,
+        "mass": 0,
+        "tank": 3,
+        "stall_thrust": 0
+      },
+      "multi_constraint_infeasible_count": 10
+    },
+    "S4_03": {
+      "n_valid": 80,
+      "n_feasible": 60,
+      "n_infeasible": 20,
+      "feasible_rate": 0.75,
+      "best_fuel_kg": 12889.304814479066,
+      "median_fuel_kg": 14751.368161944723,
+      "min_infeasible_violation": 0.008652656140226256,
+      "constraints": {
+        "throttle": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 20,
+          "viol_rate": 0.25,
+          "min_g": -0.11259856878607954,
+          "median_g": -0.05763964622248337,
+          "max_g": 0.6150811307193855
+        },
+        "mass": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 7,
+          "viol_rate": 0.0875,
+          "min_g": -0.44564872654857146,
+          "median_g": -0.3302222269766822,
+          "max_g": 0.3038133005507746
+        },
+        "tank": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 2,
+          "viol_rate": 0.025,
+          "min_g": -4.182118027261962,
+          "median_g": -1.9563613371022692,
+          "max_g": 0.2735064518242255
+        },
+        "stall_thrust": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.07827127340778198,
+          "median_g": -0.03387953748972146,
+          "max_g": -0.017431192649656792
+        }
+      },
+      "dominant_infeasible_constraint": {
+        "throttle": 18,
+        "mass": 2,
+        "tank": 0,
+        "stall_thrust": 0
+      },
+      "multi_constraint_infeasible_count": 7
+    },
+    "S4_04": {
+      "n_valid": 80,
+      "n_feasible": 54,
+      "n_infeasible": 26,
+      "feasible_rate": 0.675,
+      "best_fuel_kg": 3665.3488673038664,
+      "median_fuel_kg": 4162.103766007785,
+      "min_infeasible_violation": 0.002289428243771103,
+      "constraints": {
+        "throttle": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 24,
+          "viol_rate": 0.3,
+          "min_g": -0.13263315897082315,
+          "median_g": -0.09145842196384829,
+          "max_g": 0.6791067967450599
+        },
+        "mass": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 14,
+          "viol_rate": 0.175,
+          "min_g": -0.26946500099079035,
+          "median_g": -0.1219590725542413,
+          "max_g": 0.7025406357889913
+        },
+        "tank": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 9,
+          "viol_rate": 0.1125,
+          "min_g": -1.8547418747732487,
+          "median_g": -0.6521718202412412,
+          "max_g": 0.5714718595625009
+        },
+        "stall_thrust": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.10854389568268284,
+          "median_g": -0.05026111221581861,
+          "max_g": -0.03347919770122936
+        }
+      },
+      "dominant_infeasible_constraint": {
+        "throttle": 18,
+        "mass": 8,
+        "tank": 0,
+        "stall_thrust": 0
+      },
+      "multi_constraint_infeasible_count": 12
+    },
+    "S4_05": {
+      "n_valid": 80,
+      "n_feasible": 66,
+      "n_infeasible": 14,
+      "feasible_rate": 0.825,
+      "best_fuel_kg": 37556.23774562747,
+      "median_fuel_kg": 43629.39570243831,
+      "min_infeasible_violation": 0.11333389903467561,
+      "constraints": {
+        "throttle": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 14,
+          "viol_rate": 0.175,
+          "min_g": -0.11612453835796652,
+          "median_g": -0.0628793996707952,
+          "max_g": 0.4518441131330009
+        },
+        "mass": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 4,
+          "viol_rate": 0.05,
+          "min_g": -0.5519538334615005,
+          "median_g": -0.4534163653435149,
+          "max_g": 0.15073445618908843
+        },
+        "tank": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 2,
+          "viol_rate": 0.025,
+          "min_g": -2.7189943796862686,
+          "median_g": -1.2389322486951124,
+          "max_g": 0.2803017608410636
+        },
+        "stall_thrust": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.07100475678317954,
+          "median_g": -0.02685119108943574,
+          "max_g": -0.012101736459654587
+        }
+      },
+      "dominant_infeasible_constraint": {
+        "throttle": 13,
+        "mass": 0,
+        "tank": 1,
+        "stall_thrust": 0
+      },
+      "multi_constraint_infeasible_count": 4
+    },
+    "S4_06": {
+      "n_valid": 80,
+      "n_feasible": 37,
+      "n_infeasible": 43,
+      "feasible_rate": 0.4625,
+      "best_fuel_kg": 25956.30379762716,
+      "median_fuel_kg": 28694.740479748143,
+      "min_infeasible_violation": 0.0001362320459641353,
+      "constraints": {
+        "throttle": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 43,
+          "viol_rate": 0.5375,
+          "min_g": -0.07255412645675391,
+          "median_g": 0.025311286806890432,
+          "max_g": 0.9975276087187828
+        },
+        "mass": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 5,
+          "viol_rate": 0.0625,
+          "min_g": -0.522245129145023,
+          "median_g": -0.41321722365044633,
+          "max_g": 0.19719084333529885
+        },
+        "tank": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 4,
+          "viol_rate": 0.05,
+          "min_g": -2.8648368862507243,
+          "median_g": -1.2743276297909614,
+          "max_g": 0.3410904747393381
+        },
+        "stall_thrust": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.07560091728191147,
+          "median_g": -0.03092691076881854,
+          "max_g": -0.0167611904549849
+        }
+      },
+      "dominant_infeasible_constraint": {
+        "throttle": 43,
+        "mass": 0,
+        "tank": 0,
+        "stall_thrust": 0
+      },
+      "multi_constraint_infeasible_count": 6
+    },
+    "S4_07": {
+      "n_valid": 80,
+      "n_feasible": 34,
+      "n_infeasible": 46,
+      "feasible_rate": 0.425,
+      "best_fuel_kg": 22518.39249950988,
+      "median_fuel_kg": 25526.046381619017,
+      "min_infeasible_violation": 0.012255170164524376,
+      "constraints": {
+        "throttle": {
+          "n_finite": 79,
+          "n_missing": 1,
+          "n_violated": 46,
+          "viol_rate": 0.5822784810126582,
+          "min_g": -0.06895999354333182,
+          "median_g": 0.059498906752355474,
+          "max_g": 1.000195654326315
+        },
+        "mass": {
+          "n_finite": 78,
+          "n_missing": 2,
+          "n_violated": 5,
+          "viol_rate": 0.0641025641025641,
+          "min_g": -0.5167283408951312,
+          "median_g": -0.40429957488081253,
+          "max_g": 0.16273906676507752
+        },
+        "tank": {
+          "n_finite": 78,
+          "n_missing": 2,
+          "n_violated": 3,
+          "viol_rate": 0.038461538461538464,
+          "min_g": -3.5389498213798736,
+          "median_g": -1.5800394125881558,
+          "max_g": 0.3585721935569769
+        },
+        "stall_thrust": {
+          "n_finite": 78,
+          "n_missing": 2,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.07711419337423987,
+          "median_g": -0.030456131722423153,
+          "max_g": -0.01581700439212252
+        }
+      },
+      "dominant_infeasible_constraint": {
+        "throttle": 46,
+        "mass": 0,
+        "tank": 0,
+        "stall_thrust": 0
+      },
+      "multi_constraint_infeasible_count": 5
+    },
+    "S4_08": {
+      "n_valid": 80,
+      "n_feasible": 61,
+      "n_infeasible": 19,
+      "feasible_rate": 0.7625,
+      "best_fuel_kg": 4039.945506448137,
+      "median_fuel_kg": 4456.038644192144,
+      "min_infeasible_violation": 0.0007623584172056219,
+      "constraints": {
+        "throttle": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 18,
+          "viol_rate": 0.225,
+          "min_g": -0.11722109571291028,
+          "median_g": -0.06142068349531046,
+          "max_g": 0.5475692105027425
+        },
+        "mass": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 12,
+          "viol_rate": 0.15,
+          "min_g": -0.30731675862402946,
+          "median_g": -0.16115747662754498,
+          "max_g": 0.7513239732359973
+        },
+        "tank": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 1,
+          "viol_rate": 0.0125,
+          "min_g": -3.484898338826073,
+          "median_g": -1.7005506237128167,
+          "max_g": 0.10593774179703161
+        },
+        "stall_thrust": {
+          "n_finite": 80,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.09248996752716321,
+          "median_g": -0.032937078572082404,
+          "max_g": -0.01605682025704104
+        }
+      },
+      "dominant_infeasible_constraint": {
+        "throttle": 11,
+        "mass": 8,
+        "tank": 0,
+        "stall_thrust": 0
+      },
+      "multi_constraint_infeasible_count": 11
+    },
+    "S4_09": {
+      "n_valid": 33,
+      "n_feasible": 33,
+      "n_infeasible": 0,
+      "feasible_rate": 1.0,
+      "best_fuel_kg": 4456.12453778139,
+      "median_fuel_kg": 4881.810237020487,
+      "min_infeasible_violation": null,
+      "constraints": {
+        "throttle": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.09478427411025223,
+          "median_g": -0.07032987742121898,
+          "max_g": -0.04794901945913455
+        },
+        "mass": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.3403305247779601,
+          "median_g": -0.24467399512789725,
+          "max_g": -0.13923815787490953
+        },
+        "tank": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -5.763953791043593,
+          "median_g": -3.100668831273127,
+          "max_g": -2.07218780770708
+        },
+        "stall_thrust": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.04009847776326223,
+          "median_g": -0.029753047668934694,
+          "max_g": -0.020284827927424826
+        }
+      },
+      "dominant_infeasible_constraint": {
+        "throttle": 0,
+        "mass": 0,
+        "tank": 0,
+        "stall_thrust": 0
+      },
+      "multi_constraint_infeasible_count": 0
+    },
+    "S4_10": {
+      "n_valid": 33,
+      "n_feasible": 33,
+      "n_infeasible": 0,
+      "feasible_rate": 1.0,
+      "best_fuel_kg": 15996.790771132451,
+      "median_fuel_kg": 17894.882445323732,
+      "min_infeasible_violation": null,
+      "constraints": {
+        "throttle": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.08985045583644785,
+          "median_g": -0.059614455067314616,
+          "max_g": -0.039539729968718657
+        },
+        "mass": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.46193959387780814,
+          "median_g": -0.3820093652519625,
+          "max_g": -0.2946961438495024
+        },
+        "tank": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -3.8803448551030315,
+          "median_g": -1.9482201993305963,
+          "max_g": -1.2312779359407413
+        },
+        "stall_thrust": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.03801122643178083,
+          "median_g": -0.02521988930468741,
+          "max_g": -0.0167272788423936
+        }
+      },
+      "dominant_infeasible_constraint": {
+        "throttle": 0,
+        "mass": 0,
+        "tank": 0,
+        "stall_thrust": 0
+      },
+      "multi_constraint_infeasible_count": 0
+    },
+    "S4_11": {
+      "n_valid": 83,
+      "n_feasible": 10,
+      "n_infeasible": 73,
+      "feasible_rate": 0.12048192771084337,
+      "best_fuel_kg": 16806.819522239588,
+      "median_fuel_kg": 18607.255942079584,
+      "min_infeasible_violation": 0.0004473769625605861,
+      "constraints": {
+        "throttle": {
+          "n_finite": 83,
+          "n_missing": 0,
+          "n_violated": 72,
+          "viol_rate": 0.8674698795180723,
+          "min_g": -0.05977176045368193,
+          "median_g": 0.1284451666699209,
+          "max_g": 1.791571815472714
+        },
+        "mass": {
+          "n_finite": 83,
+          "n_missing": 0,
+          "n_violated": 8,
+          "viol_rate": 0.0963855421686747,
+          "min_g": -0.42938032625499867,
+          "median_g": -0.31314620984680475,
+          "max_g": 0.32777052744598245
+        },
+        "tank": {
+          "n_finite": 83,
+          "n_missing": 0,
+          "n_violated": 39,
+          "viol_rate": 0.46987951807228917,
+          "min_g": -0.7087235289235047,
+          "median_g": -0.024262342531146796,
+          "max_g": 0.6663784324490334
+        },
+        "stall_thrust": {
+          "n_finite": 83,
+          "n_missing": 0,
+          "n_violated": 5,
+          "viol_rate": 0.060240963855421686,
+          "min_g": -0.06156086000721435,
+          "median_g": -0.02478803687909309,
+          "max_g": 0.15082120379260222
+        }
+      },
+      "dominant_infeasible_constraint": {
+        "throttle": 62,
+        "mass": 0,
+        "tank": 11,
+        "stall_thrust": 0
+      },
+      "multi_constraint_infeasible_count": 38
+    },
+    "S4_12": {
+      "n_valid": 33,
+      "n_feasible": 33,
+      "n_infeasible": 0,
+      "feasible_rate": 1.0,
+      "best_fuel_kg": 10293.723288166628,
+      "median_fuel_kg": 11093.361364810466,
+      "min_infeasible_violation": null,
+      "constraints": {
+        "throttle": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.06994185618968661,
+          "median_g": -0.04375664865576283,
+          "max_g": -0.02097527764244081
+        },
+        "mass": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.4369425306442279,
+          "median_g": -0.35548514301270406,
+          "max_g": -0.26176870930885493
+        },
+        "tank": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -7.19225194023032,
+          "median_g": -4.007036999017359,
+          "max_g": -2.8318418517166983
+        },
+        "stall_thrust": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.02958889532541222,
+          "median_g": -0.01851124587478591,
+          "max_g": -0.008873589126666004
+        }
+      },
+      "dominant_infeasible_constraint": {
+        "throttle": 0,
+        "mass": 0,
+        "tank": 0,
+        "stall_thrust": 0
+      },
+      "multi_constraint_infeasible_count": 0
+    },
+    "S4_13": {
+      "n_valid": 33,
+      "n_feasible": 33,
+      "n_infeasible": 0,
+      "feasible_rate": 1.0,
+      "best_fuel_kg": 22261.395292680856,
+      "median_fuel_kg": 24891.98667047503,
+      "min_infeasible_violation": null,
+      "constraints": {
+        "throttle": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.07308593200109868,
+          "median_g": -0.03297682011039706,
+          "max_g": -0.010574806501976437
+        },
+        "mass": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.5016308459435079,
+          "median_g": -0.41927545725288656,
+          "max_g": -0.3267286459676546
+        },
+        "tank": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -2.177866070499377,
+          "median_g": -0.9629153345158635,
+          "max_g": -0.48696310547585403
+        },
+        "stall_thrust": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.024398034629180887,
+          "median_g": -0.011008542642674944,
+          "max_g": -0.003530152632222433
+        }
+      },
+      "dominant_infeasible_constraint": {
+        "throttle": 0,
+        "mass": 0,
+        "tank": 0,
+        "stall_thrust": 0
+      },
+      "multi_constraint_infeasible_count": 0
+    },
+    "S4_14": {
+      "n_valid": 179,
+      "n_feasible": 16,
+      "n_infeasible": 163,
+      "feasible_rate": 0.0893854748603352,
+      "best_fuel_kg": 11800.431654314554,
+      "median_fuel_kg": 11831.819461019935,
+      "min_infeasible_violation": 0.0031963798461382975,
+      "constraints": {
+        "throttle": {
+          "n_finite": 179,
+          "n_missing": 0,
+          "n_violated": 163,
+          "viol_rate": 0.9106145251396648,
+          "min_g": -0.00426455934735348,
+          "median_g": 0.13564134309250453,
+          "max_g": 2.5029856540669737
+        },
+        "mass": {
+          "n_finite": 179,
+          "n_missing": 0,
+          "n_violated": 7,
+          "viol_rate": 0.03910614525139665,
+          "min_g": -0.43951731971263974,
+          "median_g": -0.39455383901485275,
+          "max_g": 0.30852157118665163
+        },
+        "tank": {
+          "n_finite": 179,
+          "n_missing": 0,
+          "n_violated": 11,
+          "viol_rate": 0.061452513966480445,
+          "min_g": -1.8394861159522136,
+          "median_g": -0.9833621656107434,
+          "max_g": 0.6081988689599734
+        },
+        "stall_thrust": {
+          "n_finite": 179,
+          "n_missing": 0,
+          "n_violated": 7,
+          "viol_rate": 0.03910614525139665,
+          "min_g": -0.07280870222362552,
+          "median_g": -0.02314228048835665,
+          "max_g": 0.21851230448408487
+        }
+      },
+      "dominant_infeasible_constraint": {
+        "throttle": 163,
+        "mass": 0,
+        "tank": 0,
+        "stall_thrust": 0
+      },
+      "multi_constraint_infeasible_count": 11
+    },
+    "S4_15": {
+      "n_valid": 33,
+      "n_feasible": 33,
+      "n_infeasible": 0,
+      "feasible_rate": 1.0,
+      "best_fuel_kg": 12970.777713037576,
+      "median_fuel_kg": 14406.381409042107,
+      "min_infeasible_violation": null,
+      "constraints": {
+        "throttle": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.08533957215906678,
+          "median_g": -0.05680025244499556,
+          "max_g": -0.035870455366868184
+        },
+        "mass": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.44655798686778,
+          "median_g": -0.3676520486723759,
+          "max_g": -0.27605143799615117
+        },
+        "tank": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -5.148148958278728,
+          "median_g": -2.6933576642375265,
+          "max_g": -1.830870663996626
+        },
+        "stall_thrust": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.0361028975393769,
+          "median_g": -0.024029341164379724,
+          "max_g": -0.015174992585936535
+        }
+      },
+      "dominant_infeasible_constraint": {
+        "throttle": 0,
+        "mass": 0,
+        "tank": 0,
+        "stall_thrust": 0
+      },
+      "multi_constraint_infeasible_count": 0
+    },
+    "S4_16": {
+      "n_valid": 33,
+      "n_feasible": 33,
+      "n_infeasible": 0,
+      "feasible_rate": 1.0,
+      "best_fuel_kg": 24730.86402326754,
+      "median_fuel_kg": 27609.740713811363,
+      "min_infeasible_violation": null,
+      "constraints": {
+        "throttle": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.08242144973914177,
+          "median_g": -0.06447365438798361,
+          "max_g": -0.04527193808487333
+        },
+        "mass": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.5042916423871082,
+          "median_g": -0.433998237298096,
+          "max_g": -0.3492692150385609
+        },
+        "tank": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -2.3020369538593806,
+          "median_g": -1.0018054388507909,
+          "max_g": -0.5306172199903972
+        },
+        "stall_thrust": {
+          "n_finite": 33,
+          "n_missing": 0,
+          "n_violated": 0,
+          "viol_rate": 0.0,
+          "min_g": -0.041079181948322656,
+          "median_g": -0.027275573095444313,
+          "max_g": -0.019152288917510665
+        }
+      },
+      "dominant_infeasible_constraint": {
+        "throttle": 0,
+        "mass": 0,
+        "tank": 0,
+        "stall_thrust": 0
+      },
+      "multi_constraint_infeasible_count": 0
+    }
+  },
+  "unified_npz_sha256": "7c3d6228ef4b2a4b00d4448a8b26bbf894a5e1c686a1420247c664e69b1d8944",
+  "errors": []
+}
