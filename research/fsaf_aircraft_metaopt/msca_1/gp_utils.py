@@ -275,16 +275,26 @@ def compute_analytical_atoms(
         sd_a = np.std(arr, axis=0, keepdims=True)
         return np.where(sd_a > 1e-8, (arr - mu_a) / np.maximum(sd_a, 1e-6), 0.0)
 
-    log_ei_std = std_menu(log_ei) if i_feas > 0.5 else np.zeros(M, dtype=np.float64)
-    sig_f_std = std_menu(sig_f) if i_feas > 0.5 else np.zeros(M, dtype=np.float64)
-    log_evr_std = std_menu(log_evr)
-    log_pof_std = std_menu(log_pof)
-
-    # Analytical Two-Stage Constrained EI score (in exact raw log space, matching EI * prod(PoF_k)
-    # when feasible and EVR * prod(PoF_k) when infeasible)
+    # Shared-scale log-space standardization: preserves exact multiplicative log-probability ratios
+    # across (log_EI / log_EVR) and all 4 physical constraints log_PoF_k without amplifying
+    # inactive constraints (whose std ~ 1e-4). At w_EI=1, w_EVR=1, gamma_k=1, alpha_0 is
+    # strictly an affine positive rescaling of raw Two-Stage Constrained EI (100% identical argmax).
     sum_log_pof = np.sum(log_pof, axis=1)
     cei_raw_score = (log_ei + sum_log_pof) if i_feas > 0.5 else (log_evr + sum_log_pof)
-    # Standardized-atom CEI score (strict zero-init MSCA limit at w_EI=1, w_exp=0, w_EVR=1, gamma_k=1)
+    primary_obj = log_ei if i_feas > 0.5 else log_evr
+    s_shared = max(
+        float(np.std(cei_raw_score)),
+        float(np.std(primary_obj)),
+        float(np.std(sum_log_pof)),
+        0.5,
+    )
+
+    log_ei_std = ((log_ei - float(np.mean(log_ei))) / s_shared) if i_feas > 0.5 else np.zeros(M, dtype=np.float64)
+    sig_f_std = std_menu(sig_f) if i_feas > 0.5 else np.zeros(M, dtype=np.float64)
+    log_evr_std = (log_evr - float(np.mean(log_evr))) / s_shared
+    log_pof_std = (log_pof - np.mean(log_pof, axis=0, keepdims=True)) / s_shared
+
+    # Standardized-atom CEI score (strict affine rescaling of cei_raw_score!)
     cei_std_score = (
         (log_ei_std + np.sum(log_pof_std, axis=1))
         if i_feas > 0.5
