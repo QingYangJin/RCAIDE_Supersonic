@@ -20,7 +20,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from gp_utils import FastGP, compute_analytical_atoms, rank_normal_transform
-from hier_gp_env import CandidateMenu
+from hier_gp_env import CandidateMenu, safe_sobol_random
 from msca_model import MSCAModule, adapt_with_rollback
 
 
@@ -198,8 +198,7 @@ class TuRBOPolicy:
         # Build 256 TR candidates (Sobol inside trust region + coordinate perturbation mask)
         lb = np.clip(center - 0.5 * self.length, 0.0, 1.0)
         ub = np.clip(center + 0.5 * self.length, 0.0, 1.0)
-        sob = Sobol(d=self.dim, scramble=True, seed=int(self.rng.integers(0, 2**31 - 1)))
-        pert = lb + sob.random(256) * (ub - lb)
+        pert = lb + safe_sobol_random(self.dim, 256, int(self.rng.integers(0, 2**31 - 1))) * (ub - lb)
         prob_perturb = min(20.0 / self.dim, 1.0)
         mask = self.rng.random((256, self.dim)) < prob_perturb
         mask[np.arange(256), self.rng.integers(0, self.dim, size=256)] = True

@@ -11,6 +11,7 @@ for _k in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'NUMEXP
 
 import json
 import math
+import threading
 import time
 from pathlib import Path
 import numpy as np
@@ -18,6 +19,14 @@ from scipy.linalg import cho_factor, cho_solve
 from scipy.optimize import minimize
 from scipy.spatial.distance import cdist
 from scipy.stats.qmc import Sobol
+
+_SOBOL_LOCK = threading.Lock()
+
+
+def safe_sobol_random(dim: int, n: int, seed: int) -> np.ndarray:
+    """Thread-safe wrapper around scipy.stats.qmc.Sobol (SciPy 1.10 Cython _initialize_v is not thread-safe)."""
+    with _SOBOL_LOCK:
+        return Sobol(d=int(dim), scramble=True, seed=int(seed)).random(int(n))
 
 from msca_data import (
     CONSTRAINT_NAMES,
@@ -241,8 +250,7 @@ class CandidateMenu:
         self.size = self.n_global + self.n_local
         self.rng = np.random.default_rng(seed)
         # Pre-generate 512 scrambled Sobol points so we always have 128 fresh global points after masking
-        sobol = Sobol(d=self.dim, scramble=True, seed=int(seed) + 17)
-        self.global_pool = sobol.random(512)
+        self.global_pool = safe_sobol_random(self.dim, 512, int(seed) + 17)
         self.no_improve_steps = 0
         self.last_best_metric = None
 
@@ -356,9 +364,8 @@ class HierarchicalGPEnvSuite:
 
         # Generate task 4-tuples via independent scrambled Sobol / LHS per split
         def sample_taus_in_domain(n: int, s: int) -> np.ndarray:
-            sob = Sobol(d=4, scramble=True, seed=s)
             m = 1 << (n - 1).bit_length()
-            u4 = sob.random(m)[:n]
+            u4 = safe_sobol_random(4, m, s)[:n]
             lo = TASK_MAIN_BOUNDS[:, 0]
             hi = TASK_MAIN_BOUNDS[:, 1]
             return lo + u4 * (hi - lo)
@@ -383,7 +390,7 @@ class HierarchicalGPEnvSuite:
             return out
 
         # Reference probe grid (512 Sobol points in [0,1]^17) to calibrate & verify realistic feasibility
-        probe_u = Sobol(d=17, scramble=True, seed=self.seed + 999).random(512)
+        probe_u = safe_sobol_random(17, 512, self.seed + 999)
 
         def make_task(tid: str, split: str, tau_raw: np.ndarray, rng: np.random.Generator, extrap: str = ''):
             # Draw task-specific smooth Matérn-5/2 RFF paths per surface
