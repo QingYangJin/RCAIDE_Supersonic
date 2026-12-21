@@ -1,0 +1,466 @@
+{
+  "best_lift_candidate": "uniform3",
+  "targets": [
+    {
+      "mass_kg": 351238,
+      "cl_required": 0.15546968268906136,
+      "target_lift_kn": 3444.4681327,
+      "cl_margin_at_4p5": -0.02554873843239469,
+      "lift_margin_kn_at_4p5": -566.0384316669281,
+      "lift_margin_pct_at_4p5": -16.433260807183903,
+      "equal_lift_alpha_deg": 5.577086052660574
+    },
+    {
+      "mass_kg": 366238,
+      "cl_required": 0.16210918422458975,
+      "target_lift_kn": 3591.5678827,
+      "cl_margin_at_4p5": -0.03218823996792308,
+      "lift_margin_kn_at_4p5": -713.1381816669282,
+      "lift_margin_pct_at_4p5": -19.855901515936793,
+      "equal_lift_alpha_deg": 5.854473029581265
+    }
+  ],
+  "baseline": {
+    "sections_deg": [
+      2,
+      2,
+      -1,
+      -1
+    ],
+    "direct_at_4p5": {
+      "mach": 3.5,
+      "alpha_deg": 4.5,
+      "source": "original_cfd",
+      "cl": 0.12992094425666667,
+      "cd_p": 0.018719585507333332,
+      "ld_p": 6.940375052950323,
+      "cm": -0.05018232364099999,
+      "q_pa": 18462.7,
+      "lift_kn": 2878.4297010330715,
+      "pressure_drag_kn": 414.73690961549175,
+      "moment_y_kn_m": -38743.19023240358,
+      "iterations": 250,
+      "residual_log10_drop": 2.8399858030000003,
+      "final_log10_rms": -4.92863479,
+      "cl_last30_span": 1.5415099999999127e-05,
+      "cd_p_last30_span": 2.2867399999994265e-06,
+      "cm_last30_span": 2.8577299999998917e-06,
+      "case_dir": "Softwares/RCAIDE/outputs/ma35-m02-incidence-limited-20261130/cases/fore-0.5_wing+2.0_twist+0.0_-3.0/with-v-tail/coarse/M3.5-a+4.50",
+      "cfz": 0.13098916310333333,
+      "cfx": 0.008468399469933333
+    },
+    "equal_lift": [
+      {
+        "cl": 0.15546968268906136,
+        "alpha_deg": 5.577086052660574,
+        "cd_p": 0.024180705327016192,
+        "cm": -0.06045110487353404
+      },
+      {
+        "cl": 0.16210918422458975,
+        "alpha_deg": 5.854473029581265,
+        "cd_p": 0.025756346940573625,
+        "cm": -0.06314256553698765
+      }
+    ]
+  },
+  "candidates": {
+    "uniform3": {
+      "section_y_m": [
+        4.65,
+        10.5,
+        24.98012825394132,
+        26.98012825394132
+      ],
+      "section_incidence_deg": [
+        3.0,
+        3.0,
+        3.0,
+        3.0
+      ],
+      "max_abs_incidence_deg": 3.0,
+      "forebody_deg": -0.5,
+      "relative_twists_deg": [
+        0.0,
+        0.0
+      ],
+      "geometry_hash": "067bb928a026629ce0e0e8c66213f338c015c8cf15e18d8d7141ab1812d1f8f0",
+      "exposed_wing_area_m2": 1198.3554417054884,
+      "mesh": {
+        "volume_elements": 571450,
+        "wall_triangles": 152572,
+        "wall_point_error_m": 7.95651227888113e-15,
+        "box": [
+          [
+            -310.0,
+            -310.0,
+            -310.0
+          ],
+          [
+            410.0,
+            310.0,
+            310.0
+          ]
+        ],
+        "min_sicn": 0.0001834033980044332,
+        "fluid_sha256": "ec3d3aa119e2f85e60d2e7c756f9abbd996fdd8f456450549827e9996477a407",
+        "source_sha256": "4a5b91140ef52ee5083dd64c145673358a025b86a5ee79faf8a792735a42ca4a"
+      },
+      "direct_at_4p5": {
+        "mach": 3.5,
+        "alpha_deg": 4.5,
+        "source": "original_cfd",
+        "cl": 0.1562705532866667,
+        "cd_p": 0.024812150978666667,
+        "ld_p": 6.298146155124848,
+        "cm": -0.06495477969266668,
+        "q_pa": 18462.7,
+        "lift_kn": 3462.2116129988894,
+        "pressure_drag_kn": 549.7191598485949,
+        "moment_y_kn_m": -50148.24351578595,
+        "iterations": 250,
+        "residual_log10_drop": 2.8322063550000003,
+        "final_log10_rms": -4.86262475,
+        "cl_last30_span": 1.1155400000018023e-05,
+        "cd_p_last30_span": 2.194719999997624e-06,
+        "cm_last30_span": 5.658299999933281e-07,
+        "cfx": 0.012474817097333333,
+        "cfz": 0.15773556225333335,
+        "case_dir": "Softwares/RCAIDE/outputs/ma35-wing-incidence-cap3-20261130/cases/fore-0.5_wing+3.0/with-v-tail/coarse/M3.5-a+4.50"
+      },
+      "cl_margins": [
+        0.0008008705976053354,
+        -0.005838630937923056
+      ],
+      "lift_margins_kn": [
+        17.74348029888963,
+        -129.3562697011104
+      ],
+      "cases": 5,
+      "equal_lift": [
+        {
+          "cl": 0.15546968268906136,
+          "alpha_deg": 4.466228134494785,
+          "cd_p": 0.02463157917345782,
+          "cm": -0.06463050857348114
+        },
+        {
+          "cl": 0.16210918422458975,
+          "alpha_deg": 4.744762692731208,
+          "cd_p": 0.02622828321628114,
+          "cm": -0.06733338506876364
+        }
+      ],
+      "aerodynamic_center_x_m": 58.631042711010736,
+      "aerodynamic_center_aft_of_nose_m": 58.64888688687757
+    },
+    "outer2p8": {
+      "section_y_m": [
+        4.65,
+        10.5,
+        24.98012825394132,
+        26.98012825394132
+      ],
+      "section_incidence_deg": [
+        3.0,
+        3.0,
+        2.8,
+        2.8
+      ],
+      "max_abs_incidence_deg": 3.0,
+      "forebody_deg": -0.5,
+      "relative_twists_deg": [
+        0.0,
+        -0.2
+      ],
+      "geometry_hash": "5a16417c4ff8aa6db8909c950566229123cce62af2d6c7cdc033d54497941718",
+      "exposed_wing_area_m2": 1198.4021487697505,
+      "mesh": {
+        "volume_elements": 572298,
+        "wall_triangles": 152568,
+        "wall_point_error_m": 7.95651227888113e-15,
+        "box": [
+          [
+            -310.0,
+            -310.0,
+            -310.0
+          ],
+          [
+            410.0,
+            310.0,
+            310.0
+          ]
+        ],
+        "min_sicn": 0.00014565628678592354,
+        "fluid_sha256": "f6fd2c8fad83eab4e2a3da4a10504e37c0120e94160535a9ff76999c14345a9c",
+        "source_sha256": "b33e21202218801789cec3a951d2fc7669e3d4b0f5373bfb879814a9e64da6bd"
+      },
+      "direct_at_4p5": {
+        "mach": 3.5,
+        "alpha_deg": 4.5,
+        "source": "original_cfd",
+        "cl": 0.1538441642,
+        "cd_p": 0.024568923753,
+        "ld_p": 6.261738029172514,
+        "cm": -0.06350662421066666,
+        "q_pa": 18462.7,
+        "lift_kn": 3408.454380450408,
+        "pressure_drag_kn": 544.3304022894157,
+        "moment_y_kn_m": -49030.19717487509,
+        "iterations": 250,
+        "residual_log10_drop": 2.8546167179999995,
+        "final_log10_rms": -4.886466506,
+        "cl_last30_span": 1.4471399999993473e-05,
+        "cd_p_last30_span": 3.071159999999684e-06,
+        "cm_last30_span": 9.732299999926086e-07,
+        "cfx": 0.012422711953666666,
+        "cfz": 0.15529756953000004,
+        "case_dir": "Softwares/RCAIDE/outputs/ma35-wing-incidence-cap3-20261130/cases/fore-0.5_wing+3.0_twist+0.0_-0.2/with-v-tail/coarse/M3.5-a+4.50"
+      },
+      "cl_margins": [
+        -0.0016255184890613672,
+        -0.008265020024589759
+      ],
+      "lift_margins_kn": [
+        -36.01375224959196,
+        -183.11350224959202
+      ],
+      "cases": 1,
+      "equal_lift": [
+        null,
+        null
+      ]
+    },
+    "outer2": {
+      "section_y_m": [
+        4.65,
+        10.5,
+        24.98012825394132,
+        26.98012825394132
+      ],
+      "section_incidence_deg": [
+        3.0,
+        3.0,
+        2.0,
+        2.0
+      ],
+      "max_abs_incidence_deg": 3.0,
+      "forebody_deg": -0.5,
+      "relative_twists_deg": [
+        0.0,
+        -1.0
+      ],
+      "geometry_hash": "b8d4fe76e512de0857e13905a086a2e45453c005f37e763ad76432ed1576534a",
+      "exposed_wing_area_m2": 1198.567028943906,
+      "mesh": {
+        "volume_elements": 572160,
+        "wall_triangles": 152566,
+        "wall_point_error_m": 7.95651227888113e-15,
+        "box": [
+          [
+            -310.0,
+            -310.0,
+            -310.0
+          ],
+          [
+            410.0,
+            310.0,
+            310.0
+          ]
+        ],
+        "min_sicn": 0.0001568501721627517,
+        "fluid_sha256": "c78942d33b77208beb18623c3f75d570cb28c208df59c860b52adf44aa56c0ee",
+        "source_sha256": "0e238ea32dd43a70e781c616134e9c7b99d3f25fdbdbdbc896ac9f415f319005"
+      },
+      "direct_at_4p5": {
+        "mach": 3.5,
+        "alpha_deg": 4.5,
+        "source": "original_cfd",
+        "cl": 0.15145701677999995,
+        "cd_p": 0.023800502213000008,
+        "ld_p": 6.363605919931934,
+        "cm": -0.06266550633633333,
+        "q_pa": 18462.7,
+        "lift_kn": 3355.5665564449264,
+        "pressure_drag_kn": 527.3058386495462,
+        "moment_y_kn_m": -48380.8133391185,
+        "iterations": 250,
+        "residual_log10_drop": 2.858038653,
+        "final_log10_rms": -4.895022321,
+        "cl_last30_span": 1.4289000000000662e-05,
+        "cd_p_last30_span": 2.809039999999291e-06,
+        "cm_last30_span": 1.4382999999895674e-06,
+        "cfx": 0.011843952629999998,
+        "cfz": 0.15285749123,
+        "case_dir": "Softwares/RCAIDE/outputs/ma35-wing-incidence-cap3-20261130/cases/fore-0.5_wing+3.0_twist+0.0_-1.0/with-v-tail/coarse/M3.5-a+4.50"
+      },
+      "cl_margins": [
+        -0.004012665909061408,
+        -0.0106521674445898
+      ],
+      "lift_margins_kn": [
+        -88.90157625507366,
+        -236.0013262550737
+      ],
+      "cases": 1,
+      "equal_lift": [
+        null,
+        null
+      ]
+    },
+    "root2p5": {
+      "section_y_m": [
+        4.65,
+        10.5,
+        24.98012825394132,
+        26.98012825394132
+      ],
+      "section_incidence_deg": [
+        2.5,
+        3.0,
+        3.0,
+        3.0
+      ],
+      "max_abs_incidence_deg": 3.0,
+      "forebody_deg": -0.5,
+      "relative_twists_deg": [
+        0.5,
+        0.5
+      ],
+      "geometry_hash": "c4f5e0ce633568f2fe05308981824adae72fd273d189b4a810da4fa2091ee19d",
+      "exposed_wing_area_m2": 1198.4597664260828,
+      "mesh": {
+        "volume_elements": 572962,
+        "wall_triangles": 152498,
+        "wall_point_error_m": 7.95651227888113e-15,
+        "box": [
+          [
+            -310.0,
+            -310.0,
+            -310.0
+          ],
+          [
+            410.0,
+            310.0,
+            310.0
+          ]
+        ],
+        "min_sicn": 0.00010043069509665989,
+        "fluid_sha256": "3d6b5a0dbb1dd71b3b22b40ecd0f517f8399ce36125919f1bdb5629e3499158d",
+        "source_sha256": "57608b5595a85103d59f5fd5841f3113ccccfa1109ef0155d2c28755252845c5"
+      },
+      "direct_at_4p5": {
+        "mach": 3.5,
+        "alpha_deg": 4.5,
+        "source": "original_cfd",
+        "cl": 0.15571315663000004,
+        "cd_p": 0.02443759960166667,
+        "ld_p": 6.371867907164673,
+        "cm": -0.06455878193766666,
+        "q_pa": 18462.7,
+        "lift_kn": 3449.862356295242,
+        "pressure_drag_kn": 541.4208841988294,
+        "moment_y_kn_m": -49842.51402300026,
+        "iterations": 250,
+        "residual_log10_drop": 2.880142198,
+        "final_log10_rms": -4.914676872,
+        "cl_last30_span": 1.753390000000521e-05,
+        "cd_p_last30_span": 3.295779999998999e-06,
+        "cm_last30_span": 3.504990000000041e-06,
+        "cfx": 0.012145153176333334,
+        "cfz": 0.1571504969066667,
+        "case_dir": "Softwares/RCAIDE/outputs/ma35-wing-incidence-cap3-20261130/cases/fore-0.5_wing+2.5_twist+0.5_+0.5/with-v-tail/coarse/M3.5-a+4.50"
+      },
+      "cl_margins": [
+        0.00024347394093868213,
+        -0.006396027594589709
+      ],
+      "lift_margins_kn": [
+        5.394223595242328,
+        -141.70552640475773
+      ],
+      "cases": 1,
+      "equal_lift": [
+        null,
+        null
+      ]
+    },
+    "root2": {
+      "section_y_m": [
+        4.65,
+        10.5,
+        24.98012825394132,
+        26.98012825394132
+      ],
+      "section_incidence_deg": [
+        2.0,
+        3.0,
+        3.0,
+        3.0
+      ],
+      "max_abs_incidence_deg": 3.0,
+      "forebody_deg": -0.5,
+      "relative_twists_deg": [
+        1.0,
+        1.0
+      ],
+      "geometry_hash": "d91d654dda887d603104977fce4432f4efe5f675ea992f1bfc5ed6c84f4a82f8",
+      "exposed_wing_area_m2": 1198.5517932505904,
+      "mesh": {
+        "volume_elements": 571539,
+        "wall_triangles": 152228,
+        "wall_point_error_m": 7.95651227888113e-15,
+        "box": [
+          [
+            -310.0,
+            -310.0,
+            -310.0
+          ],
+          [
+            410.0,
+            310.0,
+            310.0
+          ]
+        ],
+        "min_sicn": 0.0001523518385068593,
+        "fluid_sha256": "ec011ea848b13657cf10d166f9e76ae5512f8c2b9c3dfbab412bb6f9e81ad412",
+        "source_sha256": "e2a7a6f906dda624d3907227a9b56b9b10fe421e733953b8157ad6f582c73457"
+      },
+      "direct_at_4p5": {
+        "mach": 3.5,
+        "alpha_deg": 4.5,
+        "source": "original_cfd",
+        "cl": 0.15244258584333334,
+        "cd_p": 0.023842723963666667,
+        "ld_p": 6.393673226080913,
+        "cm": -0.06406202987000001,
+        "q_pa": 18462.7,
+        "lift_kn": 3377.402075579653,
+        "pressure_drag_kn": 528.2412716687863,
+        "moment_y_kn_m": -49458.99730915433,
+        "iterations": 250,
+        "residual_log10_drop": 2.869876014,
+        "final_log10_rms": -4.907935994,
+        "cl_last30_span": 2.0727999999997637e-05,
+        "cd_p_last30_span": 3.083479999999028e-06,
+        "cm_last30_span": 4.914260000002391e-06,
+        "cfx": 0.011808717365666667,
+        "cfz": 0.1538433347833333,
+        "case_dir": "Softwares/RCAIDE/outputs/ma35-wing-incidence-cap3-20261130/cases/fore-0.5_wing+2.0_twist+1.0_+1.0/with-v-tail/coarse/M3.5-a+4.50"
+      },
+      "cl_margins": [
+        -0.0030270968457280223,
+        -0.009666598381256414
+      ],
+      "lift_margins_kn": [
+        -67.06605712034731,
+        -214.16580712034732
+      ],
+      "cases": 1,
+      "equal_lift": [
+        null,
+        null
+      ]
+    }
+  }
+}

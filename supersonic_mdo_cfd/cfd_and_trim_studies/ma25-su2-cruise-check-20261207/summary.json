@@ -1,0 +1,70 @@
+{
+  "candidate": "ma25-tail-trim-drag-20261207\\tail-plus-1deg-outer-washout",
+  "mach": 3.5,
+  "alpha_deg": 4.6342543,
+  "dimensionalization_altitude_km": 24.3,
+  "dynamic_pressure_kPa": 23.98910799453786,
+  "target_pressure_pa": 2797.563614523366,
+  "target_temperature_k": 220.95000000000002,
+  "reference_area_m2": 1200.0,
+  "wetted_area_m2": 4729.453805605275,
+  "friction": {
+    "legacy_cf": 0.00115,
+    "legacy_cd": 0.004532393230371723,
+    "legacy_drag_kN": 130.47368481251945,
+    "reynolds": 110932995.21481287,
+    "torenbeek_plate_cf": 0.0010821193881777548,
+    "torenbeek_plate_drag_kN": 122.77226433271372,
+    "torenbeek_plate_drag_times_1p08_kN": 132.59404547933082
+  },
+  "euler": [
+    {
+      "case": "euler",
+      "iterations": 180,
+      "average_last_30": {
+        "CL": 0.12069647609666667,
+        "CD": 0.023385396981333333,
+        "CMy": -0.037637597927
+      },
+      "span_last_30": {
+        "CL": 2.794999999999881e-06,
+        "CD": 1.0807999999834506e-07,
+        "CMy": 9.134199999982773e-07
+      },
+      "density_residual_log10_first": -4.833861549,
+      "density_residual_log10_last": -6.230511891,
+      "passes_last_30_force_span_1e_4": true,
+      "lift_kN": 3474.480959571713,
+      "pressure_drag_kN": 673.193776416414,
+      "lift_to_pressure_drag": 5.161189959401112,
+      "pressure_plus_legacy_skin_drag_kN": 803.6674612289335,
+      "lift_to_pressure_plus_legacy_skin_drag": 4.323281863693582,
+      "pressure_plus_plate_drag_kN": 795.9660407491277,
+      "lift_to_pressure_plus_plate_drag": 4.365112054657113
+    },
+    {
+      "case": "euler-m2",
+      "iterations": 240,
+      "average_last_30": {
+        "CL": 0.12972099655333333,
+        "CD": 0.025726147174666668,
+        "CMy": -0.034193732208000004
+      },
+      "span_last_30": {
+        "CL": 0.00030881149999997803,
+        "CD": 0.00016556708999999892,
+        "CMy": 0.0002653411800000033
+      },
+      "density_residual_log10_first": -0.1650742214,
+      "density_residual_log10_last": -2.612821931,
+      "passes_last_30_force_span_1e_4": false,
+      "lift_kN": 3734.269194572384,
+      "pressure_drag_kN": 740.5767874277444,
+      "lift_to_pressure_drag": 5.042379477680732,
+      "pressure_plus_legacy_skin_drag_kN": 871.0504722402638,
+      "lift_to_pressure_plus_legacy_skin_drag": 4.28708704441452,
+      "pressure_plus_plate_drag_kN": 863.3490517604581,
+      "lift_to_pressure_plus_plate_drag": 4.325329583623011
+    }
+  ]
+}

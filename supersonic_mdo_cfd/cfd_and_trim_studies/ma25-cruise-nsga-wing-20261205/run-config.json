@@ -1,0 +1,133 @@
+{
+  "analysis": "direct Euler NSGA-II first topology",
+  "seed": 251205,
+  "variables": {
+    "root_incidence_deg": [
+      0.0,
+      2.5
+    ],
+    "kink_twist_deg": [
+      -1.0,
+      1.0
+    ],
+    "outboard_twist_deg": [
+      -1.0,
+      1.0
+    ],
+    "tip_twist_deg": [
+      -1.0,
+      1.0
+    ]
+  },
+  "absolute_local_incidence_limit_deg": 3.0,
+  "alpha_limit_deg": 5.0,
+  "mach": 3.5,
+  "h_km": 24.3,
+  "q_kpa": 23.98910799453786,
+  "reference_area_m2": 1200.0,
+  "mass_t": 354.1420971867007,
+  "weight_kN": 3472.947597375958,
+  "target_cl": 0.12064321017989783,
+  "cg_trial_m": 55.2,
+  "cg_bounds_m": [
+    46.61427212618598,
+    55.41441202696995
+  ],
+  "propulsive_pitch_assumption_MNm": 0.8,
+  "skin_cf": 0.00115,
+  "population": 12,
+  "generations": 6,
+  "workers": 5,
+  "mpi_ranks": 3,
+  "iterations": 375,
+  "mesh_timeout_s": 180,
+  "initial_population": [
+    [
+      2.5,
+      0.5,
+      0.5,
+      0.5
+    ],
+    [
+      2.5,
+      0.5,
+      0.0,
+      -0.35
+    ],
+    [
+      2.5,
+      0.0,
+      0.5,
+      0.5
+    ],
+    [
+      2.5,
+      -0.25,
+      -0.2,
+      -0.6
+    ],
+    [
+      2.25,
+      0.75,
+      0.75,
+      0.55
+    ],
+    [
+      2.4,
+      0.15,
+      0.25,
+      0.4
+    ],
+    [
+      2.5,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      2.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    [
+      1.7251688270383938,
+      0.5993281864315094,
+      0.4399586075330375,
+      -0.8276890397856286
+    ],
+    [
+      0.4807127606748488,
+      -0.18884838449681818,
+      0.8904978024925101,
+      0.09017836188039774
+    ],
+    [
+      1.7801228160486695,
+      -0.4235293983599324,
+      -0.2032079263378901,
+      -0.021716631195471736
+    ],
+    [
+      1.1522995743226234,
+      0.17431180901514454,
+      0.5116855703357979,
+      0.8573785465719581
+    ]
+  ],
+  "objectives": [
+    "min zero-control equal-lift drag",
+    "min absolute pitch residual at trial CG",
+    "min distance to 3\u20135% MAC static margin at trial CG"
+  ],
+  "station_semispan_m": [
+    4.65,
+    10.5,
+    24.98012825394132,
+    26.98012825394132
+  ],
+  "reference_geometry": "D:\\25\\Softwares\\RCAIDE\\outputs\\ma25-low-cruise-wing-20261205\\24.3km\u5de1\u822a\u7ffc\u89d2\u7b5b\u9009.md",
+  "solver_executable": "D:\\Program Files\\CFD\\SU2-v8.5.0-win64-mpi\\win64-mpi\\bin\\SU2_CFD.exe",
+  "scope": "fixed wing planform, CST profiles, forebody, V-tail, ventral fins",
+  "source_sha256": "9a2313ec46a84831ad7ad2cc9c10503676f989b118107f1186567eee3aad19d4"
+}

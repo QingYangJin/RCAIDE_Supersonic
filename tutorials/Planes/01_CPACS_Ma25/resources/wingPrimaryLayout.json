@@ -1,0 +1,27 @@
+{
+  "fuel": {
+    "fill_fraction": 0.95,
+    "fuselage_frames_m": {"forward_tank_front": 29.0, "forward_tank_rear": 30.35},
+    "tanks": {
+      "trim": {"host": "fuselage", "segments": ["forward_tank_front", "forward_tank_rear"]},
+      "root_front": {"host": "main_wing", "segments": ["station_0", "station_1"],
+                     "front": [0.19, 0.20], "rear": [0.385, 0.39]},
+      "root_rear": {"host": "main_wing", "segments": ["station_0", "station_1"],
+                    "front": [0.60, 0.54], "rear": [0.78, 0.76]},
+      "middle_outer": {"host": "main_wing", "segments": ["station_1", "station_2"],
+                       "front": [0.18, 0.22], "rear": [0.66, 0.68]}
+    }
+  },
+  "gear": {
+    "ground_z": -7.0,
+    "nose_x": 12.0,
+    "main_x": 57.0,
+    "inner_y": 4.0,
+    "outer_y": 6.5,
+    "axle_pitch": 1.8,
+    "tire_pitch": 1.0,
+    "nose_tire": {"diameter": 1.10, "rim": 0.53, "width": 0.33},
+    "main_tire": {"diameter": 1.45, "rim": 0.64, "width": 0.48}
+  },
+  "reference_fuel_t": {"trim": 15.0, "root_front": 72.0, "root_rear": 3.0, "middle_outer": 23.9}
+}

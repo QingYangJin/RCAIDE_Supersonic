@@ -1,0 +1,84 @@
+{
+  "vsp_tail_source_sha256": "0d6ffa85ede12f1bad76327a692a40bb9f4a76c19e35a0dd7eebf0b276ad9efa",
+  "saved_primary_geometry_hash": "15a7f6b168d07f02eca707565b38f39ab1daf87d89385ba1dc378d7fe457b0be",
+  "v_tail_reference": {
+    "vsp_component": "vertical_stabilizer",
+    "source_cant_deg": 55.00000000000001,
+    "source_planform_area_both_m2": 73.55769230769235,
+    "source_airfoils": [
+      "JWR-B symmetric double-wedge t/c=0.050 x_t=0.40",
+      "JWR-B symmetric double-wedge t/c=0.050 x_t=0.40",
+      "JWR-B symmetric double-wedge t/c=0.050 x_t=0.40"
+    ],
+    "fit_max_abs_error_over_chord": [
+      3.3470698531518073e-07,
+      3.3470698531518073e-07,
+      3.3470698531518073e-07
+    ],
+    "vsp_bbox_min_m": [
+      76.875,
+      -6.41445344005173,
+      1.3205854832645911
+    ],
+    "vsp_bbox_size_m": [
+      12.966800175759388,
+      12.82890688010346,
+      4.840351279168714
+    ],
+    "vsp_tip_cap_option": 2.0
+  },
+  "cases": {
+    "without-v-tail": {
+      "geometry_hash": "15a7f6b168d07f02eca707565b38f39ab1daf87d89385ba1dc378d7fe457b0be",
+      "triangles": 134416,
+      "open_edges": 0,
+      "nonmanifold_edges": 0,
+      "volume_m3": 3462.2855785220636,
+      "wetted_area_m2": 3620.5090755473175,
+      "tail_root_checks": null,
+      "regions": [
+        "forebody_lower",
+        "forebody_transition",
+        "forebody_upper",
+        "fuselage",
+        "main_wing",
+        "wing_body_fairing"
+      ],
+      "rcaide_wing_tags": [
+        "main_wing"
+      ]
+    },
+    "with-v-tail": {
+      "geometry_hash": "1f03d0d1634e690fdf843cec72fd40f26f11f0fb38ed55cd21ecd18edd5315e4",
+      "triangles": 158336,
+      "open_edges": 0,
+      "nonmanifold_edges": 0,
+      "volume_m3": 3481.578713620603,
+      "wetted_area_m2": 3825.496406671,
+      "tail_root_checks": {
+        "vertical_tail": {
+          "nominal_root_stations_outside_fraction": 0.6829268292682927,
+          "max_root_extension_m": 3.338013415176527,
+          "right_overlap_volume_m3": 1.9626404886261424,
+          "left_overlap_volume_m3": 1.9626404886261455,
+          "right_fuselage_seam_edges": 538,
+          "left_fuselage_seam_edges": 538
+        }
+      },
+      "regions": [
+        "forebody_lower",
+        "forebody_transition",
+        "forebody_upper",
+        "fuselage",
+        "main_wing",
+        "vertical_tail_left",
+        "vertical_tail_right",
+        "wing_body_fairing"
+      ],
+      "rcaide_wing_tags": [
+        "main_wing"
+      ]
+    }
+  },
+  "without_matches_saved_geometry_hash": true
+}

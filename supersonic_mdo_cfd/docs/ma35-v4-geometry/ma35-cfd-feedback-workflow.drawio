@@ -1,0 +1,135 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram name="多保真度优化流程" id="8KR-YYGUZF-DEVUnheJs">
+    <mxGraphModel dx="1171" dy="1075" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1515" pageHeight="880" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-1" parent="1" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#082456;strokeColor=#082456;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;" value="&lt;div style=&quot;font-size:25px;font-weight:bold&quot;&gt;低保真初筛&lt;/div&gt;" vertex="1">
+          <mxGeometry height="58" width="320" x="28" y="33" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-2" parent="1" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#082456;strokeColor=#082456;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;" value="&lt;div style=&quot;font-size:25px;font-weight:bold&quot;&gt;多目标算法优化&lt;/div&gt;" vertex="1">
+          <mxGeometry height="58" width="620" x="422" y="33" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-3" parent="1" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#082456;strokeColor=#082456;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;" value="&lt;div style=&quot;font-size:25px;font-weight:bold&quot;&gt;高保真 CFD 验证&lt;/div&gt;" vertex="1">
+          <mxGeometry height="58" width="322" x="1110" y="33" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-4" parent="1" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;生成候选样本&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;基于RCAIDE基准几何定义生成几何&lt;/div&gt;" vertex="1">
+          <mxGeometry height="82" width="320" x="28" y="154" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-5" parent="1" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;评估乘波体前体与机翼&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;前体使用切锥法压力积分&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;机翼按来流速域选用不同VLM修正方法&lt;/div&gt;" vertex="1">
+          <mxGeometry height="111" width="320" x="28" y="300" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-6" parent="1" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;筛选入选方案&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;按几何约束与目标气动指标筛选&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="320" x="28" y="473" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-7" parent="1" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;初始化种群&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;将入选方案作为种群种子&lt;/div&gt;" vertex="1">
+          <mxGeometry height="72" width="420" x="422" y="125" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-8" parent="1" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;重建 CST 几何&lt;/div&gt;" vertex="1">
+          <mxGeometry height="66" width="420" x="422" y="234" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-9" parent="1" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;检查约束并计算适应度&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;可行方案用低保真气动指标评分&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;不满足约束的候选降级&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="420" x="422" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-10" parent="1" style="rhombus;rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#214886;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;达到终止条件？&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;收敛或达到代数上限&lt;/div&gt;" vertex="1">
+          <mxGeometry height="112" width="350" x="457" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-11" parent="1" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#FBF1EF;strokeColor=#9F392A;strokeWidth=2;fontColor=#9F392A;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;生成新一代&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;选择、交叉、变异&lt;/div&gt;" vertex="1">
+          <mxGeometry height="84" width="177" x="865" y="494" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-12" parent="1" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;输出最优可行候选&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;无可行候选时报告原因&lt;/div&gt;" vertex="1">
+          <mxGeometry height="77" width="420" x="422" y="643" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-13" parent="1" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;重建全机并生成网格&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;统一工况与气动参考量&lt;/div&gt;" vertex="1">
+          <mxGeometry height="92" width="322" x="1110" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-14" parent="1" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;执行高保真 CFD&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;检查网格及求解收敛性&lt;/div&gt;" vertex="1">
+          <mxGeometry height="92" width="322" x="1110" y="291" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-15" parent="1" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;复核气动目标与约束&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;比较气动力与力矩并记录偏差&lt;/div&gt;" vertex="1">
+          <mxGeometry height="92" width="322" x="1110" y="437" as="geometry" />
+        </mxCell>
+        <mxCell id="cfd-acceptance" parent="1" style="rhombus;rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#214886;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;" value="&lt;div style=&quot;font-size:22px;font-weight:bold&quot;&gt;满足气动目标与约束？&lt;/div&gt;" vertex="1">
+          <mxGeometry height="110" width="350" x="1096" y="565" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-16" parent="1" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;输出验证通过的方案&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;汇总 CFD 结果与验证记录&lt;/div&gt;" vertex="1">
+          <mxGeometry height="82" width="322" x="1110" y="720" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-17" edge="1" parent="1" source="Q9Gy3GS7Qe1WH-oUg0xU-4" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="Q9Gy3GS7Qe1WH-oUg0xU-5" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-18" edge="1" parent="1" source="Q9Gy3GS7Qe1WH-oUg0xU-5" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="Q9Gy3GS7Qe1WH-oUg0xU-6" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-19" edge="1" parent="1" source="Q9Gy3GS7Qe1WH-oUg0xU-6" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="Q9Gy3GS7Qe1WH-oUg0xU-7" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="376" y="515" />
+              <mxPoint x="376" y="161" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-20" edge="1" parent="1" source="Q9Gy3GS7Qe1WH-oUg0xU-7" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="Q9Gy3GS7Qe1WH-oUg0xU-8" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-21" edge="1" parent="1" source="Q9Gy3GS7Qe1WH-oUg0xU-8" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="Q9Gy3GS7Qe1WH-oUg0xU-9" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-22" edge="1" parent="1" source="Q9Gy3GS7Qe1WH-oUg0xU-9" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="Q9Gy3GS7Qe1WH-oUg0xU-10" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-23" edge="1" parent="1" source="Q9Gy3GS7Qe1WH-oUg0xU-10" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#9F392A;fontColor=#9F392A;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="Q9Gy3GS7Qe1WH-oUg0xU-11" value="否">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint y="-17" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-24" edge="1" parent="1" source="Q9Gy3GS7Qe1WH-oUg0xU-11" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#9F392A;fontColor=#9F392A;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;" target="Q9Gy3GS7Qe1WH-oUg0xU-8" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1057" y="536" />
+              <mxPoint x="1057" y="267" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-25" edge="1" parent="1" source="Q9Gy3GS7Qe1WH-oUg0xU-10" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="Q9Gy3GS7Qe1WH-oUg0xU-12" value="是">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="19" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-26" edge="1" parent="1" source="Q9Gy3GS7Qe1WH-oUg0xU-12" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="Q9Gy3GS7Qe1WH-oUg0xU-13" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1083" y="681.5" />
+              <mxPoint x="1083" y="191" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-27" edge="1" parent="1" source="Q9Gy3GS7Qe1WH-oUg0xU-13" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="Q9Gy3GS7Qe1WH-oUg0xU-14" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-28" edge="1" parent="1" source="Q9Gy3GS7Qe1WH-oUg0xU-14" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="Q9Gy3GS7Qe1WH-oUg0xU-15" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="Q9Gy3GS7Qe1WH-oUg0xU-29" edge="1" parent="1" source="Q9Gy3GS7Qe1WH-oUg0xU-15" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="cfd-acceptance" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="cfd-pass" edge="1" parent="1" source="cfd-acceptance" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="Q9Gy3GS7Qe1WH-oUg0xU-16" value="是">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint as="offset" x="19" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cfd-reselect" edge="1" parent="1" source="cfd-acceptance" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#9F392A;fontColor=#9F392A;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0.5;entryY=1;entryPerimeter=0;" target="Q9Gy3GS7Qe1WH-oUg0xU-6" value="否，反馈 CFD 偏差并重新筛选">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1483" y="620" />
+              <mxPoint x="1483" y="843" />
+              <mxPoint x="188" y="843" />
+            </Array>
+            <mxPoint as="offset" y="-16" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

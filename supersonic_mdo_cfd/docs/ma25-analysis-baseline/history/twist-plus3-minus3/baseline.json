@@ -1,0 +1,75 @@
+{
+  "adopted_on": "2026-11-30",
+  "scope": "active geometry and aerodynamic reference for subsequent Ma25 analyses",
+  "design": {
+    "forebody_incidence_deg": -0.5,
+    "wing_root_incidence_deg": 2,
+    "wing_twist_relative_to_root_deg": [
+      3,
+      -3
+    ],
+    "section_y_m": [
+      4.65,
+      10.5,
+      24.98012825394132,
+      26.98012825394132
+    ],
+    "section_incidence_deg": [
+      2,
+      5,
+      -1,
+      -1
+    ],
+    "tail": "paired canted vertical tails"
+  },
+  "case_root": "Softwares/RCAIDE/outputs/ma35-m02-incidence-limited-20261130/cases/fore-0.5_wing+2.0_twist+3.0_-3.0",
+  "geometry_hash": "1597e2cbed6eb5886b8bf7a3f4878b31a81cd7161f05f634eddb76b13930bca3",
+  "sha256": {
+    "geometry.json": "1b5bd1e86a1c3447bb462355611935aa633cbb93586a77c1ca96120730bf03e4",
+    "with-v-tail.stl": "554ebbde9fdbd134f03ff85a23eeda0df26aa63c5ba4f36d71d92da9584ee3c2",
+    "tagged-source-surface.npz": "8ac6938d6315e379a181ee716c28dea1c73e0d1bc5dcf302511dc73a89043be2",
+    "with-v-tail/coarse/skin.stl": "c0eb9329409ab4bf3d728c36439e1d5fca9139d147016739765398e70cf3cf78",
+    "with-v-tail/coarse/fluid.su2": "1490db399707851025cc545673d694bcc7a1877b8e537c608c4d53edcd28fa61"
+  },
+  "coefficient_reference": {
+    "area_m2": 1200,
+    "length_m": 34.8472212710228,
+    "moment_origin_xyz_m": [
+      44.816,
+      0,
+      0
+    ],
+    "sideslip_deg": 0
+  },
+  "flow_conditions": {
+    "3.5": {
+      "solver": "EULER",
+      "dynamic_pressure_pa": 18462.7,
+      "static_pressure_pa": 2153.0845481049564,
+      "temperature_k": 222.65
+    },
+    "0.2": {
+      "solver": "INC_EULER",
+      "speed_mps": 68.05845737305542,
+      "density_kg_m3": 1.225,
+      "reference_temperature_k": 288.15
+    }
+  },
+  "adopted_comparison": {
+    "mach": 3.5,
+    "original_direct_alpha_deg": [
+      3,
+      4,
+      5
+    ],
+    "original_linear_interpolation_bracket_deg": [
+      4,
+      5
+    ],
+    "level_flight_reference_masses_kg": [
+      351238,
+      366238
+    ],
+    "gravity_mps2": 9.80665
+  }
+}

@@ -1,0 +1,95 @@
+﻿{
+    "date":  "2026-11-29",
+    "source":  "D:\\25\\Projects\\Models\\Ma35v4.vsp3",
+    "source_sha256":  "0d6ffa85ede12f1bad76327a692a40bb9f4a76c19e35a0dd7eebf0b276ad9efa",
+    "source_wing":  "vertical_stabilizer",
+    "source_fuselage":  "fuselage_2",
+    "scope":  "VSP sampled fuselage and V-tail stations plus a pointList sampled from the existing double-wedge CST coefficients",
+    "cst_source":  "D:\\25\\Softwares\\RCAIDE\\outputs\\ma35-v4-joined-tail-roots\\parameters.json",
+    "cst_source_sha256":  "e6b19b3c01534e27b5debe4f33c57607aebedad861a5b65b4586958abd274dca",
+    "openvsp_version":  "3.55.0",
+    "tigl_version":  "3.5.0-rc1",
+    "tixi_version":  "3.3.2",
+    "cpacs_version":  "3.5",
+    "cpacs_xsd_valid":  true,
+    "gmsh_version":  "4.15.2",
+    "IncludeFarfield":  false,
+    "ApplySymmetries":  true,
+    "model_uid":  "Ma35v4TailProbe",
+    "step_topology":  [
+                          {
+                              "file":  "v4_cst_unfused_full.stp",
+                              "fuse":  false,
+                              "solids":  0,
+                              "shells":  3,
+                              "faces":  39,
+                              "closed_shells":  3,
+                              "gmsh_volume_entities":  0
+                          },
+                          {
+                              "file":  "v4_cst_fused_parts.stp",
+                              "fuse":  true,
+                              "solids":  0,
+                              "shells":  3,
+                              "faces":  41,
+                              "closed_shells":  0,
+                              "gmsh_volume_entities":  0
+                          },
+                          {
+                              "file":  "v4_cst_fused_whole.stp",
+                              "fuse":  true,
+                              "ShapeGroupMode":  "WHOLE_SHAPE",
+                              "solids":  1,
+                              "shells":  1,
+                              "faces":  41,
+                              "closed_shells":  1,
+                              "brepcheck_valid":  true,
+                              "edges":  89,
+                              "edges_used_once":  0,
+                              "gmsh_volume_entities":  1,
+                              "intersection_wires":  2
+                          }
+                      ],
+    "gmsh_external_mesh":  {
+                               "aircraft_volume_m3":  2203.3193511909412,
+                               "fluid_volumes":  1,
+                               "fluid_volume_m3":  158796.75784176667,
+                               "tetrahedra":  9794,
+                               "nonpositive_minSICN":  0,
+                               "minSICN_min":  0.000480136561104362,
+                               "minSICN_lt_0p01":  12
+                           },
+    "gmsh_mesh_size_max_m":  5,
+    "gmsh_outer_box_min_xyz_m":  [
+                                     -10,
+                                     -20,
+                                     -15
+                                 ],
+    "gmsh_outer_box_size_xyz_m":  [
+                                      115,
+                                      40,
+                                      35
+                                  ],
+    "artifacts":  [
+                      {
+                          "file":  "v4_cst_tail.xml",
+                          "sha256":  "7c24ef7bbb0dbb8b2c0ceef4a8117cc814713011f5c60f0bb3c98b5e67fb9669"
+                      },
+                      {
+                          "file":  "v4_cst_fused_whole.stp",
+                          "sha256":  "a50a059ab7baa41a9b7b7347ac057489da6aca16d47ed01d36cac536e9c756ab"
+                      },
+                      {
+                          "file":  "v4_cst_fused_parts.stp",
+                          "sha256":  "4f05776be01d796ae67e88f74e3e127cfff6d0b75e0d53b630586200a0094acb"
+                      },
+                      {
+                          "file":  "v4_cst_unfused_full.stp",
+                          "sha256":  "e4b6f880f66a32c33ea8eaad712f42ac83c747896e719c3ec85c360e50013a8c"
+                      },
+                      {
+                          "file":  "v4_cst_fused_full.brep",
+                          "sha256":  "248935151390af2665f524dd475b52abc8032b1af591963759db480c5e4935ef"
+                      }
+                  ]
+}

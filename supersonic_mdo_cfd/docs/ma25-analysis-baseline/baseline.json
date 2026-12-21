@@ -1,0 +1,59 @@
+{
+  "adopted_on": "2026-11-30",
+  "scope": "active geometry and aerodynamic reference for subsequent Ma25 analyses",
+  "design": {
+    "forebody_incidence_deg": -0.5,
+    "wing_root_incidence_deg": 2,
+    "wing_twist_relative_to_root_deg": [
+      0,
+      -3
+    ],
+    "section_y_m": [
+      4.65,
+      10.5,
+      24.98012825394132,
+      26.98012825394132
+    ],
+    "section_incidence_deg": [
+      2,
+      2,
+      -1,
+      -1
+    ],
+    "tail": "paired canted vertical tails"
+  },
+  "case_root": "Softwares/RCAIDE/outputs/ma35-m02-incidence-limited-20261130/cases/fore-0.5_wing+2.0_twist+0.0_-3.0",
+  "geometry_hash": "4b47a2124d8642cc825e7d52eeac21057250150961188bbc82f181e67db5268d",
+  "sha256": {
+    "geometry.json": "44baaef957b0462ccad2b086e1a0ca12235c8d19767affb150a3614ca7acf57a",
+    "with-v-tail.stl": "2c0edda7ab4101a52e0f73c196f0c34aca42b9152f00242c1338aa9460fd92d0",
+    "tagged-source-surface.npz": "8ec3bc2b6612a3a4623d24ee383966f742922bff9971ac07d6dcd434af584cb3",
+    "with-v-tail/coarse/fluid.su2": "a59f884d7f049288839dd4ecac3fc7a060626e81744e2c1360b13a5b5fe27e1a",
+    "with-v-tail/coarse/skin.stl": "c8aa97e7d46e00daf057e95bcc1f252a2f1bb36d563e512cc9dfff6dacc55cbb"
+  },
+  "coefficient_reference": {
+    "area_m2": 1200,
+    "length_m": 34.8472212710228,
+    "moment_origin_xyz_m": [
+      44.816,
+      0,
+      0
+    ],
+    "sideslip_deg": 0
+  },
+  "flow_conditions": {
+    "3.5": {
+      "solver": "EULER",
+      "dynamic_pressure_pa": 18462.7,
+      "static_pressure_pa": 2153.0845481049564,
+      "temperature_k": 222.65
+    },
+    "0.2": {
+      "solver": "INC_EULER",
+      "speed_mps": 68.05845737305542,
+      "density_kg_m3": 1.225,
+      "reference_temperature_k": 288.15
+    }
+  },
+  "artifacts_root": "Softwares/RCAIDE/outputs/current-analysis-baseline-20261130-twist-0-minus3"
+}

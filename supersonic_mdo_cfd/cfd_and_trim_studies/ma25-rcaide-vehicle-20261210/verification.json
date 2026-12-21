@@ -1,0 +1,247 @@
+{
+  "rcaide_version": "1.5.0",
+  "source_geometry_hash": "5fcb30d47e2988d60578886580f9be8e35afcbda2d3362bf802ce8f141d974e2",
+  "reference": {
+    "area_m2": 1200.0,
+    "span_m": 53.96025650788263,
+    "chord_m": 34.79946436537119
+  },
+  "geometry": {
+    "lifting_surfaces": [
+      "main_wing",
+      "v_tail",
+      "ventral_fin_right",
+      "ventral_fin_left"
+    ],
+    "fuselage_stations": 31,
+    "wheel_contacts": 26
+  },
+  "sources": {
+    "Softwares\\RCAIDE\\outputs\\ma25-tail-trim-drag-20261207\\tail-plus-1deg-outer-washout\\tagged-source-surface.npz": "9fc1b4441f2c69a5004bfdfd178ce36523e0d2dca4ac10e080d444efe02f2248",
+    "Softwares\\RCAIDE\\outputs\\ma25-tail-trim-drag-20261207\\tail-plus-1deg-outer-washout\\geometry.json": "cec9b158a8c25495b3293a8dbab16d66de42d3cd7e6694460c443f7bafa437ec",
+    "Softwares\\RCAIDE\\outputs\\ma25-ch04-sec02-uniform3-20261130\\geometry.json": "ace133ee3885ee56b767c6b810343c59a130bee8b79ee42081d573cc79268406",
+    "Softwares\\RCAIDE\\outputs\\ma25-ch04-sec02-uniform3-20261130\\cg-focus-evidence.json": "6649742b2d8833e873814f95da7a58912d52b519c1a509d66dd77299c8a51bdd",
+    "Softwares\\RCAIDE\\outputs\\ma25-cg-static-recheck-20261207\\巡航配平质量明细.csv": "04ddf54d34b2e9f907d29204138e83be8c349bc39f71734bf8a45bf86e8dd9cf",
+    "Softwares\\RCAIDE\\outputs\\ma25-cg-static-recheck-20261207\\重心工况.csv": "475ce5df46963cbd556f25156f14d5cf069e82f8bc5465ba9703488a8886a80e",
+    "Projects\\总体设计报告撰写\\Ma25_主报告\\chapters\\ch03.tex": "c974a6f2fb92ce11c1db6acea09a3caa79cb8ff1ed591744562a8b56726d2ac5",
+    "Softwares\\RCAIDE\\outputs\\ma25-ch05-cfd-20261209\\cruise-h24.3-direct\\lift-pitch.json": "2a489748d395a890a9e3971ea497fcd6c8951384825bc850dc8c7157d88a8b7f"
+  },
+  "tank_stations_m": [
+    28.0,
+    45.0,
+    52.5,
+    63.5
+  ],
+  "tank_capacity_t": [
+    110.0,
+    60.0,
+    25.0,
+    60.0
+  ],
+  "vlm_scope": "Execution check on lifting surfaces only. No validated coefficients or drag.",
+  "vlm_smoke": [
+    {
+      "mach": 0.3,
+      "alpha_deg": 2.0,
+      "CL": 0.07287287522123027,
+      "Cm": 0.019400436157425666
+    },
+    {
+      "mach": 0.3,
+      "alpha_deg": 4.0,
+      "CL": 0.12981991755165054,
+      "Cm": 0.010801686213856267
+    },
+    {
+      "mach": 3.5,
+      "alpha_deg": 2.0,
+      "CL": 0.059043112231113186,
+      "Cm": 0.004034487867605388
+    },
+    {
+      "mach": 3.5,
+      "alpha_deg": 4.0,
+      "CL": 0.0964666502347372,
+      "Cm": -0.0029039065989581317
+    }
+  ],
+  "loadings": [
+    {
+      "state": "使用空机（含机组，无商载、无燃油）",
+      "fuel_t": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass_t": 195.2420971867007,
+      "cg_x_m": 53.12673977108676,
+      "nose_load_pct": 8.60724495314053,
+      "nose_load_kn": 164.80041547472945
+    },
+    {
+      "state": "零油（含45 t商载）",
+      "fuel_t": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass_t": 240.2420971867007,
+      "cg_x_m": 55.16342158510225,
+      "nose_load_pct": 4.081285366439447,
+      "nose_load_kn": 96.15386547472966
+    },
+    {
+      "state": "起飞容量前界",
+      "fuel_t": [
+        110.0,
+        52.744,
+        0.0,
+        0.0
+      ],
+      "mass_t": 402.9860971867007,
+      "cg_x_m": 46.41861399236483,
+      "nose_load_pct": 23.51419112807815,
+      "nose_load_kn": 929.2675737236182
+    },
+    {
+      "state": "起飞容量后界",
+      "fuel_t": [
+        17.744,
+        60.0,
+        25.0,
+        60.0
+      ],
+      "mass_t": 402.9860971867007,
+      "cg_x_m": 53.53015461375821,
+      "nose_load_pct": 7.7107675249817635,
+      "nose_load_kn": 304.7251844836182
+    },
+    {
+      "state": "巡航容量前界",
+      "fuel_t": [
+        110.0,
+        3.9,
+        0.0,
+        0.0
+      ],
+      "mass_t": 354.1420971867007,
+      "cg_x_m": 46.614272126186,
+      "nose_load_pct": 23.07939527514222,
+      "nose_load_kn": 801.5353036969522
+    },
+    {
+      "state": "巡航容量后界（T1保留3 t）",
+      "fuel_t": [
+        3.0,
+        25.9,
+        25.0,
+        60.0
+      ],
+      "mass_t": 354.1420971867007,
+      "cg_x_m": 55.41441202696998,
+      "nose_load_pct": 3.523528828955607,
+      "nose_load_kn": 122.370309808063
+    },
+    {
+      "state": "代表巡航试算装载",
+      "fuel_t": [
+        3.0,
+        27.730212831523424,
+        25.0,
+        58.169787168476574
+      ],
+      "mass_t": 354.1420971867007,
+      "cg_x_m": 55.31880368881374,
+      "nose_load_pct": 3.735991802636139,
+      "nose_load_kn": 129.74903754781457
+    },
+    {
+      "state": "进近容量前界",
+      "fuel_t": [
+        17.137,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mass_t": 257.3790971867007,
+      "cg_x_m": 53.354807129646964,
+      "nose_load_pct": 8.100428600784523,
+      "nose_load_kn": 204.45698259584083
+    },
+    {
+      "state": "进近容量后界",
+      "fuel_t": [
+        0.0,
+        0.0,
+        0.0,
+        17.137
+      ],
+      "mass_t": 257.3790971867007,
+      "cg_x_m": 55.718493639739506,
+      "nose_load_pct": 2.8477919116899857,
+      "nose_load_kn": 71.8790288786182
+    }
+  ],
+  "approach_fuel_example": {
+    "nose_load_band_pct": [
+      8.0,
+      15.0
+    ],
+    "ground_cg_range_m": [
+      50.25,
+      53.4
+    ],
+    "allocation_change_t": 16.809346474063723,
+    "fuel_t": [
+      16.809346474063723,
+      0.0,
+      0.0,
+      0.3276535259362774
+    ],
+    "cg_m": 53.39999999999999,
+    "nose_load_pct": 8.00000000000002
+  },
+  "rigid_ground_clearance": [
+    {
+      "motion": "pitch_center",
+      "pivot_m": 57.0,
+      "angle_deg": 7.481953597216662,
+      "limiting_region": [
+        "ventral_fin_left"
+      ],
+      "point_m": [
+        83.65,
+        -1.1000000000000003,
+        -3.5
+      ]
+    },
+    {
+      "motion": "pitch_rear_axle",
+      "pivot_m": 58.8,
+      "angle_deg": 8.017093073655326,
+      "limiting_region": [
+        "ventral_fin_left"
+      ],
+      "point_m": [
+        83.65,
+        -1.1000000000000003,
+        -3.5
+      ]
+    },
+    {
+      "motion": "roll_outer_tire",
+      "pivot_m": 7.0,
+      "angle_deg": 6.5016389460286375,
+      "limiting_region": [
+        "main_wing"
+      ],
+      "point_m": [
+        70.63065732532814,
+        26.980128253941317,
+        -4.7229729806604395
+      ]
+    }
+  ]
+}

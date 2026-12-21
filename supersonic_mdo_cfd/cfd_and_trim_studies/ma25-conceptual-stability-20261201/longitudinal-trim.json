@@ -1,0 +1,266 @@
+{
+  "cruise": {
+    "mach": 3.5,
+    "q_pa": 18462.7,
+    "sref_m2": 1200.0,
+    "chord_m": 34.79946436537119,
+    "span_m": 53.9602565,
+    "altitude_km": 26.0,
+    "mass_kg": 351241.0,
+    "required_lift_n": 3444497.55265
+  },
+  "tail_projected_m2": 70.61127515819533,
+  "tail_projected_x_m": 85.57537766743116,
+  "tail_equivalent_m2": 50.253136617843815,
+  "tail_equivalent_x_m": 85.6907069554153,
+  "shallow_tail_root_projected_m2": 29.229473674139825,
+  "shallow_tail_root_equivalent_m2": 26.334925794128605,
+  "wing_quarter_chord_x_m": 54.284995702024055,
+  "tail_projection_outline_area_m2": 72.00994193269801,
+  "tail_projection_quarter_chord_x_m": 83.73415370488327,
+  "tail_volume_geometric_quarter_chord": 0.050782203031621315,
+  "tail_volume_effective_wing_quarter_chord": 0.037793577357657086,
+  "tail_volume_projected_wing_quarter_chord": 0.05290919010435048,
+  "tail_volume_effective_wing_station": 0.02732417389560629,
+  "tail_volume_projected_wing_station": 0.03819850777972645,
+  "symmetric_tail_control_assumption": {
+    "panel_area_m2": 14.2,
+    "degrees": 25.0,
+    "inclination_deg": 55.0,
+    "station_m": 85.6907069554153,
+    "q_local_over_q": 1,
+    "vertical_force_kn_per_deg": 3.1299395964525734
+  },
+  "thrust_moment_mnm": 0.8,
+  "layouts": [
+    {
+      "cg_m": 53.99316802423407,
+      "zero": {
+        "alpha_deg": 3.616708785498582,
+        "xnp_m": 58.597487938623374,
+        "static_margin_percent": 13.23100800071808,
+        "lift_kn": {
+          "forebody": 181.67684760205185,
+          "wing": 3047.080892621866,
+          "fairing": 145.8951816677152,
+          "v_tail": 69.84463075836737,
+          "elevon": -0.0,
+          "v_tail_control": -0.0
+        },
+        "moments_mnm": {
+          "forebody": 6.643894486954483,
+          "wing": -27.398418276231585,
+          "fairing": -0.15251782780438833,
+          "v_tail": -2.213902902597327,
+          "elevon": 0.0,
+          "v_tail_control": 0.0
+        },
+        "aerodynamic_moment_mnm": -23.120944519678815
+      },
+      "without_forebody": {
+        "alpha_deg": 3.9659772257554216,
+        "xnp_m": 63.211597880484554,
+        "static_margin_percent": 26.49014869729921,
+        "lift_kn": {
+          "wing": 3207.9235751704623,
+          "fairing": 159.98439524951772,
+          "v_tail": 76.58958223002062,
+          "elevon": -0.0,
+          "v_tail_control": -0.0
+        },
+        "moments_mnm": {
+          "wing": -28.8446664227144,
+          "fairing": -0.167246595584141,
+          "v_tail": -2.427701264458984,
+          "elevon": 0.0,
+          "v_tail_control": 0.0
+        },
+        "aerodynamic_moment_mnm": -31.439614282757525
+      },
+      "without_fixed_tail": {
+        "alpha_deg": 3.741622383907431,
+        "xnp_m": 57.66174450983637,
+        "static_margin_percent": 10.542048713982162,
+        "lift_kn": {
+          "forebody": 188.9582172594092,
+          "wing": 3104.605237621668,
+          "fairing": 150.9340977689226,
+          "elevon": -0.0,
+          "v_tail_control": -0.0
+        },
+        "moments_mnm": {
+          "forebody": 6.910173059940069,
+          "wing": -27.91565957073975,
+          "fairing": -0.1577854763275251,
+          "elevon": 0.0,
+          "v_tail_control": 0.0
+        },
+        "aerodynamic_moment_mnm": -21.163271987127203
+      },
+      "tail_volume_effective_cg": 0.03814476226879232,
+      "tail_volume_projected_cg": 0.053402644166335764,
+      "tail_moment_per_deg_mnm": 0.08480013899601889,
+      "elevon_moment_per_deg_mnm": 0.4567859537243469,
+      "cases": [
+        {
+          "elevon_up_deg": 0.0,
+          "theory_need_mnm": 22.320944519678815,
+          "theory_tail_deg_extrapolated": 263.218253931479,
+          "theory_residual_at_tail_limit_mnm": 20.200941044778336,
+          "cfd_pressure_mnm": -17.99343938800847,
+          "cfd_need_mnm": 17.193439388008468,
+          "cfd_residual_at_tail_limit_mnm": 15.073435913107996,
+          "cfd_tail_moment_per_deg_at_limit_mnm": 0.6877375755203388,
+          "cfd_required_tail_vertical_load_kn": 634.6030487315761,
+          "cfd_required_tail_effective_control_m2": 66.05502099198922,
+          "cfd_elevon_increment_drag_kn": 0.0
+        },
+        {
+          "elevon_up_deg": 12.5,
+          "theory_need_mnm": 16.611120098124477,
+          "theory_tail_deg_extrapolated": 195.88552913697842,
+          "theory_residual_at_tail_limit_mnm": 14.49111662322401,
+          "cfd_pressure_mnm": -16.880461632225032,
+          "cfd_need_mnm": 16.08046163222503,
+          "cfd_residual_at_tail_limit_mnm": 13.96045815732456,
+          "cfd_tail_moment_per_deg_at_limit_mnm": 0.6432184652890013,
+          "cfd_required_tail_vertical_load_kn": 593.5234798884043,
+          "cfd_required_tail_effective_control_m2": 61.77910112727811,
+          "cfd_elevon_increment_drag_kn": 9.08903316497208
+        },
+        {
+          "elevon_up_deg": 25.0,
+          "theory_need_mnm": 10.901295676570143,
+          "theory_tail_deg_extrapolated": 128.55280434247786,
+          "theory_residual_at_tail_limit_mnm": 8.781292201669666,
+          "cfd_pressure_mnm": -16.423728307809853,
+          "cfd_need_mnm": 15.623728307809852,
+          "cfd_residual_at_tail_limit_mnm": 13.50372483290938,
+          "cfd_tail_moment_per_deg_at_limit_mnm": 0.6249491323123941,
+          "cfd_required_tail_vertical_load_kn": 576.6656334976855,
+          "cfd_required_tail_effective_control_m2": 60.024389422938874,
+          "cfd_elevon_increment_drag_kn": 50.50021024801583
+        }
+      ]
+    },
+    {
+      "cg_m": 56.026317155295395,
+      "zero": {
+        "alpha_deg": 3.616708785498582,
+        "xnp_m": 58.597487938623374,
+        "static_margin_percent": 7.388535514030901,
+        "lift_kn": {
+          "forebody": 181.67684760205185,
+          "wing": 3047.080892621866,
+          "fairing": 145.8951816677152,
+          "v_tail": 69.84463075836737,
+          "elevon": -0.0,
+          "v_tail_control": -0.0
+        },
+        "moments_mnm": {
+          "forebody": 7.0132706117905546,
+          "wing": -21.20324840712388,
+          "fairing": 0.1441088340293605,
+          "v_tail": -2.071898352261654,
+          "elevon": 0.0,
+          "v_tail_control": 0.0
+        },
+        "aerodynamic_moment_mnm": -16.11776731356562
+      },
+      "without_forebody": {
+        "alpha_deg": 3.9659772257554216,
+        "xnp_m": 63.211597880484554,
+        "static_margin_percent": 20.647676210612033,
+        "lift_kn": {
+          "wing": 3207.9235751704623,
+          "fairing": 159.98439524951772,
+          "v_tail": 76.58958223002062,
+          "elevon": -0.0,
+          "v_tail_control": -0.0
+        },
+        "moments_mnm": {
+          "wing": -22.322479393345446,
+          "fairing": 0.158025538600787,
+          "v_tail": -2.2719832218996676,
+          "elevon": 0.0,
+          "v_tail_control": 0.0
+        },
+        "aerodynamic_moment_mnm": -24.436437076644328
+      },
+      "without_fixed_tail": {
+        "alpha_deg": 3.741622383907431,
+        "xnp_m": 57.66174450983637,
+        "static_margin_percent": 4.699576227294981,
+        "lift_kn": {
+          "forebody": 188.9582172594092,
+          "wing": 3104.605237621668,
+          "fairing": 150.9340977689226,
+          "elevon": -0.0,
+          "v_tail_control": -0.0
+        },
+        "moments_mnm": {
+          "forebody": 7.294353295167933,
+          "wing": -21.603534129580826,
+          "fairing": 0.14908605339888445,
+          "elevon": 0.0,
+          "v_tail_control": 0.0
+        },
+        "aerodynamic_moment_mnm": -14.160094781014008
+      },
+      "tail_volume_effective_cg": 0.03569807420162995,
+      "tail_volume_projected_cg": 0.049964773896655316,
+      "tail_moment_per_deg_mnm": 0.08480013899601889,
+      "elevon_moment_per_deg_mnm": 0.4567859537243469,
+      "cases": [
+        {
+          "elevon_up_deg": 0.0,
+          "theory_need_mnm": 15.317767313565618,
+          "theory_tail_deg_extrapolated": 180.63375243152302,
+          "theory_residual_at_tail_limit_mnm": 13.197763838665145,
+          "cfd_pressure_mnm": -10.925098611639811,
+          "cfd_need_mnm": 10.12509861163981,
+          "cfd_residual_at_tail_limit_mnm": 8.005095136739339,
+          "cfd_tail_moment_per_deg_at_limit_mnm": 0.4050039444655924,
+          "cfd_required_tail_vertical_load_kn": 373.71338582412244,
+          "cfd_required_tail_effective_control_m2": 38.899349120589065,
+          "cfd_elevon_increment_drag_kn": 0.0
+        },
+        {
+          "elevon_up_deg": 12.5,
+          "theory_need_mnm": 9.60794289201128,
+          "theory_tail_deg_extrapolated": 113.30102763702244,
+          "theory_residual_at_tail_limit_mnm": 7.487939417110812,
+          "cfd_pressure_mnm": -9.808780380316502,
+          "cfd_need_mnm": 9.008780380316502,
+          "cfd_residual_at_tail_limit_mnm": 6.888776905416029,
+          "cfd_tail_moment_per_deg_at_limit_mnm": 0.36035121521266006,
+          "cfd_required_tail_vertical_load_kn": 332.5105213497522,
+          "cfd_required_tail_effective_control_m2": 34.61059557106772,
+          "cfd_elevon_increment_drag_kn": 9.08903316497208
+        },
+        {
+          "elevon_up_deg": 25.0,
+          "theory_need_mnm": 3.8981184704569456,
+          "theory_tail_deg_extrapolated": 45.96830284252188,
+          "theory_residual_at_tail_limit_mnm": 1.778114995556469,
+          "cfd_pressure_mnm": -9.343126983466101,
+          "cfd_need_mnm": 8.5431269834661,
+          "cfd_residual_at_tail_limit_mnm": 6.423123508565628,
+          "cfd_tail_moment_per_deg_at_limit_mnm": 0.34172507933864404,
+          "cfd_required_tail_vertical_load_kn": 315.32343861285784,
+          "cfd_required_tail_effective_control_m2": 32.82161407587038,
+          "cfd_elevon_increment_drag_kn": 50.50021024801583
+        }
+      ]
+    }
+  ],
+  "historical_tail_volume": {
+    "NASA_TN_D_6943_F104": {
+      "wing_area_m2": 18.2,
+      "wing_mac_m": 2.91,
+      "horizontal_tail_area_m2": 4.48,
+      "wing_quarter_chord_arm_m": 5.699999999999999,
+      "wing_quarter_chord_volume": 0.4821570182394924
+    }
+  }
+}

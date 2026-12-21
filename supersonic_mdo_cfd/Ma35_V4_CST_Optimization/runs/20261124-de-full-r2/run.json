@@ -1,0 +1,129 @@
+{
+  "baseline_geometry": {
+    "geometry_hash": "15a7f6b168d07f02eca707565b38f39ab1daf87d89385ba1dc378d7fe457b0be",
+    "cargo_vertical_m": 0.20032557511728566,
+    "cargo_lateral_m": 1.1021319857773264,
+    "join_max_deg": 1.1872211678475655,
+    "join_max_gap_m": 4.444989847405319e-16,
+    "joins": {
+      "forebody_transition_upper": {
+        "position_gap_m": 4.444989847405319e-16,
+        "plane_angle_deg": 0.48131093025904753
+      },
+      "transition_fuselage_upper": {
+        "position_gap_m": 0.0,
+        "plane_angle_deg": 0.0015294217617619333
+      },
+      "skin_fairing_upper": {
+        "position_gap_m": 0.0,
+        "plane_angle_deg": 1.2074182697257333e-06
+      },
+      "fairing_wing_upper": {
+        "position_gap_m": 0.0,
+        "plane_angle_deg": 1.4787793334710982e-06
+      },
+      "forebody_transition_lower": {
+        "position_gap_m": 1.9081958235744878e-17,
+        "plane_angle_deg": 1.1872211678475655
+      },
+      "transition_fuselage_lower": {
+        "position_gap_m": 0.0,
+        "plane_angle_deg": 0.0054503202424433005
+      },
+      "skin_fairing_lower": {
+        "position_gap_m": 0.0,
+        "plane_angle_deg": 1.2074182697257333e-06
+      },
+      "fairing_wing_lower": {
+        "position_gap_m": 0.0,
+        "plane_angle_deg": 1.2074182697257333e-06
+      }
+    }
+  },
+  "baseline": {
+    "parameters.json": "2b007a692636e6438be1fb1c3d9a0d689127d9e043f64b00a1b05a392d5a820b",
+    "geometry_checks.json": "8a800e47c8c3b72b1dbf3bfb754c93006f2968e935e500fdfc66a797386f6923"
+  },
+  "source_sha256": {
+    "optimize_v4.py": "f2a5440f16ad278521f325b9b9f02302582b947e042b30f32050c998a0f8be84",
+    "aero.py": "db3830359ccc586178d368a6d3e302ffff62951f0b9a29f4fd1c1c210eb6ef06",
+    "geometry.py": "36c7411e8d3ef490428ada7f01fe20f054b0a29c7e839bb8a109c6e928efbf7d",
+    "airframe.py": "ba1a4e965a9c82ce60cff7164c765e62cf6273096269ea488738ef60463cfdb6",
+    "wing.py": "992ddc03fa7d38d7f5e88f8201448c08b1c651c5822bbd2f90bafa8c3a216bf8",
+    "wing_cst.py": "90469ba0eb1995838a04664153baf9ce32c65d46053f324147be69529fafa50a",
+    "vsp_baseline.py": "95f701d4b4e7b483511ef9b9ad3d5f2de29947072bacf37da26e795c86353663"
+  },
+  "python": "3.11.18",
+  "versions": {
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "RCAIDE-LEADS": "1.5.0"
+  },
+  "optimizing_condition": {
+    "mach": 3.5,
+    "alpha_deg": 2,
+    "beta_deg": 0
+  },
+  "refinement_alphas_deg": [
+    0,
+    2,
+    4
+  ],
+  "subsonic_mach": 0.3,
+  "seed": 35124,
+  "population": 16,
+  "generations_per_stage": 10,
+  "workers": 12,
+  "bounds": {
+    "forebody_a0": [
+      0.1,
+      1.0
+    ],
+    "forebody_thickness_m": [
+      1.6,
+      2.0
+    ],
+    "wing_camber_a2_delta": [
+      -0.015,
+      0.015
+    ],
+    "wing_sweep_delta_deg": [
+      -3.0,
+      3.0
+    ]
+  },
+  "forebody_grids": [
+    [
+      121,
+      161
+    ],
+    [
+      121,
+      321
+    ]
+  ],
+  "wing_grids": [
+    [
+      45,
+      20
+    ],
+    [
+      60,
+      30
+    ]
+  ],
+  "reference": {
+    "area_m2": 1231.0,
+    "chord_m": 22.0,
+    "cg_m": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "baseline_shock_margin_deg": [
+    -18.847133520179327,
+    -16.847159314014657,
+    -14.84718276558006
+  ]
+}

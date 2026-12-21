@@ -1,0 +1,117 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile>
+  <diagram id="ga-workflow" name="多保真度优化流程">
+    <mxGraphModel page="1" pageWidth="1460" pageHeight="755" grid="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="screen-phase" parent="1" vertex="1" value="&lt;div style=&quot;font-size:25px;font-weight:bold&quot;&gt;低保真初筛&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#082456;strokeColor=#082456;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;">
+          <mxGeometry as="geometry" x="28" y="33" width="320" height="58" />
+        </mxCell>
+        <mxCell id="ga-phase" parent="1" vertex="1" value="&lt;div style=&quot;font-size:25px;font-weight:bold&quot;&gt;遗传算法优化&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#082456;strokeColor=#082456;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;">
+          <mxGeometry as="geometry" x="422" y="33" width="620" height="58" />
+        </mxCell>
+        <mxCell id="cfd-phase" parent="1" vertex="1" value="&lt;div style=&quot;font-size:25px;font-weight:bold&quot;&gt;高保真 CFD 验证&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#082456;strokeColor=#082456;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;">
+          <mxGeometry as="geometry" x="1110" y="33" width="322" height="58" />
+        </mxCell>
+        <mxCell id="sampling" parent="1" vertex="1" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;生成候选样本&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;Ma35v4 基准与设计变量&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;">
+          <mxGeometry as="geometry" x="28" y="154" width="320" height="82" />
+        </mxCell>
+        <mxCell id="screen-aero" parent="1" vertex="1" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;评估乘波体前体与机翼&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;前体压力积分&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;机翼按来流速域选用方法&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;">
+          <mxGeometry as="geometry" x="28" y="300" width="320" height="111" />
+        </mxCell>
+        <mxCell id="shortlist" parent="1" vertex="1" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;筛选入选方案&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;按几何约束与分部气动指标筛选&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;">
+          <mxGeometry as="geometry" x="28" y="473" width="320" height="84" />
+        </mxCell>
+        <mxCell id="population" parent="1" vertex="1" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;初始化种群&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;将入选方案作为种群种子&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;">
+          <mxGeometry as="geometry" x="422" y="125" width="420" height="72" />
+        </mxCell>
+        <mxCell id="rebuild" parent="1" vertex="1" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;重建 CST 几何&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;">
+          <mxGeometry as="geometry" x="422" y="234" width="420" height="66" />
+        </mxCell>
+        <mxCell id="fitness" parent="1" vertex="1" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;检查约束并计算适应度&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;可行方案用低保真气动指标评分&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;不满足约束的候选降级&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;">
+          <mxGeometry as="geometry" x="422" y="340" width="420" height="110" />
+        </mxCell>
+        <mxCell id="stop" parent="1" vertex="1" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;达到终止条件？&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;收敛或达到代数上限&lt;/div&gt;" style="rhombus;rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#214886;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;">
+          <mxGeometry as="geometry" x="457" y="480" width="350" height="112" />
+        </mxCell>
+        <mxCell id="breed" parent="1" vertex="1" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;生成新一代&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;选择、交叉、变异&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#FBF1EF;strokeColor=#9F392A;strokeWidth=2;fontColor=#9F392A;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;">
+          <mxGeometry as="geometry" x="865" y="494" width="177" height="84" />
+        </mxCell>
+        <mxCell id="candidate" parent="1" vertex="1" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;输出最优可行候选&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;无可行候选时报告原因&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;">
+          <mxGeometry as="geometry" x="422" y="643" width="420" height="77" />
+        </mxCell>
+        <mxCell id="mesh" parent="1" vertex="1" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;重建全机并生成网格&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;统一工况与气动参考量&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;">
+          <mxGeometry as="geometry" x="1110" y="145" width="322" height="92" />
+        </mxCell>
+        <mxCell id="solve" parent="1" vertex="1" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;执行高保真 CFD&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;检查网格及求解收敛性&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;">
+          <mxGeometry as="geometry" x="1110" y="291" width="322" height="92" />
+        </mxCell>
+        <mxCell id="review" parent="1" vertex="1" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;复核气动目标与约束&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;比较气动力与力矩并记录偏差&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;">
+          <mxGeometry as="geometry" x="1110" y="437" width="322" height="92" />
+        </mxCell>
+        <mxCell id="verdict" parent="1" vertex="1" value="&lt;div style=&quot;font-size:23px;font-weight:bold&quot;&gt;输出验证结论&lt;/div&gt;&lt;div style=&quot;font-size:17px&quot;&gt;报告是否通过及原因&lt;/div&gt;" style="rounded=0;html=1;whiteSpace=nowrap;fillColor=#EAF0F8;strokeColor=#9EB1CC;strokeWidth=2;fontColor=#122743;fontFamily=Microsoft YaHei;verticalAlign=middle;align=center;">
+          <mxGeometry as="geometry" x="1110" y="583" width="322" height="94" />
+        </mxCell>
+        <mxCell id="sampling-screen" parent="1" edge="1" source="sampling" target="screen-aero" value="" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="aero-shortlist" parent="1" edge="1" source="screen-aero" target="shortlist" value="" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="seed-population" parent="1" edge="1" source="shortlist" target="population" value="" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="376" y="515" />
+              <mxPoint x="376" y="161" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="population-rebuild" parent="1" edge="1" source="population" target="rebuild" value="" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="rebuild-fitness" parent="1" edge="1" source="rebuild" target="fitness" value="" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="fitness-stop" parent="1" edge="1" source="fitness" target="stop" value="" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="stop-breed" parent="1" edge="1" source="stop" target="breed" value="否" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#9F392A;fontColor=#9F392A;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="offset" x="0" y="-17" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="next-generation" parent="1" edge="1" source="breed" target="rebuild" value="" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#9F392A;fontColor=#9F392A;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitPerimeter=0;entryX=1;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1057" y="536" />
+              <mxPoint x="1057" y="267" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="stop-candidate" parent="1" edge="1" source="stop" target="candidate" value="是" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint as="offset" x="19" y="0" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="candidate-mesh" parent="1" edge="1" source="candidate" target="mesh" value="" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="1083" y="681.5" />
+              <mxPoint x="1083" y="191" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mesh-solve" parent="1" edge="1" source="mesh" target="solve" value="" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="solve-review" parent="1" edge="1" source="solve" target="review" value="" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="review-verdict" parent="1" edge="1" source="review" target="verdict" value="" style="rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#214886;fontColor=#214886;fontSize=17;fontFamily=Microsoft YaHei;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

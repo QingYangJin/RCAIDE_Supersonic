@@ -1,0 +1,33 @@
+{
+  "fuel": {
+    "fill_fraction": 0.95,
+    "annulus_cargo_gap_m": 1.0,
+    "fuselage_frames_m": {"trim_front": 29.0, "trim_rear": 44.0},
+    "wing_ribs_y_m": {"gear_clearance_rib": 7.5, "tank_widening_rib": 8.8},
+    "tanks": {
+      "annular_trim": {
+        "host": "fuselage", "segments": ["trim_front", "trim_rear"],
+        "annulus": {"outer_inset_m": 0.25, "radial_depth_m": 0.16, "aisle_width_m": 1.8, "aisle_height_m": 2.1}
+      },
+      "continuous_wing": {
+        "host": "main_wing", "segments": ["station_0", "station_2"],
+        "route_behind_main_gear": true,
+        "front": [0.61, 0.54, 0.18, 0.18, 0.22],
+        "rear": [0.87, 0.87, 0.87, 0.87, 0.84]
+      }
+    }
+  },
+  "gear": {
+    "ground_z": -7.0,
+    "nose_x": 12.0,
+    "main_x": 57.0,
+    "inner_y": 4.0,
+    "outer_y": 6.5,
+    "axle_pitch": 1.8,
+    "tire_pitch": 1.0,
+    "nose_tire": {"diameter": 1.10, "rim": 0.53, "width": 0.33},
+    "main_tire": {"diameter": 1.45, "rim": 0.64, "width": 0.48}
+  },
+  "cargo_x_bounds_m": [45.0, 77.0],
+  "reference_fuel_t": {"annular_trim": 28.0, "continuous_wing": 85.9}
+}

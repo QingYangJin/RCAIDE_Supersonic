@@ -1,0 +1,156 @@
+{
+  "comparison_frame": "aircraft world coordinates in m, X aft, Y right, Z up",
+  "source_V4": {
+    "vsp_version": "OpenVSP 3.55.0",
+    "source": "D:\\25\\Projects\\Models\\Ma35v4.vsp3",
+    "sha256": "0d6ffa85ede12f1bad76327a692a40bb9f4a76c19e35a0dd7eebf0b276ad9efa"
+  },
+  "source_CST": {
+    "saved_primary_source_sha256": "61aaca585c29ec15fe715c6344481aacf8d85cc1d0bea86f7691f1ee53559a8c",
+    "case_geometry_hashes": {
+      "without-v-tail": "15a7f6b168d07f02eca707565b38f39ab1daf87d89385ba1dc378d7fe457b0be",
+      "with-v-tail": "1f03d0d1634e690fdf843cec72fd40f26f11f0fb38ed55cd21ecd18edd5315e4"
+    }
+  },
+  "body_V4_bounds": [
+    0.0,
+    90.00000000000007,
+    -4.230052703920986,
+    4.230052703920984,
+    -3.25,
+    3.25
+  ],
+  "body_CST_bounds": [
+    -1.3322676295501878e-15,
+    90.00000000000003,
+    -4.192682343057361,
+    4.192682343057361,
+    -3.250000000000001,
+    3.250000000000001
+  ],
+  "main_wing": {
+    "V4_rigid_transform": {
+      "X_Location": 14.5,
+      "Y_Location": 1.0,
+      "Z_Location": -0.5,
+      "X_Rotation": 0.0,
+      "Y_Rotation": 0.0,
+      "Z_Rotation": 1.5
+    },
+    "V4_nominal_geometry_metadata": {
+      "TotalArea": 1231.0,
+      "TotalProjectedSpan": 48.96025650788264,
+      "TotalSpan": 53.0,
+      "TotalChord": 22.0
+    },
+    "CST_nominal_reference": {
+      "Sref_m2": 1231.0,
+      "bref_m": 48.96025650788264,
+      "cref_m": 22.0,
+      "moment_origin_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "length_definition": "OpenVSP main_wing TotalChord"
+    },
+    "CST_actual_right_mesh_tip_y_m": 26.98012825394132,
+    "V4_actual_right_surface_tip_y_m": 26.941068840685613,
+    "CST_exposed_LE_m": [
+      31.872155368946927,
+      6.034404955758017,
+      -0.5
+    ],
+    "V4_interpolated_LE_same_y_m": [
+      36.30640360724244,
+      6.034404955758017,
+      -0.49542133974657593
+    ],
+    "CST_minus_V4_LE_same_y_m": [
+      -4.43424823829551,
+      0.0,
+      -0.004578660253424072
+    ],
+    "airfoil_thickness": {
+      "CST": {
+        "thickness_ratio": 0.03999997333795168,
+        "x_over_c_at_max": 0.301
+      },
+      "V4_first_kink": {
+        "thickness_ratio": 0.02992096683828842,
+        "x_over_c_at_max": 0.39
+      },
+      "V4_second_kink": {
+        "thickness_ratio": 0.02999316926868929,
+        "x_over_c_at_max": 0.405
+      }
+    }
+  },
+  "vertical_tail": {
+    "nominal_cant_from_horizontal_deg": 55.000000000000014,
+    "nominal_full_both_planform_area_m2": 73.55769230769235,
+    "nominal_half_span_in_plane_m": 5.625000000000002,
+    "CST_actual_both_surface_area_m2": 209.8587584521557,
+    "CST_actual_bounds": [
+      77.78809842914347,
+      89.84180017575939,
+      -6.4025644580055925,
+      6.4025644580055925,
+      0.08544290959749701,
+      6.143578776931705
+    ],
+    "V4_raw_native_primary_bounds": [
+      [
+        76.875,
+        2.8687670157437557,
+        1.3205837328858077
+      ],
+      [
+        89.84180017575939,
+        6.414454048282108,
+        6.160937275163953
+      ]
+    ],
+    "V4_exposure": {
+      "2": {
+        "exposed_area_both_m2": 146.38992617607886,
+        "buried_area_removed_both_m2": 9.617117409193497,
+        "exposed_right_bounds": [
+          77.32737305498603,
+          89.84180017575939,
+          2.9550001337185043,
+          6.406962270877364,
+          1.3594249565080092,
+          6.155510066421896
+        ]
+      },
+      "1": {
+        "exposed_area_both_m2": 146.3688267125802,
+        "buried_area_removed_both_m2": 9.657685394421009,
+        "exposed_right_bounds": [
+          77.32724563104166,
+          89.84180017575939,
+          2.955055148924042,
+          6.4069655676138915,
+          1.3599378201405063,
+          6.155510066421896
+        ]
+      }
+    },
+    "projected_span_partition": {
+      "V4": {
+        "nominal_plane_outboard_both_m2": 145.33646739602247,
+        "nominal_plane_inboard_both_m2": 1.0323593165577107,
+        "total_both_m2": 146.3688267125802,
+        "minimum_nominal_span_coordinate_m": -1.0936091528756739e-15
+      },
+      "CST": {
+        "nominal_plane_outboard_both_m2": 145.26209106001383,
+        "nominal_plane_inboard_both_m2": 64.5966673921419,
+        "total_both_m2": 209.85875845215574,
+        "minimum_nominal_span_coordinate_m": -2.8490636134670573
+      },
+      "definition": "Signed span coordinate in the nominal 55 degree V-tail plane measured from the right root leading edge. Both sides measured by symmetry."
+    }
+  }
+}

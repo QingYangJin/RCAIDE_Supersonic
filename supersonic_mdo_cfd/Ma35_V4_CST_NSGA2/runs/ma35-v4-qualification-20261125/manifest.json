@@ -1,0 +1,119 @@
+{
+  "files": {
+    "baseline/geometry_checks.json": "8a800e47c8c3b72b1dbf3bfb754c93006f2968e935e500fdfc66a797386f6923",
+    "baseline/parameters.json": "2b007a692636e6438be1fb1c3d9a0d689127d9e043f64b00a1b05a392d5a820b",
+    "baseline/prior_pareto.json": "b05be090523570235ecbff80726f28f4383f62fcc118c49b615967c654130ef9",
+    "baseline/wing_cst_214049c4643eb5ca063994f48f244fb396319839ef949904fef427810551e135.dat": "0902fbc0710df568036d35fcfb33845d106a7faf7990bccd3a21fdaa8bf97f8e",
+    "benchmarks/NASA-TN-D-8247.pdf": "b1544ce253b216525750d7e0e43ee2be13ef2a7821c87c0b134075065eff2a5d",
+    "ma25_mvp/__init__.py": "3f45a38626e69537430613ab301f720426f5b67ba2f3fdf592eaeb5826d7031e",
+    "ma25_mvp/__main__.py": "f11f9090bbdb88c97dee47d9a8f462c60253ce8b12bd8771ececea3ba1c88134",
+    "ma25_mvp/aero.py": "7c7dedac069c629119259a5d180fa325fabaf5552bae14e6d7fb89a74cc6230a",
+    "ma25_mvp/airframe.py": "2f7ba16f6d5441f3e53dac96217ad9224595c90f833296d204327c56f0ee4e35",
+    "ma25_mvp/airframe_cli.py": "d36fe5f9128a22e10345068840b149c6a6332c94703960aa780ed09f20d79f3d",
+    "ma25_mvp/area_rule.py": "7584282f0553dff940ff3d3d75477123d72b33e07f69878587e0b57b320f81a7",
+    "ma25_mvp/geometry.py": "c045344d63cfa076260e1ad7bc604bdb282ffdf41ddda7bcd9ef38c802e76eb1",
+    "ma25_mvp/optimize_v4.py": "27ecd98aad6a73701500f8e524b40a71fb382b55e35a4b2b462d18773fafa4a2",
+    "ma25_mvp/replay_v4.py": "d51d1283c36887c06ea52c81d236a5d59a355dbab2715b0e82a96d18bb564696",
+    "ma25_mvp/tail_attachment.py": "f8149e8441938d08fcd3ad48e6a957705e9740c4a8a07b047bf62c4ead780c07",
+    "ma25_mvp/tail_surfaces.py": "574baf6558a9a826fd8ca692313fc599c88185000457459d92f3797d90aee45d",
+    "ma25_mvp/vsp_baseline.py": "c4bb1e0174053ea9503966d07d0455be8d8d8e6f2121176f6e5d215b3be38366",
+    "ma25_mvp/wing.py": "1f67b50e3ceba6f4de856ae869b5ce1b2613b3bac500ac939fb05fd1c4dee4ea",
+    "ma25_mvp/wing_cst.py": "86901b6c9f53fa43f580f2f107390598737cf25fdac926f7f40be0cfacd2d630",
+    "nsga2/__init__.py": "9757bb4e217b1873f62852144c68701309b59fc94f81b26a44c75d594d8a3a13",
+    "nsga2/evaluate.py": "d5b6dd6c7268a0ecab3fbb8d6c6f2c40923b2d5262e507ffa1678f1c1ee39ba6",
+    "nsga2/high_speed.py": "2e46cba92943f36a2a0eaaa04413ae586eb243011738b32ef0ff4ffb7bfa2a14",
+    "nsga2/model.py": "a5483a042c648c06216de4343005c4592f9190587dd5cd195e30ffaec5c3645d",
+    "nsga2/optimize.py": "9193ee7cf3d1ba22c0d94089b4c2c46b26c4dc80385a64412ee2662dc58b378e",
+    "tools/vorlax2024d-distribution/VORLAX2024d.exe": "204fa1f66597fe112386d9205e121a66787e541f2bf8193773a476836b26f5e2"
+  },
+  "packages": {
+    "RCAIDE-LEADS": "1.5.0",
+    "pymoo": "0.6.1.5",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "grids": {
+    "search": {
+      "forebody": [
+        121,
+        161
+      ],
+      "low": [
+        45,
+        20
+      ],
+      "front_stations": 17,
+      "high": [
+        16,
+        54
+      ]
+    },
+    "fine": {
+      "forebody": [
+        121,
+        321
+      ],
+      "low": [
+        60,
+        30
+      ],
+      "front_stations": 25,
+      "high": [
+        24,
+        60
+      ]
+    }
+  },
+  "namespace": "ac6622e890fa2570b4b55745a69ddf259d0888f292d2b484660fd489186f54fa",
+  "variables": [
+    "a0",
+    "a1",
+    "a2",
+    "thickness_m",
+    "camber_a2",
+    "camber_a4",
+    "sweep_deg",
+    "outer_chord_ratio"
+  ],
+  "bounds": [
+    [
+      0.05,
+      1.1
+    ],
+    [
+      0.85,
+      1.45
+    ],
+    [
+      0.55,
+      1.05
+    ],
+    [
+      1.45,
+      2.2
+    ],
+    [
+      -0.035,
+      0.035
+    ],
+    [
+      -0.035,
+      0.035
+    ],
+    [
+      -8.0,
+      8.0
+    ],
+    [
+      0.8,
+      1.25
+    ]
+  ],
+  "seeds": [
+    35124,
+    35125,
+    35126
+  ],
+  "population": 64,
+  "generations": 40
+}

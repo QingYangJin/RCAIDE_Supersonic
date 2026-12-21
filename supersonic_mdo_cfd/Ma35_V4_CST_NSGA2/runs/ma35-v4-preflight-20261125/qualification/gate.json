@@ -1,0 +1,81 @@
+{
+  "status": "GATE_FAILED",
+  "checks": {
+    "diamond": true,
+    "nasa_tunnel": false,
+    "baseline_control": false,
+    "baseline_283": false
+  },
+  "diamond": {
+    "search": {
+      "alpha": 0,
+      "cl": 0.0,
+      "cd_pressure": 0.002,
+      "cm": 0.0,
+      "cd_reference": 0.0019134861586262693,
+      "abs_error": 8.651384137373075e-05,
+      "pass": true
+    },
+    "fine": {
+      "alpha": 0,
+      "cl": 0.0,
+      "cd_pressure": 0.00201,
+      "cm": 0.0,
+      "cd_reference": 0.0019134861586262693,
+      "abs_error": 9.651384137373078e-05,
+      "pass": true
+    }
+  },
+  "wind_tunnel": {
+    "pass": false,
+    "status": "REFERENCE_DATA_MISSING",
+    "reason": "NASA TN D-8247 source PDF and verified digitized geometry/drag required"
+  },
+  "baselines": {
+    "control": {
+      "point": [
+        0.1,
+        1.15,
+        0.8,
+        2.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "status": "EVALUATION_FAILED",
+      "reason": "PermissionError: [WinError 5] \u62d2\u7edd\u8bbf\u95ee\u3002: 'D:\\\\RCAIDE\\\\ma25\\\\Softwares\\\\RCAIDE\\\\Ma35_V4_CST_NSGA2\\\\runs\\\\ma35-v4-preflight-20261125\\\\qualification\\\\control\\\\tmpe2_4f5hn'",
+      "constraints": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "283": {
+      "point": [
+        0.20632004458513514,
+        1.15,
+        0.8,
+        1.9772538770151908,
+        0.01468505854378957,
+        0.0,
+        2.915922277914932,
+        1.0
+      ],
+      "status": "EVALUATION_FAILED",
+      "reason": "PermissionError: [WinError 5] \u62d2\u7edd\u8bbf\u95ee\u3002: 'D:\\\\RCAIDE\\\\ma25\\\\Softwares\\\\RCAIDE\\\\Ma35_V4_CST_NSGA2\\\\runs\\\\ma35-v4-preflight-20261125\\\\qualification\\\\283\\\\tmp439k4rot'",
+      "constraints": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  },
+  "formal_evaluations": 0
+}

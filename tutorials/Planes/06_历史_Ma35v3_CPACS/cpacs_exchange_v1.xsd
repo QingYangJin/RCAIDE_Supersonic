@@ -1,0 +1,405 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+            xmlns:suave="urn:cpacs-exchange:toolspecific:1.0"
+            targetNamespace="urn:cpacs-exchange:toolspecific:1.0"
+            elementFormDefault="qualified"
+            attributeFormDefault="unqualified"
+            version="1.0">
+  <xsd:element name="exchangeData" type="suave:exchangeDataType"/>
+
+  <xsd:complexType name="exchangeDataType">
+    <xsd:sequence>
+      <xsd:element name="vehicleProfile" type="suave:vehicleProfileType"/>
+      <xsd:element name="platformInputs" minOccurs="0">
+        <xsd:complexType mixed="true">
+          <xsd:attribute name="version" use="required" fixed="1"/>
+          <xsd:attribute name="modelUID" type="xsd:string" use="required"/>
+          <xsd:attribute name="geometrySignature" type="xsd:string" use="required"/>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="aeroAnalysis" type="suave:aeroAnalysisCollectionType" minOccurs="0"/>
+      <xsd:element name="conversionMetadata" type="suave:conversionMetadataType"/>
+    </xsd:sequence>
+    <xsd:attribute name="sourcePlatform" type="xsd:string"/>
+    <xsd:attribute name="schemaVersion" use="required" fixed="1.0"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="vehicleProfileType">
+    <xsd:sequence>
+      <xsd:element name="coordinateSystem" type="suave:coordinateSystemType"/>
+      <xsd:element name="componentMappings" type="suave:componentMappingsType"/>
+      <xsd:element name="geometryAudit" type="suave:geometryAuditType" minOccurs="0"/>
+      <xsd:element name="externalResources" type="suave:externalResourcesType" minOccurs="0"/>
+    </xsd:sequence>
+    <xsd:attribute name="modelUID" type="xsd:string" use="required"/>
+    <xsd:attribute name="profile" type="xsd:string" use="required" fixed="fixedWingCoreV1"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="coordinateSystemType">
+    <xsd:attribute name="lengthUnit" use="required" fixed="m"/>
+    <xsd:attribute name="angleUnit" use="required" fixed="deg"/>
+    <xsd:attribute name="massUnit" use="required" fixed="kg"/>
+    <xsd:attribute name="frame" use="required" fixed="CPACS"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="componentMappingsType">
+    <xsd:sequence>
+      <xsd:element name="componentMapping" type="suave:componentMappingType" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+  </xsd:complexType>
+
+  <xsd:complexType name="componentMappingType">
+    <xsd:sequence>
+      <xsd:element name="property" type="suave:propertyType" minOccurs="0" maxOccurs="unbounded"/>
+      <xsd:element name="controlSurface" type="suave:controlSurfaceType" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+    <xsd:attribute name="cpacsUID" type="xsd:string" use="required"/>
+    <xsd:attribute name="platformPath" type="xsd:string" use="required"/>
+    <xsd:attribute name="role" type="xsd:string" use="required"/>
+    <xsd:attribute name="converter" type="xsd:string" use="required"/>
+    <xsd:attribute name="mappingStatus" use="required">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="mapped"/><xsd:enumeration value="partial"/><xsd:enumeration value="preserved"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+  </xsd:complexType>
+
+  <xsd:complexType name="propertyType" mixed="true">
+    <xsd:attribute name="name" type="xsd:string" use="required"/>
+    <xsd:attribute name="type" type="xsd:string" use="required"/>
+    <xsd:attribute name="unit" type="xsd:string" use="optional"/>
+    <xsd:attribute name="source" type="xsd:string" use="required"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="controlSurfaceType">
+    <xsd:attribute name="tag" type="xsd:string" use="required"/>
+    <xsd:attribute name="kind" type="xsd:string" use="required"/>
+    <xsd:attribute name="spanStart" type="xsd:double" use="required"/>
+    <xsd:attribute name="spanEnd" type="xsd:double" use="required"/>
+    <xsd:attribute name="chordFraction" type="xsd:double" use="required"/>
+    <xsd:attribute name="hingeFraction" type="xsd:double" use="required"/>
+    <xsd:attribute name="deflectionDeg" type="xsd:double" use="required"/>
+    <xsd:attribute name="signDuplicate" type="xsd:double" use="required"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="externalResourcesType">
+    <xsd:sequence>
+      <xsd:element name="resource" type="suave:resourceType" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+  </xsd:complexType>
+
+  <xsd:complexType name="resourceType">
+    <xsd:attribute name="path" type="xsd:string" use="required"/>
+    <xsd:attribute name="sha256" type="xsd:string" use="required"/>
+    <xsd:attribute name="role" type="xsd:string" use="required"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="geometryAuditType">
+    <xsd:sequence>
+      <xsd:element name="transformPolicy" type="suave:transformPolicyType" minOccurs="0"/>
+      <xsd:element name="componentAudit" type="suave:componentAuditType" minOccurs="0" maxOccurs="unbounded"/>
+      <xsd:element name="wingAudit" type="suave:wingAuditType" minOccurs="0" maxOccurs="unbounded"/>
+      <xsd:element name="nacelleAudit" type="suave:nacelleAuditType" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+    <xsd:attribute name="version" type="xsd:string" use="required" fixed="1.0"/>
+    <xsd:attribute name="scope" use="required">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="fuselage-profile"/><xsd:enumeration value="fuselage-profile-wing-v1"/><xsd:enumeration value="fuselage-profile-nacelle-v1"/><xsd:enumeration value="fuselage-profile-wing-nacelle-v1"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+  </xsd:complexType>
+
+  <xsd:complexType name="transformPolicyType">
+    <xsd:attribute name="name" type="xsd:string" use="required" fixed="cpacs34-parent-translation-v1"/>
+    <xsd:attribute name="coordinateSemantics" type="xsd:string" use="required" fixed="cpacs34-parent-translation-v1"/>
+    <xsd:attribute name="parentTransformPolicy" type="xsd:string" use="required"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="componentAuditType">
+    <xsd:sequence>
+      <xsd:element name="sectionAudit" type="suave:sectionAuditType" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+    <xsd:attribute name="cpacsUID" type="xsd:string" use="required"/>
+    <xsd:attribute name="role" type="xsd:string" use="required" fixed="fuselage"/>
+    <xsd:attribute name="mappingStatus" use="required">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="mapped"/><xsd:enumeration value="partial"/><xsd:enumeration value="unavailable"/><xsd:enumeration value="preserved"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+    <xsd:attribute name="metricStatus" use="required">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="available"/><xsd:enumeration value="partial"/><xsd:enumeration value="unavailable"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+    <xsd:attribute name="planarityStatus" use="optional">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="numerical"/><xsd:enumeration value="tolerated"/><xsd:enumeration value="requires-surface-validation"/><xsd:enumeration value="unavailable"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+    <xsd:attribute name="metricFrame" type="xsd:string" use="required"/>
+    <xsd:attribute name="projectionFrame" type="xsd:string" use="optional"/>
+    <xsd:attribute name="transformOrder" type="xsd:string" use="required"/>
+    <xsd:attribute name="source" type="xsd:string" use="required"/>
+    <xsd:attribute name="cachePolicy" type="xsd:string" use="required"/>
+    <xsd:attribute name="translationChain" type="xsd:string" use="optional"/>
+    <xsd:attribute name="parentTransformCount" type="xsd:nonNegativeInteger" use="optional"/>
+    <xsd:attribute name="nonIdentityParentTransformCount" type="xsd:nonNegativeInteger" use="optional"/>
+    <xsd:attribute name="coordinateSemantics" type="xsd:string" use="optional"/>
+    <xsd:attribute name="parentTransformPolicy" type="xsd:string" use="optional"/>
+    <xsd:attribute name="sectionCount" type="xsd:nonNegativeInteger" use="required"/>
+    <xsd:attribute name="elementCount" type="xsd:nonNegativeInteger" use="required"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="sectionAuditType">
+    <xsd:sequence>
+      <xsd:element name="multiElementAudit" type="suave:multiElementAuditType" minOccurs="0"/>
+      <xsd:element name="elementAudit" type="suave:elementAuditType" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+    <xsd:attribute name="cpacsUID" type="xsd:string" use="optional"/>
+    <xsd:attribute name="elementCount" type="xsd:nonNegativeInteger" use="required"/>
+    <xsd:attribute name="mappingStatus" type="xsd:string" use="required"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="multiElementAuditType">
+    <xsd:sequence>
+      <xsd:element name="elementRef" type="suave:elementRefType" minOccurs="1" maxOccurs="unbounded"/>
+    </xsd:sequence>
+    <xsd:attribute name="status" use="required">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="primary-element-only"/><xsd:enumeration value="all-elements"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+    <xsd:attribute name="topologyStatus" use="required">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="preserved-only"/><xsd:enumeration value="not-evaluated"/><xsd:enumeration value="disjoint"/><xsd:enumeration value="overlap"/><xsd:enumeration value="unknown"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+    <xsd:attribute name="analysisCoverage" use="required">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="primary-element-only"/><xsd:enumeration value="all-elements"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+    <xsd:attribute name="elementCount" type="xsd:positiveInteger" use="required"/>
+    <xsd:attribute name="additionalElementCount" type="xsd:nonNegativeInteger" use="required"/>
+    <xsd:attribute name="primaryElementUID" type="xsd:string" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="elementRefType">
+    <xsd:attribute name="cpacsUID" type="xsd:string" use="required"/>
+    <xsd:attribute name="profileUID" type="xsd:string" use="optional"/>
+    <xsd:attribute name="role" use="required">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="primary"/><xsd:enumeration value="additional"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+    <xsd:attribute name="mappingStatus" use="required">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="native"/><xsd:enumeration value="preserved-only"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+  </xsd:complexType>
+
+  <xsd:complexType name="wingAuditType">
+    <xsd:sequence>
+      <xsd:element name="sectionRef" type="suave:wingSectionRefType" minOccurs="0" maxOccurs="unbounded"/>
+      <xsd:element name="segmentRef" type="suave:wingSegmentRefType" minOccurs="0" maxOccurs="unbounded"/>
+      <xsd:element name="positioningRef" type="suave:wingPositioningRefType" minOccurs="0" maxOccurs="unbounded"/>
+      <xsd:element name="controlSurfaceRef" type="suave:controlSurfaceRefType" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+    <xsd:attribute name="cpacsUID" type="xsd:string" use="required"/>
+    <xsd:attribute name="role" type="xsd:string" use="required"/>
+    <xsd:attribute name="mappingStatus" use="required">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="mapped"/><xsd:enumeration value="partial"/><xsd:enumeration value="unavailable"/><xsd:enumeration value="preserved"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+    <xsd:attribute name="metricStatus" use="required">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="available"/><xsd:enumeration value="partial"/><xsd:enumeration value="unavailable"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+    <xsd:attribute name="source" type="xsd:string" use="required"/>
+    <xsd:attribute name="transformOrder" type="xsd:string" use="required"/>
+    <xsd:attribute name="sectionCount" type="xsd:nonNegativeInteger" use="required"/>
+    <xsd:attribute name="positioningCount" type="xsd:nonNegativeInteger" use="required"/>
+    <xsd:attribute name="segmentCount" type="xsd:nonNegativeInteger" use="required"/>
+    <xsd:attribute name="profileCount" type="xsd:nonNegativeInteger" use="required"/>
+    <xsd:attribute name="controlSurfaceCount" type="xsd:nonNegativeInteger" use="required"/>
+    <xsd:attribute name="symmetric" type="xsd:boolean" use="required"/>
+    <xsd:attribute name="vertical" type="xsd:boolean" use="required"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="wingSectionRefType">
+    <xsd:attribute name="index" type="xsd:positiveInteger" use="required"/>
+    <xsd:attribute name="cpacsUID" type="xsd:string" use="required"/>
+    <xsd:attribute name="elementUID" type="xsd:string" use="optional"/>
+    <xsd:attribute name="profileUID" type="xsd:string" use="optional"/>
+    <xsd:attribute name="stationXM" type="xsd:double" use="optional"/>
+    <xsd:attribute name="stationYM" type="xsd:double" use="optional"/>
+    <xsd:attribute name="stationZM" type="xsd:double" use="optional"/>
+    <xsd:attribute name="chordM" type="xsd:double" use="optional"/>
+    <xsd:attribute name="thicknessToChord" type="xsd:double" use="optional"/>
+    <xsd:attribute name="segmentSweepDeg" type="xsd:double" use="optional"/>
+    <xsd:attribute name="segmentDihedralDeg" type="xsd:double" use="optional"/>
+    <xsd:attribute name="segmentTwistDeg" type="xsd:double" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="wingPositioningRefType">
+    <xsd:attribute name="cpacsUID" type="xsd:string" use="required"/>
+    <xsd:attribute name="fromSectionUID" type="xsd:string" use="optional"/>
+    <xsd:attribute name="toSectionUID" type="xsd:string" use="optional"/>
+    <xsd:attribute name="lengthM" type="xsd:double" use="optional"/>
+    <xsd:attribute name="sweepDeg" type="xsd:double" use="optional"/>
+    <xsd:attribute name="dihedralDeg" type="xsd:double" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="wingSegmentRefType">
+    <xsd:attribute name="index" type="xsd:positiveInteger" use="required"/>
+    <xsd:attribute name="positioningIndex" type="xsd:positiveInteger" use="optional"/>
+    <xsd:attribute name="percentSpanLocation" type="xsd:double" use="optional"/>
+    <xsd:attribute name="rootChordPercent" type="xsd:double" use="optional"/>
+    <xsd:attribute name="terminalSemantic" type="xsd:boolean" use="optional"/>
+    <xsd:attribute name="sweepDeg" type="xsd:double" use="optional"/>
+    <xsd:attribute name="dihedralDeg" type="xsd:double" use="optional"/>
+    <xsd:attribute name="twistDeg" type="xsd:double" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="controlSurfaceRefType">
+    <xsd:attribute name="tag" type="xsd:string" use="required"/>
+    <xsd:attribute name="kind" type="xsd:string" use="required"/>
+    <xsd:attribute name="spanStart" type="xsd:double" use="optional"/>
+    <xsd:attribute name="spanEnd" type="xsd:double" use="optional"/>
+    <xsd:attribute name="chordFraction" type="xsd:double" use="optional"/>
+    <xsd:attribute name="hingeFraction" type="xsd:double" use="optional"/>
+    <xsd:attribute name="deflectionDeg" type="xsd:double" use="optional"/>
+    <xsd:attribute name="signDuplicate" type="xsd:double" use="optional"/>
+    <xsd:attribute name="configurationType" type="xsd:string" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="nacelleAuditType">
+    <xsd:sequence>
+      <xsd:element name="cowlRef" type="suave:cowlRefType" minOccurs="0" maxOccurs="unbounded"/>
+      <xsd:element name="cowlMeasurement" type="suave:cowlMeasurementType" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+    <xsd:attribute name="cpacsUID" type="xsd:string" use="required"/>
+    <xsd:attribute name="role" type="xsd:string" use="required" fixed="nacelle"/>
+    <xsd:attribute name="mappingStatus" use="required">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="mapped"/><xsd:enumeration value="partial"/><xsd:enumeration value="unavailable"/><xsd:enumeration value="preserved"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+    <xsd:attribute name="metricStatus" use="required">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="available"/><xsd:enumeration value="partial"/><xsd:enumeration value="unavailable"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+    <xsd:attribute name="geometryLevel" use="required">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="detailed-source"/><xsd:enumeration value="reconstructable-profile"/><xsd:enumeration value="scalar-only"/><xsd:enumeration value="unavailable"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+    <xsd:attribute name="source" type="xsd:string" use="required"/>
+    <xsd:attribute name="transformOrder" type="xsd:string" use="required"/>
+    <xsd:attribute name="cowlCount" type="xsd:nonNegativeInteger" use="required"/>
+    <xsd:attribute name="engineUID" type="xsd:string" use="optional"/>
+    <xsd:attribute name="parentUID" type="xsd:string" use="optional"/>
+    <xsd:attribute name="translationChain" type="xsd:string" use="optional"/>
+    <xsd:attribute name="parentTransformCount" type="xsd:nonNegativeInteger" use="optional"/>
+    <xsd:attribute name="nonIdentityParentTransformCount" type="xsd:nonNegativeInteger" use="optional"/>
+    <xsd:attribute name="coordinateSemantics" type="xsd:string" use="optional"/>
+    <xsd:attribute name="parentTransformPolicy" type="xsd:string" use="optional"/>
+    <xsd:attribute name="translationReference" type="xsd:string" use="optional"/>
+    <xsd:attribute name="lengthM" type="xsd:double" use="optional"/>
+    <xsd:attribute name="diameterM" type="xsd:double" use="optional"/>
+    <xsd:attribute name="inletDiameterM" type="xsd:double" use="optional"/>
+    <xsd:attribute name="orientationXDeg" type="xsd:double" use="optional"/>
+    <xsd:attribute name="orientationYDeg" type="xsd:double" use="optional"/>
+    <xsd:attribute name="orientationZDeg" type="xsd:double" use="optional"/>
+    <xsd:attribute name="scaleX" type="xsd:double" use="optional"/>
+    <xsd:attribute name="scaleY" type="xsd:double" use="optional"/>
+    <xsd:attribute name="scaleZ" type="xsd:double" use="optional"/>
+    <xsd:attribute name="flowThrough" type="xsd:boolean" use="optional"/>
+    <xsd:attribute name="profilePointCount" type="xsd:nonNegativeInteger" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="cowlRefType">
+    <xsd:attribute name="cowlUID" type="xsd:string" use="required"/>
+    <xsd:attribute name="kind" use="required">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="fanCowl"/><xsd:enumeration value="coreCowl"/><xsd:enumeration value="centerCowl"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+    <xsd:attribute name="status" use="required">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="source-preserved"/><xsd:enumeration value="reconstructed"/><xsd:enumeration value="unavailable"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+    <xsd:attribute name="sectionCount" type="xsd:nonNegativeInteger" use="required"/>
+    <xsd:attribute name="profileCount" type="xsd:nonNegativeInteger" use="required"/>
+    <xsd:attribute name="rotationCurveUID" type="xsd:string" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="cowlMeasurementType">
+    <xsd:attribute name="cowlUID" type="xsd:string" use="required"/>
+    <xsd:attribute name="sourceEngineUID" type="xsd:string" use="optional"/>
+    <xsd:attribute name="status" use="required">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="measured"/><xsd:enumeration value="partial"/><xsd:enumeration value="failed"/><xsd:enumeration value="unavailable"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+    <xsd:attribute name="method" type="xsd:string" use="required"/>
+    <xsd:attribute name="source" type="xsd:string" use="required"/>
+    <xsd:attribute name="coordinateSystem" type="xsd:string" use="required"/>
+    <xsd:attribute name="faceCount" type="xsd:nonNegativeInteger" use="optional"/>
+    <xsd:attribute name="surfaceAreaM2" type="xsd:double" use="optional"/>
+    <xsd:attribute name="volumeM3" type="xsd:double" use="optional"/>
+    <xsd:attribute name="volumeMeasurementMethod" type="xsd:string" use="optional"/>
+    <xsd:attribute name="volumeIntegrationTolerance" type="xsd:double" use="optional"/>
+    <xsd:attribute name="volumeIntegrationError" type="xsd:double" use="optional"/>
+    <xsd:attribute name="affineVolumeExpectedM3" type="xsd:double" use="optional"/>
+    <xsd:attribute name="affineVolumeRelativeError" type="xsd:double" use="optional"/>
+    <xsd:attribute name="affineVolumeStatus" use="optional">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="passed"/><xsd:enumeration value="failed"/><xsd:enumeration value="unavailable"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+    <xsd:attribute name="linearDeterminant" type="xsd:double" use="optional"/>
+    <xsd:attribute name="transformationSource" type="xsd:string" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="elementAuditType">
+    <xsd:sequence>
+      <xsd:element name="metric" type="suave:profileMetricType" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+    <xsd:attribute name="cpacsUID" type="xsd:string" use="optional"/>
+    <xsd:attribute name="profileUID" type="xsd:string" use="optional"/>
+    <xsd:attribute name="pointCount" type="xsd:nonNegativeInteger" use="optional"/>
+    <xsd:attribute name="sourceWidthM" type="xsd:double" use="optional"/>
+    <xsd:attribute name="sourceHeightM" type="xsd:double" use="optional"/>
+    <xsd:attribute name="transformedWidthM" type="xsd:double" use="optional"/>
+    <xsd:attribute name="transformedHeightM" type="xsd:double" use="optional"/>
+    <xsd:attribute name="centerReference" type="xsd:string" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="profileMetricType">
+    <xsd:attribute name="kind" use="required">
+      <xsd:simpleType><xsd:restriction base="xsd:string"><xsd:enumeration value="transformed"/><xsd:enumeration value="curveTransformed"/><xsd:enumeration value="transformedPlanar"/><xsd:enumeration value="curveTransformedPlanar"/></xsd:restriction></xsd:simpleType>
+    </xsd:attribute>
+    <xsd:attribute name="method" type="xsd:string" use="required"/>
+    <xsd:attribute name="frame" type="xsd:string" use="required"/>
+    <xsd:attribute name="valid" type="xsd:boolean" use="required"/>
+    <xsd:attribute name="pointCount" type="xsd:nonNegativeInteger" use="optional"/>
+    <xsd:attribute name="calculationPointCount" type="xsd:nonNegativeInteger" use="optional"/>
+    <xsd:attribute name="areaM2" type="xsd:double" use="optional"/>
+    <xsd:attribute name="perimeterM" type="xsd:double" use="optional"/>
+    <xsd:attribute name="centroidYM" type="xsd:double" use="optional"/>
+    <xsd:attribute name="centroidZM" type="xsd:double" use="optional"/>
+    <xsd:attribute name="planarityStatus" type="xsd:string" use="optional"/>
+    <xsd:attribute name="planarityErrorM" type="xsd:double" use="optional"/>
+    <xsd:attribute name="characteristicLengthM" type="xsd:double" use="optional"/>
+    <xsd:attribute name="planarityRelativeError" type="xsd:double" use="optional"/>
+    <xsd:attribute name="planarityNumericalToleranceRelative" type="xsd:double" use="optional"/>
+    <xsd:attribute name="planarityAcceptableToleranceRelative" type="xsd:double" use="optional"/>
+    <xsd:attribute name="fallbackReason" type="xsd:string" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="aeroAnalysisCollectionType">
+    <xsd:sequence>
+      <xsd:element name="analysis" type="suave:aeroAnalysisType" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+  </xsd:complexType>
+
+  <xsd:complexType name="aeroAnalysisType">
+    <xsd:sequence>
+      <xsd:element name="setting" type="suave:settingType" minOccurs="0" maxOccurs="unbounded"/>
+      <xsd:element name="warning" type="xsd:string" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+    <xsd:attribute name="uID" type="xsd:string" use="required"/>
+    <xsd:attribute name="method" type="xsd:string" use="required"/>
+    <xsd:attribute name="status" type="xsd:string" use="required"/>
+    <xsd:attribute name="aeroMapUID" type="xsd:string" use="optional"/>
+    <xsd:attribute name="referenceAreaUID" type="xsd:string" use="optional"/>
+    <xsd:attribute name="timestamp" type="xsd:dateTime" use="optional"/>
+    <xsd:attribute name="runtimeSeconds" type="xsd:double" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="settingType" mixed="true">
+    <xsd:attribute name="name" type="xsd:string" use="required"/>
+    <xsd:attribute name="type" type="xsd:string" use="required"/>
+    <xsd:attribute name="unit" type="xsd:string" use="optional"/>
+  </xsd:complexType>
+
+  <xsd:complexType name="conversionMetadataType">
+    <xsd:sequence>
+      <xsd:element name="unmappedField" type="xsd:string" minOccurs="0" maxOccurs="unbounded"/>
+    </xsd:sequence>
+    <xsd:attribute name="direction" type="xsd:string" use="required"/>
+    <xsd:attribute name="converterVersion" type="xsd:string" use="required"/>
+    <xsd:attribute name="mappingProfile" type="xsd:string" use="required"/>
+    <xsd:attribute name="timestamp" type="xsd:dateTime" use="required"/>
+    <xsd:attribute name="timestampPolicy" type="xsd:string" use="optional"/>
+    <xsd:attribute name="sourceSha256" type="xsd:string" use="optional"/>
+  </xsd:complexType>
+</xsd:schema>

@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:m="urn:ma25:toolspecific:2.0"
+           targetNamespace="urn:ma25:toolspecific:2.0" elementFormDefault="qualified">
+  <xs:simpleType name="sha256">
+    <xs:restriction base="xs:string"><xs:pattern value="[0-9a-f]{64}"/></xs:restriction>
+  </xs:simpleType>
+  <xs:complexType name="resourceRefs">
+    <xs:sequence>
+      <xs:element name="resourceRef" type="xs:NCName" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="geometryType">
+    <xs:sequence>
+      <xs:element name="representations">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="cpacsSections">
+              <xs:complexType>
+                <xs:attribute name="sourceTipChord_m" type="xs:decimal" use="required"/>
+                <xs:attribute name="exportTipChord_m" type="xs:decimal" use="required"/>
+                <xs:attribute name="nativeAirfoilAnalysisGrid" type="xs:NCName" use="required"/>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="taggedExterior">
+              <xs:complexType>
+                <xs:attribute name="resourceRef" type="xs:NCName" use="required"/>
+                <xs:attribute name="sha256" type="m:sha256" use="required"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="reference">
+        <xs:complexType>
+          <xs:attribute name="area_m2" type="xs:decimal" use="required"/>
+          <xs:attribute name="chord_m" type="xs:decimal" use="required"/>
+          <xs:attribute name="span_m" type="xs:decimal" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="parametricModel" type="xs:anyType"/>
+      <xs:element name="arrangement">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="cargoBay" type="xs:anyType"/>
+            <xs:element name="fuelTankGeometry">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="tank" maxOccurs="unbounded">
+                    <xs:complexType>
+                      <xs:attribute name="id" type="xs:NCName" use="required"/>
+                      <xs:attribute name="hostUID" type="xs:NCName" use="required"/>
+                      <xs:attribute name="volume_m3" type="xs:decimal" use="required"/>
+                      <xs:attribute name="cgX_m" type="xs:decimal" use="required"/>
+                    </xs:complexType>
+                  </xs:element>
+                </xs:sequence>
+                <xs:attribute name="fillFraction" type="xs:decimal" use="required"/>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="landingGear" type="xs:anyType"/>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="inputs" type="m:resourceRefs"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="xs:NCName" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="aerodynamicsType">
+    <xs:sequence>
+      <xs:element name="reference">
+        <xs:complexType>
+          <xs:attribute name="area_m2" type="xs:decimal" use="required"/>
+          <xs:attribute name="length_m" type="xs:decimal" use="required"/>
+          <xs:attribute name="originX_m" type="xs:decimal" use="required"/>
+          <xs:attribute name="originY_m" type="xs:decimal" use="required"/>
+          <xs:attribute name="originZ_m" type="xs:decimal" use="required"/>
+          <xs:attribute name="coefficientConvention" type="xs:string" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="representativeCases" type="xs:anyType"/>
+      <xs:element name="eulerDragScope" type="xs:string"/>
+      <xs:element name="analysisResources" type="m:resourceRefs"/>
+      <xs:element name="stabilityAndControl">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="derivativesAndForcedMotion" type="m:resourceRefs"/>
+            <xs:element name="conditionalModes">
+              <xs:complexType>
+                <xs:complexContent>
+                  <xs:extension base="m:resourceRefs">
+                    <xs:attribute name="loadCaseRef" type="xs:NCName" use="required"/>
+                  </xs:extension>
+                </xs:complexContent>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="geometryRef" type="xs:NCName" use="required"/>
+    <xs:attribute name="solver" type="xs:string" use="required"/>
+    <xs:attribute name="solverVersion" type="xs:string" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="massType">
+    <xs:sequence>
+      <xs:element name="designMasses">
+        <xs:complexType>
+          <xs:attribute name="mtom_kg" type="xs:decimal" use="required"/>
+          <xs:attribute name="oem_kg" type="xs:decimal"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="tankCapacities">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="tank" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:attribute name="tankRef" type="xs:NCName" use="required"/>
+                <xs:attribute name="capacity_kg" type="xs:decimal" use="required"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="loadCases">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="loadCase" maxOccurs="unbounded">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="description" type="xs:string" minOccurs="0"/>
+                  <xs:element name="tankLoad" minOccurs="0" maxOccurs="unbounded">
+                    <xs:complexType>
+                      <xs:attribute name="tankRef" type="xs:NCName" use="required"/>
+                      <xs:attribute name="load_kg" type="xs:decimal" use="required"/>
+                    </xs:complexType>
+                  </xs:element>
+                </xs:sequence>
+                <xs:attribute name="id" type="xs:NCName" use="required"/>
+                <xs:attribute name="status" use="required">
+                  <xs:simpleType><xs:restriction base="xs:NCName">
+                    <xs:enumeration value="reference"/><xs:enumeration value="source-only"/>
+                  </xs:restriction></xs:simpleType>
+                </xs:attribute>
+                <xs:attribute name="total_kg" type="xs:decimal"/>
+                <xs:attribute name="fuel_kg" type="xs:decimal"/>
+                <xs:attribute name="payload_kg" type="xs:decimal"/>
+                <xs:attribute name="cgX_m" type="xs:decimal"/>
+                <xs:attribute name="cgY_m" type="xs:decimal"/>
+                <xs:attribute name="cgZ_m" type="xs:decimal"/>
+                <xs:attribute name="inertiaStatus" type="xs:NCName" use="required"/>
+              </xs:complexType>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="inputs" type="m:resourceRefs"/>
+    </xs:sequence>
+    <xs:attribute name="referenceLoadCaseRef" type="xs:NCName" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="propulsionType">
+    <xs:sequence>
+      <xs:element name="installation">
+        <xs:complexType>
+          <xs:attribute name="status" type="xs:NCName" use="required"/>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="missionScreening">
+        <xs:complexType>
+          <xs:complexContent>
+            <xs:extension base="m:resourceRefs">
+              <xs:attribute name="status" type="xs:NCName" use="required"/>
+              <xs:attribute name="basis" type="xs:string" use="required"/>
+            </xs:extension>
+          </xs:complexContent>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:element name="ma25Project">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="configuration">
+          <xs:complexType>
+            <xs:attribute name="layout" type="xs:NCName" use="required"/>
+            <xs:attribute name="sourceDate" type="xs:date" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="geometry" type="m:geometryType"/>
+        <xs:element name="aerodynamics" type="m:aerodynamicsType"/>
+        <xs:element name="mass" type="m:massType"/>
+        <xs:element name="propulsion" type="m:propulsionType"/>
+        <xs:element name="resources">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="file" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="role" type="xs:NCName" use="required"/>
+                  <xs:attribute name="path" type="xs:anyURI" use="required"/>
+                  <xs:attribute name="sha256" type="m:sha256" use="required"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="modelUID" type="xs:NCName" use="required"/>
+      <xs:attribute name="schemaVersion" type="xs:string" fixed="2.0" use="required"/>
+    </xs:complexType>
+    <xs:key name="geometryId"><xs:selector xpath="m:geometry"/><xs:field xpath="@id"/></xs:key>
+    <xs:keyref name="aeroGeometry" refer="m:geometryId"><xs:selector xpath="m:aerodynamics"/><xs:field xpath="@geometryRef"/></xs:keyref>
+    <xs:key name="loads"><xs:selector xpath="m:mass/m:loadCases/m:loadCase"/><xs:field xpath="@id"/></xs:key>
+    <xs:keyref name="referenceLoad" refer="m:loads"><xs:selector xpath="m:mass"/><xs:field xpath="@referenceLoadCaseRef"/></xs:keyref>
+    <xs:keyref name="modalLoad" refer="m:loads"><xs:selector xpath="m:aerodynamics/m:stabilityAndControl/m:conditionalModes"/><xs:field xpath="@loadCaseRef"/></xs:keyref>
+    <xs:key name="tankIds"><xs:selector xpath="m:geometry/m:arrangement/m:fuelTankGeometry/m:tank"/><xs:field xpath="@id"/></xs:key>
+    <xs:keyref name="loadTank" refer="m:tankIds"><xs:selector xpath=".//m:tankLoad"/><xs:field xpath="@tankRef"/></xs:keyref>
+    <xs:keyref name="capacityTank" refer="m:tankIds"><xs:selector xpath="m:mass/m:tankCapacities/m:tank"/><xs:field xpath="@tankRef"/></xs:keyref>
+    <xs:key name="resourceId"><xs:selector xpath="m:resources/m:file"/><xs:field xpath="@role"/></xs:key>
+    <xs:keyref name="resourcesByRole" refer="m:resourceId"><xs:selector xpath=".//m:resourceRef"/><xs:field xpath="."/></xs:keyref>
+    <xs:keyref name="exteriorResource" refer="m:resourceId"><xs:selector xpath="m:geometry/m:representations/m:taggedExterior"/><xs:field xpath="@resourceRef"/></xs:keyref>
+  </xs:element>
+</xs:schema>

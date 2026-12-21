@@ -1,0 +1,260 @@
+{
+  "mach": 3.5,
+  "altitude_km": 26.0,
+  "mass_t": 351.241,
+  "xcg_m": 53.99316802423407,
+  "mac_m": 34.79946436537119,
+  "q_pa": 18462.7,
+  "reference_area_m2": 1200.0,
+  "reference_chord_m": 34.8472212710228,
+  "target_cl": 0.15547101058936846,
+  "focus_m": [
+    58.568782915789086,
+    57.41829572991024
+  ],
+  "target_bands_m": [
+    [
+      56.828809697520526,
+      57.52479898482795
+    ],
+    [
+      55.67832251164168,
+      56.37431179894911
+    ]
+  ],
+  "goals": {
+    "first_4": 57.17680434117424,
+    "second_4": 56.026317155295395,
+    "same_error_4": 56.60156074823482,
+    "second_3": 56.37431179894911
+  },
+  "fine_zero_equal_lift": {
+    "alpha": 4.273921687716898,
+    "cl": 0.15547101058936846,
+    "cd": 0.02510167127884009,
+    "cfz": 0.15691192755653244,
+    "cm": -0.06502999422007741
+  },
+  "cargo_full_box_sampled_max_shift_m": 1.3893445571465213,
+  "cargo_unshifted_sampled_clearance_m": 0.1801473357120993,
+  "nacelle_current_le_m": [
+    68.1,
+    70.35,
+    70.35
+  ],
+  "nacelle_length_m": 12.0,
+  "candidate_nacelle_le_m": [
+    70.88287357636011,
+    73.13287357636011,
+    73.13287357636011
+  ],
+  "outboard_wing_te_m": [
+    83.46473361052678,
+    82.22303101979256
+  ],
+  "candidate_existing_wing_projection_overlap_m": [
+    10.331860034166667,
+    9.090157443432446
+  ],
+  "candidate_required_focus_m": [
+    57.07030108625653,
+    57.766290373563955
+  ],
+  "shift_if_85percent_propulsion_moves_m": 3.2739689133648504,
+  "shifts_by_payload": {
+    "first_4": {
+      "61": 24.099646629275455,
+      "68": 17.310853525827177,
+      "74": 11.491888008585798,
+      "77": 8.58240524996511
+    },
+    "second_4": {
+      "61": 15.39063219704978,
+      "68": 8.601839093601502,
+      "74": 2.7828735763601227,
+      "77": -0.12660918226056692
+    },
+    "same_error_4": {
+      "61": 19.745139413162615,
+      "68": 12.95634630971434,
+      "74": 7.1373807924729595,
+      "77": 4.22789803385227
+    },
+    "second_3": {
+      "61": 18.024899150316458,
+      "68": 11.23610604686818,
+      "74": 5.417140529626801,
+      "77": 2.5076577710061114
+    }
+  },
+  "sources_sha256": {
+    "D:\\25\\Softwares\\RCAIDE\\outputs\\ma25-ch04-sec02-uniform3-20261130\\geometry.json": "ace133ee3885ee56b767c6b810343c59a130bee8b79ee42081d573cc79268406",
+    "D:\\25\\Softwares\\RCAIDE\\outputs\\ma25-ch04-sec02-uniform3-20261130\\tagged-source-surface.npz": "c04eb8085880902d3b0fba1e59610d16aff6f1e521a153120dccb0c9704a7666",
+    "C:\\Users\\pc\\.codex\\visualizations\\2026\\11\\30\\01a22c3b-8d98-7ea2-b666-f8938633747a\\ma25-cruise-cg-ledger.csv": "cd640f6f495cfd5b9c12ab5bd205c70151fa86208561364b35ce602003681e13",
+    "D:\\25\\Softwares\\RCAIDE\\outputs\\ma35-cst-exposed-wing-20261129\\ventral-fin-recalculation\\comparison.json": "75721031ebfaf8cbdefec3f809bd830a6491f0653fc79d27d01b6ba61094f399"
+  },
+  "layouts": [
+    {
+      "scenario": "现状",
+      "payload_x_m": 61.0,
+      "nacelle_shift_m": 0.0,
+      "cg_m": 53.99316802423407,
+      "first_order_static_margin_percent": 13.148521033295525,
+      "second_order_static_margin_percent": 9.842472486687177,
+      "fine_zero_elevon_pressure_moment_MNm": -18.302609344456897,
+      "old_geometry_yaw_cnb_per_rad": -0.0025982453062618482,
+      "nacelle_aft_outboard_m": 82.35
+    },
+    {
+      "scenario": "原舱内后置货位试算",
+      "payload_x_m": 68.0,
+      "nacelle_shift_m": 0.0,
+      "cg_m": 54.88998815628016,
+      "first_order_static_margin_percent": 10.571412021989852,
+      "second_order_static_margin_percent": 7.265363475381503,
+      "fine_zero_elevon_pressure_moment_MNm": -15.184884633015347,
+      "old_geometry_yaw_cnb_per_rad": -0.005062724984679983,
+      "nacelle_aft_outboard_m": 82.35
+    },
+    {
+      "scenario": "货位 68 m，短舱后移 6 m",
+      "payload_x_m": 68.0,
+      "nacelle_shift_m": 6.0,
+      "cg_m": 55.68260633012661,
+      "first_order_static_margin_percent": 8.293738533902545,
+      "second_order_static_margin_percent": 4.987689987294196,
+      "fine_zero_elevon_pressure_moment_MNm": -12.429409840427002,
+      "old_geometry_yaw_cnb_per_rad": -0.007240855595700969,
+      "nacelle_aft_outboard_m": 88.35
+    },
+    {
+      "scenario": "仅平移整舱和短舱的站位上限",
+      "payload_x_m": 62.38934455714652,
+      "nacelle_shift_m": 7.65,
+      "cg_m": 55.18175507720225,
+      "first_order_static_margin_percent": 9.732988424836956,
+      "second_order_static_margin_percent": 6.4269398782286045,
+      "fine_zero_elevon_pressure_moment_MNm": -14.170579861260679,
+      "old_geometry_yaw_cnb_per_rad": -0.005864506324943383,
+      "nacelle_aft_outboard_m": 90.0
+    },
+    {
+      "scenario": "二阶 4% 条件算例",
+      "payload_x_m": 74.0,
+      "nacelle_shift_m": 2.7828735763601227,
+      "cg_m": 56.026317155295395,
+      "first_order_static_margin_percent": 7.306048546608345,
+      "second_order_static_margin_percent": 3.999999999999996,
+      "fine_zero_elevon_pressure_moment_MNm": -11.234526167628704,
+      "old_geometry_yaw_cnb_per_rad": -0.008185379824821716,
+      "nacelle_aft_outboard_m": 85.13287357636011
+    },
+    {
+      "scenario": "二阶 3% 边界",
+      "payload_x_m": 74.0,
+      "nacelle_shift_m": 5.417140529626801,
+      "cg_m": 56.37431179894911,
+      "first_order_static_margin_percent": 6.306048546608341,
+      "second_order_static_margin_percent": 2.999999999999992,
+      "fine_zero_elevon_pressure_moment_MNm": -10.024750136516234,
+      "old_geometry_yaw_cnb_per_rad": -0.009141676072906904,
+      "nacelle_aft_outboard_m": 87.7671405296268
+    },
+    {
+      "scenario": "一二阶相对 4% 等偏差",
+      "payload_x_m": 74.0,
+      "nacelle_shift_m": 7.1373807924729595,
+      "cg_m": 56.60156074823482,
+      "first_order_static_margin_percent": 5.653024273304171,
+      "second_order_static_margin_percent": 2.3469757266958213,
+      "fine_zero_elevon_pressure_moment_MNm": -9.234737022938212,
+      "old_geometry_yaw_cnb_per_rad": -0.009766160735376235,
+      "nacelle_aft_outboard_m": 89.48738079247295
+    },
+    {
+      "scenario": "一阶 4% 条件算例",
+      "payload_x_m": 74.0,
+      "nacelle_shift_m": 11.491888008585798,
+      "cg_m": 57.17680434117424,
+      "first_order_static_margin_percent": 3.999999999999996,
+      "second_order_static_margin_percent": 0.6939514533916465,
+      "fine_zero_elevon_pressure_moment_MNm": -7.234947878247717,
+      "old_geometry_yaw_cnb_per_rad": -0.011346941645930756,
+      "nacelle_aft_outboard_m": 93.8418880085858
+    }
+  ],
+  "loads": [
+    {
+      "kind": "fixed_alpha",
+      "elevon_up_deg": 0.0,
+      "alpha": 4.5,
+      "cl": 0.15627055328666667,
+      "cd": 0.024812150978666667,
+      "cfz": 0.15773556225333332,
+      "cm": -0.06495477969266666,
+      "drag_kN": 549.7191598485949,
+      "moment_current_MNm": -18.077076727174404,
+      "moment_candidate_MNm": -10.971893002064355
+    },
+    {
+      "kind": "equal_lift",
+      "elevon_up_deg": 0.0,
+      "alpha": 4.466284130645363,
+      "cl": 0.15547101058936846,
+      "cd": 0.02463187857433021,
+      "cfz": 0.15691764628386212,
+      "cm": -0.06463104623801776,
+      "drag_kN": 545.7251814651437,
+      "moment_current_MNm": -17.99343938800847,
+      "moment_candidate_MNm": -10.925098611639811
+    },
+    {
+      "kind": "fixed_alpha",
+      "elevon_up_deg": 12.5,
+      "alpha": 4.5,
+      "cl": 0.15182233939666667,
+      "cd": 0.024186487313,
+      "cfz": 0.15325197171666666,
+      "cm": -0.06171498485,
+      "drag_kN": 535.8574311764701,
+      "moment_current_MNm": -16.48741202430086,
+      "moment_candidate_MNm": -9.584191217736828
+    },
+    {
+      "kind": "equal_lift",
+      "elevon_up_deg": 12.5,
+      "alpha": 4.651412492330161,
+      "cl": 0.15547101058936846,
+      "cd": 0.025042121621346274,
+      "cfz": 0.15699180506818927,
+      "cm": -0.06320898590788779,
+      "drag_kN": 554.8142146301158,
+      "moment_current_MNm": -16.880461632225032,
+      "moment_candidate_MNm": -9.808780380316502
+    },
+    {
+      "kind": "fixed_alpha",
+      "elevon_up_deg": 25.0,
+      "alpha": 4.5,
+      "cl": 0.14788030221,
+      "cd": 0.025138085167666666,
+      "cfz": 0.14939674802333333,
+      "cm": -0.059600973806,
+      "drag_kN": 556.9403100300952,
+      "moment_current_MNm": -15.639146041875165,
+      "moment_candidate_MNm": -8.909583427865952
+    },
+    {
+      "kind": "equal_lift",
+      "elevon_up_deg": 25.0,
+      "alpha": 4.817600629219363,
+      "cl": 0.15547101058936846,
+      "cd": 0.026911258542591257,
+      "cfz": 0.15718983128332256,
+      "cm": -0.0626695507043977,
+      "drag_kN": 596.2253917131595,
+      "moment_current_MNm": -16.423728307809853,
+      "moment_candidate_MNm": -9.343126983466101
+    }
+  ]
+}

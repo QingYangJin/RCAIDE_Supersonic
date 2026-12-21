@@ -1,0 +1,14 @@
+{
+  "status": "coarse discretization, main and independent remesh",
+  "requirements": {
+    "SICN_gt_0": true,
+    "positive_element_volume": true,
+    "zero_negative_boundary_connectivity": true,
+    "solver_exit_zero": true,
+    "density_residual_drop_decades_min": 2.0,
+    "last30_coefficient_span_max": 0.0003
+  },
+  "boundary_face_audit": "Mesh without HXT optimization: checked all tetrahedral faces and two marker lists. Each marker face occurs exactly once as a volume face; no unmarked single-incidence faces. The -5-degree grid nevertheless crashed in SU2 preprocessing and is excluded.",
+  "paired_conditions": "Mach 3.5, zero sideslip, common p/T; Euler nondimensional pressure and loads scaled to altitude.",
+  "direct_target": "Separate mesh, 5 deg AoA and +3.70 deg symmetric V-tail control. Do not report as a trim root unless its independently calculated pitching residual passes."
+}

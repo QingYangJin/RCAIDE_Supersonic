@@ -19,7 +19,8 @@
 | 目录 | 内容 |
 | --- | --- |
 | `examples/` | 官方标准大气示例、失速速度和性能接口示例 |
-| `tutorials/` | 教程、翼型数据与本地差分进化优化扩展 |
+| `tutorials/` | 教程、翼型数据、本地差分进化优化扩展与 Ma 3.5 基准整机快照（[`tutorials/Planes/`](tutorials/Planes/使用说明.md)） |
+| `supersonic_mdo_cfd/` | Ma 3.5 超声速飞机参数化建模、MDO（DE / NSGA-II）与 SU2/Gmsh CFD 分析源码及核心报告（[审阅索引](supersonic_mdo_cfd/README.md)） |
 | `digital_hangar/` | 上游数字机库与三维模型 |
 | `installation/` | 环境检查器及历史安装资料 |
 | `docs/` | 来源、环境范围与历史说明 |

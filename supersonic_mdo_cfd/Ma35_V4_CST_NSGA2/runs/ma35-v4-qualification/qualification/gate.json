@@ -1,0 +1,725 @@
+{
+  "status": "GATE_FAILED",
+  "checks": {
+    "diamond": true,
+    "nasa_tunnel": false,
+    "baseline_control": false,
+    "baseline_283": false
+  },
+  "diamond": {
+    "search": {
+      "alpha": 0,
+      "cl": -0.0,
+      "cd_pressure": 0.00185,
+      "cm": 0.0,
+      "cd_reference": 0.0019134861586262693,
+      "abs_error": 6.34861586262692e-05,
+      "pass": true
+    },
+    "fine": {
+      "alpha": 0,
+      "cl": -0.0,
+      "cd_pressure": 0.00215,
+      "cm": 0.0,
+      "cd_reference": 0.0019134861586262693,
+      "abs_error": 0.00023651384137373071,
+      "pass": true
+    }
+  },
+  "wind_tunnel": {
+    "pass": false,
+    "status": "REFERENCE_DATA_MISSING",
+    "reason": "NASA TN D-8247 source PDF and verified digitized geometry/drag required"
+  },
+  "baselines": {
+    "control": {
+      "point": [
+        0.1,
+        1.15,
+        0.8,
+        2.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "geometry": {
+        "hash": "6afbf19a5e337dbff95d8694e5daba5b3c272433f9e5780186242111fbb1543b",
+        "vertical_clearance_m": 0.20032557511728566,
+        "lateral_clearance_m": 1.1021319857773264,
+        "join_angle_deg": 1.1872211678475655,
+        "join_gap_m": 4.444989847405319e-16,
+        "joins": {
+          "forebody_transition_upper": {
+            "position_gap_m": 4.444989847405319e-16,
+            "plane_angle_deg": 0.48131093025904753
+          },
+          "transition_fuselage_upper": {
+            "position_gap_m": 0.0,
+            "plane_angle_deg": 0.0015294217617619333
+          },
+          "skin_fairing_upper": {
+            "position_gap_m": 0.0,
+            "plane_angle_deg": 1.2074182697257333e-06
+          },
+          "fairing_wing_upper": {
+            "position_gap_m": 0.0,
+            "plane_angle_deg": 1.4787793334710982e-06
+          },
+          "forebody_transition_lower": {
+            "position_gap_m": 1.9081958235744878e-17,
+            "plane_angle_deg": 1.1872211678475655
+          },
+          "transition_fuselage_lower": {
+            "position_gap_m": 0.0,
+            "plane_angle_deg": 0.0054503202424433005
+          },
+          "skin_fairing_lower": {
+            "position_gap_m": 0.0,
+            "plane_angle_deg": 1.2074182697257333e-06
+          },
+          "fairing_wing_lower": {
+            "position_gap_m": 0.0,
+            "plane_angle_deg": 1.2074182697257333e-06
+          }
+        }
+      },
+      "shock_margins_deg": {
+        "0": 26.094112344797374,
+        "2": 24.094170469516094,
+        "4": 22.09422952184088
+      },
+      "constraints": [
+        -1.0032557511728564,
+        -10.021319857773262,
+        -0.6042596107174781,
+        -0.9999999555501016,
+        -0.8031390156505365,
+        0.0
+      ],
+      "levels": {
+        "search": {
+          "low": [
+            {
+              "alpha": 4,
+              "cl": 0.09165304949341382,
+              "cm": -0.23177062914868793,
+              "forebody_cl": 0.01289942668724014,
+              "wing_cl": 0.07875362280617369
+            },
+            {
+              "alpha": 6,
+              "cl": 0.13163809658958617,
+              "cm": -0.3387849563673126,
+              "forebody_cl": 0.016076227255548223,
+              "wing_cl": 0.1155618693340379
+            },
+            {
+              "alpha": 8,
+              "cl": 0.17100093776872186,
+              "cm": -0.44414749940986487,
+              "forebody_cl": 0.019211737524815795,
+              "wing_cl": 0.15178920024390605
+            }
+          ],
+          "high": [
+            {
+              "alpha": 0,
+              "cl": 0.013182589327625893,
+              "cd": 0.0063214304200368155,
+              "ld": 2.0853807527235455,
+              "forebody_cl": 0.012982589327625893,
+              "forebody_cd_pressure": 0.003195096447225256,
+              "wing_cl": 0.0002,
+              "wing_cd_pressure": 0.00154,
+              "forebody_cd_friction": 0.00022773120624831363,
+              "wing_cd_friction": 0.0013586027665632456,
+              "forebody_cm": -0.008746234060649893,
+              "wing_cm": -0.00075
+            },
+            {
+              "alpha": 2,
+              "cl": 0.038507668718560095,
+              "cd": 0.008344252907220743,
+              "ld": 4.614873152422943,
+              "forebody_cl": 0.01817766871856009,
+              "forebody_cd_pressure": 0.004497918934409185,
+              "wing_cl": 0.02033,
+              "wing_cd_pressure": 0.00226,
+              "forebody_cd_friction": 0.00022773120624831363,
+              "wing_cd_friction": 0.0013586027665632456,
+              "forebody_cm": -0.01241533621673189,
+              "wing_cm": -0.05976
+            },
+            {
+              "alpha": 4,
+              "cl": 0.06462821672837347,
+              "cd": 0.012322114136047219,
+              "ld": 5.244896777843465,
+              "forebody_cl": 0.023388216728373473,
+              "forebody_cd_pressure": 0.00624578016323566,
+              "wing_cl": 0.04124,
+              "wing_cd_pressure": 0.00449,
+              "forebody_cd_friction": 0.00022773120624831363,
+              "wing_cd_friction": 0.0013586027665632456,
+              "forebody_cm": -0.01615770070783409,
+              "wing_cm": -0.1213
+            }
+          ]
+        },
+        "fine": {
+          "low": [
+            {
+              "alpha": 4,
+              "cl": 0.09116936929761539,
+              "cm": -0.2305639554951201,
+              "forebody_cl": 0.01285243787029908,
+              "wing_cl": 0.07831693142731631
+            },
+            {
+              "alpha": 6,
+              "cl": 0.13097401032288153,
+              "cm": -0.33707808691618396,
+              "forebody_cl": 0.016029344937883036,
+              "wing_cl": 0.11494466538499847
+            },
+            {
+              "alpha": 8,
+              "cl": 0.1701670040582333,
+              "cm": -0.4419483888095865,
+              "forebody_cl": 0.019168195786839537,
+              "wing_cl": 0.15099880827139375
+            }
+          ],
+          "high": [
+            {
+              "alpha": 0,
+              "cl": 0.01327235667093543,
+              "cd": 0.006921607093685712,
+              "ld": 1.9175252930844973,
+              "forebody_cl": 0.01298235667093543,
+              "forebody_cd_pressure": 0.0031952740256306253,
+              "wing_cl": 0.00029,
+              "wing_cd_pressure": 0.00214,
+              "forebody_cd_friction": 0.00022773030149184098,
+              "wing_cd_friction": 0.0013586027665632456,
+              "forebody_cm": -0.008746230571601317,
+              "wing_cm": -0.00096
+            },
+            {
+              "alpha": 2,
+              "cl": 0.03905744599024387,
+              "cd": 0.008984403853988503,
+              "ld": 4.347249592181328,
+              "forebody_cl": 0.018177445990243873,
+              "forebody_cd_pressure": 0.004498070785933417,
+              "wing_cl": 0.02088,
+              "wing_cd_pressure": 0.0029,
+              "forebody_cd_friction": 0.00022773030149184098,
+              "wing_cd_friction": 0.0013586027665632456,
+              "forebody_cm": -0.012415336741559696,
+              "wing_cm": -0.0613
+            },
+            {
+              "alpha": 4,
+              "cl": 0.06562800578774294,
+              "cd": 0.013042241581135098,
+              "ld": 5.031957534253186,
+              "forebody_cl": 0.02338800578774294,
+              "forebody_cd_pressure": 0.006245908513080011,
+              "wing_cl": 0.04224,
+              "wing_cd_pressure": 0.00521,
+              "forebody_cd_friction": 0.00022773030149184098,
+              "wing_cd_friction": 0.0013586027665632456,
+              "forebody_cm": -0.016157704833791205,
+              "wing_cm": -0.12417
+            }
+          ]
+        }
+      },
+      "objectives": [
+        4.347249592181328,
+        0.13097401032288153
+      ],
+      "status": "GRID_FAILED",
+      "grid_checks": {
+        "high": {
+          "0": {
+            "cl": {
+              "delta": 8.976734330953633e-05,
+              "limit": 0.0006636178335467716,
+              "pass": true
+            },
+            "cd": {
+              "delta": 0.0006001766736488962,
+              "limit": 0.0003460803546842856,
+              "pass": false
+            },
+            "wing_cd_pressure": {
+              "delta": 0.0006000000000000001,
+              "limit": 0.0002,
+              "pass": false
+            },
+            "forebody_cd_pressure": {
+              "delta": 1.7757840536924974e-07,
+              "limit": 0.0002,
+              "pass": true
+            }
+          },
+          "2": {
+            "cl": {
+              "delta": 0.000549777271683774,
+              "limit": 0.0019528722995121935,
+              "pass": true
+            },
+            "cd": {
+              "delta": 0.0006401509467677605,
+              "limit": 0.00044922019269942517,
+              "pass": false
+            },
+            "wing_cd_pressure": {
+              "delta": 0.0006399999999999999,
+              "limit": 0.0002,
+              "pass": false
+            },
+            "forebody_cd_pressure": {
+              "delta": 1.5185152423251996e-07,
+              "limit": 0.00022490353929667086,
+              "pass": true
+            }
+          },
+          "4": {
+            "cl": {
+              "delta": 0.0009997890593694686,
+              "limit": 0.0032814002893871473,
+              "pass": true
+            },
+            "cd": {
+              "delta": 0.000720127445087879,
+              "limit": 0.0006521120790567549,
+              "pass": false
+            },
+            "wing_cd_pressure": {
+              "delta": 0.0007200000000000002,
+              "limit": 0.00026050000000000004,
+              "pass": false
+            },
+            "forebody_cd_pressure": {
+              "delta": 1.2834984435168562e-07,
+              "limit": 0.0003122954256540006,
+              "pass": true
+            }
+          }
+        },
+        "low": {
+          "4": {
+            "cl": {
+              "delta": 0.00048368019579843324,
+              "limit": 0.00455846846488077,
+              "pass": true
+            }
+          },
+          "6": {
+            "cl": {
+              "delta": 0.0006640862667046388,
+              "limit": 0.0065487005161440764,
+              "pass": true
+            }
+          },
+          "8": {
+            "cl": {
+              "delta": 0.0008339337104885658,
+              "limit": 0.008508350202911664,
+              "pass": true
+            }
+          }
+        }
+      },
+      "objective_grid_deltas": [
+        0.26762356024161527,
+        0.0006640862667046388
+      ],
+      "trim_sensitivity": {
+        "trim_m": 0.5,
+        "delta": 0.0007081474848576186,
+        "limit": 0.0065487005161440764,
+        "pass": true,
+        "case": {
+          "alpha": 6,
+          "cl": 0.1302658628380239,
+          "cm": -0.3357948725597395,
+          "forebody_cl": 0.01564567024370663,
+          "wing_cl": 0.11462019259431729
+        }
+      },
+      "vortex_sensitivity": [
+        {
+          "alpha": 4,
+          "cl": 0.09780130168517404,
+          "cm": -0.23419494984778877,
+          "forebody_cl": 0.019484370257857708,
+          "wing_cl": 0.07831693142731631
+        },
+        {
+          "alpha": 6,
+          "cl": 0.1402704183373152,
+          "cm": -0.34231174488499166,
+          "forebody_cl": 0.025325752952316715,
+          "wing_cl": 0.11494466538499847
+        },
+        {
+          "alpha": 8,
+          "cl": 0.18242645307189845,
+          "cm": -0.4490330661971459,
+          "forebody_cl": 0.03142764480050467,
+          "wing_cl": 0.15099880827139375
+        }
+      ]
+    },
+    "283": {
+      "point": [
+        0.20632004458513514,
+        1.15,
+        0.8,
+        1.9772538770151908,
+        0.01468505854378957,
+        0.0,
+        2.915922277914932,
+        1.0
+      ],
+      "geometry": {
+        "hash": "58b704aae67fde5836592026069dde2856569153b9bbb43624c468f4a2ce7ceb",
+        "vertical_clearance_m": 0.20032557511728566,
+        "lateral_clearance_m": 1.1021319857773264,
+        "join_angle_deg": 1.1872211678475655,
+        "join_gap_m": 4.444989847405319e-16,
+        "joins": {
+          "forebody_transition_upper": {
+            "position_gap_m": 4.444989847405319e-16,
+            "plane_angle_deg": 0.48111576110140886
+          },
+          "transition_fuselage_upper": {
+            "position_gap_m": 0.0,
+            "plane_angle_deg": 0.001522138343851429
+          },
+          "skin_fairing_upper": {
+            "position_gap_m": 0.0,
+            "plane_angle_deg": 1.2074182697257333e-06
+          },
+          "fairing_wing_upper": {
+            "position_gap_m": 0.0,
+            "plane_angle_deg": 1.4787793334710982e-06
+          },
+          "forebody_transition_lower": {
+            "position_gap_m": 1.9081958235744878e-17,
+            "plane_angle_deg": 1.1872211678475655
+          },
+          "transition_fuselage_lower": {
+            "position_gap_m": 0.0,
+            "plane_angle_deg": 0.0054503202424433005
+          },
+          "skin_fairing_lower": {
+            "position_gap_m": 0.0,
+            "plane_angle_deg": 1.2074182697257333e-06
+          },
+          "fairing_wing_lower": {
+            "position_gap_m": 0.0,
+            "plane_angle_deg": 1.4787793334710982e-06
+          }
+        }
+      },
+      "shock_margins_deg": {
+        "0": 20.63894005999881,
+        "2": 22.638891301210872,
+        "4": 22.09422952184088
+      },
+      "constraints": [
+        -1.0032557511728564,
+        -10.021319857773262,
+        -0.6042596107174781,
+        -0.9999999555501016,
+        -0.7546297100403624,
+        0.0
+      ],
+      "levels": {
+        "search": {
+          "low": [
+            {
+              "alpha": 4,
+              "cl": 0.09252017179174488,
+              "cm": -0.23717697481066635,
+              "forebody_cl": 0.012865623423704514,
+              "wing_cl": 0.07965454836804037
+            },
+            {
+              "alpha": 6,
+              "cl": 0.1323378040230954,
+              "cm": -0.344983246274012,
+              "forebody_cl": 0.016032755314217915,
+              "wing_cl": 0.11630504870887748
+            },
+            {
+              "alpha": 8,
+              "cl": 0.17153174651294154,
+              "cm": -0.4511087300822751,
+              "forebody_cl": 0.019157002783474687,
+              "wing_cl": 0.1523747437294668
+            }
+          ],
+          "high": [
+            {
+              "alpha": 0,
+              "cl": 0.012276777596147431,
+              "cd": 0.006351068965640916,
+              "ld": 1.9330253950263196,
+              "forebody_cl": 0.012986777596147431,
+              "forebody_cd_pressure": 0.003194662337866353,
+              "wing_cl": -0.00071,
+              "wing_cd_pressure": 0.00157,
+              "forebody_cd_friction": 0.0002277893957753136,
+              "wing_cd_friction": 0.001358617231999249,
+              "forebody_cm": -0.008765632038903994,
+              "wing_cm": 0.00136
+            },
+            {
+              "alpha": 2,
+              "cl": 0.03753015185196237,
+              "cd": 0.008314127476751015,
+              "ld": 4.514021700642527,
+              "forebody_cl": 0.01818015185196237,
+              "forebody_cd_pressure": 0.004497720848976453,
+              "wing_cl": 0.01935,
+              "wing_cd_pressure": 0.00223,
+              "forebody_cd_friction": 0.0002277893957753136,
+              "wing_cd_friction": 0.001358617231999249,
+              "forebody_cm": -0.012431611954183875,
+              "wing_cm": -0.05786
+            },
+            {
+              "alpha": 4,
+              "cl": 0.06355936371619493,
+              "cd": 0.01222209715229797,
+              "ld": 5.200364792080273,
+              "forebody_cl": 0.023389363716194937,
+              "forebody_cd_pressure": 0.006245690524523406,
+              "wing_cl": 0.04017,
+              "wing_cd_pressure": 0.00439,
+              "forebody_cd_friction": 0.0002277893957753136,
+              "wing_cd_friction": 0.001358617231999249,
+              "forebody_cm": -0.01617126707688955,
+              "wing_cm": -0.1196
+            }
+          ]
+        },
+        "fine": {
+          "low": [
+            {
+              "alpha": 4,
+              "cl": 0.0920644427754085,
+              "cm": -0.23602720248838233,
+              "forebody_cl": 0.012816046579205024,
+              "wing_cl": 0.07924839619620347
+            },
+            {
+              "alpha": 6,
+              "cl": 0.13172674208150828,
+              "cm": -0.3434037148002452,
+              "forebody_cl": 0.015982409161226143,
+              "wing_cl": 0.11574433292028216
+            },
+            {
+              "alpha": 8,
+              "cl": 0.1707763753329583,
+              "cm": -0.44910942520207303,
+              "forebody_cl": 0.019108989282697064,
+              "wing_cl": 0.15166738605026125
+            }
+          ],
+          "high": [
+            {
+              "alpha": 0,
+              "cl": 0.012775655724722092,
+              "cd": 0.006952147198020578,
+              "ld": 1.8376561026152596,
+              "forebody_cl": 0.012985655724722092,
+              "forebody_cd_pressure": 0.003195741446832539,
+              "wing_cl": -0.00021,
+              "wing_cd_pressure": 0.00217,
+              "forebody_cd_friction": 0.00022778851918879003,
+              "wing_cd_friction": 0.001358617231999249,
+              "forebody_cm": -0.00876557040293255,
+              "wing_cm": -0.00011
+            },
+            {
+              "alpha": 2,
+              "cl": 0.038579037658884686,
+              "cd": 0.00896507160858637,
+              "ld": 4.303260402508698,
+              "forebody_cl": 0.018179037658884685,
+              "forebody_cd_pressure": 0.004498665857398332,
+              "wing_cl": 0.0204,
+              "wing_cd_pressure": 0.00288,
+              "forebody_cd_friction": 0.00022778851918879003,
+              "wing_cd_friction": 0.001358617231999249,
+              "forebody_cm": -0.012431558980206111,
+              "wing_cm": -0.06092
+            },
+            {
+              "alpha": 4,
+              "cl": 0.06516827435592391,
+              "cd": 0.012982912240715962,
+              "ld": 5.019542083289173,
+              "forebody_cl": 0.023388274355923916,
+              "forebody_cd_pressure": 0.006246506489527922,
+              "wing_cl": 0.04178,
+              "wing_cd_pressure": 0.00515,
+              "forebody_cd_friction": 0.00022778851918879003,
+              "wing_cd_friction": 0.001358617231999249,
+              "forebody_cm": -0.01617122235244865,
+              "wing_cm": -0.12429
+            }
+          ]
+        }
+      },
+      "objectives": [
+        4.303260402508698,
+        0.13172674208150828
+      ],
+      "status": "GRID_FAILED",
+      "grid_checks": {
+        "high": {
+          "0": {
+            "cl": {
+              "delta": 0.0004988781285746608,
+              "limit": 0.0006387827862361046,
+              "pass": true
+            },
+            "cd": {
+              "delta": 0.0006010782323796621,
+              "limit": 0.0003476073599010289,
+              "pass": false
+            },
+            "wing_cd_pressure": {
+              "delta": 0.0006000000000000001,
+              "limit": 0.0002,
+              "pass": false
+            },
+            "forebody_cd_pressure": {
+              "delta": 1.0791089661860848e-06,
+              "limit": 0.0002,
+              "pass": true
+            }
+          },
+          "2": {
+            "cl": {
+              "delta": 0.001048885806922313,
+              "limit": 0.0019289518829442344,
+              "pass": true
+            },
+            "cd": {
+              "delta": 0.0006509441318353557,
+              "limit": 0.00044825358042931856,
+              "pass": false
+            },
+            "wing_cd_pressure": {
+              "delta": 0.00065,
+              "limit": 0.0002,
+              "pass": false
+            },
+            "forebody_cd_pressure": {
+              "delta": 9.450084218791052e-07,
+              "limit": 0.0002249332928699166,
+              "pass": true
+            }
+          },
+          "4": {
+            "cl": {
+              "delta": 0.0016089106397289832,
+              "limit": 0.0032584137177961957,
+              "pass": true
+            },
+            "cd": {
+              "delta": 0.0007608150884179914,
+              "limit": 0.0006491456120357982,
+              "pass": false
+            },
+            "wing_cd_pressure": {
+              "delta": 0.0007600000000000003,
+              "limit": 0.0002575,
+              "pass": false
+            },
+            "forebody_cd_pressure": {
+              "delta": 8.159650045158964e-07,
+              "limit": 0.0003123253244763961,
+              "pass": true
+            }
+          }
+        },
+        "low": {
+          "4": {
+            "cl": {
+              "delta": 0.00045572901633637863,
+              "limit": 0.004603222138770425,
+              "pass": true
+            }
+          },
+          "6": {
+            "cl": {
+              "delta": 0.0006110619415871099,
+              "limit": 0.006586337104075414,
+              "pass": true
+            }
+          },
+          "8": {
+            "cl": {
+              "delta": 0.0007553711799832274,
+              "limit": 0.008538818766647915,
+              "pass": true
+            }
+          }
+        }
+      },
+      "objective_grid_deltas": [
+        0.2107612981338285,
+        0.0006110619415871099
+      ],
+      "trim_sensitivity": {
+        "trim_m": 0.5,
+        "delta": 0.0007068936017882999,
+        "limit": 0.006586337104075414,
+        "pass": true,
+        "case": {
+          "alpha": 6,
+          "cl": 0.13101984847971998,
+          "cm": -0.3421194502759133,
+          "forebody_cl": 0.015598417901629202,
+          "wing_cl": 0.11542143057809078
+        }
+      },
+      "vortex_sensitivity": [
+        {
+          "alpha": 4,
+          "cl": 0.09854850052875641,
+          "cm": -0.23964086582755567,
+          "forebody_cl": 0.019300104332552925,
+          "wing_cl": 0.07924839619620347
+        },
+        {
+          "alpha": 6,
+          "cl": 0.14083098882075956,
+          "cm": -0.3486127344400657,
+          "forebody_cl": 0.02508665590047741,
+          "wing_cl": 0.11574433292028216
+        },
+        {
+          "alpha": 8,
+          "cl": 0.18279673273713687,
+          "cm": -0.4561610111867619,
+          "forebody_cl": 0.031129346686875628,
+          "wing_cl": 0.15166738605026125
+        }
+      ]
+    }
+  },
+  "formal_evaluations": 0
+}
