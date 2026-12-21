@@ -13,6 +13,8 @@ os.environ['MPLBACKEND'] = 'Agg'
 os.environ['PYTHONIOENCODING'] = 'utf-8'
 
 import argparse
+import contextlib
+import gc
 import hashlib
 import json
 import math
@@ -48,19 +50,13 @@ def _verify_committed_tables():
             raise ValueError(f'Committed table hash mismatch for {fn}: {actual} vs {expected[fn]}')
 
 
-def run_single_eval(task_id: str, u_vec: np.ndarray, work_dir: Path, out_json: Path, cache_key: str):
-    _verify_committed_tables()
-    row = next((r for r in read('tasks') if r['task_id'] == task_id), None)
-    if row is None:
-        raise ValueError(f'Unknown task_id in tables/tasks.csv: {task_id}')
+def _evaluate_with_setup(g, row: dict, task_id: str, u_vec: np.ndarray, out_json: Path, cache_key: str) -> dict:
     t_dict = values(row, T)
     u_clipped = np.clip(np.asarray(u_vec, dtype=np.float64), 0.0, 1.0)
     x_phys = denormalize_x(u_clipped)
     x_dict = {k: float(x_phys[i]) for i, k in enumerate(X_COLS)}
 
-    work_dir.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
-    g = setup(work_dir)
     rec = evaluate(g, t_dict, x_dict)
     wall_s = time.perf_counter() - t0
 
@@ -122,9 +118,20 @@ def run_single_eval(task_id: str, u_vec: np.ndarray, work_dir: Path, out_json: P
     )
 
     out_json.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out_json.with_suffix('.json.tmp')
+    tmp = out_json.with_suffix(f'.{os.getpid()}.json.tmp')
     tmp.write_text(json.dumps(clean(payload), ensure_ascii=False, allow_nan=False, indent=1) + '\n', encoding='utf-8')
     tmp.replace(out_json)
+    return payload
+
+
+def run_single_eval(task_id: str, u_vec: np.ndarray, work_dir: Path, out_json: Path, cache_key: str):
+    _verify_committed_tables()
+    row = next((r for r in read('tasks') if r['task_id'] == task_id), None)
+    if row is None:
+        raise ValueError(f'Unknown task_id in tables/tasks.csv: {task_id}')
+    work_dir.mkdir(parents=True, exist_ok=True)
+    g = setup(work_dir)
+    payload = _evaluate_with_setup(g, row, task_id, u_vec, out_json, cache_key)
 
     # Clean up ephemeral airfoil/scratch directory to keep disk lean
     try:
@@ -133,22 +140,90 @@ def run_single_eval(task_id: str, u_vec: np.ndarray, work_dir: Path, out_json: P
         pass
 
     print(
-        f"[RCAIDE] {task_id} key={cache_key[:10]} outcome={outcome} feas={payload['feasible']} "
+        f"[RCAIDE] {task_id} key={cache_key[:10]} outcome={payload['outcome']} feas={payload['feasible']} "
         f"fuel={payload['fuel_kg']} viol={payload['violation']} M={payload['n_mission_calls']} "
-        f"VLM={payload['vlm_calls']} wall={wall_s:.1f}s",
+        f"VLM={payload['vlm_calls']} wall={payload['wall_s']:.1f}s",
         flush=True,
     )
 
 
+def run_persistent_loop(work_dir: Path):
+    """Persistent single-threaded v0.3 RCAIDE worker loop over stdin/stdout JSONL.
+
+    Duplicates OS FD 1 to a private protocol stream and redirects FD 1 -> FD 2 so no
+    C/Fortran/RCAIDE stdout writes can ever interfere with the framed JSONL protocol.
+    """
+    sys.stdout.flush()
+    proto_fd = os.dup(1)
+    os.dup2(2, 1)
+    proto_out = os.fdopen(proto_fd, 'w', encoding='utf-8', buffering=1)
+    PROTO_PREFIX = '__MSCA_PROTO__:'
+
+    def send_proto(obj: dict):
+        proto_out.write(PROTO_PREFIX + json.dumps(obj, ensure_ascii=False) + '\n')
+        proto_out.flush()
+
+    with contextlib.redirect_stdout(sys.stderr):
+        _verify_committed_tables()
+        tasks_by_id = {r['task_id']: r for r in read('tasks')}
+        work_dir.mkdir(parents=True, exist_ok=True)
+        g = setup(work_dir)
+    send_proto({'ready': True, 'pid': os.getpid()})
+
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            req = json.loads(line)
+            if req.get('cmd') == 'quit':
+                break
+            task_id = req['task_id']
+            row = tasks_by_id.get(task_id)
+            if row is None:
+                raise ValueError(f'Unknown task_id in tables/tasks.csv: {task_id}')
+            u = np.asarray(req['u'], dtype=np.float64)
+            if u.shape != (17,):
+                raise ValueError(f'Expected 17D u, got {u.shape}')
+            out_json = Path(req['out_json'])
+            cache_key = str(req['cache_key'])
+            with contextlib.redirect_stdout(sys.stderr):
+                payload = _evaluate_with_setup(g, row, task_id, u, out_json, cache_key)
+                gc.collect()
+            send_proto({
+                'ok': True,
+                'cache_key': cache_key,
+                'outcome': payload['outcome'],
+                'wall_s': payload['wall_s'],
+            })
+        except Exception as exc:
+            send_proto({'ok': False, 'error': f'{type(exc).__name__}: {exc}'})
+
+    try:
+        shutil.rmtree(work_dir, ignore_errors=True)
+    except Exception:
+        pass
+    try:
+        proto_out.close()
+    except Exception:
+        pass
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('--task-id', required=True)
-    ap.add_argument('--u-json', required=True, help='JSON list of 17 floats in [0,1]')
+    ap.add_argument('--persistent', action='store_true', help='Run as persistent JSONL stdin/stdout worker')
+    ap.add_argument('--task-id')
+    ap.add_argument('--u-json', help='JSON list of 17 floats in [0,1]')
     ap.add_argument('--work-dir', required=True, type=Path)
-    ap.add_argument('--out-json', required=True, type=Path)
-    ap.add_argument('--cache-key', required=True)
+    ap.add_argument('--out-json', type=Path)
+    ap.add_argument('--cache-key')
     args = ap.parse_args()
-    u = np.array(json.loads(args.u_json), dtype=np.float64)
-    if u.shape != (17,):
-        raise ValueError(f'Expected 17D u, got {u.shape}')
-    run_single_eval(args.task_id, u, args.work_dir, args.out_json, args.cache_key)
+    if args.persistent:
+        run_persistent_loop(args.work_dir)
+    else:
+        if not (args.task_id and args.u_json and args.out_json and args.cache_key):
+            raise SystemExit('Single-eval mode requires --task-id, --u-json, --out-json, --cache-key')
+        u = np.array(json.loads(args.u_json), dtype=np.float64)
+        if u.shape != (17,):
+            raise ValueError(f'Expected 17D u, got {u.shape}')
+        run_single_eval(args.task_id, u, args.work_dir, args.out_json, args.cache_key)

@@ -1,0 +1,8 @@
+{
+  "max_workers": 14,
+  "default_workers": 14,
+  "persistent_workers": true,
+  "timeout_s": 900,
+  "lpt_schedule": true,
+  "note": "Tuned for 16-core AMD Ryzen 9 9950X under Ultimate Performance power plan: 14 physical-core persistent workers (7/CCD) avoid SMT/L3 thrashing, eliminate ~6s cold-start per eval, and use LPT scheduling to minimize tail idle time."
+}

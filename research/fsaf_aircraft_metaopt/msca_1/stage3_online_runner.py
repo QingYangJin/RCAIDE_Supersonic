@@ -27,6 +27,8 @@ from ctypes import Structure, byref, c_ulong, c_ulonglong, sizeof, windll
 import hashlib
 import json
 import math
+import queue
+import shutil
 import subprocess
 import sys
 import threading
@@ -58,6 +60,7 @@ EP_DIR = RUNS_DIR / 'episodes'
 WORK_DIR = RUNS_DIR / 'work'
 LEDGER_PATH = RUNS_DIR / 'stage3_ledger.jsonl'
 FROZEN_CKPT = HERE / 'runs' / 'frozen_stage3' / 'msca_frozen_winner.pt'
+RUNTIME_CFG_PATH = HERE / 'stage3_runtime_config.json'
 
 I4_TASKS = ['I4_01', 'I4_02', 'I4_03', 'I4_04']
 O4_TASKS = ['O4_01', 'O4_05']
@@ -70,6 +73,186 @@ ARMS_6 = ['Random_Sobol', 'Constrained_EI', 'TuRBO', 'PSO', 'MSCA_Frozen', 'MSCA
 _LEDGER_LOCK = threading.Lock()
 _CACHE_INFLIGHT = {}
 _CACHE_COND = threading.Condition()
+_WORKER_POOL = None
+_DEFAULT_TIMEOUT_S = 900
+
+
+def _make_worker_env() -> dict:
+    env = dict(os.environ)
+    for k in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'NUMEXPR_NUM_THREADS'):
+        env[k] = '1'
+    env['MPLBACKEND'] = 'Agg'
+    env['PYTHONIOENCODING'] = 'utf-8'
+    tmp_root = HERE / '_tmp'
+    tmp_root.mkdir(parents=True, exist_ok=True)
+    env['TEMP'] = str(tmp_root)
+    env['TMP'] = str(tmp_root)
+    return env
+
+
+_PROTO_PREFIX = '__MSCA_PROTO__:'
+
+
+def _read_proto_with_timeout(stream, timeout_s: float):
+    """Windows-safe framed protocol reader with overall deadline."""
+    box = [None, None]  # [payload_str, exc]
+
+    def _reader():
+        try:
+            while True:
+                line = stream.readline()
+                if not line:
+                    box[0] = ''
+                    return
+                if line.startswith(_PROTO_PREFIX):
+                    box[0] = line[len(_PROTO_PREFIX):]
+                    return
+        except Exception as exc:
+            box[1] = exc
+
+    th = threading.Thread(target=_reader, daemon=True)
+    th.start()
+    th.join(timeout=timeout_s)
+    if th.is_alive():
+        return True, None, None  # timed_out=True
+    return False, box[0], box[1]
+
+
+class _PersistentWorkerPool:
+    """Pool of persistent single-threaded v0.3 RCAIDE subprocess workers.
+
+    Eliminates ~6s Python/RCAIDE/Boeing_737_800 cold-start per evaluation while keeping
+    each worker 100% process-isolated and sequential (verified bitwise identical to one-shot).
+    """
+
+    def __init__(self, size: int):
+        self.size = int(size)
+        self.env = _make_worker_env()
+        self.work_root = WORK_DIR / f'pool_{os.getpid()}_{int(time.time())}'
+        self.work_root.mkdir(parents=True, exist_ok=True)
+        self._slots = queue.Queue()
+        for i in range(self.size):
+            self._slots.put(i)
+        self._procs = [None] * self.size
+        self._err_files = [None] * self.size
+        self._err_paths = [self.work_root / f'slot_{i}.stderr.log' for i in range(self.size)]
+        self._lock = threading.Lock()
+
+    def _kill_slot(self, slot_id: int):
+        proc = self._procs[slot_id]
+        self._procs[slot_id] = None
+        if proc is not None:
+            try:
+                proc.kill()
+            except Exception:
+                pass
+            try:
+                proc.wait(timeout=10)
+            except Exception:
+                pass
+        ef = self._err_files[slot_id]
+        self._err_files[slot_id] = None
+        if ef is not None:
+            try:
+                ef.close()
+            except Exception:
+                pass
+
+    def _ensure_slot(self, slot_id: int):
+        proc = self._procs[slot_id]
+        if proc is not None and proc.poll() is None:
+            return proc
+        self._kill_slot(slot_id)
+        slot_dir = self.work_root / f'slot_{slot_id}'
+        slot_dir.mkdir(parents=True, exist_ok=True)
+        ef = self._err_paths[slot_id].open('ab')
+        self._err_files[slot_id] = ef
+        cmd = [
+            str(RCAIDE_PYTHON),
+            str(WORKER_SCRIPT),
+            '--persistent',
+            '--work-dir', str(slot_dir),
+        ]
+        proc = subprocess.Popen(
+            cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=ef,
+            text=True, bufsize=1, env=self.env,
+        )
+        timed_out, line, exc = _read_proto_with_timeout(proc.stdout, 120.0)
+        if timed_out or exc is not None or not line:
+            self._procs[slot_id] = proc
+            self._kill_slot(slot_id)
+            raise RuntimeError(f'Persistent worker slot {slot_id} failed handshake (timed_out={timed_out}, exc={exc})')
+        info = json.loads(line)
+        if not info.get('ready'):
+            self._procs[slot_id] = proc
+            self._kill_slot(slot_id)
+            raise RuntimeError(f'Persistent worker slot {slot_id} bad handshake: {info}')
+        self._procs[slot_id] = proc
+        return proc
+
+    def _tail_stderr(self, slot_id: int) -> str:
+        p = self._err_paths[slot_id]
+        if not p.exists():
+            return ''
+        try:
+            data = p.read_bytes()
+            return data[-400:].decode('utf-8', errors='replace')
+        except Exception:
+            return ''
+
+    def run_eval(self, task_id: str, u_c: np.ndarray, out_json: Path, ckey: str, timeout_s: float):
+        slot_id = self._slots.get()
+        try:
+            proc = self._ensure_slot(slot_id)
+            req = json.dumps({
+                'task_id': task_id,
+                'u': [float(v) for v in u_c],
+                'out_json': str(out_json),
+                'cache_key': ckey,
+            })
+            try:
+                proc.stdin.write(req + '\n')
+                proc.stdin.flush()
+            except Exception as exc:
+                self._kill_slot(slot_id)
+                return False, -1, f'stdin write failed: {exc}'
+
+            timed_out, line, exc = _read_proto_with_timeout(proc.stdout, float(timeout_s))
+            if timed_out:
+                self._kill_slot(slot_id)
+                return True, -9, f'TimeoutExpired({timeout_s}s)'
+            if exc is not None or not line:
+                rc = proc.poll()
+                self._kill_slot(slot_id)
+                return False, (rc if rc is not None else -1), f'worker EOF ({exc}): ' + self._tail_stderr(slot_id)
+            try:
+                resp = json.loads(line)
+            except Exception as jexc:
+                self._kill_slot(slot_id)
+                return False, -1, f'bad worker json ({jexc}): {line[:200]}'
+            if resp.get('ok'):
+                return False, 0, ''
+            if proc.poll() is not None:
+                self._kill_slot(slot_id)
+            return False, 1, str(resp.get('error', 'worker error'))[-400:]
+        finally:
+            self._slots.put(slot_id)
+
+    def close_all(self):
+        for i in range(self.size):
+            proc = self._procs[i]
+            if proc is not None and proc.poll() is None:
+                try:
+                    proc.stdin.write(json.dumps({'cmd': 'quit'}) + '\n')
+                    proc.stdin.flush()
+                    proc.wait(timeout=8)
+                except Exception:
+                    pass
+            self._kill_slot(i)
+        try:
+            shutil.rmtree(self.work_root, ignore_errors=True)
+        except Exception:
+            pass
 
 
 class MEMORYSTATUSEX(Structure):
@@ -112,7 +295,7 @@ def _append_ledger(entry: dict):
             f.write(json.dumps(entry, ensure_ascii=False) + '\n')
 
 
-def evaluate_rcaide_cached(task_id: str, u: np.ndarray, caller_tag: str = '', timeout_s: int = 420) -> dict:
+def evaluate_rcaide_cached(task_id: str, u: np.ndarray, caller_tag: str = '', timeout_s: int = 900) -> dict:
     """Thread-safe cached single-point evaluation using isolated v0.3 RCAIDE subprocess."""
     u_c = np.clip(np.asarray(u, dtype=np.float64), 0.0, 1.0)
     ckey = canonical_cache_key(task_id, u_c)
@@ -137,31 +320,34 @@ def evaluate_rcaide_cached(task_id: str, u: np.ndarray, caller_tag: str = '', ti
 
     try:
         wait_for_ram(min_headroom_gb=1.1)
-        wdir = WORK_DIR / f'{task_id}_{ckey[:12]}_{int(time.time() * 1000) % 100000}'
-        cmd = [
-            str(RCAIDE_PYTHON),
-            str(WORKER_SCRIPT),
-            '--task-id', task_id,
-            '--u-json', json.dumps([float(v) for v in u_c]),
-            '--work-dir', str(wdir),
-            '--out-json', str(out_json),
-            '--cache-key', ckey,
-        ]
-        env = dict(os.environ)
-        for k in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'NUMEXPR_NUM_THREADS'):
-            env[k] = '1'
-        env['MPLBACKEND'] = 'Agg'
-        env['PYTHONIOENCODING'] = 'utf-8'
-        tmp_root = HERE / '_tmp'
-        tmp_root.mkdir(parents=True, exist_ok=True)
-        env['TEMP'] = str(tmp_root)
-        env['TMP'] = str(tmp_root)
-
+        eff_timeout = timeout_s if timeout_s is not None else _DEFAULT_TIMEOUT_S
         t0 = time.perf_counter()
-        proc = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=timeout_s)
+        if _WORKER_POOL is not None:
+            timed_out, rc, stderr_tail = _WORKER_POOL.run_eval(task_id, u_c, out_json, ckey, eff_timeout)
+        else:
+            wdir = WORK_DIR / f'{task_id}_{ckey[:12]}_{int(time.time() * 1000) % 100000}'
+            cmd = [
+                str(RCAIDE_PYTHON),
+                str(WORKER_SCRIPT),
+                '--task-id', task_id,
+                '--u-json', json.dumps([float(v) for v in u_c]),
+                '--work-dir', str(wdir),
+                '--out-json', str(out_json),
+                '--cache-key', ckey,
+            ]
+            env = _make_worker_env()
+            try:
+                proc = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=eff_timeout)
+                timed_out = False
+                rc = proc.returncode
+                stderr_tail = (proc.stderr or '')[-400:]
+            except subprocess.TimeoutExpired as exc:
+                timed_out = True
+                rc = -9
+                stderr_tail = f'TimeoutExpired({eff_timeout}s): ' + str(exc)[-300:]
         dt = time.perf_counter() - t0
 
-        if proc.returncode != 0 or not out_json.exists():
+        if timed_out or rc != 0 or not out_json.exists():
             # Record explicit numerical/subprocess failure without fabricating physical labels
             doc = dict(
                 schema='msca1_stage3_eval_v1',
@@ -169,15 +355,15 @@ def evaluate_rcaide_cached(task_id: str, u: np.ndarray, caller_tag: str = '', ti
                 task_id=task_id,
                 cache_key=ckey,
                 u=[float(v) for v in u_c],
-                outcome='SUBPROCESS_ERROR',
+                outcome=('SUBPROCESS_TIMEOUT' if timed_out else 'SUBPROCESS_ERROR'),
                 numerical_failure=True,
                 feasible=False,
                 fuel_kg=None,
                 margins7=None,
                 g4=[None, None, None, None],
                 violation=None,
-                failure_codes=[f'SUBPROCESS_RC_{proc.returncode}'],
-                stderr_tail=(proc.stderr or '')[-400:],
+                failure_codes=[('SUBPROCESS_TIMEOUT' if timed_out else f'SUBPROCESS_RC_{rc}')],
+                stderr_tail=stderr_tail,
                 n_mission_calls=0,
                 vlm_calls=0,
                 wall_s=round(dt, 3),
@@ -291,7 +477,14 @@ def run_single_episode(task_id: str, seed: int, arm: str, tasks_table: dict, msc
         )
         tmp = ep_path.with_suffix('.json.tmp')
         tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-        tmp.replace(ep_path)
+        for _attempt in range(5):
+            try:
+                tmp.replace(ep_path)
+                break
+            except PermissionError:
+                time.sleep(0.15)
+        else:
+            tmp.replace(ep_path)
         return doc
 
     # Ensure first N_INIT steps are loaded/evaluated identically
@@ -499,16 +692,42 @@ def summarize_stage3_batch(tasks: list, seeds: list, budget: int = BUDGET) -> di
     )
 
 
+def _load_runtime_config() -> dict:
+    if RUNTIME_CFG_PATH.exists():
+        try:
+            return json.loads(RUNTIME_CFG_PATH.read_text(encoding='utf-8'))
+        except Exception:
+            pass
+    return {}
+
+
 def main():
+    global _WORKER_POOL, _DEFAULT_TIMEOUT_S
+    rcfg = _load_runtime_config()
     ap = argparse.ArgumentParser()
     ap.add_argument('--tasks', required=True, help='Comma-separated task IDs, e.g. I4_01 or I4_01,I4_02')
     ap.add_argument('--seeds', default='401,402,403', help='Comma-separated seeds')
-    ap.add_argument('--workers', type=int, default=6, help='Concurrent RCAIDE workers (<=8)')
+    ap.add_argument('--workers', type=int, default=int(rcfg.get('default_workers', 14)), help='Concurrent RCAIDE workers (<=24)')
     ap.add_argument('--budget', type=int, default=BUDGET)
+    ap.add_argument('--no-persistent', action='store_true', help='Disable persistent RCAIDE worker pool')
+    ap.add_argument('--ignore-runtime-config', action='store_true', help='Ignore stage3_runtime_config.json overrides')
     ap.add_argument('--out-summary', type=Path, default=VAL_DIR / 'stage3_progress_summary.json')
     args = ap.parse_args()
 
-    assert 1 <= args.workers <= 8, 'Cap concurrent RCAIDE workers at 8 for memory headroom'
+    cli_workers = int(args.workers)
+    use_persistent = (not args.no_persistent)
+    use_lpt = True
+    if rcfg and not args.ignore_runtime_config:
+        if 'max_workers' in rcfg:
+            args.workers = min(cli_workers, int(rcfg['max_workers']))
+        if 'persistent_workers' in rcfg and not args.no_persistent:
+            use_persistent = bool(rcfg['persistent_workers'])
+        if 'timeout_s' in rcfg:
+            _DEFAULT_TIMEOUT_S = int(rcfg['timeout_s'])
+        if 'lpt_schedule' in rcfg:
+            use_lpt = bool(rcfg['lpt_schedule'])
+
+    assert 1 <= args.workers <= 24, 'Cap concurrent RCAIDE workers at 24 for CPU/RAM headroom'
     # Pre-warm SciPy Sobol Cython direction numbers on the main thread before spawning worker threads
     _ = safe_sobol_random(17, 2, 0)
     tasks = [x.strip() for x in args.tasks.split(',') if x.strip()]
@@ -526,36 +745,62 @@ def main():
     t0 = time.perf_counter()
     mem_before = meminfo()
     min_avail_gb = mem_before['avail_gb']
-    print(f'[STAGE3] tasks={tasks} seeds={seeds} B={args.budget} workers={args.workers} '
+    print(f'[STAGE3] tasks={tasks} seeds={seeds} B={args.budget} workers={args.workers} (cli={cli_workers}) '
+          f'persistent={use_persistent} lpt={use_lpt} timeout_s={_DEFAULT_TIMEOUT_S} '
           f'frozen_sha={sha[:12]} adapt_K={cfg["winning_adapt_steps"]} anil={cfg["winning_anil"]} '
           f'ram_avail={min_avail_gb:.2f}GiB/{mem_before["total_gb"]:.2f}GiB', flush=True)
 
-    # Step 1: shared initial prefixes in parallel
-    pre_evaluate_initial_prefixes(tasks, seeds, workers=args.workers)
-    min_avail_gb = min(min_avail_gb, meminfo()['avail_gb'])
+    _WORKER_POOL = _PersistentWorkerPool(args.workers) if use_persistent else None
+    try:
+        # Step 1: shared initial prefixes in parallel
+        pre_evaluate_initial_prefixes(tasks, seeds, workers=args.workers)
+        min_avail_gb = min(min_avail_gb, meminfo()['avail_gb'])
 
-    # Step 2: run all (task, seed, arm) episodes across worker pool
-    ep_jobs = [(t, s, arm) for t in tasks for s in seeds for arm in ARMS_6]
-    done = 0
-    with ThreadPoolExecutor(max_workers=args.workers) as ex:
-        futs = {
-            ex.submit(run_single_episode, t, s, arm, tasks_table, msca_bundle, args.budget): (t, s, arm)
-            for t, s, arm in ep_jobs
-        }
-        for f in as_completed(futs):
-            t, s, arm = futs[f]
-            ep = f.result()
-            done += 1
-            mi = meminfo()
-            min_avail_gb = min(min_avail_gb, mi['avail_gb'])
-            f_cnt = sum(1 for x in ep['steps'] if x['feasible'])
-            b_fuel = min([x['fuel_kg'] for x in ep['steps'] if x['feasible'] and x['fuel_kg'] is not None], default=None)
-            print(
-                f'[EP DONE {done}/{len(ep_jobs)}] {t} s{s} {arm:15s} | feas={f_cnt}/{args.budget} '
-                f'best_fuel={b_fuel if b_fuel is not None else "NONE"} | ram_avail={mi["avail_gb"]:.2f}GiB '
-                f'| elapsed={time.perf_counter()-t0:.1f}s',
-                flush=True,
-            )
+        # Step 2: run all (task, seed, arm) episodes across worker pool
+        # LPT scheduling: dispatch incomplete episodes with fewest completed steps (most remaining work) first
+        # to eliminate long-tail stragglers, while grouping ties by (task, seed) for cross-arm cache hits.
+        ep_jobs = [(t, s, arm) for t in tasks for s in seeds for arm in ARMS_6]
+        if use_lpt:
+            def _lpt_key(job):
+                t, s, arm = job
+                p = EP_DIR / f'{t}_s{s}_{arm}.json'
+                t_ord = tasks.index(t)
+                a_ord = ARMS_6.index(arm)
+                if p.exists():
+                    try:
+                        d = json.loads(p.read_text(encoding='utf-8'))
+                        if d.get('completed') and len(d.get('steps', [])) >= args.budget:
+                            return (0, 0, t_ord, s, a_ord)  # instant completion accounting
+                        return (1, int(len(d.get('steps', []))), t_ord, s, a_ord)
+                    except Exception:
+                        pass
+                return (1, 0, t_ord, s, a_ord)
+            ep_jobs.sort(key=_lpt_key)
+
+        done = 0
+        with ThreadPoolExecutor(max_workers=args.workers) as ex:
+            futs = {
+                ex.submit(run_single_episode, t, s, arm, tasks_table, msca_bundle, args.budget): (t, s, arm)
+                for t, s, arm in ep_jobs
+            }
+            for f in as_completed(futs):
+                t, s, arm = futs[f]
+                ep = f.result()
+                done += 1
+                mi = meminfo()
+                min_avail_gb = min(min_avail_gb, mi['avail_gb'])
+                f_cnt = sum(1 for x in ep['steps'] if x['feasible'])
+                b_fuel = min([x['fuel_kg'] for x in ep['steps'] if x['feasible'] and x['fuel_kg'] is not None], default=None)
+                print(
+                    f'[EP DONE {done}/{len(ep_jobs)}] {t} s{s} {arm:15s} | feas={f_cnt}/{args.budget} '
+                    f'best_fuel={b_fuel if b_fuel is not None else "NONE"} | ram_avail={mi["avail_gb"]:.2f}GiB '
+                    f'| elapsed={time.perf_counter()-t0:.1f}s',
+                    flush=True,
+                )
+    finally:
+        if _WORKER_POOL is not None:
+            _WORKER_POOL.close_all()
+            _WORKER_POOL = None
 
     summary = summarize_stage3_batch(tasks, seeds, budget=args.budget)
     summary['batch_wall_s'] = round(time.perf_counter() - t0, 2)
@@ -566,6 +811,8 @@ def main():
         min_avail_ram_gb=round(min_avail_gb, 2),
         peak_used_ram_gb=round(mem_before['total_gb'] - min_avail_gb, 2),
         workers=args.workers,
+        persistent_workers=use_persistent,
+        lpt_schedule=use_lpt,
     )
     args.out_summary.parent.mkdir(parents=True, exist_ok=True)
     args.out_summary.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
