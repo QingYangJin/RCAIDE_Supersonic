@@ -125,6 +125,15 @@ class TestBroadSpeedEvaluator(unittest.TestCase):
         self.assertIn("15.0 )", cfg_fb)
         self.assertIn("RESTART_SOL= YES", cfg_fb)
 
+        # Verify L0_FAIL early return includes n_cases_total / n_cases_ok
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            runner = SU2BroadSpeedRunner(cache_dir=tdp / "c", work_dir=tdp / "w")
+            res_l0 = runner.evaluate_design(af.Design18D(sweep_in_deg=65.0, sweep_out_deg=63.0), design_id="bad_l0")
+            self.assertEqual(res_l0["status"], "L0_FAIL")
+            self.assertEqual(res_l0["n_cases_total"], 0)
+            self.assertEqual(res_l0["n_cases_ok"], 0)
+
     def test_05_su2_disk_cache_hit_and_resume(self):
         d = af.Design18D()
         dkey = canonical_design_key(d)

@@ -79,10 +79,12 @@ def plot_fig01_grid_independence(task11_json: Path, out_dir: Path) -> dict[str, 
         for _, r in grp.iterrows():
             src_rows.append({"grid": tag, **r.to_dict()})
     ax.axhline(2.0, color="#c0392b", linestyle=":", linewidth=1.4, label="2.0% 工程验收红线")
+    ymax_a = max([r["LD_tot_err_pct"] for r in src_rows] + [r["CL_err_pct"] for r in src_rows] + [3.0])
+    ax.set_ylim(0.0, ymax_a * 1.28)
     ax.set_xlabel("马赫数 Ma")
     ax.set_ylabel(f"相对细网格 ({fine_tag}) 最大误差 (%)")
     ax.set_title("(a) 宽速域网格无关性相对误差")
-    ax.legend(loc="upper right", fontsize=7.5)
+    ax.legend(loc="upper right", fontsize=7.2, framealpha=0.92, ncol=1)
 
     # Panel B: Residual convergence histories on production/medium grid across 5 Machs
     ax = axes[1]
@@ -113,13 +115,24 @@ def plot_fig01_grid_independence(task11_json: Path, out_dir: Path) -> dict[str, 
         w = 0.36
         ax.bar(x - w / 2, df_wc["cold_elapsed_s"], width=w, color="#7f8c8d", label="冷启动 (Cold)")
         ax.bar(x + w / 2, df_wc["warm_elapsed_s"], width=w, color="#27ae60", label="热启动 (RESTART_SOL)")
+        ymax_c = float(max(df_wc["cold_elapsed_s"].max(), df_wc["warm_elapsed_s"].max()))
+        ax.set_ylim(0.0, ymax_c * 1.32)
         for i, r in df_wc.iterrows():
-            ax.text(i + w / 2, r["warm_elapsed_s"] + 1.0, f"{r['speedup']:.2f}x", ha="center", va="bottom", fontsize=7.5)
+            ax.text(
+                i + w / 2,
+                r["warm_elapsed_s"] + ymax_c * 0.025,
+                f"{r['speedup']:.2f}x",
+                ha="center",
+                va="bottom",
+                fontsize=7.8,
+                fontweight="bold",
+                color="#1e8449",
+            )
         ax.set_xticks(x)
         ax.set_xticklabels([f"Ma {m:.2f}\n(α={a:.0f}°)" for m, a in zip(df_wc["mach"], df_wc["aoa_deg"])])
         ax.set_ylabel("单算例挂钟耗时 (s)")
         ax.set_title(f"(c) 同马赫跨攻角热启动提速 (lc={doc['warm_vs_cold_benchmark']['lc_m']:.2f} m)")
-        ax.legend(loc="upper right")
+        ax.legend(loc="upper left", framealpha=0.92)
 
     fig.suptitle("BroadSpeed v5.2 半模 SU2 网格无关性与宽速域求解鲁棒性验证", fontsize=11.5, y=1.02)
     plt.tight_layout()

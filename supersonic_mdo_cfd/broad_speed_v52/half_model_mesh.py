@@ -242,6 +242,10 @@ def mesh_half_domain_gmsh(
     lc_airframe: float = 0.60,
     lc_far: float = 45.0,
     threads: int = 8,
+    classify_angle_deg: float = 35.0,
+    alg_2d: int = 6,
+    alg_3d: int = 10,
+    timeout_s: int = 90,
 ) -> tuple[Path, dict]:
     """Run Gmsh CLI with isotropic surface remeshing on sharp-TE half-skin + Netgen 3D optimization."""
     t0 = time.time()
@@ -251,7 +255,7 @@ General.NumThreads = {threads};
 Merge "{half_skin_stl.name}";
 
 // Classify sharp feature edges (LE, TE, wingtip, tail-body seams, symmetry boundary)
-ClassifySurfaces{{35 * Pi / 180, 1, 1, 180 * Pi / 180}};
+ClassifySurfaces{{{classify_angle_deg:g} * Pi / 180, 1, 1, 180 * Pi / 180}};
 CreateGeometry;
 
 af_surfs() = Surface{{:}};
@@ -311,15 +315,15 @@ Field[1].SurfacesList = {{af_surfs()}};
 
 Field[2] = Threshold;
 Field[2].InField = 1;
-Field[2].SizeMin = {lc_airframe};
+Field[2].SizeMin = {lc_airframe:.4f};
 Field[2].SizeMax = {lc_far};
 Field[2].DistMin = 0.3;
 Field[2].DistMax = 120.0;
 
 Background Field = 2;
 
-Mesh.Algorithm = 6;
-Mesh.Algorithm3D = 10;
+Mesh.Algorithm = {alg_2d};
+Mesh.Algorithm3D = {alg_3d};
 Mesh.Optimize = 1;
 Mesh.OptimizeNetgen = 1;
 """.strip() + "\n"
@@ -334,7 +338,7 @@ Mesh.OptimizeNetgen = 1;
     with (out_dir / "gmsh.log").open("w", encoding="utf-8") as logf:
         proc = subprocess.run(
             [str(gmsh_path), str(geo_path.name), "-3", "-format", "su2", "-o", str(su2_path.name)],
-            cwd=out_dir, stdout=logf, stderr=subprocess.STDOUT, **kwargs,
+            cwd=out_dir, stdout=logf, stderr=subprocess.STDOUT, timeout=timeout_s, **kwargs,
         )
     if proc.returncode != 0 or not su2_path.is_file():
         tail = (out_dir / "gmsh.log").read_text(encoding="utf-8", errors="replace").splitlines()[-40:]
@@ -342,9 +346,104 @@ Mesh.OptimizeNetgen = 1;
 
     v_stats = verify_su2_mesh(su2_path)
     v_stats["elapsed_s"] = round(time.time() - t0, 2)
-    if v_stats["zero_vol_tets"] > 0 or v_stats["volume_tets"] == 0:
+    if v_stats["zero_vol_tets"] > 0 or v_stats["volume_tets"] == 0 or v_stats["mixed_sign"]:
         raise RuntimeError(f"Invalid SU2 mesh: {v_stats}")
     return su2_path, v_stats
+
+
+# Deterministic isotropic ClassifySurfaces + CreateGeometry meshing fallback ladder.
+# Uses simplify_tol=0.0 (avoiding manifold3d >= 3.5 sharp-TE folding) and steps through
+# clean surface chord/span discretizations & Gmsh 2D/3D algorithms while keeping identical
+# isotropic radial Distance/Threshold sizing for consistent CFD accuracy across all designs.
+ROBUST_GMSH_LADDER: tuple[tuple[int, int, float, float, int, int], ...] = (
+    # (n_chord, n_body_y, lc_scale, classify_angle_deg, alg_2d, alg_3d)
+    (49, 19, 1.00, 35.0, 6, 10),
+    (35, 15, 1.00, 35.0, 6, 10),
+    (75, 27, 1.00, 35.0, 6, 10),
+    (41, 17, 1.00, 35.0, 6, 10),
+    (35, 15, 1.00, 35.0, 1, 10),
+    (49, 19, 1.00, 35.0, 1, 10),
+    (35, 15, 1.00, 40.0, 6, 10),
+    (49, 19, 1.00, 40.0, 1,  1),
+    (31, 13, 1.00, 35.0, 6, 10),
+    (65, 25, 1.00, 35.0, 6, 10),
+    (35, 15, 0.95, 35.0, 6, 10),
+    (49, 19, 1.05, 40.0, 1,  1),
+)
+
+
+def build_and_mesh_half_model_robust(
+    out_dir: Path,
+    design: gen.Design18D | None = None,
+    gmsh_exe: Path | None = None,
+    lc_airframe: float = 0.45,
+    lc_far: float = 45.0,
+    threads: int = 4,
+) -> tuple[Path, dict, dict]:
+    """Build exact watertight half-model STL and generate verified isotropic fluid.su2.
+
+    Walks ROBUST_GMSH_LADDER (caching each generated STL resolution once) until a clean
+    positive-volume, zero-sliver SU2 volume mesh is produced.
+    """
+    out_dir.mkdir(parents=True, exist_ok=True)
+    gmsh_path = gmsh_exe if gmsh_exe is not None else resolve_gmsh_executable()
+    stl_cache: dict[tuple[int, int], tuple[Path, dict]] = {}
+    last_exc: Exception | None = None
+    total_bool_s = 0.0
+    total_gmsh_s = 0.0
+
+    for tier, (nc, ny, lc_scale, ang, a2, a3) in enumerate(ROBUST_GMSH_LADDER):
+        key = (nc, ny)
+        if key not in stl_cache:
+            stl_dir = out_dir / f"_stl_{nc}_{ny}"
+            try:
+                stl_p, b_info = build_watertight_half_stl(
+                    stl_dir, design=design, n_chord=nc, n_body_y=ny, te_gap=0.0, simplify_tol_m=0.0
+                )
+                total_bool_s += float(b_info["elapsed_s"])
+                stl_cache[key] = (stl_p, b_info)
+            except Exception as exc:
+                last_exc = exc
+                continue
+        stl_p, b_info = stl_cache[key]
+        # Copy/link STL into out_dir root so fluid.su2 lands at out_dir/fluid.su2
+        target_stl = out_dir / "v52_half_skin.stl"
+        shutil.copy2(stl_p, target_stl)
+        t_g = time.time()
+        try:
+            su2_p, m_info = mesh_half_domain_gmsh(
+                target_stl,
+                out_dir,
+                gmsh_exe=gmsh_path,
+                lc_airframe=lc_airframe * lc_scale,
+                lc_far=lc_far,
+                threads=threads,
+                classify_angle_deg=ang,
+                alg_2d=a2,
+                alg_3d=a3,
+                timeout_s=60,
+            )
+            total_gmsh_s += float(m_info["elapsed_s"])
+            b_out = dict(b_info, elapsed_s=round(total_bool_s, 2), n_chord=nc, n_body_y=ny, simplify_tol_m=0.0)
+            m_out = dict(
+                m_info,
+                elapsed_s=round(total_gmsh_s, 2),
+                mesh_tier=tier,
+                lc_effective_m=round(lc_airframe * lc_scale, 4),
+                classify_angle_deg=ang,
+                alg_2d=a2,
+                alg_3d=a3,
+            )
+            # Clean temporary STL cache subdirs
+            for sub in out_dir.glob("_stl_*"):
+                shutil.rmtree(sub, ignore_errors=True)
+            return su2_p, b_out, m_out
+        except Exception as exc:
+            total_gmsh_s += round(time.time() - t_g, 2)
+            last_exc = exc
+            continue
+
+    raise RuntimeError(f"All {len(ROBUST_GMSH_LADDER)} Gmsh tiers failed; last error: {last_exc}")
 
 
 def main():

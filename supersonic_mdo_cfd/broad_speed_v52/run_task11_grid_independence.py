@@ -65,8 +65,9 @@ def main() -> None:
         )
         grid_results[tag] = res
         print(
-            f"[TASK 1.1] {tag} done: status={res['status']} ok={res['n_cases_ok']}/{res['n_cases_total']} "
+            f"[TASK 1.1] {tag} done: status={res['status']} ok={res.get('n_cases_ok', 0)}/{res.get('n_cases_total', 0)} "
             f"tets={res['mesh']['mesh']['volume_tets'] if res.get('mesh') and res['mesh'].get('mesh') else 'NA'} "
+            f"tier={res['mesh']['mesh'].get('mesh_tier', 'NA') if res.get('mesh') and res['mesh'].get('mesh') else 'NA'} "
             f"su2_wall={res['timing']['su2_wall_s']:.1f}s",
             flush=True,
         )

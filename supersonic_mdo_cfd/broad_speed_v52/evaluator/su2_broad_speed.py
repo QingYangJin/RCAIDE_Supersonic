@@ -137,12 +137,29 @@ SCREEN_WRT_FREQ_INNER= 25
 """.strip() + "\n"
 
 
-def _inject_restart(cfg_text: str, restart_sol: bool) -> str:
+def _inject_restart(cfg_text: str, restart_sol: bool, regime: str = "supersonic") -> str:
+    """Ensure explicit RESTART_FILENAME, optional strict Cauchy force convergence, and RESTART_SOL warm-start."""
+    out = cfg_text
+    if "RESTART_FILENAME=" not in out:
+        out = out.replace("OUTPUT_FILES= ( RESTART )", "OUTPUT_FILES= ( RESTART )\nRESTART_FILENAME= restart_flow.dat")
+    if regime == "supersonic" and "CONV_FIELD=" not in out:
+        start_it = 45 if restart_sol else 90
+        cauchy_block = (
+            "CONV_FIELD= ( LIFT, DRAG )\n"
+            "CONV_CAUCHY_ELEMS= 40\n"
+            "CONV_CAUCHY_EPS= 5E-6\n"
+            f"CONV_STARTITER= {start_it}\n"
+            "CONV_RESIDUAL_MINVAL= -9"
+        )
+        out = out.replace("CONV_RESIDUAL_MINVAL= -9", cauchy_block)
     if not restart_sol:
-        return cfg_text
-    if "RESTART_SOL=" in cfg_text:
-        return cfg_text
-    return "RESTART_SOL= YES\nSOLUTION_FILENAME= solution_flow.dat\n" + cfg_text
+        return out
+    # Warm-started run starts at higher initial CFL (5.0 vs 1.5) since flowfield is already close to steady state
+    out = out.replace("CFL_NUMBER= 1.5", "CFL_NUMBER= 5.0")
+    out = out.replace("CFL_NUMBER= 1.0", "CFL_NUMBER= 3.0")
+    if "RESTART_SOL=" in out:
+        return out
+    return "RESTART_SOL= YES\nSOLUTION_FILENAME= solution_flow.dat\n" + out
 
 
 def classify_su2_outcome(stats: dict[str, Any], returncode: int, timed_out: bool = False) -> str:
@@ -345,6 +362,11 @@ class SU2BroadSpeedRunner:
             "CD_span_30": stats.get("CD_span_30"),
             "CMy_span_30": stats.get("CMy_span_30"),
         }
+        rs_found = None
+        for rname in ("restart_flow.dat", "restart.dat"):
+            if (case_dir / rname).is_file():
+                rs_found = str(case_dir / rname)
+                break
         return dict(
             status=status,
             returncode=rc,
@@ -357,7 +379,7 @@ class SU2BroadSpeedRunner:
             CMy=stats.get("CMy"),
             CSF=stats.get("CSF"),
             passed_window_1e4=bool(stats.get("passed_window_1e4", False)),
-            restart_file=str(case_dir / "restart_flow.dat") if (case_dir / "restart_flow.dat").is_file() else None,
+            restart_file=rs_found,
             **hist_tail,
         )
 
@@ -382,6 +404,8 @@ class SU2BroadSpeedRunner:
                 design_key=dkey,
                 lc_airframe=self.lc_airframe,
                 status="L0_FAIL",
+                n_cases_total=0,
+                n_cases_ok=0,
                 l0=l0.to_dict(),
                 mesh=None,
                 cases=[],
@@ -421,16 +445,15 @@ class SU2BroadSpeedRunner:
         elif needed_cases:
             gmsh_exe, su2_exe, mpi_exe = self._resolve_bins()
             try:
-                half_stl, bool_info = hmm.build_watertight_half_stl(design_work, design=design)
-                boolean_s = float(bool_info["elapsed_s"])
-                su2_mesh_path, mesh_info = hmm.mesh_half_domain_gmsh(
-                    half_stl,
+                su2_mesh_path, bool_info, mesh_info = hmm.build_and_mesh_half_model_robust(
                     design_work,
+                    design=design,
                     gmsh_exe=gmsh_exe,
                     lc_airframe=self.lc_airframe,
                     lc_far=self.lc_far,
                     threads=self.gmsh_threads,
                 )
+                boolean_s = float(bool_info["elapsed_s"])
                 gmsh_s = float(mesh_info["elapsed_s"])
                 mesh_meta_cache.parent.mkdir(parents=True, exist_ok=True)
                 mesh_meta_cache.write_text(
@@ -444,6 +467,8 @@ class SU2BroadSpeedRunner:
                     design_key=dkey,
                     lc_airframe=self.lc_airframe,
                     status="MESH_FAIL",
+                    n_cases_total=0,
+                    n_cases_ok=0,
                     mesh_error=f"{type(exc).__name__}: {exc}",
                     l0=l0.to_dict(),
                     mesh=None,
@@ -508,12 +533,14 @@ class SU2BroadSpeedRunner:
                     cfg = _inject_restart(
                         su2v.build_lowspeed_inc_euler_cfg(mach=mach, aoa_deg=aoa_f, rho=rho, temp_k=temp_k),
                         use_rs,
+                        regime="lowspeed",
                     )
                     recipe = "INC_EULER_FDS"
                 else:
                     cfg = _inject_restart(
                         su2v.build_supersonic_euler_cfg(mach=mach, aoa_deg=aoa_f, pressure_pa=press_pa, temp_k=temp_k),
                         use_rs,
+                        regime="supersonic",
                     )
                     recipe = "EULER_HLLC"
 
@@ -523,8 +550,32 @@ class SU2BroadSpeedRunner:
                 new_su2_runs += 1
                 fallback_triggered = False
 
-                # Automatic transonic/low-supersonic fallback if primary HLLC failed or did not converge
-                if regime == "supersonic" and mach <= 1.50 and res["status"] != "OK":
+                # If a warm-started run fails/unconverges, retry cold with full 600-iter HLLC before transonic fallback
+                if use_rs and res["status"] != "OK":
+                    cdir_cold = design_work / f"m{int(round(mach * 100)):03d}_a{int(round(aoa_f * 10)):03d}_cold"
+                    cfg_cold = (
+                        _inject_restart(
+                            su2v.build_lowspeed_inc_euler_cfg(mach=mach, aoa_deg=aoa_f, rho=rho, temp_k=temp_k),
+                            False,
+                            regime="lowspeed",
+                        )
+                        if regime == "lowspeed"
+                        else _inject_restart(
+                            su2v.build_supersonic_euler_cfg(mach=mach, aoa_deg=aoa_f, pressure_pa=press_pa, temp_k=temp_k),
+                            False,
+                            regime="supersonic",
+                        )
+                    )
+                    res_c = self._run_one_su2(cdir_cold, cfg_cold, su2_mesh_path, su2_exe, mpi_exe, restart_from=None)
+                    su2_wall_s += float(res_c["elapsed_s"])
+                    su2_core_s += float(res_c["core_s"])
+                    new_su2_runs += 1
+                    use_rs = False
+                    res = res_c
+                    cdir = cdir_cold
+
+                # Automatic transonic/supersonic fallback if primary HLLC failed or did not converge
+                if regime == "supersonic" and res["status"] != "OK":
                     fallback_triggered = True
                     recipe = "EULER_ROE_VENKAT010_CFL15"
                     cdir_fb = design_work / f"m{int(round(mach * 100)):03d}_a{int(round(aoa_f * 10)):03d}_fb"
