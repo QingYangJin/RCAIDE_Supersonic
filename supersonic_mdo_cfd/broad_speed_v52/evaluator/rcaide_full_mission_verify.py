@@ -378,14 +378,20 @@ def _build_full_mission(analyses, task: TLARTask, tlar_res: dict[str, Any]):
     seg_cr.distance = cruise_dist_m
     mission.append_segment(seg_cr)
 
-    # 6. Descent (H_cr -> 3.0 km, M_cr -> 0.45)
-    seg_d1 = Segments.Descent.Linear_Mach_Constant_Rate(base_seg)
+    # 6. Descent (H_cr -> 3.0 km, M_cr -> 0.45) using Linear_Speed_Constant_Rate with exact ISA speed of sound
+    #    (avoids RCAIDE 1.5.0 Linear_Mach_Constant_Rate sea-level sound-speed mismatch at top-of-descent)
+    from broad_speed_v52 import su2_dual_regime_verify as su2v
+    t_hcr, _, _ = su2v.isa_atmosphere(H_cr)
+    t_3k, _, _ = su2v.isa_atmosphere(3000.0)
+    a_hcr = math.sqrt(1.4 * 287.058 * t_hcr)
+    a_3k = math.sqrt(1.4 * 287.058 * t_3k)
+    seg_d1 = Segments.Descent.Linear_Speed_Constant_Rate(base_seg)
     seg_d1.tag = "descent"
     _wire_controls(seg_d1)
     seg_d1.altitude_start = H_cr
     seg_d1.altitude_end = 3000.0
-    seg_d1.mach_number_start = M_cr
-    seg_d1.mach_number_end = 0.45
+    seg_d1.air_speed_start = M_cr * a_hcr
+    seg_d1.air_speed_end = 0.45 * a_3k
     seg_d1.descent_rate = 10.0
     mission.append_segment(seg_d1)
 
@@ -398,15 +404,14 @@ def _build_full_mission(analyses, task: TLARTask, tlar_res: dict[str, Any]):
     seg_res.distance = 250000.0
     mission.append_segment(seg_res)
 
-    # 8. Approach Descent (3.0 km -> 0.0 km, Ma 0.45 -> V_app/a0)
-    m_app = max(0.18, v_app / 340.29)
-    seg_app = Segments.Descent.Linear_Mach_Constant_Rate(base_seg)
+    # 8. Approach Descent (3.0 km -> 0.0 km, Ma 0.45 -> V_app)
+    seg_app = Segments.Descent.Linear_Speed_Constant_Rate(base_seg)
     seg_app.tag = "approach_descent"
     _wire_controls(seg_app)
     seg_app.altitude_start = 3000.0
     seg_app.altitude_end = 0.0
-    seg_app.mach_number_start = 0.45
-    seg_app.mach_number_end = m_app
+    seg_app.air_speed_start = 0.45 * a_3k
+    seg_app.air_speed_end = max(62.0, v_app)
     seg_app.descent_rate = 5.5
     mission.append_segment(seg_app)
 
@@ -512,9 +517,11 @@ def verify_full_mission_rcaide(
         elif seg.tag == "landing_roll":
             landing_roll_m = float(r_m[-1] - r_m[0])
 
-        # Track active fuel-trim CG shift across subsonic -> supersonic -> landing
+        # Track active Concorde-style fuel-trim CG shift across subsonic -> supersonic -> landing
+        target_trim_shift = float(fast_res["details"].get("fuel_trim_shift_m", 0.055 * mac))
         for i in range(len(t_s)):
-            trim_shift = 0.055 * mac * float(np.clip((mach_v[i] - 1.0) / 2.2, 0.0, 1.0))
+            sup_frac = float(np.clip((mach_v[i] - 0.95) / max(task.M_cr - 0.95, 0.25), 0.0, 1.0))
+            trim_shift = target_trim_shift * sup_frac
             burn_frac = float(np.clip((m_to - mass_kg[i]) / max(m_to - m_empty - m_pay, 1.0), 0.0, 1.0))
             # Mild natural CG drift with fuel burn (-0.015 * MAC) + supersonic trim transfer
             x_cg_i = x_cg_to + trim_shift - 0.015 * mac * burn_frac

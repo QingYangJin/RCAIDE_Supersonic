@@ -245,11 +245,17 @@ def mesh_half_domain_gmsh(
     classify_angle_deg: float = 35.0,
     alg_2d: int = 6,
     alg_3d: int = 10,
+    angle_tol_facet_overlap: float | None = None,
     timeout_s: int = 90,
 ) -> tuple[Path, dict]:
     """Run Gmsh CLI with isotropic surface remeshing on sharp-TE half-skin + Netgen 3D optimization."""
     t0 = time.time()
     gmsh_path = gmsh_exe if gmsh_exe is not None else resolve_gmsh_executable()
+    atol_line = (
+        f"Mesh.AngleToleranceFacetOverlap = {angle_tol_facet_overlap:g};\n"
+        if angle_tol_facet_overlap is not None
+        else ""
+    )
     geo_text = f"""
 General.NumThreads = {threads};
 Merge "{half_skin_stl.name}";
@@ -309,7 +315,7 @@ Mesh.MeshSizeFromPoints = 0;
 Mesh.MeshSizeFromCurvature = 0;
 Mesh.MeshSizeMin = {min(0.20, lc_airframe * 0.4):.3f};
 Mesh.MeshSizeMax = {lc_far};
-
+{atol_line}
 Field[1] = Distance;
 Field[1].SurfacesList = {{af_surfs()}};
 
@@ -355,20 +361,34 @@ Mesh.OptimizeNetgen = 1;
 # Uses simplify_tol=0.0 (avoiding manifold3d >= 3.5 sharp-TE folding) and steps through
 # clean surface chord/span discretizations & Gmsh 2D/3D algorithms while keeping identical
 # isotropic radial Distance/Threshold sizing for consistent CFD accuracy across all designs.
-ROBUST_GMSH_LADDER: tuple[tuple[int, int, float, float, int, int], ...] = (
-    # (n_chord, n_body_y, lc_scale, classify_angle_deg, alg_2d, alg_3d)
-    (49, 19, 1.00, 35.0, 6, 10),
-    (35, 15, 1.00, 35.0, 6, 10),
-    (75, 27, 1.00, 35.0, 6, 10),
-    (41, 17, 1.00, 35.0, 6, 10),
-    (35, 15, 1.00, 35.0, 1, 10),
-    (49, 19, 1.00, 35.0, 1, 10),
-    (35, 15, 1.00, 40.0, 6, 10),
-    (49, 19, 1.00, 40.0, 1,  1),
-    (31, 13, 1.00, 35.0, 6, 10),
-    (65, 25, 1.00, 35.0, 6, 10),
-    (35, 15, 0.95, 35.0, 6, 10),
-    (49, 19, 1.05, 40.0, 1,  1),
+ROBUST_GMSH_LADDER: tuple[tuple[int, int, float, float, int, int, float, float | None, int | None], ...] = (
+    # (n_chord, n_body_y, lc_scale, classify_angle_deg, alg_2d, alg_3d, te_gap, angle_tol, threads_override)
+    (49, 19, 1.00, 35.0, 6, 10, 0.0,    None,   None),
+    (35, 15, 1.00, 35.0, 6, 10, 0.0,    None,   None),
+    (75, 27, 1.00, 35.0, 6, 10, 0.0,    None,   None),
+    (41, 17, 1.00, 35.0, 6, 10, 0.0,    None,   None),
+    (35, 15, 1.00, 35.0, 1, 10, 0.0,    None,   None),
+    (49, 19, 1.00, 35.0, 1, 10, 0.0,    None,   None),
+    (35, 15, 1.00, 40.0, 6, 10, 0.0,    None,   None),
+    (49, 19, 1.00, 40.0, 1,  1, 0.0,    0.001,  None),
+    (31, 13, 1.00, 35.0, 6, 10, 0.0,    None,   None),
+    (65, 25, 1.00, 35.0, 6, 10, 0.0,    None,   None),
+    (35, 15, 0.95, 35.0, 6, 10, 0.0,    None,   None),
+    (49, 19, 1.05, 40.0, 1,  1, 0.0,    0.001,  None),
+    # Delaunay 3D + AngleToleranceFacetOverlap recovery tiers (eliminates 0.01-0.09 deg dihedral false rejects)
+    (49, 19, 1.00, 35.0, 6,  1, 0.0,    0.001,  None),
+    (35, 15, 1.00, 35.0, 6,  1, 0.0,    0.001,  None),
+    (35, 15, 1.00, 35.0, 1,  1, 0.0,    0.001,  None),
+    (35, 15, 1.00, 30.0, 1,  1, 0.0,    0.001,  1),
+    (49, 19, 1.00, 40.0, 6,  1, 0.0,    0.001,  1),
+    (35, 15, 1.04, 42.0, 1,  1, 0.0,    0.001,  None),
+    (41, 17, 0.96, 35.0, 6,  1, 0.0,    0.001,  None),
+    (31, 13, 1.00, 35.0, 1,  1, 0.0,    0.001,  None),
+    (49, 19, 0.92, 45.0, 1,  1, 0.0,    0.0001, 1),
+    (35, 15, 1.08, 28.0, 6,  1, 0.0,    0.0001, 1),
+    (41, 17, 1.00, 35.0, 6,  1, 0.0005, 0.001,  None),
+    (35, 15, 1.00, 40.0, 1,  1, 0.0005, 0.001,  None),
+    (49, 19, 1.00, 35.0, 6,  1, 0.0010, 0.001,  None),
 )
 
 
@@ -387,18 +407,18 @@ def build_and_mesh_half_model_robust(
     """
     out_dir.mkdir(parents=True, exist_ok=True)
     gmsh_path = gmsh_exe if gmsh_exe is not None else resolve_gmsh_executable()
-    stl_cache: dict[tuple[int, int], tuple[Path, dict]] = {}
+    stl_cache: dict[tuple[int, int, float], tuple[Path, dict]] = {}
     last_exc: Exception | None = None
     total_bool_s = 0.0
     total_gmsh_s = 0.0
 
-    for tier, (nc, ny, lc_scale, ang, a2, a3) in enumerate(ROBUST_GMSH_LADDER):
-        key = (nc, ny)
+    for tier, (nc, ny, lc_scale, ang, a2, a3, te_g, atol, th_ov) in enumerate(ROBUST_GMSH_LADDER):
+        key = (nc, ny, te_g)
         if key not in stl_cache:
-            stl_dir = out_dir / f"_stl_{nc}_{ny}"
+            stl_dir = out_dir / f"_stl_{nc}_{ny}_{int(round(te_g * 10000))}"
             try:
                 stl_p, b_info = build_watertight_half_stl(
-                    stl_dir, design=design, n_chord=nc, n_body_y=ny, te_gap=0.0, simplify_tol_m=0.0
+                    stl_dir, design=design, n_chord=nc, n_body_y=ny, te_gap=te_g, simplify_tol_m=0.0
                 )
                 total_bool_s += float(b_info["elapsed_s"])
                 stl_cache[key] = (stl_p, b_info)
@@ -417,14 +437,15 @@ def build_and_mesh_half_model_robust(
                 gmsh_exe=gmsh_path,
                 lc_airframe=lc_airframe * lc_scale,
                 lc_far=lc_far,
-                threads=threads,
+                threads=(th_ov if th_ov is not None else threads),
                 classify_angle_deg=ang,
                 alg_2d=a2,
                 alg_3d=a3,
-                timeout_s=60,
+                angle_tol_facet_overlap=atol,
+                timeout_s=75,
             )
             total_gmsh_s += float(m_info["elapsed_s"])
-            b_out = dict(b_info, elapsed_s=round(total_bool_s, 2), n_chord=nc, n_body_y=ny, simplify_tol_m=0.0)
+            b_out = dict(b_info, elapsed_s=round(total_bool_s, 2), n_chord=nc, n_body_y=ny, te_gap=te_g, simplify_tol_m=0.0)
             m_out = dict(
                 m_info,
                 elapsed_s=round(total_gmsh_s, 2),
@@ -433,6 +454,7 @@ def build_and_mesh_half_model_robust(
                 classify_angle_deg=ang,
                 alg_2d=a2,
                 alg_3d=a3,
+                angle_tol_facet_overlap=atol,
             )
             # Clean temporary STL cache subdirs
             for sub in out_dir.glob("_stl_*"):

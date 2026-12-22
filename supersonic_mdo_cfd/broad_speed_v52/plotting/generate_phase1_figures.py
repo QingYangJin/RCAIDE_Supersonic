@@ -191,7 +191,10 @@ def plot_fig02_source160_envelope(parquet_path: Path, audit_json: Path, out_dir:
     ax.set_xticks(x)
     ax.set_xticklabels([f"Ma {k}" for k in m_keys])
     ax.set_ylabel("SU2 严格收敛通过率 (%)")
-    ax.set_title(f"(c) 分马赫收敛率审计 (总通过率 {audit['strict_convergence_rate']*100:.1f}%)")
+    ax.set_title(
+        f"(c) 分马赫收敛率审计 (已划网 {audit['n_designs_all_ok']}/{audit['n_designs']} 构型, "
+        f"SU2 收敛率 {audit['strict_convergence_rate']*100:.1f}%)"
+    )
     ax.legend(loc="lower right")
 
     # Panel D: Single-case wall time histogram + final RMS residual inset summary
@@ -270,10 +273,10 @@ def plot_fig03_cross_task_transfer(diff_json: Path, out_dir: Path) -> dict[str, 
         bottom += np.array(vals)
     ax.set_xticks(x)
     ax.set_xticklabels(short_lbl, rotation=45, ha="right", fontsize=7.0)
-    ax.set_ylabel("160 构型占比 (%)")
-    ax.set_ylim(0, 105)
+    ax.set_ylabel("已收敛构型占比 (%)")
+    ax.set_ylim(0, 126)
     ax.set_title("(c) 分任务可行率与主导激活约束分布")
-    ax.legend(loc="upper right", fontsize=7.2)
+    ax.legend(loc="upper center", ncol=2, fontsize=7.0, framealpha=0.94)
 
     fig.suptitle("BroadSpeed-P1: 宽速域 (Ma 1.25–4.00) 跨任务分化度与约束瓶颈切换体检", fontsize=11.5, y=1.02)
     plt.tight_layout()
@@ -292,10 +295,10 @@ def plot_fig04_physics_sensitivity(diff_json: Path, out_dir: Path) -> dict[str, 
         "M_des_fb", "d_shock_deg", "dH_upper_m", "x_root_m",
         "tip_droop_deg", "i_tail_deg", "tail_cant_deg", "wing_camber",
     ]
-    regimes = [("low_sup_M125", "低超 Ma 1.25"), ("mid_sup_M220", "中超 Ma 2.20"), ("hyp_sup_M380", "近高超 Ma 3.80")]
+    regimes = [("low_sup_M125", "低超\nMa 1.25"), ("mid_sup_M220", "中超\nMa 2.20"), ("hyp_sup_M380", "近高超\nMa 3.80")]
     sens = doc.get("regime_18d_sensitivity", {})
 
-    fig, axes = plt.subplots(1, 2, figsize=(14.2, 5.6), dpi=300, gridspec_kw={"width_ratios": [1.35, 1.0]})
+    fig, axes = plt.subplots(1, 2, figsize=(15.0, 5.8), dpi=300, gridspec_kw={"width_ratios": [1.42, 1.0]})
 
     # Panel A: Spearman correlation heatmap (rows=key_vars, cols=regime x metric)
     ax = axes[0]
@@ -312,35 +315,40 @@ def plot_fig04_physics_sensitivity(diff_json: Path, out_dir: Path) -> dict[str, 
         im = ax.imshow(mat, cmap="RdBu_r", vmin=-0.85, vmax=0.85, aspect="auto")
         ax.set_xticks(np.arange(len(col_labels)))
         ax.set_yticks(np.arange(len(key_vars)))
-        ax.set_xticklabels(col_labels, fontsize=7.5)
+        ax.set_xticklabels(col_labels, fontsize=7.2)
         ax.set_yticklabels(key_vars, fontsize=8.2)
         for i in range(mat.shape[0]):
             for j in range(mat.shape[1]):
-                ax.text(j, i, f"{mat[i, j]:+.2f}", ha="center", va="center", fontsize=6.5,
+                ax.text(j, i, f"{mat[i, j]:+.2f}", ha="center", va="center", fontsize=6.6,
                         color=("white" if abs(mat[i, j]) > 0.45 else "black"))
         plt.colorbar(im, ax=ax, fraction=0.046, pad=0.03, label="Spearman 秩相关系数 ρ")
     ax.set_title("(a) 关键外形变量在低超/中超/近高超下的物理敏感性")
 
-    # Panel B: Optimal airframe key parameter drift vs cruise Mach (normalized to [0, 1])
+    # Panel B: Optimal airframe key parameter drift vs cruise Mach (grouped by distinct M_cr, normalized [0, 1])
     ax = axes[1]
     drift = doc.get("optimal_airframe_drift", {}).get("by_task", [])
     if drift:
-        df_d = pd.DataFrame([{"M_cr": r["M_cr"], **r["top3_mean_18d"]} for r in drift]).sort_values("M_cr")
+        df_d = (
+            pd.DataFrame([{"M_cr": r["M_cr"], **r["top3_mean_18d"]} for r in drift])
+            .groupby("M_cr", as_index=False)
+            .mean(numeric_only=True)
+            .sort_values("M_cr")
+        )
         track_vars = [
-            ("sweep_in_deg", "内翼后掠 sweep_in", "#e74c3c", (64.0, 79.0)),
-            ("sweep_out_deg", "外翼后掠 sweep_out", "#e67e22", (35.0, 64.0)),
-            ("half_span_m", "半展长 half_span", "#2980b9", (20.0, 30.0)),
-            ("wing_tc", "相对厚度 wing_tc", "#27ae60", (0.030, 0.055)),
-            ("M_des_fb", "前体设计马赫 M_des_fb", "#8e44ad", (1.8, 4.2)),
+            ("sweep_in_deg", "内翼后掠 sweep_in (ρ=+0.79)", "#e74c3c", (64.0, 79.0)),
+            ("x_root_m", "翼根位置 x_root (ρ=+0.83)", "#e67e22", (20.0, 34.0)),
+            ("half_span_m", "半展长 half_span (ρ=-0.70)", "#2980b9", (20.0, 30.0)),
+            ("wing_tc", "相对厚度 wing_tc (ρ=-0.64)", "#27ae60", (0.030, 0.055)),
+            ("d_shock_deg", "激波裕度 d_shock (ρ=-0.88)", "#8e44ad", (2.5, 12.0)),
         ]
         for vn, lbl, col, (lo, hi) in track_vars:
             norm_v = (df_d[vn].values - lo) / (hi - lo)
-            ax.plot(df_d["M_cr"].values, norm_v, "o-", color=col, linewidth=2.0, markersize=4.5, label=lbl)
+            ax.plot(df_d["M_cr"].values, norm_v, "o-", color=col, linewidth=2.0, markersize=4.8, label=lbl)
         ax.set_xlabel("任务巡航马赫数 M_cr")
         ax.set_ylabel("Top-3 最优构型参数均值 (归一化 [0, 1])")
-        ax.set_ylim(-0.05, 1.08)
+        ax.set_ylim(-0.04, 1.18)
         ax.set_title("(b) 最优外形物理参数随巡航马赫漂移轨迹")
-        ax.legend(loc="best", fontsize=7.5)
+        ax.legend(loc="upper right", fontsize=7.2, framealpha=0.92)
 
     fig.suptitle("BroadSpeed-P1: 18 维外形参数宽速域气动敏感性与最优构型物理漂移", fontsize=11.5, y=1.02)
     plt.tight_layout()
@@ -428,8 +436,10 @@ def plot_fig06_compute_cost(audit_json: Path, out_dir: Path) -> dict[str, Any]:
     colors = ["#95a5a6", "#3498db", "#9b59b6", "#e67e22"]
     bars = ax.barh(stages, core_per_d, color=colors)
     tot_cd = sum(core_per_d)
+    max_cd = max(core_per_d) if core_per_d else 1.0
+    ax.set_xlim(0.0, max_cd * 1.42)
     for b, val in zip(bars, core_per_d):
-        ax.text(val + max(tot_cd * 0.01, 0.5), b.get_y() + b.get_height() / 2,
+        ax.text(val + max_cd * 0.02, b.get_y() + b.get_height() / 2,
                 f"{val:.1f} core·s ({val / max(tot_cd, 1e-6) * 100:.1f}%)", va="center", fontsize=8.2)
     ax.set_xlabel("单构型平均核时消耗 (core·s)")
     ax.set_title(f"(a) 单构型端到端算力拆解 (总计 {cc['total_core_hours']:.2f} core·h / {n_d} 构型)")
@@ -441,8 +451,10 @@ def plot_fig06_compute_cost(audit_json: Path, out_dir: Path) -> dict[str, Any]:
     mean_ws = [bm[k]["mean_elapsed_s"] for k in m_keys]
     x = np.arange(len(m_keys))
     bars2 = ax.bar(x, mean_ws, color="#2980b9", width=0.55)
+    max_ws = max(mean_ws) if mean_ws else 1.0
+    ax.set_ylim(0.0, max_ws * 1.18)
     for b, val in zip(bars2, mean_ws):
-        ax.text(b.get_x() + b.get_width() / 2, val + 0.5, f"{val:.1f}s", ha="center", va="bottom", fontsize=8.0)
+        ax.text(b.get_x() + b.get_width() / 2, val + max_ws * 0.02, f"{val:.1f}s", ha="center", va="bottom", fontsize=8.0)
     ax.set_xticks(x)
     ax.set_xticklabels([f"Ma {k}" for k in m_keys])
     ax.set_ylabel("单工况平均挂钟耗时 (s)")

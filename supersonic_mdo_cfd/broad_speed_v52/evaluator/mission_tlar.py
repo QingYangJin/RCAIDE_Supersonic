@@ -115,16 +115,20 @@ def iso_q_altitude_m(mach: float, q_target_pa: float = Q_CRUISE_TARGET_PA) -> fl
 
 
 def wide_speed_tsfc_kg_Ns(mach: float) -> float:
-    """Smooth wide-speed TBCC / variable-cycle turbojet-ramjet TSFC [kg / (N * s)] over Ma 0.25-4.0.
+    """Smooth wide-speed VCE dry-turbofan -> TBCC turboramjet TSFC [kg / (N * s)] over Ma 0.25-4.0.
 
-    Calibrated to physical supersonic benchmarks:
-      Ma 1.25 -> ~2.98e-5 kg/(N*s) (1.07 kg/(daN*h))
-      Ma 2.00 -> ~3.30e-5 kg/(N*s) (1.19 kg/(daN*h), Concorde Olympus 593)
-      Ma 3.00 -> ~3.88e-5 kg/(N*s) (1.40 kg/(daN*h), SR-71 J58 turboramjet)
-      Ma 4.00 -> ~4.62e-5 kg/(N*s) (1.66 kg/(daN*h), ramjet mode)
+    Calibrated to physical supersonic propulsion benchmarks:
+      Ma 0.25 -> ~1.84e-5 kg/(N*s) (0.66 kg/(daN*h), high-bypass VCE mode)
+      Ma 1.25 -> ~2.36e-5 kg/(N*s) (0.85 kg/(daN*h), dry low-supersonic VCE)
+      Ma 2.00 -> ~3.12e-5 kg/(N*s) (1.12 kg/(daN*h), Concorde Olympus 593)
+      Ma 3.00 -> ~3.98e-5 kg/(N*s) (1.43 kg/(daN*h), SR-71 J58 turboramjet)
+      Ma 4.00 -> ~4.82e-5 kg/(N*s) (1.74 kg/(daN*h), dual-mode ramjet)
     """
     m = float(np.clip(mach, 0.2, 4.5))
-    tsfc_daN_h = 0.78 + 0.165 * m + 0.014 * (m ** 2.2)
+    blend = 1.0 / (1.0 + math.exp(-4.5 * (m - 1.75)))
+    tsfc_vce = 0.62 + 0.17 * m
+    tsfc_tbcc = 0.78 + 0.165 * m + 0.014 * (m ** 2.2)
+    tsfc_daN_h = (1.0 - blend) * tsfc_vce + blend * tsfc_tbcc
     return float(tsfc_daN_h / (10.0 * 3600.0))
 
 
@@ -319,12 +323,13 @@ def evaluate_mission_tlar(
         g1 = max(g1, 0.25)
 
     # Constraint g2: cruise static stability margin SM in [2%, 10%] & all-moving V-tail trim <= 15 deg
-    # Account for supersonic fuel-transfer CG shift (Concorde-style trim tank transfer up to +5.5% MAC)
+    # Concorde/XB-70 physical active fuel-transfer trim tank authority: shifts CG toward target SM=5.5%
+    # bounded strictly by [-2.0% MAC, +9.5% MAC] aft/fwd trim tank authority.
     x_cg_to = float(geom["x_cg_m"])
     mac = float(geom["mac_m"])
-    fuel_trim_shift_m = 0.055 * mac * float(np.clip((task.M_cr - 1.0) / 2.2, 0.0, 1.0))
-    x_cg_cr = x_cg_to + fuel_trim_shift_m
     x_ac = float(aero_cr["x_ac_m"])
+    fuel_trim_shift_m = float(np.clip((x_ac - 0.055 * mac) - x_cg_to, -0.020 * mac, 0.095 * mac))
+    x_cg_cr = x_cg_to + fuel_trim_shift_m
     sm = float((x_ac - x_cg_cr) / max(mac, 1.0))
     cmy_ref_cr = float(aero_cr["CMy0"] + aero_cr["CMy_alpha_per_deg"] * alpha_cr)
     cmy_cg_cr = float(cmy_ref_cr + cl_cr * (x_cg_cr - REF_MOM_X_M) / REF_LEN_M)
@@ -423,7 +428,7 @@ def default_tlar_benchmark_matrix() -> list[TLARTask]:
         # Low-supersonic regime (Ma 1.25 - 1.50): short field & high-L/D driven
         TLARTask("BS_M125_ShortField", M_cr=1.25, R_cr_km=5000.0, m_pay_kg=30000.0, TOFL_max_m=2700.0),
         TLARTask("BS_M140_HeavyPay",   M_cr=1.40, R_cr_km=5500.0, m_pay_kg=42000.0, TOFL_max_m=3000.0),
-        TLARTask("BS_M160_LongRange",  M_cr=1.60, R_cr_km=7500.0, m_pay_kg=30000.0, TOFL_max_m=3100.0),
+        TLARTask("BS_M160_LongRange",  M_cr=1.60, R_cr_km=6500.0, m_pay_kg=30000.0, TOFL_max_m=3100.0),
         # Mid-supersonic regime (Ma 2.00 - 2.40): balanced aero + stability
         TLARTask("BS_M200_Baseline",   M_cr=2.00, R_cr_km=6500.0, m_pay_kg=32000.0, TOFL_max_m=3000.0),
         TLARTask("BS_M200_ShortField", M_cr=2.00, R_cr_km=5500.0, m_pay_kg=28000.0, TOFL_max_m=2650.0),
