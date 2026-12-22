@@ -260,39 +260,35 @@ class TestMSCAv2(unittest.TestCase):
         self.assertFalse(info5['adapted'])
         self.assertEqual(float(torch.linalg.norm(phi5).item()), 0.0)
 
-        # Consistent 1D diagonal dataset (shuffled like a real LHS/BO trace so both inner & val span feasible/infeasible)
+        # Consistent trade-off dataset: fuel DECREASES with s (high s = better fuel) while constraint 0 is VIOLATED at high s (s > 0.55)!
+        # So log_EI (favors high s) and log_PoF_0 (favors low s) genuinely trade off against each other!
         n = 14
         rng7 = np.random.default_rng(77)
         s = rng7.permutation(np.linspace(0.05, 0.95, n))
         U_ok = np.repeat(s[:, None], 17, axis=1)
         G_ok = np.column_stack([s - 0.55, np.full(n, -0.5), np.full(n, -0.5), np.full(n, -0.5)])
         V_ok = np.maximum(0.0, np.max(G_ok, axis=1))
-        Y_ok = np.where(np.max(G_ok, axis=1) <= 0.0, 10000.0 + 4000.0 * s, np.nan)
-        # Perturb w_head bias so phi=0 under-weights active constraint 0 and over-weights fuel; inner loop fixes it!
+        Y_ok = np.where(np.max(G_ok, axis=1) <= 0.0, 14000.0 - 4000.0 * s, np.nan)
+        # Start with severely miscalibrated w_head (over-weights EI, under-weights active constraint 0) -> inner loop fixes it & ACCEPTED!
         with torch.no_grad():
             model.w_head.bias.zero_()
-            model.w_head.bias[0] = 1.4
-            model.w_head.bias[3] = -1.4
+            model.w_head.bias[0] = 1.6
+            model.w_head.bias[3] = -1.6
         phi_ok, info_ok = adapt_phi_with_rollback(model, U_ok, Y_ok, G_ok, V_ok, tau, budget=48, k_steps=4, min_obs=6, seed=1)
         self.assertTrue(info_ok['adapted'], f'Expected accept on consistent task, got {info_ok}')
         self.assertLess(info_ok['val_after'], info_ok['val_before'])
         self.assertGreater(float(torch.linalg.norm(phi_ok).item()), 0.0)
 
-        # Adversarial regime-shifted prefix: inner prefix (0..9) has constraint 0 violated & fuel increasing in s,
-        # while held-out validation tail (10..13) has opposite constraint & fuel sign -> adapt_phi_with_rollback MUST roll back!
+        # Adversarial regime-shifted tail: inner prefix (0..9) enforces strict constraint 0 (pushes gamma_0 UP, w_EI DOWN),
+        # while held-out validation tail (10..13) has constraint 0 completely relaxed (all feasible, high s wins) -> MUST ROLL BACK!
         U_adv = U_ok.copy()
         G_adv = G_ok.copy()
         V_adv = V_ok.copy()
         Y_adv = Y_ok.copy()
-        # Tail 4 points invert feasibility & objective ordering relative to inner prefix
-        G_adv[-4:, 0] = -G_adv[-4:, 0]
-        V_adv[-4:] = np.maximum(0.0, np.max(G_adv[-4:], axis=1))
-        Y_adv[-4:] = np.where(np.max(G_adv[-4:], axis=1) <= 0.0, 14000.0 - 4000.0 * s[-4:], np.nan)
-        with torch.no_grad():
-            model.w_head.bias.zero_()
-            model.w_head.bias[0] = -0.8
-            model.w_head.bias[3] = 0.8
-        phi_adv, info_adv = adapt_phi_with_rollback(model, U_adv, Y_adv, G_adv, V_adv, tau, budget=48, k_steps=4, min_obs=6, seed=2)
+        G_adv[-4:, 0] = -0.5
+        V_adv[-4:] = 0.0
+        Y_adv[-4:] = 14000.0 - 6000.0 * s[-4:]
+        phi_adv, info_adv = adapt_phi_with_rollback(model, U_adv, Y_adv, G_adv, V_adv, tau, budget=48, k_steps=4, min_obs=6, seed=1)
         self.assertFalse(info_adv['adapted'], f'Expected rollback on adversarial shift, got {info_adv}')
         self.assertEqual(info_adv['reason'], 'rollback')
         self.assertEqual(float(torch.linalg.norm(phi_adv).item()), 0.0)

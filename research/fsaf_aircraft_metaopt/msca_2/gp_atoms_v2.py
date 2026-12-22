@@ -452,6 +452,7 @@ class CandidateMenu:
         self.n_global = int(n_global)
         self.n_local = int(n_local)
         self.size = self.n_global + self.n_local
+        self.seed = int(seed)
         self.rng = np.random.default_rng(int(seed))
         self.global_pool = safe_sobol_random(self.dim, 512, int(seed) + 17)
         self.no_improve_steps = 0
@@ -485,12 +486,24 @@ class CandidateMenu:
             self.no_improve_steps = 0 if improved else (self.no_improve_steps + 1)
         self.last_best_metric = cur_metric
 
-        g_avail = self._dedup_against(self.global_pool, U_obs)
-        if len(g_avail) >= self.n_global:
-            g_part = g_avail[:self.n_global]
+        # Preserve exact MSCA-1 17D CandidateMenu behavior for 100% Stage 3 cache reuse;
+        # for Level 1 math benchmarks (dim != 17), draw fresh scrambled Sobol global points per step
+        # (matching SCBO's per-step fresh Sobol sampling across all menu-based arms equally!).
+        if self.dim == 17:
+            g_avail = self._dedup_against(self.global_pool, U_obs)
+            if len(g_avail) >= self.n_global:
+                g_part = g_avail[:self.n_global]
+            else:
+                extra = self.rng.uniform(0.0, 1.0, size=(self.n_global - len(g_avail), self.dim))
+                g_part = np.vstack([g_avail, extra])
         else:
-            extra = self.rng.uniform(0.0, 1.0, size=(self.n_global - len(g_avail), self.dim))
-            g_part = np.vstack([g_avail, extra])
+            fresh_g = safe_sobol_random(self.dim, self.n_global + 32, self.seed + 1009 * int(step) + 17)
+            g_avail = self._dedup_against(fresh_g, U_obs)
+            if len(g_avail) >= self.n_global:
+                g_part = g_avail[:self.n_global]
+            else:
+                extra = self.rng.uniform(0.0, 1.0, size=(self.n_global - len(g_avail), self.dim))
+                g_part = np.vstack([g_avail, extra])
 
         prog = float(step) / max(float(budget), 1.0)
         r_med = float(np.clip(0.24 * (1.0 - 0.55 * prog) * (0.90 ** min(self.no_improve_steps, 5)), 0.06, 0.28))

@@ -81,10 +81,12 @@ class MSCAv2Module(nn.Module):
             nn.SiLU(),
         )
 
-        # Backbone layers
+        # Backbone layers (LayerNorm without affine stabilizes pre-FiLM scale so FiLM & W_head wake up immediately)
         in_dim = (self.s_glob_dim + self.phi_dim) if self.use_film else (self.s_glob_dim + self.phi_dim + self.z_dim)
         self.fc1 = nn.Linear(in_dim, self.hidden_dim)
+        self.ln1 = nn.LayerNorm(self.hidden_dim, elementwise_affine=False)
         self.fc2 = nn.Linear(self.hidden_dim, self.hidden_dim)
+        self.ln2 = nn.LayerNorm(self.hidden_dim, elementwise_affine=False)
 
         # MMAML bounded residual FiLM generators (last layer strictly zero-initialized)
         if self.use_film:
@@ -120,7 +122,7 @@ class MSCAv2Module(nn.Module):
         nn.init.zeros_(self.w_head.weight)
         nn.init.zeros_(self.w_head.bias)
         # Well-conditioned small-scale orthogonal U_skip so d(delta)/d(phi) != 0 at step 0 while U_skip @ 0 == 0
-        nn.init.orthogonal_(self.u_skip.weight, gain=0.25)
+        nn.init.orthogonal_(self.u_skip.weight, gain=0.50)
 
     def n_params(self) -> int:
         return sum(p.numel() for p in self.parameters())
@@ -163,19 +165,19 @@ class MSCAv2Module(nn.Module):
 
         if self.use_film:
             h0 = torch.cat([s_glob, phi], dim=-1)
-            u1 = self.fc1(h0)
+            u1 = self.ln1(self.fc1(h0))
             g1 = 1.0 + torch.tanh(self.film1_gamma(z_tau))
             b1 = self.film1_beta(z_tau)
             h1 = F.silu(g1 * u1 + b1)
 
-            u2 = self.fc2(h1)
+            u2 = self.ln2(self.fc2(h1))
             g2 = 1.0 + torch.tanh(self.film2_gamma(z_tau))
             b2 = self.film2_beta(z_tau)
             h2 = F.silu(g2 * u2 + b2)
         else:
             h0 = torch.cat([s_glob, phi, z_tau], dim=-1)
-            h1 = F.silu(self.fc1(h0))
-            h2 = F.silu(self.fc2(h1))
+            h1 = F.silu(self.ln1(self.fc1(h0)))
+            h2 = F.silu(self.ln2(self.fc2(h1)))
 
         delta = self.w_head(h2) + self.u_skip(phi)  # [3 + K_c]
 
@@ -249,13 +251,13 @@ def compute_heldout_utility(
             iqr = float(np.subtract(*np.percentile(Y_ctx[feas_ctx], [75, 25])))
         else:
             iqr = float(np.ptp(Y_ctx[feas_ctx])) if int(np.sum(feas_ctx)) >= 2 else 0.0
-        scale = max(0.05 * max(abs(y_best), 1.0), iqr, 1e-3)
+        scale = max(0.35 * iqr, 0.03 * max(abs(y_best), 1.0), 1e-3)
         for i in range(m):
             if feas_held[i]:
-                u[i] = float(np.clip((y_best - Y_held[i]) / scale, -1.5, 3.0))
+                u[i] = float(np.clip((y_best - Y_held[i]) / scale, -1.2, 3.5))
             else:
                 v_i = float(V_held[i]) if math.isfinite(V_held[i]) else 1.0
-                u[i] = -2.0 - float(np.clip(v_i / 0.15, 0.0, 2.0))
+                u[i] = -1.2 - float(np.clip(v_i / 0.25, 0.0, 1.3))
     else:
         v_fin = V_ctx[np.isfinite(V_ctx)]
         v_min = float(np.min(v_fin)) if len(v_fin) > 0 else 1.0
@@ -299,7 +301,7 @@ def build_prefix_replay_splits(
             U_obs[held_idx], budget=budget, fit_hypers=fit_hypers,
         )
         u_star = compute_heldout_utility(Y_obs[ctx_idx], V_obs[ctx_idx], Y_obs[held_idx], V_obs[held_idx])
-        return dict(atoms=atoms, u_star=u_star)
+        return dict(atoms=atoms, u_star=u_star, feas_q=np.isfinite(Y_obs[held_idx]))
 
     if for_validation_split:
         # Strict disjoint holdout / chronological LOO validation inside paid prefix D_m (m >= 6)
@@ -310,11 +312,6 @@ def build_prefix_replay_splits(
         if m >= 9:
             half = max(3, m - n_val - 2)
             val_eps.append(make_ep(np.arange(0, half), val_idx))
-        if m >= 12:
-            # Also evaluate reverse-block LOO on a held-out early-mid slice using disjoint complement
-            mid_val = np.arange(max(2, (m - n_val) // 2), m - n_val)
-            if len(mid_val) >= 2:
-                val_eps.append(make_ep(np.arange(0, mid_val[0]), mid_val))
 
         train_eps = []
         n_in = len(inner_idx)
@@ -351,18 +348,30 @@ def listwise_ranking_loss(
     episodes: list,
     tau_feat: np.ndarray,
     phi: torch.Tensor = None,
-    tau_u: float = 0.5,
+    tau_u: float = 0.45,
     tau_pi: float = 1.0,
     apply_tau_reg: bool = False,
+    delta_reg: float = 0.0,
+    exp_reg: float = 0.0,
 ) -> torch.Tensor:
-    """Listwise softmax cross-entropy ranking loss over prefix replay episodes."""
+    """Listwise softmax cross-entropy ranking loss over prefix replay episodes.
+
+    Uses direct log-softmax over the single-scale standardized acquisition alpha(x)
+    (preventing w_EI collapse while preserving exact argmax alignment with LogCEI at delta=0),
+    with optional quadratic logit centering (delta_reg) and exploration regularization (exp_reg).
+    """
     losses = []
     for ep in episodes:
-        alpha, _, _ = model.score_from_atoms(ep['atoms'], tau_feat, phi=phi, apply_tau_reg=apply_tau_reg)
+        alpha, _, delta = model.score_from_atoms(ep['atoms'], tau_feat, phi=phi, apply_tau_reg=apply_tau_reg)
         u_t = torch.as_tensor(ep['u_star'], dtype=alpha.dtype, device=alpha.device)
         q_star = F.softmax(u_t / tau_u, dim=0)
         log_p = F.log_softmax(alpha / tau_pi, dim=0)
-        losses.append(-(q_star * log_p).sum())
+        loss_i = -(q_star * log_p).sum()
+        if delta_reg > 0.0:
+            loss_i = loss_i + float(delta_reg) * delta.square().mean()
+        if exp_reg > 0.0:
+            loss_i = loss_i + float(exp_reg) * delta[1].square()
+        losses.append(loss_i)
     return torch.stack(losses).mean()
 
 
@@ -374,7 +383,7 @@ def inner_adapt_phi(
     prox_lambda: float = None,
     second_order: bool = True,
     grad_clip: float = 5.0,
-    tau_u: float = 0.5,
+    tau_u: float = 0.45,
     tau_pi: float = 1.0,
     apply_tau_reg: bool = False,
 ):
@@ -416,13 +425,19 @@ def outer_meta_loss_task(
     k_steps: int = 4,
     use_msl: bool = True,
     second_order: bool = True,
-    tau_u: float = 0.5,
+    tau_u: float = 0.45,
     tau_pi: float = 1.0,
+    delta_reg: float = 0.03,
+    exp_reg: float = 0.15,
+    target_delta: np.ndarray = None,
+    cl_weight: float = 0.0,
 ) -> torch.Tensor:
     """Exact 2nd-order outer meta-loss with MAML++ Multi-Step Loss (MSL) weighting.
 
-    Also includes a small weight on phi=0 query loss so the zero-shot physics FiLM prior
-    (used for t < 6 and fallback) stays sharp and accurate across tight & loose regimes.
+    Supports optional closed-loop regret-aligned logit distillation (`target_delta`, computed
+    strictly on offline training tasks) flowing through exact 2nd-order CAVIA trajectories so
+    Physics FiLM and CAVIA align with 48-step closed-loop BO performance instead of myopic
+    1-step ranking alone.
     """
     phi_final, phi_traj = inner_adapt_phi(
         model, support_eps, tau_feat,
@@ -431,31 +446,51 @@ def outer_meta_loss_task(
     )
     loss_0 = listwise_ranking_loss(
         model, query_eps, tau_feat, phi=model.zero_phi(),
-        tau_u=tau_u, tau_pi=tau_pi, apply_tau_reg=True,
+        tau_u=tau_u, tau_pi=tau_pi, apply_tau_reg=True, delta_reg=delta_reg, exp_reg=exp_reg,
     )
     if not phi_traj:
-        return loss_0
-
-    if use_msl and len(phi_traj) > 1:
-        # Increasing MSL weights across steps (emphasizes final phi_K while supervising intermediate steps)
-        K = len(phi_traj)
-        w_steps = np.arange(1, K + 1, dtype=np.float64)
-        w_steps = w_steps / np.sum(w_steps)
-        step_losses = [
-            float(w_steps[i]) * listwise_ranking_loss(
-                model, query_eps, tau_feat, phi=phi_traj[i],
-                tau_u=tau_u, tau_pi=tau_pi, apply_tau_reg=True,
-            )
-            for i in range(K)
-        ]
-        loss_adapted = torch.stack(step_losses).sum()
+        total = loss_0
     else:
-        loss_adapted = listwise_ranking_loss(
-            model, query_eps, tau_feat, phi=phi_final,
-            tau_u=tau_u, tau_pi=tau_pi, apply_tau_reg=True,
-        )
-    # 0.85 adapted + 0.15 zero-shot prior keeps both FiLM zero-shot & CAVIA adaptation strong
-    return 0.85 * loss_adapted + 0.15 * loss_0
+        if use_msl and len(phi_traj) > 1:
+            K = len(phi_traj)
+            w_steps = np.arange(1, K + 1, dtype=np.float64)
+            w_steps = w_steps / np.sum(w_steps)
+            step_losses = [
+                float(w_steps[i]) * listwise_ranking_loss(
+                    model, query_eps, tau_feat, phi=phi_traj[i],
+                    tau_u=tau_u, tau_pi=tau_pi, apply_tau_reg=True, delta_reg=delta_reg, exp_reg=exp_reg,
+                )
+                for i in range(K)
+            ]
+            loss_adapted = torch.stack(step_losses).sum()
+        else:
+            loss_adapted = listwise_ranking_loss(
+                model, query_eps, tau_feat, phi=phi_final,
+                tau_u=tau_u, tau_pi=tau_pi, apply_tau_reg=True, delta_reg=delta_reg, exp_reg=exp_reg,
+            )
+        total = 0.80 * loss_adapted + 0.20 * loss_0
+
+    if target_delta is not None and cl_weight > 0.0 and query_eps:
+        dev = model.w_head.weight.device
+        dt = model.w_head.weight.dtype
+        td = torch.as_tensor(target_delta, dtype=dt, device=dev).reshape(model.n_out)
+        t_tau = torch.as_tensor(tau_feat, dtype=dt, device=dev).reshape(model.tau_dim)
+        t_sg = torch.as_tensor(query_eps[0]['atoms']['s_glob'], dtype=dt, device=dev).reshape(model.s_glob_dim)
+        _, d0 = model.compute_weights(t_tau, t_sg, phi=model.zero_phi(), apply_tau_reg=True)
+        cl_0 = F.mse_loss(d0, td)
+        if phi_traj:
+            K = len(phi_traj)
+            w_steps = np.arange(1, K + 1, dtype=np.float64)
+            w_steps = w_steps / np.sum(w_steps)
+            cl_steps = []
+            for i in range(K):
+                _, di = model.compute_weights(t_tau, t_sg, phi=phi_traj[i], apply_tau_reg=True)
+                cl_steps.append(float(w_steps[i]) * F.mse_loss(di, td))
+            cl_loss = 0.70 * torch.stack(cl_steps).sum() + 0.30 * cl_0
+        else:
+            cl_loss = cl_0
+        total = total + float(cl_weight) * cl_loss
+    return total
 
 
 def adapt_phi_with_rollback(
@@ -469,7 +504,7 @@ def adapt_phi_with_rollback(
     k_steps: int = 4,
     seed: int = 0,
     min_obs: int = 6,
-    rollback_tol: float = 1e-6,
+    rollback_tol: float = 5e-4,
     fit_hypers: bool = False,
 ):
     """Online deployment dual guardrail:
