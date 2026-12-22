@@ -1,0 +1,447 @@
+{
+  "schema": "broad_speed_p2_surrogate_cv_audit_v1",
+  "generated_at": "2026-12-22T13:40:51+0800",
+  "n_designs": 157,
+  "n_folds": 5,
+  "surrogate_model": "36x ARD Matérn-5/2 GP on (CL, log_CD_pressure, CMy) + exact Phase-1 L0 & Mission TLAR",
+  "elapsed_s": 58.02,
+  "mean_aero_R2": {
+    "CL": 0.9751,
+    "CD_pressure": 0.93991,
+    "CMy": 0.96805
+  },
+  "mean_coupled_R2": {
+    "MTOW": 0.90209,
+    "SM": 0.85872,
+    "TOFL": 0.9579,
+    "MTOW_spearman_all": 0.94626,
+    "MTOW_spearman_top10": 0.42303
+  },
+  "per_mach_aero": {
+    "0.25": {
+      "CL": {
+        "R2": 0.98547,
+        "RMSE": 0.016926,
+        "MAE": 0.012936,
+        "spearman": 0.99277
+      },
+      "CD_pressure": {
+        "R2": 0.99044,
+        "RMSE": 0.003373,
+        "MAE": 0.002615,
+        "spearman": 0.98938
+      },
+      "CMy": {
+        "R2": 0.96981,
+        "RMSE": 0.012041,
+        "MAE": 0.009236,
+        "spearman": 0.98552
+      }
+    },
+    "1.25": {
+      "CL": {
+        "R2": 0.99406,
+        "RMSE": 0.0087,
+        "MAE": 0.006509,
+        "spearman": 0.9971
+      },
+      "CD_pressure": {
+        "R2": 0.97618,
+        "RMSE": 0.002347,
+        "MAE": 0.001822,
+        "spearman": 0.98436
+      },
+      "CMy": {
+        "R2": 0.9742,
+        "RMSE": 0.009158,
+        "MAE": 0.007022,
+        "spearman": 0.98705
+      }
+    },
+    "1.60": {
+      "CL": {
+        "R2": 0.99475,
+        "RMSE": 0.006451,
+        "MAE": 0.004895,
+        "spearman": 0.99652
+      },
+      "CD_pressure": {
+        "R2": 0.98226,
+        "RMSE": 0.001731,
+        "MAE": 0.001373,
+        "spearman": 0.98966
+      },
+      "CMy": {
+        "R2": 0.98458,
+        "RMSE": 0.005107,
+        "MAE": 0.003989,
+        "spearman": 0.99199
+      }
+    },
+    "2.20": {
+      "CL": {
+        "R2": 0.99548,
+        "RMSE": 0.004433,
+        "MAE": 0.003343,
+        "spearman": 0.99666
+      },
+      "CD_pressure": {
+        "R2": 0.98546,
+        "RMSE": 0.001277,
+        "MAE": 0.000971,
+        "spearman": 0.99268
+      },
+      "CMy": {
+        "R2": 0.98411,
+        "RMSE": 0.003523,
+        "MAE": 0.002711,
+        "spearman": 0.99211
+      }
+    },
+    "3.00": {
+      "CL": {
+        "R2": 0.99476,
+        "RMSE": 0.00356,
+        "MAE": 0.00266,
+        "spearman": 0.99624
+      },
+      "CD_pressure": {
+        "R2": 0.98791,
+        "RMSE": 0.000972,
+        "MAE": 0.000736,
+        "spearman": 0.99392
+      },
+      "CMy": {
+        "R2": 0.98255,
+        "RMSE": 0.002598,
+        "MAE": 0.002049,
+        "spearman": 0.99228
+      }
+    },
+    "3.80": {
+      "CL": {
+        "R2": 0.99556,
+        "RMSE": 0.002591,
+        "MAE": 0.001972,
+        "spearman": 0.99679
+      },
+      "CD_pressure": {
+        "R2": 0.98901,
+        "RMSE": 0.000819,
+        "MAE": 0.000635,
+        "spearman": 0.99454
+      },
+      "CMy": {
+        "R2": 0.98278,
+        "RMSE": 0.001998,
+        "MAE": 0.00156,
+        "spearman": 0.99142
+      }
+    }
+  },
+  "per_station_aero": [
+    {
+      "mach": 0.25,
+      "aoa_deg": 6.0,
+      "altitude_m": 0.0,
+      "regime": "lowspeed",
+      "CL_R2": 0.95069,
+      "CL_RMSE": 0.015572,
+      "CL_MAE": 0.011847,
+      "CL_spearman": 0.97305,
+      "CD_pressure_R2": 0.91164,
+      "CD_pressure_RMSE": 0.00246,
+      "CD_pressure_MAE": 0.001961,
+      "CD_pressure_spearman": 0.94525,
+      "CMy_R2": 0.95722,
+      "CMy_RMSE": 0.011003,
+      "CMy_MAE": 0.008472,
+      "CMy_spearman": 0.97821
+    },
+    {
+      "mach": 0.25,
+      "aoa_deg": 10.0,
+      "altitude_m": 0.0,
+      "regime": "lowspeed",
+      "CL_R2": 0.96943,
+      "CL_RMSE": 0.018179,
+      "CL_MAE": 0.014025,
+      "CL_spearman": 0.98425,
+      "CD_pressure_R2": 0.94988,
+      "CD_pressure_RMSE": 0.004087,
+      "CD_pressure_MAE": 0.00327,
+      "CD_pressure_spearman": 0.96976,
+      "CMy_R2": 0.97161,
+      "CMy_RMSE": 0.012996,
+      "CMy_MAE": 0.01,
+      "CMy_spearman": 0.98602
+    },
+    {
+      "mach": 1.25,
+      "aoa_deg": 2.0,
+      "altitude_m": 10980.0,
+      "regime": "supersonic",
+      "CL_R2": 0.9788,
+      "CL_RMSE": 0.006648,
+      "CL_MAE": 0.004927,
+      "CL_spearman": 0.98973,
+      "CD_pressure_R2": 0.85137,
+      "CD_pressure_RMSE": 0.001899,
+      "CD_pressure_MAE": 0.001502,
+      "CD_pressure_spearman": 0.92043,
+      "CMy_R2": 0.95694,
+      "CMy_RMSE": 0.006948,
+      "CMy_MAE": 0.005353,
+      "CMy_spearman": 0.97642
+    },
+    {
+      "mach": 1.25,
+      "aoa_deg": 5.0,
+      "altitude_m": 10980.0,
+      "regime": "supersonic",
+      "CL_R2": 0.98224,
+      "CL_RMSE": 0.010353,
+      "CL_MAE": 0.00809,
+      "CL_spearman": 0.99192,
+      "CD_pressure_R2": 0.9236,
+      "CD_pressure_RMSE": 0.002723,
+      "CD_pressure_MAE": 0.002142,
+      "CD_pressure_spearman": 0.95754,
+      "CMy_R2": 0.96322,
+      "CMy_RMSE": 0.010929,
+      "CMy_MAE": 0.00869,
+      "CMy_spearman": 0.98433
+    },
+    {
+      "mach": 1.6,
+      "aoa_deg": 2.0,
+      "altitude_m": 14120.0,
+      "regime": "supersonic",
+      "CL_R2": 0.97611,
+      "CL_RMSE": 0.004942,
+      "CL_MAE": 0.003864,
+      "CL_spearman": 0.98559,
+      "CD_pressure_R2": 0.90563,
+      "CD_pressure_RMSE": 0.001526,
+      "CD_pressure_MAE": 0.001222,
+      "CD_pressure_spearman": 0.95231,
+      "CMy_R2": 0.97386,
+      "CMy_RMSE": 0.003816,
+      "CMy_MAE": 0.003059,
+      "CMy_spearman": 0.9857
+    },
+    {
+      "mach": 1.6,
+      "aoa_deg": 5.0,
+      "altitude_m": 14120.0,
+      "regime": "supersonic",
+      "CL_R2": 0.98089,
+      "CL_RMSE": 0.007669,
+      "CL_MAE": 0.005927,
+      "CL_spearman": 0.9883,
+      "CD_pressure_R2": 0.94901,
+      "CD_pressure_RMSE": 0.001914,
+      "CD_pressure_MAE": 0.001524,
+      "CD_pressure_spearman": 0.97094,
+      "CMy_R2": 0.97152,
+      "CMy_RMSE": 0.006132,
+      "CMy_MAE": 0.00492,
+      "CMy_spearman": 0.9855
+    },
+    {
+      "mach": 2.2,
+      "aoa_deg": 2.0,
+      "altitude_m": 18140.0,
+      "regime": "supersonic",
+      "CL_R2": 0.97328,
+      "CL_RMSE": 0.003701,
+      "CL_MAE": 0.002845,
+      "CL_spearman": 0.98283,
+      "CD_pressure_R2": 0.93995,
+      "CD_pressure_RMSE": 0.00119,
+      "CD_pressure_MAE": 0.000895,
+      "CD_pressure_spearman": 0.97276,
+      "CMy_R2": 0.9733,
+      "CMy_RMSE": 0.00266,
+      "CMy_MAE": 0.002121,
+      "CMy_spearman": 0.98627
+    },
+    {
+      "mach": 2.2,
+      "aoa_deg": 5.0,
+      "altitude_m": 18140.0,
+      "regime": "supersonic",
+      "CL_R2": 0.98291,
+      "CL_RMSE": 0.005061,
+      "CL_MAE": 0.003841,
+      "CL_spearman": 0.99113,
+      "CD_pressure_R2": 0.96549,
+      "CD_pressure_RMSE": 0.001359,
+      "CD_pressure_MAE": 0.001046,
+      "CD_pressure_spearman": 0.98217,
+      "CMy_R2": 0.96795,
+      "CMy_RMSE": 0.004212,
+      "CMy_MAE": 0.003301,
+      "CMy_spearman": 0.9851
+    },
+    {
+      "mach": 3.0,
+      "aoa_deg": 2.0,
+      "altitude_m": 22100.0,
+      "regime": "supersonic",
+      "CL_R2": 0.97125,
+      "CL_RMSE": 0.002921,
+      "CL_MAE": 0.002199,
+      "CL_spearman": 0.98318,
+      "CD_pressure_R2": 0.95854,
+      "CD_pressure_RMSE": 0.000933,
+      "CD_pressure_MAE": 0.000682,
+      "CD_pressure_spearman": 0.98318,
+      "CMy_R2": 0.97105,
+      "CMy_RMSE": 0.002037,
+      "CMy_MAE": 0.001656,
+      "CMy_spearman": 0.98575
+    },
+    {
+      "mach": 3.0,
+      "aoa_deg": 5.0,
+      "altitude_m": 22100.0,
+      "regime": "supersonic",
+      "CL_R2": 0.9787,
+      "CL_RMSE": 0.0041,
+      "CL_MAE": 0.00312,
+      "CL_spearman": 0.98762,
+      "CD_pressure_R2": 0.97607,
+      "CD_pressure_RMSE": 0.001009,
+      "CD_pressure_MAE": 0.000789,
+      "CD_pressure_spearman": 0.98735,
+      "CMy_R2": 0.96705,
+      "CMy_RMSE": 0.003058,
+      "CMy_MAE": 0.002441,
+      "CMy_spearman": 0.98596
+    },
+    {
+      "mach": 3.8,
+      "aoa_deg": 2.0,
+      "altitude_m": 25200.0,
+      "regime": "supersonic",
+      "CL_R2": 0.97591,
+      "CL_RMSE": 0.00214,
+      "CL_MAE": 0.001624,
+      "CL_spearman": 0.9868,
+      "CD_pressure_R2": 0.96642,
+      "CD_pressure_RMSE": 0.000814,
+      "CD_pressure_MAE": 0.000612,
+      "CD_pressure_spearman": 0.98641,
+      "CMy_R2": 0.9734,
+      "CMy_RMSE": 0.001577,
+      "CMy_MAE": 0.001271,
+      "CMy_spearman": 0.98458
+    },
+    {
+      "mach": 3.8,
+      "aoa_deg": 5.0,
+      "altitude_m": 25200.0,
+      "regime": "supersonic",
+      "CL_R2": 0.98103,
+      "CL_RMSE": 0.002973,
+      "CL_MAE": 0.00232,
+      "CL_spearman": 0.98804,
+      "CD_pressure_R2": 0.9813,
+      "CD_pressure_RMSE": 0.000825,
+      "CD_pressure_MAE": 0.000659,
+      "CD_pressure_spearman": 0.99031,
+      "CMy_R2": 0.96947,
+      "CMy_RMSE": 0.002344,
+      "CMy_MAE": 0.00185,
+      "CMy_spearman": 0.98533
+    }
+  ],
+  "coupled_mission_audit": {
+    "OOD_M125_ShortField": {
+      "M_cr": 1.25,
+      "n_compared": 157,
+      "MTOW_R2": 0.79789,
+      "MTOW_RMSE_t": 23.107,
+      "MTOW_MAE_t": 18.362,
+      "MTOW_spearman_all": 0.88171,
+      "MTOW_spearman_top10": 0.2,
+      "MTOW_top10_recall": 0.5,
+      "SM_R2": 0.90386,
+      "SM_RMSE_pct": 2.986,
+      "SM_MAE_pct": 1.746,
+      "TOFL_R2": 0.93904,
+      "TOFL_RMSE_m": 180.76,
+      "TOFL_MAE_m": 138.45,
+      "feas_classification_acc": 0.9745
+    },
+    "ID_M160_LongRange": {
+      "M_cr": 1.6,
+      "n_compared": 157,
+      "MTOW_R2": 0.88174,
+      "MTOW_RMSE_t": 22.031,
+      "MTOW_MAE_t": 17.406,
+      "MTOW_spearman_all": 0.933,
+      "MTOW_spearman_top10": 0.50303,
+      "MTOW_top10_recall": 0.6,
+      "SM_R2": 0.93039,
+      "SM_RMSE_pct": 1.811,
+      "SM_MAE_pct": 1.164,
+      "TOFL_R2": 0.95234,
+      "TOFL_RMSE_m": 181.3,
+      "TOFL_MAE_m": 143.76,
+      "feas_classification_acc": 0.9745
+    },
+    "ID_M200_Baseline": {
+      "M_cr": 2.0,
+      "n_compared": 157,
+      "MTOW_R2": 0.9243,
+      "MTOW_RMSE_t": 17.105,
+      "MTOW_MAE_t": 13.675,
+      "MTOW_spearman_all": 0.96027,
+      "MTOW_spearman_top10": 0.70909,
+      "MTOW_top10_recall": 0.6,
+      "SM_R2": 0.92813,
+      "SM_RMSE_pct": 1.433,
+      "SM_MAE_pct": 0.895,
+      "TOFL_R2": 0.96163,
+      "TOFL_RMSE_m": 149.87,
+      "TOFL_MAE_m": 119.2,
+      "feas_classification_acc": 0.9809
+    },
+    "ID_M280_MidRange": {
+      "M_cr": 2.8,
+      "n_compared": 157,
+      "MTOW_R2": 0.94731,
+      "MTOW_RMSE_t": 12.589,
+      "MTOW_MAE_t": 9.742,
+      "MTOW_spearman_all": 0.97733,
+      "MTOW_spearman_top10": 0.39394,
+      "MTOW_top10_recall": 0.6,
+      "SM_R2": 0.87436,
+      "SM_RMSE_pct": 1.124,
+      "SM_MAE_pct": 0.621,
+      "TOFL_R2": 0.96617,
+      "TOFL_RMSE_m": 115.63,
+      "TOFL_MAE_m": 89.75,
+      "feas_classification_acc": 0.9363
+    },
+    "OOD_M380_HeavyFast": {
+      "M_cr": 3.8,
+      "n_compared": 157,
+      "MTOW_R2": 0.95919,
+      "MTOW_RMSE_t": 14.855,
+      "MTOW_MAE_t": 11.47,
+      "MTOW_spearman_all": 0.97898,
+      "MTOW_spearman_top10": 0.30909,
+      "MTOW_top10_recall": 0.8,
+      "SM_R2": 0.65684,
+      "SM_RMSE_pct": 0.915,
+      "SM_MAE_pct": 0.333,
+      "TOFL_R2": 0.97031,
+      "TOFL_RMSE_m": 146.82,
+      "TOFL_MAE_m": 111.4,
+      "feas_classification_acc": 0.9363
+    }
+  }
+}

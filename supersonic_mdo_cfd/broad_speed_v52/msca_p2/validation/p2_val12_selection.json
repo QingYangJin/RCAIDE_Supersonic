@@ -1,0 +1,79 @@
+{
+  "schema": "broad_speed_p2_val12_selection_v1",
+  "generated_at": "2026-12-22T14:15:31+0800",
+  "elapsed_s": 263.16,
+  "selection_rule": "min(0.45 * AUC_pct + 0.35 * B40_RelGap_pct + 0.20 * TTFF_pen) strictly on val_12 x 3 seeds",
+  "winner_arm_name": "MSCA_v2_Anneal_K0",
+  "winner_spec": {
+    "arm_name": "MSCA_v2_Anneal_K0",
+    "kind": "msca",
+    "ckpt": "runs/models/MSCA_v2_Anneal.pt",
+    "adapt_steps": 0
+  },
+  "winner_composite_score": 4.7011,
+  "frozen_checkpoint_rel": "runs/frozen_p3/msca_p2_frozen_winner.pt",
+  "frozen_checkpoint_sha256": "677061d2803e915b0f797de57fbe0fad361b0f96b98a4fe1fbd40893e981724a",
+  "ranking": [
+    {
+      "arm_name": "MSCA_v2_Anneal_K0",
+      "composite_score": 4.7011,
+      "auc_mean_pct": 10.054,
+      "b40_rel_gap_mean_pct": -2.352,
+      "ttff_mean_pen": 5.0,
+      "hit_rate_b40": 1.0,
+      "l0_legal_rate_mean": 0.7688
+    },
+    {
+      "arm_name": "MSCA_HybridSwitch_K3",
+      "composite_score": 4.7934,
+      "auc_mean_pct": 9.986,
+      "b40_rel_gap_mean_pct": -1.969,
+      "ttff_mean_pen": 4.944,
+      "hit_rate_b40": 1.0,
+      "l0_legal_rate_mean": 0.6953
+    },
+    {
+      "arm_name": "MSCA_v2_Anneal_K1",
+      "composite_score": 4.8487,
+      "auc_mean_pct": 10.001,
+      "b40_rel_gap_mean_pct": -1.846,
+      "ttff_mean_pen": 4.972,
+      "hit_rate_b40": 1.0,
+      "l0_legal_rate_mean": 0.7353
+    },
+    {
+      "arm_name": "MSCA_v2_Anneal_K3",
+      "composite_score": 5.1341,
+      "auc_mean_pct": 10.143,
+      "b40_rel_gap_mean_pct": -1.372,
+      "ttff_mean_pen": 5.25,
+      "hit_rate_b40": 1.0,
+      "l0_legal_rate_mean": 0.7451
+    },
+    {
+      "arm_name": "MSCA_NoAnneal_K3",
+      "composite_score": 5.7466,
+      "auc_mean_pct": 10.779,
+      "b40_rel_gap_mean_pct": -0.265,
+      "ttff_mean_pen": 4.944,
+      "hit_rate_b40": 1.0,
+      "l0_legal_rate_mean": 0.7802
+    },
+    {
+      "arm_name": "MSCA_v2_Anneal_K5",
+      "composite_score": 5.8628,
+      "auc_mean_pct": 11.295,
+      "b40_rel_gap_mean_pct": -0.93,
+      "ttff_mean_pen": 5.528,
+      "hit_rate_b40": 1.0,
+      "l0_legal_rate_mean": 0.7426
+    }
+  ],
+  "cei_val12_reference": {
+    "auc_mean_pct": 12.953,
+    "b40_rel_gap_mean_pct": -0.123,
+    "ttff_mean_pen": 6.056,
+    "hit_rate_b40": 0.9722,
+    "l0_legal_rate_mean": 0.6675
+  }
+}

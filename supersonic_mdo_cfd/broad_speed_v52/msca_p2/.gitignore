@@ -1,0 +1,13 @@
+# Ignore large ephemeral training/eval caches; keep frozen Phase 3 winner checkpoint & validation JSONs
+__pycache__/
+*.pyc
+runs/cache/
+runs/models/
+runs/*.pkl
+runs/*.tmp
+runs/l0_pool_*.npz
+runs/l0_pool_*.pkl
+runs/train_val_bank*.pkl
+runs/trajectories_raw/
+!runs/frozen_p3/
+!runs/frozen_p3/msca_p2_frozen_winner.pt

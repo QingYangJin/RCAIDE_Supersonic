@@ -1,0 +1,92 @@
+{
+  "schema": "broad_speed_p2_compute_breakeven_v1",
+  "generated_at": "2026-12-22T14:31:45+0800",
+  "C_off_su2_core_h": 107.4,
+  "C_off_msca_train_core_h": 0.0219,
+  "C_off_total_core_h": 107.422,
+  "online_eval_core_h_nominal": 0.275,
+  "online_eval_core_h_band": [
+    0.25,
+    0.3
+  ],
+  "decision_latency_scaling": [
+    {
+      "N_src": 8,
+      "Standard_cEI_ms": 12.53,
+      "Standard_cEI_std_ms": 0.15,
+      "MSCA_v2_ms": 13.18,
+      "MSCA_v2_std_ms": 0.23,
+      "RGPE_ms": 40.33,
+      "RGPE_std_ms": 0.66
+    },
+    {
+      "N_src": 16,
+      "Standard_cEI_ms": 12.53,
+      "Standard_cEI_std_ms": 0.15,
+      "MSCA_v2_ms": 13.18,
+      "MSCA_v2_std_ms": 0.23,
+      "RGPE_ms": 61.93,
+      "RGPE_std_ms": 1.38
+    },
+    {
+      "N_src": 32,
+      "Standard_cEI_ms": 12.53,
+      "Standard_cEI_std_ms": 0.15,
+      "MSCA_v2_ms": 13.18,
+      "MSCA_v2_std_ms": 0.23,
+      "RGPE_ms": 89.61,
+      "RGPE_std_ms": 2.25
+    },
+    {
+      "N_src": 48,
+      "Standard_cEI_ms": 12.53,
+      "Standard_cEI_std_ms": 0.15,
+      "MSCA_v2_ms": 13.18,
+      "MSCA_v2_std_ms": 0.23,
+      "RGPE_ms": 109.53,
+      "RGPE_std_ms": 3.99
+    }
+  ],
+  "breakeven_vs_cEI_all_nominal": {
+    "evals_saved_per_task": 10.38,
+    "online_core_h_per_eval": 0.275,
+    "c_save_core_h_per_task": 2.855,
+    "K_star_tasks": 37.6
+  },
+  "breakeven_vs_cEI_all_low": {
+    "evals_saved_per_task": 10.38,
+    "online_core_h_per_eval": 0.25,
+    "c_save_core_h_per_task": 2.595,
+    "K_star_tasks": 41.4
+  },
+  "breakeven_vs_cEI_all_high": {
+    "evals_saved_per_task": 10.38,
+    "online_core_h_per_eval": 0.3,
+    "c_save_core_h_per_task": 3.114,
+    "K_star_tasks": 34.5
+  },
+  "breakeven_vs_cEI_id": {
+    "evals_saved_per_task": 12.1,
+    "online_core_h_per_eval": 0.275,
+    "c_save_core_h_per_task": 3.328,
+    "K_star_tasks": 32.3
+  },
+  "breakeven_vs_cEI_ood": {
+    "evals_saved_per_task": 7.8,
+    "online_core_h_per_eval": 0.275,
+    "c_save_core_h_per_task": 2.145,
+    "K_star_tasks": 50.1
+  },
+  "breakeven_vs_TuRBO_all": {
+    "evals_saved_per_task": 12.62,
+    "online_core_h_per_eval": 0.275,
+    "c_save_core_h_per_task": 3.47,
+    "K_star_tasks": 30.9
+  },
+  "breakeven_vs_cEI_full12case": {
+    "evals_saved_per_task": 10.38,
+    "online_core_h_per_eval": 0.671,
+    "c_save_core_h_per_task": 6.965,
+    "K_star_tasks": 15.4
+  }
+}
