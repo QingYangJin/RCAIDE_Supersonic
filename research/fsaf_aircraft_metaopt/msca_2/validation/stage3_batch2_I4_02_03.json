@@ -1,0 +1,38 @@
+{
+  "schema": "msca2_stage3_batch_summary_v1",
+  "generated_at": "2026-12-23T19:44:24+08:00",
+  "mode": "core",
+  "tasks": [
+    "I4_02",
+    "I4_03"
+  ],
+  "seeds": [
+    401,
+    402,
+    403,
+    404,
+    405
+  ],
+  "arms": [
+    "Random_Sobol",
+    "PSO",
+    "SCBO",
+    "LogCEI",
+    "WarmStart_CEI",
+    "MSCA_v2_Frozen",
+    "MSCA_v2_Adapted"
+  ],
+  "workers": 16,
+  "wall_s": 40298.41,
+  "min_avail_ram_gb": 7.56,
+  "ledger": {
+    "total_requests": 5254,
+    "msca1_ro_hits": 1637,
+    "msca2_rw_hits": 731,
+    "new_real_evals": 2886,
+    "numerical_failures": 16,
+    "missions": 9717,
+    "vlm": 291510,
+    "wall_s": 760098.56
+  }
+}

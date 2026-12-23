@@ -813,7 +813,7 @@ def main():
     ap.add_argument('--out-summary', type=Path, default=VAL_DIR / 'stage3_progress_v2.json')
     args = ap.parse_args()
 
-    assert 1 <= args.workers <= 16, 'Cap concurrent RCAIDE workers at 16 for RAM safety'
+    assert 1 <= args.workers <= 24, 'Cap concurrent RCAIDE workers at 24 for RAM safety'
     _ = safe_sobol_random(17, 2, 0)
     mi0 = meminfo()
     min_avail_gb = mi0['avail_gb']
