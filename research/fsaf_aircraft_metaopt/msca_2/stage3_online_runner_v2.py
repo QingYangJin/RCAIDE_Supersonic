@@ -298,7 +298,7 @@ def _append_ledger(entry: dict):
 
 def _read_tasks_table() -> dict:
     out = {}
-    with P6_TASKS_CSV.open('r', encoding='utf-8', newline='') as f:
+    with P6_TASKS_CSV.open('r', encoding='utf-8-sig', newline='') as f:
         for row in csv.DictReader(f):
             out[row['task_id']] = dict(
                 task_id=row['task_id'],
@@ -323,7 +323,7 @@ def build_real_source_bank() -> list:
     T = d['T']
     Y = d['Y']
     V = d['V']
-    tids = d['task_ids']
+    tids = d['tasks']
     bank = []
     for tid in sorted(set(str(x) for x in tids)):
         mask = np.array([str(x) == tid for x in tids])
@@ -523,7 +523,9 @@ def run_ood_probe(candidates: list, n_pts: int, workers: int, seed: int = 202612
             any_f.sort(key=lambda r: (0 if r['extrapolation'] == 'alt_high' else 1, abs(r['feas_rate'] - 0.18)))
             selected = any_f[0]['task_id']
         else:
-            selected = candidates[0]
+            # All 16 Sobol points infeasible (hard <6% feasibility regime): pick smallest min_viol (closest to feasible boundary!)
+            by_v = sorted(results.values(), key=lambda r: (r['min_viol'] if r['min_viol'] is not None else 1e9))
+            selected = by_v[0]['task_id']
 
     doc = dict(
         schema='msca2_stage3_ood_probe_v1',

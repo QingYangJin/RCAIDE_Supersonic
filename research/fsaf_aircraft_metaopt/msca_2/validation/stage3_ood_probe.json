@@ -1,0 +1,75 @@
+{
+  "schema": "msca2_stage3_ood_probe_v1",
+  "generated_at": "2026-12-23T02:59:40+08:00",
+  "seed": 20261222,
+  "n_probe_per_task": 16,
+  "wall_s": 1698.11,
+  "selected_ood_task": "O4_04",
+  "candidates": {
+    "O4_06": {
+      "task_id": "O4_06",
+      "extrapolation": "alt_high",
+      "tau": [
+        0.71560869,
+        4308.05270425,
+        29562.36315894,
+        13049.25022378
+      ],
+      "n_probe": 16,
+      "n_feasible": 0,
+      "feas_rate": 0.0,
+      "numerical_failures": 0,
+      "min_viol": 0.39602,
+      "best_fuel_kg": null
+    },
+    "O4_02": {
+      "task_id": "O4_02",
+      "extrapolation": "mach_low",
+      "tau": [
+        0.51697803,
+        5260.12849642,
+        40134.43874752,
+        10011.30494905
+      ],
+      "n_probe": 16,
+      "n_feasible": 0,
+      "feas_rate": 0.0,
+      "numerical_failures": 0,
+      "min_viol": 0.16545,
+      "best_fuel_kg": null
+    },
+    "O4_03": {
+      "task_id": "O4_03",
+      "extrapolation": "mach_low",
+      "tau": [
+        0.55664674,
+        1040.36670793,
+        33085.17531738,
+        12932.45719327
+      ],
+      "n_probe": 16,
+      "n_feasible": 0,
+      "feas_rate": 0.0,
+      "numerical_failures": 0,
+      "min_viol": 1.19196,
+      "best_fuel_kg": null
+    },
+    "O4_04": {
+      "task_id": "O4_04",
+      "extrapolation": "mach_low",
+      "tau": [
+        0.59135359,
+        3060.9070044,
+        53275.02438518,
+        10963.99935286
+      ],
+      "n_probe": 16,
+      "n_feasible": 0,
+      "feas_rate": 0.0,
+      "numerical_failures": 0,
+      "min_viol": 0.14148,
+      "best_fuel_kg": null
+    }
+  },
+  "selection_reason": "All 4 candidates had 0/16 feasible on random Sobol (<6% feasibility regime); selected argmin(min_viol)=O4_04 (min_viol=0.1415, only throttle_margin slightly violated while mass/tank/stall satisfied)."
+}
