@@ -24,6 +24,7 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from matplotlib.colors import TwoSlopeNorm
 from matplotlib.patches import Ellipse
 from scipy.stats import pearsonr, spearmanr, wilcoxon
 from sklearn.decomposition import PCA
@@ -432,7 +433,7 @@ def make_fig04():
             mat[i, j] = float(ev[a][c])
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.8, 5.8), gridspec_kw={'width_ratios': [1.22, 1.0], 'wspace': 0.52})
-    im = ax1.imshow(mat, cmap='RdBu_r', vmin=-4.0, vmax=6.0, aspect='auto')
+    im = ax1.imshow(mat, cmap='RdBu_r', norm=TwoSlopeNorm(vmin=-4.0, vcenter=0.0, vmax=6.0), aspect='auto')
     for i in range(len(row_arms)):
         for j in range(len(cols)):
             v = mat[i, j]
@@ -545,27 +546,39 @@ def _compute_task_refs(all_eps):
 
 
 # ==============================================================================
-# FIGURE 5: Stage 3 Real RCAIDE Convergence (I4 + O4 + Zoom B=24..48) + Grouped Bars
+# FIGURE 5: Stage 3 Real RCAIDE Convergence (I4 + O4 + Zoom B=24..48) + Grouped Bars + O4_05 MinViol
 # ==============================================================================
 def make_fig05(eps, m1_extra):
     core_arms = ['Random_Sobol', 'PSO', 'SCBO', 'LogCEI', 'WarmStart_CEI', 'MSCA_v2_Frozen', 'MSCA_v2_Adapted']
     all_e = eps + m1_extra
     refs, worsts = _compute_task_refs(all_e)
-    feas_tasks = sorted([t for t in refs.keys()])
-    i4_tasks = [t for t in feas_tasks if t.startswith('I4')]
-    o4_tasks = [t for t in feas_tasks if t.startswith('O4')]
+    # Solvable tasks for fuel RelGap: require >=3 arms with >=50% feasibility (excludes 1/35 extreme O4_05)
+    solvable_tasks = []
+    for t in sorted(refs.keys()):
+        bo_hits = sum(
+            1 for e in eps
+            if e['task_id'] == t and e['arm'] in ('LogCEI', 'SCBO', 'MSCA_v2_Adapted', 'MSCA_v2_Frozen')
+            and any(s['feasible'] for s in e['steps'][:48])
+        )
+        if bo_hits >= 10:
+            solvable_tasks.append(t)
+    i4_tasks = [t for t in solvable_tasks if t.startswith('I4')]
+    o4_tasks = [t for t in solvable_tasks if t.startswith('O4')]
+    has_o405 = any(e['task_id'] == 'O4_05' for e in eps)
 
     mets = [_ep_metrics(e, refs.get(e['task_id']), worsts.get(e['task_id'])) for e in eps if e['arm'] in core_arms]
 
-    fig = plt.figure(figsize=(15.2, 8.2))
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.1, 1.0], hspace=0.34, wspace=0.22)
-    ax_i4 = fig.add_subplot(gs[0, 0])
-    ax_o4 = fig.add_subplot(gs[0, 1])
-    ax_bar = fig.add_subplot(gs[1, :])
+    fig = plt.figure(figsize=(15.4, 8.4))
+    gs_top = fig.add_gridspec(1, 2, top=0.90, bottom=0.52, wspace=0.22)
+    gs_bot = fig.add_gridspec(1, 2, top=0.41, bottom=0.07, width_ratios=[4.4, 1.35], wspace=0.22) if has_o405 else fig.add_gridspec(1, 1, top=0.41, bottom=0.07)
+    ax_i4 = fig.add_subplot(gs_top[0, 0])
+    ax_o4 = fig.add_subplot(gs_top[0, 1])
+    ax_bar = fig.add_subplot(gs_bot[0, 0])
+    ax_o5 = fig.add_subplot(gs_bot[0, 1]) if has_o405 else None
 
     xs = np.arange(1, 49)
     for ax, tlist, title in [(ax_i4, i4_tasks, '(a) In-Domain Real 17D RCAIDE (I4_01–I4_04, 20 eps/arm)'),
-                             (ax_o4, o4_tasks, '(b) Extrapolated OOD Real 17D RCAIDE (Feasible O4 Tasks)')]:
+                             (ax_o4, o4_tasks, '(b) Solvable Extrapolated OOD (O4_01 & O4_04, 10 eps/arm)')]:
         if not tlist:
             ax.set_title(title + ' [Pending]')
             continue
@@ -594,13 +607,13 @@ def make_fig05(eps, m1_extra):
         ax_in.set_title('Late Stage B=24–48', fontsize=7.5)
         ax_in.tick_params(labelsize=6.8)
 
-    # Bottom grouped bar chart per feasible blind task (mean best fuel RelGap % with seed jitter)
-    x_t = np.arange(len(feas_tasks))
+    # Bottom-left grouped bar chart per solvable blind task (mean best fuel RelGap % ± SD)
+    x_t = np.arange(len(solvable_tasks))
     bw = 0.115
     for ai, arm in enumerate(core_arms):
         means = []
         sds = []
-        for t in feas_tasks:
+        for t in solvable_tasks:
             vals = [m['rel_gap_pct'] for m in mets if m['arm'] == arm and m['task_id'] == t and m['rel_gap_pct'] is not None]
             means.append(float(np.mean(vals)) if vals else 0.0)
             sds.append(float(np.std(vals)) if len(vals) > 1 else 0.0)
@@ -608,11 +621,32 @@ def make_fig05(eps, m1_extra):
         ax_bar.bar(x_t + offs, means, width=bw * 0.92, color=ARM_COLORS[arm], alpha=0.88,
                    yerr=sds, capsize=2.0, error_kw={'lw': 0.8}, label=ARM_LABELS[arm])
     ax_bar.set_xticks(x_t)
-    ax_bar.set_xticklabels(feas_tasks, fontsize=9.0, fontweight='bold')
+    ax_bar.set_xticklabels(solvable_tasks, fontsize=9.0, fontweight='bold')
     ax_bar.set_ylabel('Final Best Fuel RelGap (%) ↓')
-    ax_bar.set_title('(c) Per-Task Real 17D RCAIDE Final Fuel RelGap Across All Feasible Blind Missions (5 Seeds)')
+    ax_bar.set_title('(c) Per-Task Final Fuel RelGap Across All 6 Solvable Blind Missions (5 Seeds)')
+
+    # Bottom-right dedicated O4_05 (13,200 m extreme ceiling) MinViol bar chart
+    if ax_o5 is not None:
+        o5_order = ['WarmStart_CEI', 'MSCA_v2_Adapted', 'MSCA_v2_Frozen', 'LogCEI', 'SCBO', 'PSO', 'Random_Sobol']
+        mvs = []
+        for arm in o5_order:
+            vs = [m['min_viol'] for m in mets if m['arm'] == arm and m['task_id'] == 'O4_05' and math.isfinite(m['min_viol'])]
+            mvs.append(float(np.mean(vs)) if vs else 0.0)
+        yp = np.arange(len(o5_order))
+        ax_o5.barh(yp, mvs, color=[ARM_COLORS[a] for a in o5_order], alpha=0.90, height=0.66)
+        for idx, v in enumerate(mvs):
+            tag = f'{v:.4f}' + (' (1/5 hit)' if o5_order[idx] == 'WarmStart_CEI' else '')
+            ax_o5.text(v + 0.006, idx, tag, va='center', fontsize=7.2,
+                       fontweight=('bold' if o5_order[idx] == 'MSCA_v2_Adapted' else 'normal'))
+        ax_o5.set_yticks(yp)
+        ax_o5.set_yticklabels([ARM_LABELS[a] for a in o5_order], fontsize=7.6)
+        ax_o5.invert_yaxis()
+        ax_o5.set_xlim(0, max(mvs) * 1.32)
+        ax_o5.set_xlabel('Mean Min Violation ↓')
+        ax_o5.set_title('(d) O4_05 (13.2 km OOD)\nBoundary MinViol')
+
     handles, labels = ax_i4.get_legend_handles_labels()
-    fig.legend(handles, labels, loc='upper center', bbox_to_anchor=(0.5, 0.99), ncol=7, frameon=False, fontsize=8.3)
+    fig.legend(handles, labels, loc='upper center', bbox_to_anchor=(0.5, 0.985), ncol=7, frameon=False, fontsize=8.3)
     _save_fig(fig, 'fig05_l3_rcaide_convergence_bars')
 
 
@@ -622,29 +656,50 @@ def make_fig05(eps, m1_extra):
 def make_fig06(eps, m1_extra):
     core_arms = ['MSCA_v2_Adapted', 'MSCA_v2_Frozen', 'LogCEI', 'WarmStart_CEI', 'SCBO', 'PSO', 'Random_Sobol']
     refs, worsts = _compute_task_refs(eps + m1_extra)
-    feas_tasks = sorted(refs.keys())
-    mets = [_ep_metrics(e, refs.get(e['task_id']), worsts.get(e['task_id'])) for e in eps if e['arm'] in core_arms and e['task_id'] in feas_tasks]
+    all_tasks = sorted({e['task_id'] for e in eps})
+    solvable_tasks = [
+        t for t in sorted(refs.keys())
+        if sum(1 for e in eps if e['task_id'] == t and e['arm'] in ('LogCEI', 'SCBO', 'MSCA_v2_Adapted', 'MSCA_v2_Frozen')
+               and any(s['feasible'] for s in e['steps'][:48])) >= 10
+    ]
+    mets_all = [_ep_metrics(e, refs.get(e['task_id']), worsts.get(e['task_id'])) for e in eps if e['arm'] in core_arms and e['task_id'] in all_tasks]
     by_arm = {a: {} for a in core_arms}
-    for m in mets:
+    for m in mets_all:
         by_arm[m['arm']][(m['task_id'], m['seed'])] = m
-    keys = sorted(set.intersection(*(set(by_arm[a].keys()) for a in core_arms if by_arm[a])))
+    keys_all = sorted(set.intersection(*(set(by_arm[a].keys()) for a in core_arms if by_arm[a])))
+    keys_solv = [k for k in keys_all if k[0] in solvable_tasks]
 
-    fig, axes = plt.subplots(2, 2, figsize=(13.6, 9.6), gridspec_kw={'hspace': 0.34, 'wspace': 0.28})
+    fig, axes = plt.subplots(2, 2, figsize=(13.8, 9.6), gridspec_kw={'hspace': 0.34, 'wspace': 0.28})
     ax1, ax2, ax3, ax4 = axes.ravel()
 
-    # (a) Pairwise win-rate heatmap
+    # (a) Pairwise win-rate heatmap across ALL 35 paired runs (fuel on feasible, MinViol tie-break on O4_05)
     n_a = len(core_arms)
     wmat = np.full((n_a, n_a), 50.0)
     stars = [['' for _ in range(n_a)] for _ in range(n_a)]
     for i, a in enumerate(core_arms):
         for j, b in enumerate(core_arms):
-            if i == j or not keys: continue
-            ra = [(by_arm[a][k]['rel_gap_pct'] if by_arm[a][k]['hit'] else 100.0) for k in keys]
-            rb = [(by_arm[b][k]['rel_gap_pct'] if by_arm[b][k]['hit'] else 100.0) for k in keys]
-            w = sum(x < y - 1e-4 for x, y in zip(ra, rb))
-            t = sum(abs(x - y) <= 1e-4 for x, y in zip(ra, rb))
-            wmat[i, j] = (w + 0.5 * t) / len(keys) * 100.0
-            pt = _wilcoxon_p(ra, rb)['p_two']
+            if i == j or not keys_all: continue
+            w = t_cnt = 0
+            sa_vals, sb_vals = [], []
+            for k in keys_all:
+                ma, mb = by_arm[a][k], by_arm[b][k]
+                if ma['hit'] and mb['hit'] and ma['rel_gap_pct'] is not None and mb['rel_gap_pct'] is not None:
+                    va, vb = ma['rel_gap_pct'], mb['rel_gap_pct']
+                    sa_vals.append(va); sb_vals.append(vb)
+                    if va < vb - 1e-4: w += 1
+                    elif abs(va - vb) <= 1e-4: t_cnt += 1
+                elif ma['hit'] and not mb['hit']:
+                    w += 1; sa_vals.append(ma['rel_gap_pct'] or 0.0); sb_vals.append(100.0)
+                elif not ma['hit'] and mb['hit']:
+                    sa_vals.append(100.0); sb_vals.append(mb['rel_gap_pct'] or 0.0)
+                else:
+                    va, vb = ma['min_viol'], mb['min_viol']
+                    if math.isfinite(va) and math.isfinite(vb):
+                        sa_vals.append(100.0 + va * 100.0); sb_vals.append(100.0 + vb * 100.0)
+                        if va < vb - 1e-5: w += 1
+                        elif abs(va - vb) <= 1e-5: t_cnt += 1
+            wmat[i, j] = (w + 0.5 * t_cnt) / len(keys_all) * 100.0
+            pt = _wilcoxon_p(sa_vals, sb_vals)['p_two']
             if pt is not None:
                 if pt < 0.001: stars[i][j] = '***'
                 elif pt < 0.01: stars[i][j] = '**'
@@ -658,29 +713,30 @@ def make_fig06(eps, m1_extra):
     slbl = [ARM_LABELS[a] for a in core_arms]
     ax1.set_xticks(range(n_a)); ax1.set_yticks(range(n_a))
     ax1.set_xticklabels(slbl, rotation=32, ha='right', fontsize=7.8); ax1.set_yticklabels(slbl, fontsize=7.8)
-    ax1.set_title(f'(a) Stage 3 Pairwise Win-Rate ({len(keys)} Paired Runs)')
+    ax1.set_title(f'(a) Stage 3 Pairwise Win-Rate ({len(keys_all)} Paired Runs, All 7 Tasks)')
     ax1.grid(False)
     fig.colorbar(im, ax=ax1, fraction=0.045, pad=0.02)
 
-    # (b) Target RelGap ECDF
+    # (b) Target RelGap ECDF across 30 solvable blind runs
     thresh = np.linspace(0.0, 25.0, 200)
     for arm in core_arms:
-        vals = np.array([(by_arm[arm][k]['rel_gap_pct'] if by_arm[arm][k]['hit'] else 999.0) for k in keys])
+        vals = np.array([(by_arm[arm][k]['rel_gap_pct'] if by_arm[arm][k]['hit'] else 999.0) for k in keys_solv])
         ecdf = [float(np.mean(vals <= th)) * 100.0 for th in thresh]
         lw = 2.4 if arm == 'MSCA_v2_Adapted' else 1.5
         ax2.plot(thresh, ecdf, color=ARM_COLORS[arm], lw=lw, label=ARM_LABELS[arm])
     ax2.set_xlabel('Final Fuel RelGap Threshold (%) ↓')
-    ax2.set_ylabel('Blind Runs Solved Below Threshold (%) ↑')
-    ax2.set_title('(b) Real RCAIDE Target-Fuel ECDF')
+    ax2.set_ylabel('Solvable Blind Runs Below Threshold (%) ↑')
+    ax2.set_title(f'(b) Real RCAIDE Target-Fuel ECDF ({len(keys_solv)} Solvable Runs)')
+    ax2.set_ylim(0, 103)
     ax2.legend(loc='lower right', fontsize=7.4)
 
-    # (c) Top-k (k=1..20) Elite Feasible Mean RelGap curves
+    # (c) Top-k (k=1..20) Elite Feasible Mean RelGap curves across 30 solvable runs
     ks = np.arange(1, 21)
     for arm in core_arms:
         k_means = []
         for k_val in ks:
             ep_vals = []
-            for key in keys:
+            for key in keys_solv:
                 m = by_arm[arm][key]
                 r = refs[m['task_id']]
                 w_pad = worsts[m['task_id']] * 1.15
@@ -697,13 +753,13 @@ def make_fig06(eps, m1_extra):
         ax3.plot(ks, k_means, color=ARM_COLORS[arm], lw=lw, marker=('o' if arm == 'MSCA_v2_Adapted' else None), ms=3.5, label=ARM_LABELS[arm])
     ax3.set_xlabel('Top-k Feasible Elite Set Size (k = 1..20)')
     ax3.set_ylabel('Mean Top-k Elite Fuel RelGap (%) ↓')
-    ax3.set_title('(c) Top-k Feasible Elite Quality Curves')
+    ax3.set_title('(c) Top-k Feasible Elite Quality Curves (6 Solvable Tasks)')
     ax3.legend(loc='upper left', fontsize=7.4)
 
-    # (d) Final RelGap vs AUC RelGap scatter + ellipses
+    # (d) Final RelGap vs AUC RelGap scatter + ellipses (30 solvable runs)
     for arm in ('MSCA_v2_Adapted', 'MSCA_v2_Frozen', 'LogCEI', 'WarmStart_CEI', 'SCBO', 'PSO'):
-        fx = [by_arm[arm][k]['rel_gap_pct'] for k in keys if by_arm[arm][k]['hit']]
-        ay = [by_arm[arm][k]['auc_rel_pct'] for k in keys if by_arm[arm][k]['hit'] and by_arm[arm][k]['auc_rel_pct'] is not None]
+        fx = [by_arm[arm][k]['rel_gap_pct'] for k in keys_solv if by_arm[arm][k]['hit']]
+        ay = [by_arm[arm][k]['auc_rel_pct'] for k in keys_solv if by_arm[arm][k]['hit'] and by_arm[arm][k]['auc_rel_pct'] is not None]
         if len(fx) >= 3 and len(ay) == len(fx):
             _draw_cov_ellipse(ax4, fx, ay, ARM_COLORS[arm], n_std=0.6, alpha=0.14, lw=1.4)
             ax4.scatter([np.mean(fx)], [np.mean(ay)], s=(95 if arm == 'MSCA_v2_Adapted' else 55),
@@ -711,7 +767,7 @@ def make_fig06(eps, m1_extra):
                         edgecolors='#111111', lw=0.8, label=ARM_LABELS[arm], zorder=10)
     ax4.set_xlabel('Mean Final Fuel RelGap (%) ↓')
     ax4.set_ylabel('Mean AUC Fuel RelGap (%) ↓')
-    ax4.set_title('(d) Real RCAIDE Final vs AUC Trade-Off')
+    ax4.set_title('(d) Real RCAIDE Final vs AUC Trade-Off (0.6σ Ellipses)')
     ax4.legend(loc='upper left', fontsize=7.4)
     _save_fig(fig, 'fig06_l3_winrate_ecdf_elite')
 
@@ -787,7 +843,7 @@ def make_fig07(eps, m1_extra):
         raw_stats[a] = [ff] + bvals
     ref_v = np.array(raw_stats['MSCA_v2_Adapted'])
     mat = np.array([np.array(raw_stats[a]) - ref_v for a in ab_arms])
-    im = ax3.imshow(mat, cmap='RdBu_r', vmin=-3.0, vmax=6.0, aspect='auto')
+    im = ax3.imshow(mat, cmap='RdBu_r', norm=TwoSlopeNorm(vmin=-3.0, vcenter=0.0, vmax=4.0), aspect='auto')
     for i in range(len(ab_arms)):
         for j in range(5):
             v = mat[i, j]
@@ -814,13 +870,16 @@ def make_fig08(eps):
     avail = sorted({e['task_id'] for e in ad_eps})
     chosen = [t for t in pref if t in avail][:4]
 
-    fig = plt.figure(figsize=(15.0, 7.6))
-    gs = fig.add_gridspec(2, 3, width_ratios=[1.0, 1.0, 1.15], hspace=0.36, wspace=0.28)
+    fig = plt.figure(figsize=(15.8, 7.8))
+    gs = fig.add_gridspec(2, 3, width_ratios=[1.0, 1.0, 1.22], hspace=0.38, wspace=0.34)
     sub_axes = [fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])]
     ax_sc = fig.add_subplot(gs[:, 2])
 
     c_cols = ['#D55E00', '#0072B2', '#009E73', '#CC79A7']
     c_lbls = ['γ_throttle', 'γ_mass', 'γ_tank', 'γ_stall']
+    t_tags = {'I4_02': 'Loose Low-Alt ID', 'I4_03': 'Long-Range ID', 'I4_04': 'High-Alt Tight ID',
+              'O4_01': 'Low-Mach OOD', 'O4_04': 'Cold-Start OOD', 'I4_01': 'Medium ID', 'O4_05': '13.2 km OOD'}
+    sub_ltr = ['(a)', '(b)', '(c)', '(d)']
     for idx, tid in enumerate(chosen):
         ax = sub_axes[idx]
         teps = [e for e in ad_eps if e['task_id'] == tid]
@@ -833,7 +892,7 @@ def make_fig08(eps):
         ax.plot(xs, W[:, 0], color='#111111', lw=1.8, ls='--', label='w_EI')
         ax.plot(xs, W[:, 2], color='#7F7F7F', lw=1.4, ls=':', label='w_EVR')
         ax.axhline(1.0, color='#999999', ls='-', lw=0.7, alpha=0.6)
-        ax.set_title(f'{tid} Dynamic Weights (Mean across {len(teps)} Seeds)')
+        ax.set_title(f'{sub_ltr[idx]} {tid}: {t_tags.get(tid, "")} ({len(teps)}-Seed Mean)', fontsize=9.8)
         ax.set_xlabel('Evaluation Step'); ax.set_ylabel('Learned Weight')
         ax.set_ylim(0.25, 3.0)
         if idx == 0:
@@ -967,14 +1026,16 @@ def make_fig09(eps):
 # FIGURE 10: Representative 48-Step Phase Sampling Trace (I4_04 & O4_01)
 # ==============================================================================
 def make_fig10(eps):
-    reps = [('I4_04', 401), ('O4_01', 401)]
+    reps = [('I4_04', 405), ('O4_01', 403)]
     ep_map = {(e['task_id'], int(e['seed']), e['arm']): e for e in eps}
     avail_reps = [(t, s) for (t, s) in reps if (t, s, 'MSCA_v2_Adapted') in ep_map]
+    if not avail_reps:
+        avail_reps = [(t, 401) for t in ('I4_04', 'O4_01') if (t, 401, 'MSCA_v2_Adapted') in ep_map]
     if not avail_reps:
         print('[FIG10] Skipped (I4_04 / O4_01 MSCA_v2_Adapted not completed yet)', flush=True)
         return
 
-    fig, axes = plt.subplots(1, len(avail_reps), figsize=(7.2 * len(avail_reps), 5.0), gridspec_kw={'wspace': 0.25})
+    fig, axes = plt.subplots(1, len(avail_reps), figsize=(7.4 * len(avail_reps), 5.2), gridspec_kw={'wspace': 0.24})
     if len(avail_reps) == 1:
         axes = [axes]
     for ax, (tid, sd) in zip(axes, avail_reps):
@@ -996,15 +1057,18 @@ def make_fig10(eps):
                 inf_x.append(st_num)
             bsf.append(cb if math.isfinite(cb) else math.nan)
 
-        y_top = max(f_y) * 1.04 if f_y else 20000.0
+        y_min = min(f_y) if f_y else 5000.0
+        y_max = max(f_y) if f_y else 20000.0
+        span = max(y_max - y_min, 200.0)
+        y_inf = y_max + 0.08 * span
         ax.axvspan(0.5, 6.5, color='#EEEEEE', alpha=0.8, label='Cold-Start Prefix (n₀=6)')
         if f_x:
             ax.axvline(f_x[0], color='#009E73', ls='--', lw=1.4, label=f'First Feasible (Step {f_x[0]})')
             ax.scatter(f_x, f_y, s=36, color='#0072B2', alpha=0.72, edgecolors='white', lw=0.4, label='Feasible Eval (MSCA-v2)')
         if inf_x:
-            ax.scatter(inf_x, [y_top] * len(inf_x), s=28, marker='x', color='#C0392B', alpha=0.75, label='Infeasible Eval')
+            ax.scatter(inf_x, [y_inf] * len(inf_x), s=28, marker='x', color='#C0392B', alpha=0.80, label='Infeasible Eval')
         if flip_x:
-            ax.scatter(flip_x, flip_y, s=95, marker='D', facecolors='none', edgecolors='#D55E00', lw=1.8, zorder=9, label='CAVIA Inner-Loop Flip')
+            ax.scatter(flip_x, flip_y, s=110, marker='D', facecolors='none', edgecolors='#D55E00', lw=2.0, zorder=9, label=f'CAVIA Flip (n={len(flip_x)})')
         ax.plot(xs, bsf, color='#D55E00', lw=2.4, label='Best-So-Far (MSCA-v2)', zorder=8)
         if ep_cei:
             bsf_c = []; cbc = math.inf
@@ -1017,7 +1081,8 @@ def make_fig10(eps):
         ax.set_ylabel('Mission Block Fuel Burn (kg) ↓')
         ax.set_title(f'{tid} (Seed {sd}): 48-Step Phase & CAVIA Flip Trace')
         ax.set_xlim(0.5, 48.5)
-        ax.legend(loc='upper right', fontsize=7.2, frameon=True, framealpha=0.88)
+        ax.set_ylim(y_min - 0.07 * span, y_inf + 0.07 * span)
+        ax.legend(loc='upper right', bbox_to_anchor=(0.99, 0.91), fontsize=7.3, frameon=True, framealpha=0.90)
     _save_fig(fig, 'fig10_l3_phase_sampling_trace')
 
 
@@ -1113,9 +1178,16 @@ def build_audit_and_designs(eps, m1_extra):
                 if r.get('numerical_failure'): ledger_st['numerical_failures'] += 1
     ledger_st['wall_s'] = round(ledger_st['wall_s'], 2)
 
+    solvable_tids = {
+        t for t in refs.keys()
+        if sum(1 for e in eps if e['task_id'] == t and e['arm'] in ('LogCEI', 'SCBO', 'MSCA_v2_Adapted', 'MSCA_v2_Frozen')
+               and any(s['feasible'] for s in e['steps'][:48])) >= 10
+    }
     i4_eps = [e for e in eps if e['task_id'].startswith('I4_')]
     o4_eps = [e for e in eps if e['task_id'].startswith('O4_')]
-    feas_o4_eps = [e for e in o4_eps if e['task_id'] in refs]
+    solv_eps = [e for e in eps if e['task_id'] in solvable_tids]
+    feas_o4_eps = [e for e in o4_eps if e['task_id'] in solvable_tids]
+    o405_eps = [e for e in o4_eps if e['task_id'] == 'O4_05']
     s3_ab_tasks = sorted({e['task_id'] for e in eps if e['arm'] in ('MSCA_v2_ScalarFeas', 'MSCA_v2_NoFiLM')})
     s3_ab_eps = [e for e in all_e if e['task_id'] in s3_ab_tasks and int(e['seed']) in (401, 402, 403)]
     s3_shared401_403 = [e for e in all_e if int(e['seed']) in (401, 402, 403) and e['task_id'] in ('I4_01', 'I4_02', 'I4_03', 'I4_04', 'O4_01', 'O4_05')]
@@ -1126,10 +1198,12 @@ def build_audit_and_designs(eps, m1_extra):
         stage1_summary=(s1['gate1'] if s1 else None),
         stage2_summary=(s2['gate2'] if s2 else None),
         stage3_ledger=ledger_st,
-        stage3_core_all_5seed=summarize_s3(eps, core_arms),
+        stage3_core_all7_5seed=summarize_s3(eps, core_arms),
+        stage3_core_6solvable_5seed=summarize_s3(solv_eps, core_arms),
         stage3_core_I4_5seed=summarize_s3(i4_eps, core_arms),
         stage3_core_O4_all_5seed=summarize_s3(o4_eps, core_arms),
-        stage3_core_O4_feas_5seed=summarize_s3(feas_o4_eps, core_arms),
+        stage3_core_O4_solvable_5seed=summarize_s3(feas_o4_eps, core_arms),
+        stage3_core_O4_05_extreme_5seed=summarize_s3(o405_eps, core_arms),
         stage3_vs_msca1_shared_401_403=summarize_s3(s3_shared401_403, core_arms + ['MSCA_v1', 'TuRBO']),
         stage3_real_ablation_401_403=summarize_s3(s3_ab_eps, ['MSCA_v2_Adapted', 'MSCA_v2_Frozen', 'MSCA_v2_NoFiLM', 'MSCA_v2_ScalarFeas', 'MSCA_v1']),
     )
