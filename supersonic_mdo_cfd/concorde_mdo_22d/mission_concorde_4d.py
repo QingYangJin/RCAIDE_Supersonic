@@ -177,14 +177,19 @@ def vce_thrust_lapse(mach: float, altitude_m: float, bpr: float, reheat: bool = 
         v_lapse = 1.0 - (0.18 + 0.14 * b) * m
         return float(max(0.05, base * v_lapse * (1.0 if reheat else 0.83)))
 
-    # High-speed compressible / supersonic regime
-    # Ram recovery rises with Mach, while high bypass ratio suffers severe intake spillage & core lapse
-    dry_base = 0.83 if not reheat else 1.02
-    ram_rec = 1.0 + 0.72 * (max(0.0, m - 0.72) ** 1.48)
-    # Strict monotonic supersonic BPR penalty (d/dBPR < 0 for all m >= 0.90)
-    bpr_sup_factor = 1.0 / (1.0 + (0.28 + 0.62 * max(0.0, m - 0.85)) * max(0.0, b - 0.05))
+    # High-speed compressible / supersonic regime:
+    # Variable-geometry supersonic mixed-compression inlet (MIL-E-5008B recovery) along iso-q corridor:
+    # Along constant q = 24 kPa, freestream stagnation pressure p0 = p*(1+0.2*M^2)^3.5 rises with Mach,
+    # keeping low-BPR dry supercruise thrust viable across Ma 1.2-2.4 while high BPR suffers monotonic lapse.
+    _, p_pa, _ = su2v.isa_atmosphere(altitude_m)
+    dry_base = 0.85 if not reheat else 1.06
+    p0_inf = p_pa * ((1.0 + 0.2 * m * m) ** 3.5)
+    eta_inlet = max(0.65, 1.0 - 0.075 * (max(0.0, m - 1.0) ** 1.35))
+    p0_rec_ratio = (p0_inf * eta_inlet) / 101325.0
+    # Strict monotonic supersonic BPR penalty (d/dBPR < 0 for all m >= 0.90; adaptive 3rd-stream VCE)
+    bpr_sup_factor = 1.0 / (1.0 + (0.12 + 0.22 * max(0.0, m - 0.85)) * max(0.0, b - 0.05))
     hot_day_fac = (t_isa / max(t_k, 160.0)) ** 0.45
-    lapse = dry_base * (sigma ** 0.66) * ram_rec * bpr_sup_factor * hot_day_fac
+    lapse = dry_base * 0.78 * (p0_rec_ratio ** 0.72) * bpr_sup_factor * hot_day_fac
     return float(np.clip(lapse, 0.04, 1.40))
 
 
@@ -212,11 +217,11 @@ def vce_tsfc_kg_Ns(mach: float, bpr: float, reheat: bool = False, tsfc_mult: flo
         # Subsonic cruise/alternate: higher BPR cuts TSFC meaningfully (VCE advantage at M=0.85!)
         tsfc_daN_h = (0.94 - 0.26 * ((b - 0.05) ** 0.75) + 0.12 * m)
     else:
-        # Supersonic dry cruise: at M=2.02, BPR=0.10 -> ~1.18 kg/(daN*h) = 3.28e-5 kg/(N*s) (exact Concorde!)
-        # Higher BPR helps modestly at M=1.2-1.45, then incurs supersonic cycle/mixing penalty above M=1.65
-        base_sup = 0.78 + 0.20 * m
+        # Supersonic dry cruise (modernized Concorde-derivative high-OPR VCE core):
+        # At M=2.02, BPR=0.10 -> ~1.11 kg/(daN*h); rises smoothly with Mach & high-BPR supersonic mixing penalty
+        base_sup = 0.77 + 0.170 * m
         low_sup_gain = -0.10 * (b - 0.05) * math.exp(-2.2 * max(0.0, m - 1.15))
-        high_sup_pen = 0.11 * (b - 0.05) * (max(0.0, m - 1.55) ** 1.35)
+        high_sup_pen = 0.10 * (b - 0.05) * (max(0.0, m - 1.55) ** 1.35)
         tsfc_daN_h = base_sup + low_sup_gain + high_sup_pen
     if reheat:
         tsfc_daN_h *= 1.48
@@ -555,9 +560,9 @@ def evaluate_concorde_mission(
 
         # Mission climb + transonic acceleration + descent fuel fractions
         # Climb/accel scales with cruise Mach & energy height
-        f_taxi_to = 0.985
-        f_climb_accel = max(0.84, 0.962 - 0.042 * max(0.0, task.M_cr - 0.85) - 0.012 * max(0.0, d22.BPR_cycle - 0.10))
-        f_descent = 0.990
+        f_taxi_to = 0.986
+        f_climb_accel = max(0.87, 0.968 - 0.030 * max(0.0, task.M_cr - 0.85) - 0.010 * max(0.0, d22.BPR_cycle - 0.10))
+        f_descent = 0.991
         # Effective supersonic cruise distance (subtract climb/descent distance ~ 420 km)
         r_cr_eff_m = max(500000.0, float(task.R_cr_km) * 1000.0 - 420000.0)
         breg_cr = (r_cr_eff_m * G0 * tsfc_cr) / max(V_cr * ld_cr, 1.0)

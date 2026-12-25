@@ -24,8 +24,11 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from typing import Any
+
+_GMSH_PROC_LOCK = threading.Lock()
 
 import numpy as np
 from manifold3d import Error, Manifold, Mesh64, OpType
@@ -827,6 +830,7 @@ def mesh_concorde_half_domain_gmsh(
     y_tip_max = float(pf["half_span_m"]) + 1.2
 
     geo_text = f"""
+General.Terminal = 1;
 General.NumThreads = {threads};
 Merge "{half_skin_stl.name}";
 
@@ -916,16 +920,21 @@ Mesh.OptimizeNetgen = 1;
 
     geo_path = out_dir / "half_domain.geo"
     su2_path = out_dir / "fluid.su2"
+    if su2_path.exists():
+        su2_path.unlink()
     geo_path.write_text(geo_text, encoding="ascii")
 
     kwargs = {}
     if os.name == "nt":
         kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
-    with (out_dir / "gmsh.log").open("w", encoding="utf-8") as logf:
-        proc = subprocess.run(
-            [str(gmsh_path), str(geo_path.name), "-3", "-format", "su2", "-o", str(su2_path.name)],
-            cwd=out_dir, stdout=logf, stderr=subprocess.STDOUT, timeout=timeout_s, **kwargs,
-        )
+    # Serialize gmsh.exe on Windows to prevent concurrent-process zero-CPU deadlocks (~4-8s/mesh)
+    with _GMSH_PROC_LOCK:
+        t0 = time.perf_counter()
+        with (out_dir / "gmsh.log").open("w", encoding="utf-8") as logf:
+            proc = subprocess.run(
+                [str(gmsh_path), str(geo_path.name), "-3", "-format", "su2", "-o", str(su2_path.name)],
+                cwd=out_dir, stdin=subprocess.DEVNULL, stdout=logf, stderr=subprocess.STDOUT, timeout=timeout_s, **kwargs,
+            )
     if proc.returncode != 0 or not su2_path.is_file():
         tail = (out_dir / "gmsh.log").read_text(encoding="utf-8", errors="replace").splitlines()[-30:]
         raise RuntimeError(f"Gmsh failed (rc={proc.returncode}):\n" + "\n".join(tail))
@@ -999,7 +1008,7 @@ def build_and_mesh_concorde_robust(
                 lc_airframe=lc_airframe * lc_scale, lc_far=lc_far,
                 threads=(th_ov if th_ov is not None else threads),
                 classify_angle_deg=ang, alg_2d=a2, alg_3d=a3,
-                angle_tol_facet_overlap=atol, timeout_s=85,
+                angle_tol_facet_overlap=atol, timeout_s=45,
             )
             total_gmsh_s += float(m_info["elapsed_s"])
             b_out = dict(b_info, elapsed_s=round(total_bool_s, 3), n_chord=nc, n_span_half=ns, te_gap=te_g)

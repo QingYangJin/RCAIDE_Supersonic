@@ -78,7 +78,13 @@ def classify_concorde_su2_outcome(
     rms_last = stats.get("rms_last")
     if rms_last is not None and (not math.isfinite(float(rms_last)) or float(rms_last) > 2.0):
         return "CFD_DIVERGED"
-    if bool(stats.get("passed_window_1e4", False)):
+    cl_sp = stats.get("CL_span_30")
+    cd_sp = stats.get("CD_span_30")
+    cm_sp = stats.get("CMy_span_30")
+    if (
+        cl_sp is not None and cd_sp is not None and cm_sp is not None
+        and float(cl_sp) <= 1e-4 and float(cd_sp) <= 1e-4 and float(cm_sp) <= 1e-4
+    ):
         return "OK"
     return "CFD_UNCONVERGED"
 
@@ -253,11 +259,12 @@ SCREEN_WRT_FREQ_INNER= 50
         max_iter = 950 if fallback else 800
         recipe = f"EULER_{conv}_TRANSONIC_FALLBACK" if fallback else f"EULER_{conv}_TRANSONIC"
     elif regime == "subsonic":
-        conv = "HLLC" if fallback else "ROE"
-        venk = 0.10 if fallback else 0.18
+        # HLLC + VENKAT(0.15) + CFL_MAX=18 proved strictly more stable than ROE@CFL35 at M=0.85
+        conv = "ROE" if fallback else "HLLC"
+        venk = 0.10 if fallback else 0.15
         cfl0 = 2.5 if restart_sol else 1.2
-        cfl_max = 10.0 if fallback else 15.0
-        max_iter = 900 if fallback else 700
+        cfl_max = 10.0 if fallback else 18.0
+        max_iter = 950 if fallback else 750
         recipe = f"EULER_{conv}_SUBSONIC_FALLBACK" if fallback else f"EULER_{conv}_SUBSONIC"
     else:
         # Supersonic (Ma >= 1.20)
@@ -269,6 +276,9 @@ SCREEN_WRT_FREQ_INNER= 50
         recipe = "EULER_ROE_SUP_FALLBACK" if fallback else "EULER_HLLC_SUP"
 
     start_it = 45 if restart_sol else 90
+    conv_field = "( LIFT, DRAG, MOMENT_Y )" if regime == "subsonic" else "( LIFT, DRAG )"
+    cauchy_eps = "5E-6"
+    cauchy_elems = 40
     cfg = f"""
 SOLVER= EULER
 MATH_PROBLEM= DIRECT
@@ -303,9 +313,9 @@ LINEAR_SOLVER= FGMRES
 LINEAR_SOLVER_PREC= ILU
 LINEAR_SOLVER_ITER= 12
 LINEAR_SOLVER_ERROR= 1E-5
-CONV_FIELD= ( LIFT, DRAG )
-CONV_CAUCHY_ELEMS= 40
-CONV_CAUCHY_EPS= 5E-6
+CONV_FIELD= {conv_field}
+CONV_CAUCHY_ELEMS= {cauchy_elems}
+CONV_CAUCHY_EPS= {cauchy_eps}
 CONV_STARTITER= {start_it}
 CONV_RESIDUAL_MINVAL= -9
 REF_DIMENSIONALIZATION= FREESTREAM_VEL_EQ_ONE
@@ -337,7 +347,7 @@ class SU2ConcordeRunner:
         gmsh_threads: int = 4,
         lc_airframe: float = 0.36,
         use_warm_start: bool = True,
-        case_timeout_s: int = 240,
+        case_timeout_s: int = 360,
     ):
         self.cache_dir = Path(cache_dir)
         self.work_dir = Path(work_dir)

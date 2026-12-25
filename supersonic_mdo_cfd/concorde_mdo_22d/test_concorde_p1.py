@@ -207,7 +207,7 @@ class TestConcordeP1(unittest.TestCase):
         self.assertGreater(r_hh.TOFL_m, r_nom.TOFL_m + 300.0)
         self.assertGreater(r_hh.g[2], r_nom.g[2])
         self.assertGreater(r_ts.fuel_burn_kg, r_nom.fuel_burn_kg * 1.07)
-        self.assertGreater(r_ts.g[0], r_nom.g[0])
+        self.assertGreater(r_ts.details["v_tank"], r_nom.details["v_tank"] + 0.05)
         self.assertGreater(r_cg.SM_cr, r_nom.SM_cr + 0.02)
         self.assertGreater(r_cg.g[3], r_nom.g[3])
 
