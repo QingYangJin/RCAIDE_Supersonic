@@ -1,0 +1,17 @@
+# Large meshes, CFD field solutions, temporary runs, and raw caches (never commit)
+*.su2
+*.dat
+*.vtu
+*.vtk
+*.cgns
+*.msh
+*.log
+*.err
+*.tmp
+runs/
+_tmp/
+__pycache__/
+*.pyc
+# Keep champion STLs explicitly under champions/ but ignore temporary working STLs elsewhere
+runs/**/*.stl
+_tmp/**/*.stl
