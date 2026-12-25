@@ -1,0 +1,4347 @@
+{
+  "schema": "concorde_172_tasks_5layer_v1",
+  "generated_at": "2026-12-26T01:00:32+0800",
+  "total_tasks": 172,
+  "counts": {
+    "Train_96": 96,
+    "Val_24": 24,
+    "Test_ID_24": 24,
+    "Test_OOD_16": 16,
+    "Test_FastAdapt_12": 12
+  },
+  "min_sep_dw_target": 0.14,
+  "isolation_audit": {
+    "min_dw_Val_24_vs_Train_96": 0.1402,
+    "mean_dw_Val_24_vs_Train_96": 0.1559,
+    "min_dw_Test_ID_24_vs_Train_96": 0.14,
+    "mean_dw_Test_ID_24_vs_Train_96": 0.1672,
+    "min_dw_Test_OOD_16_vs_Train_96": 0.1406,
+    "mean_dw_Test_OOD_16_vs_Train_96": 0.1997,
+    "min_dw_Test_FastAdapt_12_vs_Train_96": 0.1412,
+    "mean_dw_Test_FastAdapt_12_vs_Train_96": 0.1559,
+    "min_dw_Test_ID_24_vs_Val_24": 0.1453,
+    "min_dw_Test_OOD_16_vs_Val_24": 0.1719,
+    "min_dw_Test_FastAdapt_12_vs_Val_24": 0.1463
+  },
+  "core_4d_bounds": [
+    [
+      1.4,
+      2.15
+    ],
+    [
+      4500.0,
+      7200.0
+    ],
+    [
+      9.5,
+      16.0
+    ],
+    [
+      2700.0,
+      3600.0
+    ]
+  ],
+  "dist_4d_weights": [
+    0.2857142857142857,
+    0.23809523809523808,
+    0.23809523809523808,
+    0.23809523809523808
+  ],
+  "elapsed_s": 236.2,
+  "splits": {
+    "Train_96": [
+      {
+        "task_id": "TRN_001",
+        "split": "Train_96",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 1.9811,
+        "R_cr_km": 5623.1,
+        "m_pay_kg": 13566.4,
+        "TOFL_max_m": 3229.4,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 33,
+          "feas_rate": 0.14042553191489363,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 23,
+            "g2_transonic_cruise_prop": 65,
+            "g3_tofl_vapp_tailstrike": 56,
+            "g4_tailless_trim_stab": 58
+          },
+          "best_source_fuel_kg": 57915.1
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_002",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.6521,
+        "R_cr_km": 6626.7,
+        "m_pay_kg": 13436.6,
+        "TOFL_max_m": 3564.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 35,
+          "feas_rate": 0.14893617021276595,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 30,
+            "g2_transonic_cruise_prop": 36,
+            "g3_tofl_vapp_tailstrike": 72,
+            "g4_tailless_trim_stab": 62
+          },
+          "best_source_fuel_kg": 69338.6
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_003",
+        "split": "Train_96",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 1.947,
+        "R_cr_km": 4511.0,
+        "m_pay_kg": 12735.0,
+        "TOFL_max_m": 3146.1,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 42,
+          "feas_rate": 0.17872340425531916,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 14,
+            "g2_transonic_cruise_prop": 77,
+            "g3_tofl_vapp_tailstrike": 33,
+            "g4_tailless_trim_stab": 69
+          },
+          "best_source_fuel_kg": 46573.8
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_004",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.9052,
+        "R_cr_km": 6500.7,
+        "m_pay_kg": 12786.9,
+        "TOFL_max_m": 2851.1,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 17,
+          "feas_rate": 0.07234042553191489,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 21,
+            "g2_transonic_cruise_prop": 22,
+            "g3_tofl_vapp_tailstrike": 133,
+            "g4_tailless_trim_stab": 42
+          },
+          "best_source_fuel_kg": 76034.2
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_005",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.4561,
+        "R_cr_km": 7155.1,
+        "m_pay_kg": 14793.9,
+        "TOFL_max_m": 3045.0,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 9,
+          "feas_rate": 0.03829787234042553,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 45,
+            "g2_transonic_cruise_prop": 14,
+            "g3_tofl_vapp_tailstrike": 130,
+            "g4_tailless_trim_stab": 37
+          },
+          "best_source_fuel_kg": 104115.3
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_006",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.7274,
+        "R_cr_km": 6027.2,
+        "m_pay_kg": 9885.7,
+        "TOFL_max_m": 3186.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 40,
+          "feas_rate": 0.1702127659574468,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 14,
+            "g2_transonic_cruise_prop": 47,
+            "g3_tofl_vapp_tailstrike": 62,
+            "g4_tailless_trim_stab": 72
+          },
+          "best_source_fuel_kg": 56777.3
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_007",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.7852,
+        "R_cr_km": 5432.2,
+        "m_pay_kg": 15475.0,
+        "TOFL_max_m": 2704.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 11,
+          "feas_rate": 0.04680851063829787,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 28,
+            "g2_transonic_cruise_prop": 15,
+            "g3_tofl_vapp_tailstrike": 129,
+            "g4_tailless_trim_stab": 52
+          },
+          "best_source_fuel_kg": 67419.4
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_008",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 2.1402,
+        "R_cr_km": 6837.8,
+        "m_pay_kg": 15013.0,
+        "TOFL_max_m": 2967.1,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 4,
+          "feas_rate": 0.01702127659574468,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 62,
+            "g2_transonic_cruise_prop": 26,
+            "g3_tofl_vapp_tailstrike": 123,
+            "g4_tailless_trim_stab": 20
+          },
+          "best_source_fuel_kg": 132723.8
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_009",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.42,
+        "R_cr_km": 6290.3,
+        "m_pay_kg": 14460.6,
+        "TOFL_max_m": 3223.2,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 28,
+          "feas_rate": 0.11914893617021277,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 36,
+            "g2_transonic_cruise_prop": 17,
+            "g3_tofl_vapp_tailstrike": 98,
+            "g4_tailless_trim_stab": 56
+          },
+          "best_source_fuel_kg": 74378.8
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_010",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.7455,
+        "R_cr_km": 4524.4,
+        "m_pay_kg": 13492.0,
+        "TOFL_max_m": 3168.2,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 44,
+          "feas_rate": 0.18723404255319148,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 19,
+            "g2_transonic_cruise_prop": 60,
+            "g3_tofl_vapp_tailstrike": 39,
+            "g4_tailless_trim_stab": 73
+          },
+          "best_source_fuel_kg": 43303.5
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_011",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.6665,
+        "R_cr_km": 6942.9,
+        "m_pay_kg": 15774.5,
+        "TOFL_max_m": 3314.1,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 7,
+          "feas_rate": 0.029787234042553193,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 64,
+            "g2_transonic_cruise_prop": 24,
+            "g3_tofl_vapp_tailstrike": 98,
+            "g4_tailless_trim_stab": 42
+          },
+          "best_source_fuel_kg": 95071.2
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_012",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.9339,
+        "R_cr_km": 4997.7,
+        "m_pay_kg": 9994.7,
+        "TOFL_max_m": 2832.2,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 34,
+          "feas_rate": 0.14468085106382977,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 11,
+            "g2_transonic_cruise_prop": 61,
+            "g3_tofl_vapp_tailstrike": 66,
+            "g4_tailless_trim_stab": 63
+          },
+          "best_source_fuel_kg": 49614.3
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_013",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.4933,
+        "R_cr_km": 6752.1,
+        "m_pay_kg": 14284.1,
+        "TOFL_max_m": 2901.7,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 10,
+          "feas_rate": 0.0425531914893617,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 27,
+            "g2_transonic_cruise_prop": 9,
+            "g3_tofl_vapp_tailstrike": 138,
+            "g4_tailless_trim_stab": 51
+          },
+          "best_source_fuel_kg": 88931.5
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_014",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.5628,
+        "R_cr_km": 6392.0,
+        "m_pay_kg": 13337.3,
+        "TOFL_max_m": 3075.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 30,
+          "feas_rate": 0.1276595744680851,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 20,
+            "g2_transonic_cruise_prop": 14,
+            "g3_tofl_vapp_tailstrike": 109,
+            "g4_tailless_trim_stab": 62
+          },
+          "best_source_fuel_kg": 71636.5
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_015",
+        "split": "Train_96",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 2.0422,
+        "R_cr_km": 5805.6,
+        "m_pay_kg": 12426.6,
+        "TOFL_max_m": 3494.1,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 40,
+          "feas_rate": 0.1702127659574468,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 17,
+            "g2_transonic_cruise_prop": 79,
+            "g3_tofl_vapp_tailstrike": 40,
+            "g4_tailless_trim_stab": 59
+          },
+          "best_source_fuel_kg": 56821.8
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_016",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.4718,
+        "R_cr_km": 5414.4,
+        "m_pay_kg": 15924.6,
+        "TOFL_max_m": 2930.2,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 18,
+          "feas_rate": 0.07659574468085106,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 40,
+            "g2_transonic_cruise_prop": 15,
+            "g3_tofl_vapp_tailstrike": 97,
+            "g4_tailless_trim_stab": 65
+          },
+          "best_source_fuel_kg": 67464.1
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_017",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.6209,
+        "R_cr_km": 6779.0,
+        "m_pay_kg": 11339.1,
+        "TOFL_max_m": 3159.2,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 29,
+          "feas_rate": 0.12340425531914893,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 19,
+            "g2_transonic_cruise_prop": 21,
+            "g3_tofl_vapp_tailstrike": 107,
+            "g4_tailless_trim_stab": 59
+          },
+          "best_source_fuel_kg": 75268.8
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_018",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.8918,
+        "R_cr_km": 4676.4,
+        "m_pay_kg": 13868.4,
+        "TOFL_max_m": 2734.1,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 21,
+          "feas_rate": 0.08936170212765958,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 20,
+            "g2_transonic_cruise_prop": 45,
+            "g3_tofl_vapp_tailstrike": 89,
+            "g4_tailless_trim_stab": 60
+          },
+          "best_source_fuel_kg": 49403.5
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_019",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.4418,
+        "R_cr_km": 6968.5,
+        "m_pay_kg": 9578.9,
+        "TOFL_max_m": 2775.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 14,
+          "feas_rate": 0.059574468085106386,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 13,
+            "g2_transonic_cruise_prop": 9,
+            "g3_tofl_vapp_tailstrike": 150,
+            "g4_tailless_trim_stab": 49
+          },
+          "best_source_fuel_kg": 85719.0
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_020",
+        "split": "Train_96",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 2.065,
+        "R_cr_km": 4865.3,
+        "m_pay_kg": 15377.3,
+        "TOFL_max_m": 3256.8,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 28,
+          "feas_rate": 0.11914893617021277,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 43,
+            "g2_transonic_cruise_prop": 75,
+            "g3_tofl_vapp_tailstrike": 36,
+            "g4_tailless_trim_stab": 53
+          },
+          "best_source_fuel_kg": 55799.1
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_021",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.4976,
+        "R_cr_km": 4667.3,
+        "m_pay_kg": 12172.1,
+        "TOFL_max_m": 2921.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 42,
+          "feas_rate": 0.17872340425531916,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 13,
+            "g2_transonic_cruise_prop": 31,
+            "g3_tofl_vapp_tailstrike": 69,
+            "g4_tailless_trim_stab": 80
+          },
+          "best_source_fuel_kg": 46361.6
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_022",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.8274,
+        "R_cr_km": 5948.3,
+        "m_pay_kg": 14200.3,
+        "TOFL_max_m": 3205.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 25,
+          "feas_rate": 0.10638297872340426,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 28,
+            "g2_transonic_cruise_prop": 49,
+            "g3_tofl_vapp_tailstrike": 76,
+            "g4_tailless_trim_stab": 57
+          },
+          "best_source_fuel_kg": 67921.9
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_023",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.5363,
+        "R_cr_km": 6687.0,
+        "m_pay_kg": 15392.8,
+        "TOFL_max_m": 3401.0,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 19,
+          "feas_rate": 0.08085106382978724,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 48,
+            "g2_transonic_cruise_prop": 21,
+            "g3_tofl_vapp_tailstrike": 93,
+            "g4_tailless_trim_stab": 54
+          },
+          "best_source_fuel_kg": 80042.9
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_024",
+        "split": "Train_96",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 1.9691,
+        "R_cr_km": 4583.8,
+        "m_pay_kg": 9816.6,
+        "TOFL_max_m": 2968.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 41,
+          "feas_rate": 0.17446808510638298,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 11,
+            "g2_transonic_cruise_prop": 74,
+            "g3_tofl_vapp_tailstrike": 41,
+            "g4_tailless_trim_stab": 68
+          },
+          "best_source_fuel_kg": 44800.7
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_025",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.4046,
+        "R_cr_km": 4948.8,
+        "m_pay_kg": 12805.9,
+        "TOFL_max_m": 3533.1,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 70,
+          "feas_rate": 0.2978723404255319,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 24,
+            "g2_transonic_cruise_prop": 32,
+            "g3_tofl_vapp_tailstrike": 29,
+            "g4_tailless_trim_stab": 80
+          },
+          "best_source_fuel_kg": 46359.1
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_026",
+        "split": "Train_96",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 1.8925,
+        "R_cr_km": 6696.2,
+        "m_pay_kg": 10646.2,
+        "TOFL_max_m": 3544.6,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 38,
+          "feas_rate": 0.16170212765957448,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 25,
+            "g2_transonic_cruise_prop": 66,
+            "g3_tofl_vapp_tailstrike": 51,
+            "g4_tailless_trim_stab": 55
+          },
+          "best_source_fuel_kg": 65526.9
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_027",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 2.024,
+        "R_cr_km": 6475.3,
+        "m_pay_kg": 15655.2,
+        "TOFL_max_m": 2785.4,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 6,
+          "feas_rate": 0.02553191489361702,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 41,
+            "g2_transonic_cruise_prop": 17,
+            "g3_tofl_vapp_tailstrike": 144,
+            "g4_tailless_trim_stab": 27
+          },
+          "best_source_fuel_kg": 90637.0
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_028",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.5649,
+        "R_cr_km": 5722.3,
+        "m_pay_kg": 10059.6,
+        "TOFL_max_m": 3218.4,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 45,
+          "feas_rate": 0.19148936170212766,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 12,
+            "g2_transonic_cruise_prop": 38,
+            "g3_tofl_vapp_tailstrike": 59,
+            "g4_tailless_trim_stab": 81
+          },
+          "best_source_fuel_kg": 52690.1
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_029",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.7933,
+        "R_cr_km": 5917.8,
+        "m_pay_kg": 15771.3,
+        "TOFL_max_m": 2980.8,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 16,
+          "feas_rate": 0.06808510638297872,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 39,
+            "g2_transonic_cruise_prop": 28,
+            "g3_tofl_vapp_tailstrike": 99,
+            "g4_tailless_trim_stab": 53
+          },
+          "best_source_fuel_kg": 77097.9
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_030",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.7134,
+        "R_cr_km": 5330.7,
+        "m_pay_kg": 9972.9,
+        "TOFL_max_m": 3392.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 54,
+          "feas_rate": 0.2297872340425532,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 15,
+            "g2_transonic_cruise_prop": 63,
+            "g3_tofl_vapp_tailstrike": 26,
+            "g4_tailless_trim_stab": 77
+          },
+          "best_source_fuel_kg": 48795.1
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_031",
+        "split": "Train_96",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 2.0259,
+        "R_cr_km": 4592.8,
+        "m_pay_kg": 11215.9,
+        "TOFL_max_m": 3192.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 45,
+          "feas_rate": 0.19148936170212766,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 12,
+            "g2_transonic_cruise_prop": 83,
+            "g3_tofl_vapp_tailstrike": 29,
+            "g4_tailless_trim_stab": 66
+          },
+          "best_source_fuel_kg": 43265.4
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_032",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 2.1344,
+        "R_cr_km": 7000.8,
+        "m_pay_kg": 10558.7,
+        "TOFL_max_m": 3289.5,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 21,
+          "feas_rate": 0.08936170212765958,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 59,
+            "g2_transonic_cruise_prop": 52,
+            "g3_tofl_vapp_tailstrike": 70,
+            "g4_tailless_trim_stab": 33
+          },
+          "best_source_fuel_kg": 76086.9
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_033",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.6049,
+        "R_cr_km": 6304.3,
+        "m_pay_kg": 12565.3,
+        "TOFL_max_m": 3541.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 42,
+          "feas_rate": 0.17872340425531916,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 22,
+            "g2_transonic_cruise_prop": 38,
+            "g3_tofl_vapp_tailstrike": 60,
+            "g4_tailless_trim_stab": 73
+          },
+          "best_source_fuel_kg": 61415.8
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_034",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.9612,
+        "R_cr_km": 6852.2,
+        "m_pay_kg": 12008.0,
+        "TOFL_max_m": 2870.0,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 13,
+          "feas_rate": 0.05531914893617021,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 32,
+            "g2_transonic_cruise_prop": 26,
+            "g3_tofl_vapp_tailstrike": 129,
+            "g4_tailless_trim_stab": 35
+          },
+          "best_source_fuel_kg": 82324.9
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_035",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.6437,
+        "R_cr_km": 4749.7,
+        "m_pay_kg": 12918.7,
+        "TOFL_max_m": 3358.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 54,
+          "feas_rate": 0.2297872340425532,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 19,
+            "g2_transonic_cruise_prop": 52,
+            "g3_tofl_vapp_tailstrike": 29,
+            "g4_tailless_trim_stab": 81
+          },
+          "best_source_fuel_kg": 44862.7
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_036",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.4024,
+        "R_cr_km": 6114.1,
+        "m_pay_kg": 10815.3,
+        "TOFL_max_m": 3123.7,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 45,
+          "feas_rate": 0.19148936170212766,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 15,
+            "g2_transonic_cruise_prop": 17,
+            "g3_tofl_vapp_tailstrike": 91,
+            "g4_tailless_trim_stab": 67
+          },
+          "best_source_fuel_kg": 64276.9
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_037",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.764,
+        "R_cr_km": 7057.4,
+        "m_pay_kg": 15505.3,
+        "TOFL_max_m": 3209.6,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 6,
+          "feas_rate": 0.02553191489361702,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 65,
+            "g2_transonic_cruise_prop": 28,
+            "g3_tofl_vapp_tailstrike": 102,
+            "g4_tailless_trim_stab": 34
+          },
+          "best_source_fuel_kg": 99232.6
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_038",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.8233,
+        "R_cr_km": 5120.5,
+        "m_pay_kg": 9725.5,
+        "TOFL_max_m": 2797.6,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 32,
+          "feas_rate": 0.13617021276595745,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 11,
+            "g2_transonic_cruise_prop": 49,
+            "g3_tofl_vapp_tailstrike": 76,
+            "g4_tailless_trim_stab": 67
+          },
+          "best_source_fuel_kg": 50275.3
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_039",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.494,
+        "R_cr_km": 6486.6,
+        "m_pay_kg": 15003.7,
+        "TOFL_max_m": 3299.5,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 21,
+          "feas_rate": 0.08936170212765958,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 40,
+            "g2_transonic_cruise_prop": 16,
+            "g3_tofl_vapp_tailstrike": 101,
+            "g4_tailless_trim_stab": 57
+          },
+          "best_source_fuel_kg": 76481.9
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_040",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.4442,
+        "R_cr_km": 5444.4,
+        "m_pay_kg": 14042.2,
+        "TOFL_max_m": 3153.8,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 39,
+          "feas_rate": 0.16595744680851063,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 25,
+            "g2_transonic_cruise_prop": 23,
+            "g3_tofl_vapp_tailstrike": 75,
+            "g4_tailless_trim_stab": 73
+          },
+          "best_source_fuel_kg": 58319.6
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_041",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.6724,
+        "R_cr_km": 6769.4,
+        "m_pay_kg": 9691.8,
+        "TOFL_max_m": 2935.5,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 23,
+          "feas_rate": 0.09787234042553192,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 17,
+            "g2_transonic_cruise_prop": 15,
+            "g3_tofl_vapp_tailstrike": 123,
+            "g4_tailless_trim_stab": 57
+          },
+          "best_source_fuel_kg": 72497.3
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_042",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 2.0399,
+        "R_cr_km": 6612.6,
+        "m_pay_kg": 14444.5,
+        "TOFL_max_m": 3113.5,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 13,
+          "feas_rate": 0.05531914893617021,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 49,
+            "g2_transonic_cruise_prop": 44,
+            "g3_tofl_vapp_tailstrike": 94,
+            "g4_tailless_trim_stab": 35
+          },
+          "best_source_fuel_kg": 91292.1
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_043",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.6965,
+        "R_cr_km": 6000.4,
+        "m_pay_kg": 13250.6,
+        "TOFL_max_m": 2916.1,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 24,
+          "feas_rate": 0.10212765957446808,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 19,
+            "g2_transonic_cruise_prop": 20,
+            "g3_tofl_vapp_tailstrike": 114,
+            "g4_tailless_trim_stab": 58
+          },
+          "best_source_fuel_kg": 66028.0
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_044",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 2.1097,
+        "R_cr_km": 6342.4,
+        "m_pay_kg": 15440.4,
+        "TOFL_max_m": 2833.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 9,
+          "feas_rate": 0.03829787234042553,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 42,
+            "g2_transonic_cruise_prop": 25,
+            "g3_tofl_vapp_tailstrike": 132,
+            "g4_tailless_trim_stab": 27
+          },
+          "best_source_fuel_kg": 87711.6
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_045",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.6685,
+        "R_cr_km": 5386.9,
+        "m_pay_kg": 11299.7,
+        "TOFL_max_m": 2906.8,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 36,
+          "feas_rate": 0.15319148936170213,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 11,
+            "g2_transonic_cruise_prop": 35,
+            "g3_tofl_vapp_tailstrike": 80,
+            "g4_tailless_trim_stab": 73
+          },
+          "best_source_fuel_kg": 54625.4
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_046",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.4242,
+        "R_cr_km": 6806.8,
+        "m_pay_kg": 15683.4,
+        "TOFL_max_m": 3576.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 21,
+          "feas_rate": 0.08936170212765958,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 52,
+            "g2_transonic_cruise_prop": 23,
+            "g3_tofl_vapp_tailstrike": 91,
+            "g4_tailless_trim_stab": 48
+          },
+          "best_source_fuel_kg": 84023.0
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_047",
+        "split": "Train_96",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 2.0709,
+        "R_cr_km": 4690.8,
+        "m_pay_kg": 10107.2,
+        "TOFL_max_m": 3100.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 47,
+          "feas_rate": 0.2,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 11,
+            "g2_transonic_cruise_prop": 82,
+            "g3_tofl_vapp_tailstrike": 32,
+            "g4_tailless_trim_stab": 63
+          },
+          "best_source_fuel_kg": 46757.5
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_048",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.9975,
+        "R_cr_km": 7113.3,
+        "m_pay_kg": 12694.1,
+        "TOFL_max_m": 3014.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 8,
+          "feas_rate": 0.03404255319148936,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 55,
+            "g2_transonic_cruise_prop": 29,
+            "g3_tofl_vapp_tailstrike": 115,
+            "g4_tailless_trim_stab": 28
+          },
+          "best_source_fuel_kg": 104497.1
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_049",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.7418,
+        "R_cr_km": 6375.1,
+        "m_pay_kg": 10637.0,
+        "TOFL_max_m": 2760.8,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 14,
+          "feas_rate": 0.059574468085106386,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 13,
+            "g2_transonic_cruise_prop": 15,
+            "g3_tofl_vapp_tailstrike": 141,
+            "g4_tailless_trim_stab": 52
+          },
+          "best_source_fuel_kg": 76498.5
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_050",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.5187,
+        "R_cr_km": 7199.0,
+        "m_pay_kg": 10122.7,
+        "TOFL_max_m": 2851.8,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 14,
+          "feas_rate": 0.059574468085106386,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 19,
+            "g2_transonic_cruise_prop": 9,
+            "g3_tofl_vapp_tailstrike": 141,
+            "g4_tailless_trim_stab": 52
+          },
+          "best_source_fuel_kg": 79722.7
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_051",
+        "split": "Train_96",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 1.9749,
+        "R_cr_km": 5083.0,
+        "m_pay_kg": 15921.1,
+        "TOFL_max_m": 3262.6,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 22,
+          "feas_rate": 0.09361702127659574,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 50,
+            "g2_transonic_cruise_prop": 67,
+            "g3_tofl_vapp_tailstrike": 41,
+            "g4_tailless_trim_stab": 55
+          },
+          "best_source_fuel_kg": 62779.3
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_052",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.4221,
+        "R_cr_km": 4776.6,
+        "m_pay_kg": 12410.5,
+        "TOFL_max_m": 2702.4,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 27,
+          "feas_rate": 0.1148936170212766,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 10,
+            "g2_transonic_cruise_prop": 21,
+            "g3_tofl_vapp_tailstrike": 110,
+            "g4_tailless_trim_stab": 67
+          },
+          "best_source_fuel_kg": 53896.4
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_053",
+        "split": "Train_96",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 2.144,
+        "R_cr_km": 5662.1,
+        "m_pay_kg": 12162.7,
+        "TOFL_max_m": 3485.8,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 45,
+          "feas_rate": 0.19148936170212766,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 17,
+            "g2_transonic_cruise_prop": 84,
+            "g3_tofl_vapp_tailstrike": 36,
+            "g4_tailless_trim_stab": 53
+          },
+          "best_source_fuel_kg": 55131.3
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_054",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.8064,
+        "R_cr_km": 6275.5,
+        "m_pay_kg": 13433.4,
+        "TOFL_max_m": 2772.6,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 12,
+          "feas_rate": 0.05106382978723404,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 19,
+            "g2_transonic_cruise_prop": 14,
+            "g3_tofl_vapp_tailstrike": 144,
+            "g4_tailless_trim_stab": 46
+          },
+          "best_source_fuel_kg": 80090.8
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_055",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.5579,
+        "R_cr_km": 7013.9,
+        "m_pay_kg": 14676.7,
+        "TOFL_max_m": 3025.2,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 11,
+          "feas_rate": 0.04680851063829787,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 38,
+            "g2_transonic_cruise_prop": 15,
+            "g3_tofl_vapp_tailstrike": 127,
+            "g4_tailless_trim_stab": 44
+          },
+          "best_source_fuel_kg": 95730.3
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_056",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.4788,
+        "R_cr_km": 4621.7,
+        "m_pay_kg": 13607.4,
+        "TOFL_max_m": 3121.4,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 47,
+          "feas_rate": 0.2,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 23,
+            "g2_transonic_cruise_prop": 31,
+            "g3_tofl_vapp_tailstrike": 55,
+            "g4_tailless_trim_stab": 79
+          },
+          "best_source_fuel_kg": 47131.9
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_057",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.6139,
+        "R_cr_km": 5904.5,
+        "m_pay_kg": 10025.0,
+        "TOFL_max_m": 3333.0,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 44,
+          "feas_rate": 0.18723404255319148,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 15,
+            "g2_transonic_cruise_prop": 47,
+            "g3_tofl_vapp_tailstrike": 49,
+            "g4_tailless_trim_stab": 80
+          },
+          "best_source_fuel_kg": 54921.4
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_058",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.6805,
+        "R_cr_km": 5107.2,
+        "m_pay_kg": 15459.0,
+        "TOFL_max_m": 3487.7,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 35,
+          "feas_rate": 0.14893617021276595,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 47,
+            "g2_transonic_cruise_prop": 49,
+            "g3_tofl_vapp_tailstrike": 33,
+            "g4_tailless_trim_stab": 71
+          },
+          "best_source_fuel_kg": 57883.1
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_059",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.7721,
+        "R_cr_km": 4803.3,
+        "m_pay_kg": 9544.3,
+        "TOFL_max_m": 2876.2,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 40,
+          "feas_rate": 0.1702127659574468,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 11,
+            "g2_transonic_cruise_prop": 53,
+            "g3_tofl_vapp_tailstrike": 58,
+            "g4_tailless_trim_stab": 73
+          },
+          "best_source_fuel_kg": 46238.6
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_060",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.4114,
+        "R_cr_km": 5762.4,
+        "m_pay_kg": 15160.5,
+        "TOFL_max_m": 3467.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 37,
+          "feas_rate": 0.1574468085106383,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 45,
+            "g2_transonic_cruise_prop": 24,
+            "g3_tofl_vapp_tailstrike": 62,
+            "g4_tailless_trim_stab": 67
+          },
+          "best_source_fuel_kg": 67575.1
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_061",
+        "split": "Train_96",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 1.9528,
+        "R_cr_km": 5024.7,
+        "m_pay_kg": 13155.9,
+        "TOFL_max_m": 3215.8,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 41,
+          "feas_rate": 0.17446808510638298,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 15,
+            "g2_transonic_cruise_prop": 72,
+            "g3_tofl_vapp_tailstrike": 38,
+            "g4_tailless_trim_stab": 69
+          },
+          "best_source_fuel_kg": 49724.3
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_062",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 2.0287,
+        "R_cr_km": 6930.7,
+        "m_pay_kg": 13934.7,
+        "TOFL_max_m": 2864.7,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 5,
+          "feas_rate": 0.02127659574468085,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 46,
+            "g2_transonic_cruise_prop": 19,
+            "g3_tofl_vapp_tailstrike": 139,
+            "g4_tailless_trim_stab": 26
+          },
+          "best_source_fuel_kg": 113329.8
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_063",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.5728,
+        "R_cr_km": 6936.0,
+        "m_pay_kg": 10703.9,
+        "TOFL_max_m": 3119.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 28,
+          "feas_rate": 0.11914893617021277,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 19,
+            "g2_transonic_cruise_prop": 15,
+            "g3_tofl_vapp_tailstrike": 114,
+            "g4_tailless_trim_stab": 59
+          },
+          "best_source_fuel_kg": 76487.0
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_064",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.4644,
+        "R_cr_km": 4533.3,
+        "m_pay_kg": 11259.5,
+        "TOFL_max_m": 3026.8,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 54,
+          "feas_rate": 0.2297872340425532,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 13,
+            "g2_transonic_cruise_prop": 33,
+            "g3_tofl_vapp_tailstrike": 57,
+            "g4_tailless_trim_stab": 78
+          },
+          "best_source_fuel_kg": 44306.5
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_065",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.6054,
+        "R_cr_km": 5992.7,
+        "m_pay_kg": 15597.5,
+        "TOFL_max_m": 3259.4,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 22,
+          "feas_rate": 0.09361702127659574,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 46,
+            "g2_transonic_cruise_prop": 24,
+            "g3_tofl_vapp_tailstrike": 80,
+            "g4_tailless_trim_stab": 63
+          },
+          "best_source_fuel_kg": 69897.9
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_066",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.9,
+        "R_cr_km": 5229.4,
+        "m_pay_kg": 10014.9,
+        "TOFL_max_m": 2770.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 27,
+          "feas_rate": 0.1148936170212766,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 11,
+            "g2_transonic_cruise_prop": 48,
+            "g3_tofl_vapp_tailstrike": 84,
+            "g4_tailless_trim_stab": 65
+          },
+          "best_source_fuel_kg": 52289.2
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_067",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.4095,
+        "R_cr_km": 6521.0,
+        "m_pay_kg": 14256.0,
+        "TOFL_max_m": 2731.4,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 10,
+          "feas_rate": 0.0425531914893617,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 23,
+            "g2_transonic_cruise_prop": 8,
+            "g3_tofl_vapp_tailstrike": 156,
+            "g4_tailless_trim_stab": 38
+          },
+          "best_source_fuel_kg": 85201.5
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_068",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.8319,
+        "R_cr_km": 4798.0,
+        "m_pay_kg": 12762.4,
+        "TOFL_max_m": 3078.5,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 41,
+          "feas_rate": 0.17446808510638298,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 15,
+            "g2_transonic_cruise_prop": 64,
+            "g3_tofl_vapp_tailstrike": 42,
+            "g4_tailless_trim_stab": 73
+          },
+          "best_source_fuel_kg": 49491.0
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_069",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.438,
+        "R_cr_km": 5840.8,
+        "m_pay_kg": 10984.6,
+        "TOFL_max_m": 3549.0,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 59,
+          "feas_rate": 0.251063829787234,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 19,
+            "g2_transonic_cruise_prop": 30,
+            "g3_tofl_vapp_tailstrike": 44,
+            "g4_tailless_trim_stab": 83
+          },
+          "best_source_fuel_kg": 54280.7
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_070",
+        "split": "Train_96",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 1.9264,
+        "R_cr_km": 5101.9,
+        "m_pay_kg": 12228.2,
+        "TOFL_max_m": 3352.7,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 46,
+          "feas_rate": 0.19574468085106383,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 13,
+            "g2_transonic_cruise_prop": 75,
+            "g3_tofl_vapp_tailstrike": 31,
+            "g4_tailless_trim_stab": 70
+          },
+          "best_source_fuel_kg": 49527.8
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_071",
+        "split": "Train_96",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 2.1223,
+        "R_cr_km": 4616.4,
+        "m_pay_kg": 10313.2,
+        "TOFL_max_m": 2862.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 39,
+          "feas_rate": 0.16595744680851063,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 11,
+            "g2_transonic_cruise_prop": 72,
+            "g3_tofl_vapp_tailstrike": 55,
+            "g4_tailless_trim_stab": 58
+          },
+          "best_source_fuel_kg": 46470.8
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_072",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 2.0373,
+        "R_cr_km": 7019.1,
+        "m_pay_kg": 11382.1,
+        "TOFL_max_m": 2720.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 6,
+          "feas_rate": 0.02553191489361702,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 35,
+            "g2_transonic_cruise_prop": 14,
+            "g3_tofl_vapp_tailstrike": 154,
+            "g4_tailless_trim_stab": 26
+          },
+          "best_source_fuel_kg": 93869.0
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_073",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.7014,
+        "R_cr_km": 6280.7,
+        "m_pay_kg": 10189.9,
+        "TOFL_max_m": 2970.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 30,
+          "feas_rate": 0.1276595744680851,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 14,
+            "g2_transonic_cruise_prop": 29,
+            "g3_tofl_vapp_tailstrike": 100,
+            "g4_tailless_trim_stab": 62
+          },
+          "best_source_fuel_kg": 65759.9
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_074",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.8055,
+        "R_cr_km": 5517.5,
+        "m_pay_kg": 15981.9,
+        "TOFL_max_m": 3396.6,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 21,
+          "feas_rate": 0.08936170212765958,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 53,
+            "g2_transonic_cruise_prop": 52,
+            "g3_tofl_vapp_tailstrike": 47,
+            "g4_tailless_trim_stab": 62
+          },
+          "best_source_fuel_kg": 69769.6
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_075",
+        "split": "Train_96",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 1.8752,
+        "R_cr_km": 4569.7,
+        "m_pay_kg": 14883.1,
+        "TOFL_max_m": 3225.8,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 29,
+          "feas_rate": 0.12340425531914893,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 39,
+            "g2_transonic_cruise_prop": 69,
+            "g3_tofl_vapp_tailstrike": 32,
+            "g4_tailless_trim_stab": 66
+          },
+          "best_source_fuel_kg": 51314.1
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_076",
+        "split": "Train_96",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 1.9301,
+        "R_cr_km": 6463.1,
+        "m_pay_kg": 10569.5,
+        "TOFL_max_m": 3380.5,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 32,
+          "feas_rate": 0.13617021276595745,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 19,
+            "g2_transonic_cruise_prop": 65,
+            "g3_tofl_vapp_tailstrike": 62,
+            "g4_tailless_trim_stab": 57
+          },
+          "best_source_fuel_kg": 65069.4
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_077",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.6587,
+        "R_cr_km": 5708.1,
+        "m_pay_kg": 14742.9,
+        "TOFL_max_m": 2962.7,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 20,
+          "feas_rate": 0.0851063829787234,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 30,
+            "g2_transonic_cruise_prop": 20,
+            "g3_tofl_vapp_tailstrike": 105,
+            "g4_tailless_trim_stab": 60
+          },
+          "best_source_fuel_kg": 70985.0
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_078",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 2.0769,
+        "R_cr_km": 5053.8,
+        "m_pay_kg": 13548.9,
+        "TOFL_max_m": 2708.4,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 16,
+          "feas_rate": 0.06808510638297872,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 17,
+            "g2_transonic_cruise_prop": 43,
+            "g3_tofl_vapp_tailstrike": 109,
+            "g4_tailless_trim_stab": 50
+          },
+          "best_source_fuel_kg": 59475.9
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_079",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.9863,
+        "R_cr_km": 6707.7,
+        "m_pay_kg": 15728.7,
+        "TOFL_max_m": 2847.6,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 5,
+          "feas_rate": 0.02127659574468085,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 49,
+            "g2_transonic_cruise_prop": 16,
+            "g3_tofl_vapp_tailstrike": 140,
+            "g4_tailless_trim_stab": 25
+          },
+          "best_source_fuel_kg": 137285.9
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_080",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.7494,
+        "R_cr_km": 6096.4,
+        "m_pay_kg": 13673.2,
+        "TOFL_max_m": 3041.5,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 25,
+          "feas_rate": 0.10638297872340426,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 22,
+            "g2_transonic_cruise_prop": 29,
+            "g3_tofl_vapp_tailstrike": 102,
+            "g4_tailless_trim_stab": 57
+          },
+          "best_source_fuel_kg": 68677.3
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_081",
+        "split": "Train_96",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 1.857,
+        "R_cr_km": 5512.0,
+        "m_pay_kg": 11130.7,
+        "TOFL_max_m": 3522.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 49,
+          "feas_rate": 0.20851063829787234,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 15,
+            "g2_transonic_cruise_prop": 73,
+            "g3_tofl_vapp_tailstrike": 26,
+            "g4_tailless_trim_stab": 72
+          },
+          "best_source_fuel_kg": 51559.0
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_082",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.4128,
+        "R_cr_km": 5139.9,
+        "m_pay_kg": 15853.6,
+        "TOFL_max_m": 3096.5,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 28,
+          "feas_rate": 0.11914893617021277,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 48,
+            "g2_transonic_cruise_prop": 21,
+            "g3_tofl_vapp_tailstrike": 70,
+            "g4_tailless_trim_stab": 68
+          },
+          "best_source_fuel_kg": 62239.9
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_083",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.5912,
+        "R_cr_km": 4655.1,
+        "m_pay_kg": 14001.4,
+        "TOFL_max_m": 3512.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 52,
+          "feas_rate": 0.22127659574468084,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 30,
+            "g2_transonic_cruise_prop": 50,
+            "g3_tofl_vapp_tailstrike": 23,
+            "g4_tailless_trim_stab": 80
+          },
+          "best_source_fuel_kg": 47961.4
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_084",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.4546,
+        "R_cr_km": 5850.9,
+        "m_pay_kg": 9604.8,
+        "TOFL_max_m": 2829.6,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 28,
+          "feas_rate": 0.11914893617021277,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 11,
+            "g2_transonic_cruise_prop": 17,
+            "g3_tofl_vapp_tailstrike": 108,
+            "g4_tailless_trim_stab": 71
+          },
+          "best_source_fuel_kg": 58599.9
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_085",
+        "split": "Train_96",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 2.1445,
+        "R_cr_km": 5267.0,
+        "m_pay_kg": 15194.1,
+        "TOFL_max_m": 3318.5,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 26,
+          "feas_rate": 0.11063829787234042,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 40,
+            "g2_transonic_cruise_prop": 77,
+            "g3_tofl_vapp_tailstrike": 44,
+            "g4_tailless_trim_stab": 48
+          },
+          "best_source_fuel_kg": 61314.9
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_086",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.7231,
+        "R_cr_km": 6982.7,
+        "m_pay_kg": 15071.6,
+        "TOFL_max_m": 3419.5,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 10,
+          "feas_rate": 0.0425531914893617,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 62,
+            "g2_transonic_cruise_prop": 33,
+            "g3_tofl_vapp_tailstrike": 87,
+            "g4_tailless_trim_stab": 43
+          },
+          "best_source_fuel_kg": 85435.8
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_087",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.4515,
+        "R_cr_km": 5667.3,
+        "m_pay_kg": 15418.8,
+        "TOFL_max_m": 3171.8,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 25,
+          "feas_rate": 0.10638297872340426,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 42,
+            "g2_transonic_cruise_prop": 18,
+            "g3_tofl_vapp_tailstrike": 83,
+            "g4_tailless_trim_stab": 67
+          },
+          "best_source_fuel_kg": 69518.1
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_088",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.9769,
+        "R_cr_km": 7193.8,
+        "m_pay_kg": 13391.5,
+        "TOFL_max_m": 3102.6,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 4,
+          "feas_rate": 0.01702127659574468,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 68,
+            "g2_transonic_cruise_prop": 31,
+            "g3_tofl_vapp_tailstrike": 107,
+            "g4_tailless_trim_stab": 25
+          },
+          "best_source_fuel_kg": 108618.7
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_089",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.7412,
+        "R_cr_km": 5785.7,
+        "m_pay_kg": 11363.8,
+        "TOFL_max_m": 3388.4,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 44,
+          "feas_rate": 0.18723404255319148,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 14,
+            "g2_transonic_cruise_prop": 60,
+            "g3_tofl_vapp_tailstrike": 44,
+            "g4_tailless_trim_stab": 73
+          },
+          "best_source_fuel_kg": 55643.7
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_090",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.4251,
+        "R_cr_km": 4696.1,
+        "m_pay_kg": 13312.6,
+        "TOFL_max_m": 2853.8,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 38,
+          "feas_rate": 0.16170212765957448,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 18,
+            "g2_transonic_cruise_prop": 26,
+            "g3_tofl_vapp_tailstrike": 85,
+            "g4_tailless_trim_stab": 68
+          },
+          "best_source_fuel_kg": 48097.4
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_091",
+        "split": "Train_96",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.6679,
+        "R_cr_km": 6147.5,
+        "m_pay_kg": 10395.2,
+        "TOFL_max_m": 3516.7,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 49,
+          "feas_rate": 0.20851063829787234,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 18,
+            "g2_transonic_cruise_prop": 50,
+            "g3_tofl_vapp_tailstrike": 43,
+            "g4_tailless_trim_stab": 75
+          },
+          "best_source_fuel_kg": 57320.2
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_092",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.8718,
+        "R_cr_km": 6948.2,
+        "m_pay_kg": 10953.6,
+        "TOFL_max_m": 2895.0,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 15,
+          "feas_rate": 0.06382978723404255,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 29,
+            "g2_transonic_cruise_prop": 21,
+            "g3_tofl_vapp_tailstrike": 130,
+            "g4_tailless_trim_stab": 40
+          },
+          "best_source_fuel_kg": 80496.3
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_093",
+        "split": "Train_96",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 2.1117,
+        "R_cr_km": 5581.1,
+        "m_pay_kg": 13063.2,
+        "TOFL_max_m": 3559.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 43,
+          "feas_rate": 0.1829787234042553,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 22,
+            "g2_transonic_cruise_prop": 84,
+            "g3_tofl_vapp_tailstrike": 33,
+            "g4_tailless_trim_stab": 53
+          },
+          "best_source_fuel_kg": 57629.7
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_094",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.8024,
+        "R_cr_km": 6005.7,
+        "m_pay_kg": 9968.6,
+        "TOFL_max_m": 3054.4,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 35,
+          "feas_rate": 0.14893617021276595,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 14,
+            "g2_transonic_cruise_prop": 47,
+            "g3_tofl_vapp_tailstrike": 71,
+            "g4_tailless_trim_stab": 68
+          },
+          "best_source_fuel_kg": 62030.5
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_095",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.6195,
+        "R_cr_km": 6226.9,
+        "m_pay_kg": 13465.9,
+        "TOFL_max_m": 3390.4,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 36,
+          "feas_rate": 0.15319148936170213,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 25,
+            "g2_transonic_cruise_prop": 35,
+            "g3_tofl_vapp_tailstrike": 70,
+            "g4_tailless_trim_stab": 69
+          },
+          "best_source_fuel_kg": 63263.0
+        },
+        "d_w_to_train_min": 0.0
+      },
+      {
+        "task_id": "TRN_096",
+        "split": "Train_96",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.496,
+        "R_cr_km": 5728.3,
+        "m_pay_kg": 14308.6,
+        "TOFL_max_m": 3122.0,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 29,
+          "feas_rate": 0.12340425531914893,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 27,
+            "g2_transonic_cruise_prop": 18,
+            "g3_tofl_vapp_tailstrike": 88,
+            "g4_tailless_trim_stab": 73
+          },
+          "best_source_fuel_kg": 65985.3
+        },
+        "d_w_to_train_min": 0.0
+      }
+    ],
+    "Val_24": [
+      {
+        "task_id": "VAL_01",
+        "split": "Val_24",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 2.1289,
+        "R_cr_km": 6357.6,
+        "m_pay_kg": 12482.0,
+        "TOFL_max_m": 3210.5,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 27,
+          "feas_rate": 0.1148936170212766,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 30,
+            "g2_transonic_cruise_prop": 58,
+            "g3_tofl_vapp_tailstrike": 78,
+            "g4_tailless_trim_stab": 42
+          },
+          "best_source_fuel_kg": 73302.8
+        },
+        "d_w_to_train_min": 0.175
+      },
+      {
+        "task_id": "VAL_02",
+        "split": "Val_24",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.4599,
+        "R_cr_km": 5771.5,
+        "m_pay_kg": 13183.6,
+        "TOFL_max_m": 2791.6,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 23,
+          "feas_rate": 0.09787234042553192,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 15,
+            "g2_transonic_cruise_prop": 13,
+            "g3_tofl_vapp_tailstrike": 123,
+            "g4_tailless_trim_stab": 61
+          },
+          "best_source_fuel_kg": 61792.4
+        },
+        "d_w_to_train_min": 0.1649
+      },
+      {
+        "task_id": "VAL_03",
+        "split": "Val_24",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.9015,
+        "R_cr_km": 5159.2,
+        "m_pay_kg": 14377.4,
+        "TOFL_max_m": 2991.2,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 25,
+          "feas_rate": 0.10638297872340426,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 30,
+            "g2_transonic_cruise_prop": 55,
+            "g3_tofl_vapp_tailstrike": 63,
+            "g4_tailless_trim_stab": 62
+          },
+          "best_source_fuel_kg": 61734.2
+        },
+        "d_w_to_train_min": 0.1538
+      },
+      {
+        "task_id": "VAL_04",
+        "split": "Val_24",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.408,
+        "R_cr_km": 6569.4,
+        "m_pay_kg": 12319.9,
+        "TOFL_max_m": 2974.5,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 28,
+          "feas_rate": 0.11914893617021277,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 16,
+            "g2_transonic_cruise_prop": 12,
+            "g3_tofl_vapp_tailstrike": 127,
+            "g4_tailless_trim_stab": 52
+          },
+          "best_source_fuel_kg": 73594.5
+        },
+        "d_w_to_train_min": 0.1485
+      },
+      {
+        "task_id": "VAL_05",
+        "split": "Val_24",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.8605,
+        "R_cr_km": 6265.6,
+        "m_pay_kg": 14909.2,
+        "TOFL_max_m": 3448.0,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 24,
+          "feas_rate": 0.10212765957446808,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 43,
+            "g2_transonic_cruise_prop": 50,
+            "g3_tofl_vapp_tailstrike": 67,
+            "g4_tailless_trim_stab": 51
+          },
+          "best_source_fuel_kg": 74383.5
+        },
+        "d_w_to_train_min": 0.1549
+      },
+      {
+        "task_id": "VAL_06",
+        "split": "Val_24",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.5009,
+        "R_cr_km": 6877.3,
+        "m_pay_kg": 12851.7,
+        "TOFL_max_m": 3248.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 27,
+          "feas_rate": 0.1148936170212766,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 26,
+            "g2_transonic_cruise_prop": 15,
+            "g3_tofl_vapp_tailstrike": 107,
+            "g4_tailless_trim_stab": 60
+          },
+          "best_source_fuel_kg": 70970.0
+        },
+        "d_w_to_train_min": 0.1406
+      },
+      {
+        "task_id": "VAL_07",
+        "split": "Val_24",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 2.0614,
+        "R_cr_km": 6652.6,
+        "m_pay_kg": 9760.8,
+        "TOFL_max_m": 2913.4,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 23,
+          "feas_rate": 0.09787234042553192,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 24,
+            "g2_transonic_cruise_prop": 42,
+            "g3_tofl_vapp_tailstrike": 107,
+            "g4_tailless_trim_stab": 39
+          },
+          "best_source_fuel_kg": 74642.0
+        },
+        "d_w_to_train_min": 0.171
+      },
+      {
+        "task_id": "VAL_08",
+        "split": "Val_24",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.4395,
+        "R_cr_km": 4549.7,
+        "m_pay_kg": 15546.8,
+        "TOFL_max_m": 3345.1,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 41,
+          "feas_rate": 0.17446808510638298,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 52,
+            "g2_transonic_cruise_prop": 30,
+            "g3_tofl_vapp_tailstrike": 38,
+            "g4_tailless_trim_stab": 74
+          },
+          "best_source_fuel_kg": 51506.7
+        },
+        "d_w_to_train_min": 0.1745
+      },
+      {
+        "task_id": "VAL_09",
+        "split": "Val_24",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 1.9219,
+        "R_cr_km": 5203.7,
+        "m_pay_kg": 14354.1,
+        "TOFL_max_m": 3597.7,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 34,
+          "feas_rate": 0.14468085106382977,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 33,
+            "g2_transonic_cruise_prop": 78,
+            "g3_tofl_vapp_tailstrike": 27,
+            "g4_tailless_trim_stab": 63
+          },
+          "best_source_fuel_kg": 59052.6
+        },
+        "d_w_to_train_min": 0.181
+      },
+      {
+        "task_id": "VAL_10",
+        "split": "Val_24",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.8831,
+        "R_cr_km": 7178.9,
+        "m_pay_kg": 11155.2,
+        "TOFL_max_m": 3302.1,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 18,
+          "feas_rate": 0.07659574468085106,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 48,
+            "g2_transonic_cruise_prop": 44,
+            "g3_tofl_vapp_tailstrike": 83,
+            "g4_tailless_trim_stab": 42
+          },
+          "best_source_fuel_kg": 77076.5
+        },
+        "d_w_to_train_min": 0.1469
+      },
+      {
+        "task_id": "VAL_11",
+        "split": "Val_24",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.612,
+        "R_cr_km": 5076.7,
+        "m_pay_kg": 13697.7,
+        "TOFL_max_m": 2814.1,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 26,
+          "feas_rate": 0.11063829787234042,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 20,
+            "g2_transonic_cruise_prop": 22,
+            "g3_tofl_vapp_tailstrike": 96,
+            "g4_tailless_trim_stab": 71
+          },
+          "best_source_fuel_kg": 52997.7
+        },
+        "d_w_to_train_min": 0.1542
+      },
+      {
+        "task_id": "VAL_12",
+        "split": "Val_24",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 2.1237,
+        "R_cr_km": 5687.9,
+        "m_pay_kg": 15704.2,
+        "TOFL_max_m": 3067.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 18,
+          "feas_rate": 0.07659574468085106,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 42,
+            "g2_transonic_cruise_prop": 54,
+            "g3_tofl_vapp_tailstrike": 83,
+            "g4_tailless_trim_stab": 38
+          },
+          "best_source_fuel_kg": 74434.7
+        },
+        "d_w_to_train_min": 0.161
+      },
+      {
+        "task_id": "VAL_13",
+        "split": "Val_24",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.5544,
+        "R_cr_km": 5490.0,
+        "m_pay_kg": 12600.6,
+        "TOFL_max_m": 3403.2,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 53,
+          "feas_rate": 0.225531914893617,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 20,
+            "g2_transonic_cruise_prop": 40,
+            "g3_tofl_vapp_tailstrike": 40,
+            "g4_tailless_trim_stab": 82
+          },
+          "best_source_fuel_kg": 52542.4
+        },
+        "d_w_to_train_min": 0.152
+      },
+      {
+        "task_id": "VAL_14",
+        "split": "Val_24",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.7028,
+        "R_cr_km": 6730.6,
+        "m_pay_kg": 14767.4,
+        "TOFL_max_m": 2742.0,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 6,
+          "feas_rate": 0.02553191489361702,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 27,
+            "g2_transonic_cruise_prop": 7,
+            "g3_tofl_vapp_tailstrike": 162,
+            "g4_tailless_trim_stab": 33
+          },
+          "best_source_fuel_kg": 91095.2
+        },
+        "d_w_to_train_min": 0.1501
+      },
+      {
+        "task_id": "VAL_15",
+        "split": "Val_24",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 1.8099,
+        "R_cr_km": 4793.3,
+        "m_pay_kg": 10594.0,
+        "TOFL_max_m": 3153.0,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 48,
+          "feas_rate": 0.20425531914893616,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 12,
+            "g2_transonic_cruise_prop": 72,
+            "g3_tofl_vapp_tailstrike": 31,
+            "g4_tailless_trim_stab": 72
+          },
+          "best_source_fuel_kg": 44030.0
+        },
+        "d_w_to_train_min": 0.1663
+      },
+      {
+        "task_id": "VAL_16",
+        "split": "Val_24",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.8122,
+        "R_cr_km": 6112.5,
+        "m_pay_kg": 12203.5,
+        "TOFL_max_m": 3575.2,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 40,
+          "feas_rate": 0.1702127659574468,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 17,
+            "g2_transonic_cruise_prop": 63,
+            "g3_tofl_vapp_tailstrike": 50,
+            "g4_tailless_trim_stab": 65
+          },
+          "best_source_fuel_kg": 59532.9
+        },
+        "d_w_to_train_min": 0.1417
+      },
+      {
+        "task_id": "VAL_17",
+        "split": "Val_24",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.6814,
+        "R_cr_km": 5346.9,
+        "m_pay_kg": 13107.9,
+        "TOFL_max_m": 3107.0,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 40,
+          "feas_rate": 0.1702127659574468,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 16,
+            "g2_transonic_cruise_prop": 41,
+            "g3_tofl_vapp_tailstrike": 63,
+            "g4_tailless_trim_stab": 75
+          },
+          "best_source_fuel_kg": 56211.9
+        },
+        "d_w_to_train_min": 0.1492
+      },
+      {
+        "task_id": "VAL_18",
+        "split": "Val_24",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 2.0542,
+        "R_cr_km": 4734.8,
+        "m_pay_kg": 15164.1,
+        "TOFL_max_m": 2907.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 23,
+          "feas_rate": 0.09787234042553192,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 36,
+            "g2_transonic_cruise_prop": 60,
+            "g3_tofl_vapp_tailstrike": 67,
+            "g4_tailless_trim_stab": 49
+          },
+          "best_source_fuel_kg": 56511.1
+        },
+        "d_w_to_train_min": 0.1732
+      },
+      {
+        "task_id": "VAL_19",
+        "split": "Val_24",
+        "stratum": "g4_tailless_trim_stab",
+        "M_cr": 1.4846,
+        "R_cr_km": 5124.8,
+        "m_pay_kg": 11565.3,
+        "TOFL_max_m": 3247.4,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 56,
+          "feas_rate": 0.23829787234042554,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 17,
+            "g2_transonic_cruise_prop": 32,
+            "g3_tofl_vapp_tailstrike": 49,
+            "g4_tailless_trim_stab": 81
+          },
+          "best_source_fuel_kg": 47454.2
+        },
+        "d_w_to_train_min": 0.1627
+      },
+      {
+        "task_id": "VAL_20",
+        "split": "Val_24",
+        "stratum": "g2_transonic_cruise_prop",
+        "M_cr": 1.8797,
+        "R_cr_km": 5820.5,
+        "m_pay_kg": 9509.2,
+        "TOFL_max_m": 3443.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 47,
+          "feas_rate": 0.2,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 14,
+            "g2_transonic_cruise_prop": 73,
+            "g3_tofl_vapp_tailstrike": 30,
+            "g4_tailless_trim_stab": 71
+          },
+          "best_source_fuel_kg": 54745.3
+        },
+        "d_w_to_train_min": 0.1416
+      },
+      {
+        "task_id": "VAL_21",
+        "split": "Val_24",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.9317,
+        "R_cr_km": 6541.3,
+        "m_pay_kg": 15955.7,
+        "TOFL_max_m": 3176.2,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 10,
+          "feas_rate": 0.0425531914893617,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 60,
+            "g2_transonic_cruise_prop": 40,
+            "g3_tofl_vapp_tailstrike": 87,
+            "g4_tailless_trim_stab": 38
+          },
+          "best_source_fuel_kg": 92012.9
+        },
+        "d_w_to_train_min": 0.1419
+      },
+      {
+        "task_id": "VAL_22",
+        "split": "Val_24",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.9906,
+        "R_cr_km": 6303.3,
+        "m_pay_kg": 10339.5,
+        "TOFL_max_m": 3090.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 28,
+          "feas_rate": 0.11914893617021277,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 17,
+            "g2_transonic_cruise_prop": 54,
+            "g3_tofl_vapp_tailstrike": 83,
+            "g4_tailless_trim_stab": 53
+          },
+          "best_source_fuel_kg": 67932.1
+        },
+        "d_w_to_train_min": 0.1484
+      },
+      {
+        "task_id": "VAL_23",
+        "split": "Val_24",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.748,
+        "R_cr_km": 6999.2,
+        "m_pay_kg": 12344.1,
+        "TOFL_max_m": 2840.1,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 12,
+          "feas_rate": 0.05106382978723404,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 30,
+            "g2_transonic_cruise_prop": 10,
+            "g3_tofl_vapp_tailstrike": 145,
+            "g4_tailless_trim_stab": 38
+          },
+          "best_source_fuel_kg": 83006.4
+        },
+        "d_w_to_train_min": 0.1402
+      },
+      {
+        "task_id": "VAL_24",
+        "split": "Val_24",
+        "stratum": "g3_tofl_vapp_tailstrike",
+        "M_cr": 1.5256,
+        "R_cr_km": 6217.4,
+        "m_pay_kg": 11233.4,
+        "TOFL_max_m": 2804.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 21,
+          "feas_rate": 0.08936170212765958,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 13,
+            "g2_transonic_cruise_prop": 11,
+            "g3_tofl_vapp_tailstrike": 129,
+            "g4_tailless_trim_stab": 61
+          },
+          "best_source_fuel_kg": 65452.8
+        },
+        "d_w_to_train_min": 0.1486
+      }
+    ],
+    "Test_ID_24": [
+      {
+        "task_id": "ID_01_g1_T1",
+        "split": "Test_ID_24",
+        "stratum": "g1_tank_cabin_closure|T1_Tight_2_12pct",
+        "M_cr": 1.9655,
+        "R_cr_km": 6960.4,
+        "m_pay_kg": 15220.4,
+        "TOFL_max_m": 3539.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 10,
+          "feas_rate": 0.0425531914893617,
+          "dominant_constraint": "g1_tank_cabin_closure",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 81,
+            "g2_transonic_cruise_prop": 48,
+            "g3_tofl_vapp_tailstrike": 68,
+            "g4_tailless_trim_stab": 28
+          },
+          "best_source_fuel_kg": 87421.8
+        },
+        "d_w_to_train_min": 0.1849
+      },
+      {
+        "task_id": "ID_02_g1_T1",
+        "split": "Test_ID_24",
+        "stratum": "g1_tank_cabin_closure|T1_Tight_2_12pct",
+        "M_cr": 2.0549,
+        "R_cr_km": 6845.9,
+        "m_pay_kg": 14240.5,
+        "TOFL_max_m": 3521.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 15,
+          "feas_rate": 0.06382978723404255,
+          "dominant_constraint": "g1_tank_cabin_closure",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 73,
+            "g2_transonic_cruise_prop": 58,
+            "g3_tofl_vapp_tailstrike": 60,
+            "g4_tailless_trim_stab": 29
+          },
+          "best_source_fuel_kg": 84034.5
+        },
+        "d_w_to_train_min": 0.2258
+      },
+      {
+        "task_id": "ID_03_g1_T2",
+        "split": "Test_ID_24",
+        "stratum": "g1_tank_cabin_closure|T2_Mid_12_35pct",
+        "M_cr": 2.1341,
+        "R_cr_km": 6822.7,
+        "m_pay_kg": 12933.7,
+        "TOFL_max_m": 3554.6,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 20,
+          "feas_rate": 0.0851063829787234,
+          "dominant_constraint": "g1_tank_cabin_closure",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 65,
+            "g2_transonic_cruise_prop": 63,
+            "g3_tofl_vapp_tailstrike": 54,
+            "g4_tailless_trim_stab": 33
+          },
+          "best_source_fuel_kg": 72373.8
+        },
+        "d_w_to_train_min": 0.2015
+      },
+      {
+        "task_id": "ID_04_g1_T2",
+        "split": "Test_ID_24",
+        "stratum": "g1_tank_cabin_closure|T2_Mid_12_35pct",
+        "M_cr": 2.0224,
+        "R_cr_km": 7168.6,
+        "m_pay_kg": 12023.5,
+        "TOFL_max_m": 3513.6,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 17,
+          "feas_rate": 0.07234042553191489,
+          "dominant_constraint": "g1_tank_cabin_closure",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 72,
+            "g2_transonic_cruise_prop": 53,
+            "g3_tofl_vapp_tailstrike": 65,
+            "g4_tailless_trim_stab": 28
+          },
+          "best_source_fuel_kg": 80766.6
+        },
+        "d_w_to_train_min": 0.1638
+      },
+      {
+        "task_id": "ID_05_g1_T3",
+        "split": "Test_ID_24",
+        "stratum": "g1_tank_cabin_closure|T3_Broad_35_65pct",
+        "M_cr": 2.0671,
+        "R_cr_km": 6622.2,
+        "m_pay_kg": 15670.3,
+        "TOFL_max_m": 3482.1,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 10,
+          "feas_rate": 0.0425531914893617,
+          "dominant_constraint": "g1_tank_cabin_closure",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 75,
+            "g2_transonic_cruise_prop": 54,
+            "g3_tofl_vapp_tailstrike": 67,
+            "g4_tailless_trim_stab": 29
+          },
+          "best_source_fuel_kg": 82455.1
+        },
+        "d_w_to_train_min": 0.2209
+      },
+      {
+        "task_id": "ID_06_g1_T3",
+        "split": "Test_ID_24",
+        "stratum": "g1_tank_cabin_closure|T3_Broad_35_65pct",
+        "M_cr": 2.1071,
+        "R_cr_km": 6677.5,
+        "m_pay_kg": 15603.5,
+        "TOFL_max_m": 3295.4,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 8,
+          "feas_rate": 0.03404255319148936,
+          "dominant_constraint": "g1_tank_cabin_closure",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 80,
+            "g2_transonic_cruise_prop": 46,
+            "g3_tofl_vapp_tailstrike": 76,
+            "g4_tailless_trim_stab": 25
+          },
+          "best_source_fuel_kg": 83687.6
+        },
+        "d_w_to_train_min": 0.1404
+      },
+      {
+        "task_id": "ID_07_g2_T1",
+        "split": "Test_ID_24",
+        "stratum": "g2_transonic_cruise_prop|T1_Tight_2_12pct",
+        "M_cr": 2.0835,
+        "R_cr_km": 6015.3,
+        "m_pay_kg": 14629.1,
+        "TOFL_max_m": 3364.6,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 23,
+          "feas_rate": 0.09787234042553192,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 40,
+            "g2_transonic_cruise_prop": 69,
+            "g3_tofl_vapp_tailstrike": 62,
+            "g4_tailless_trim_stab": 41
+          },
+          "best_source_fuel_kg": 71126.2
+        },
+        "d_w_to_train_min": 0.1486
+      },
+      {
+        "task_id": "ID_08_g2_T1",
+        "split": "Test_ID_24",
+        "stratum": "g2_transonic_cruise_prop|T1_Tight_2_12pct",
+        "M_cr": 1.8409,
+        "R_cr_km": 4609.5,
+        "m_pay_kg": 15808.2,
+        "TOFL_max_m": 3570.4,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 28,
+          "feas_rate": 0.11914893617021277,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 52,
+            "g2_transonic_cruise_prop": 69,
+            "g3_tofl_vapp_tailstrike": 20,
+            "g4_tailless_trim_stab": 66
+          },
+          "best_source_fuel_kg": 54853.7
+        },
+        "d_w_to_train_min": 0.1544
+      },
+      {
+        "task_id": "ID_09_g2_T2",
+        "split": "Test_ID_24",
+        "stratum": "g2_transonic_cruise_prop|T2_Mid_12_35pct",
+        "M_cr": 2.0321,
+        "R_cr_km": 5406.4,
+        "m_pay_kg": 10295.8,
+        "TOFL_max_m": 3356.2,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 46,
+          "feas_rate": 0.19574468085106383,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 13,
+            "g2_transonic_cruise_prop": 79,
+            "g3_tofl_vapp_tailstrike": 32,
+            "g4_tailless_trim_stab": 65
+          },
+          "best_source_fuel_kg": 51443.9
+        },
+        "d_w_to_train_min": 0.1674
+      },
+      {
+        "task_id": "ID_10_g2_T2",
+        "split": "Test_ID_24",
+        "stratum": "g2_transonic_cruise_prop|T2_Mid_12_35pct",
+        "M_cr": 2.0974,
+        "R_cr_km": 4632.9,
+        "m_pay_kg": 13040.2,
+        "TOFL_max_m": 3393.1,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 49,
+          "feas_rate": 0.20851063829787234,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 18,
+            "g2_transonic_cruise_prop": 89,
+            "g3_tofl_vapp_tailstrike": 17,
+            "g4_tailless_trim_stab": 62
+          },
+          "best_source_fuel_kg": 45687.8
+        },
+        "d_w_to_train_min": 0.1579
+      },
+      {
+        "task_id": "ID_11_g2_T3",
+        "split": "Test_ID_24",
+        "stratum": "g2_transonic_cruise_prop|T3_Broad_35_65pct",
+        "M_cr": 1.85,
+        "R_cr_km": 4529.7,
+        "m_pay_kg": 10235.8,
+        "TOFL_max_m": 3475.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 56,
+          "feas_rate": 0.23829787234042554,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 13,
+            "g2_transonic_cruise_prop": 85,
+            "g3_tofl_vapp_tailstrike": 9,
+            "g4_tailless_trim_stab": 72
+          },
+          "best_source_fuel_kg": 40711.7
+        },
+        "d_w_to_train_min": 0.1812
+      },
+      {
+        "task_id": "ID_12_g2_T3",
+        "split": "Test_ID_24",
+        "stratum": "g2_transonic_cruise_prop|T3_Broad_35_65pct",
+        "M_cr": 2.1368,
+        "R_cr_km": 4761.9,
+        "m_pay_kg": 9735.4,
+        "TOFL_max_m": 3420.5,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 56,
+          "feas_rate": 0.23829787234042554,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 13,
+            "g2_transonic_cruise_prop": 93,
+            "g3_tofl_vapp_tailstrike": 11,
+            "g4_tailless_trim_stab": 62
+          },
+          "best_source_fuel_kg": 42879.0
+        },
+        "d_w_to_train_min": 0.1821
+      },
+      {
+        "task_id": "ID_13_g3_T1",
+        "split": "Test_ID_24",
+        "stratum": "g3_tofl_vapp_tailstrike|T1_Tight_2_12pct",
+        "M_cr": 1.7871,
+        "R_cr_km": 6813.1,
+        "m_pay_kg": 13822.7,
+        "TOFL_max_m": 3126.4,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 16,
+          "feas_rate": 0.06808510638297872,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 41,
+            "g2_transonic_cruise_prop": 32,
+            "g3_tofl_vapp_tailstrike": 103,
+            "g4_tailless_trim_stab": 43
+          },
+          "best_source_fuel_kg": 82344.1
+        },
+        "d_w_to_train_min": 0.1405
+      },
+      {
+        "task_id": "ID_14_g3_T1",
+        "split": "Test_ID_24",
+        "stratum": "g3_tofl_vapp_tailstrike|T1_Tight_2_12pct",
+        "M_cr": 1.5743,
+        "R_cr_km": 6159.7,
+        "m_pay_kg": 15878.3,
+        "TOFL_max_m": 2874.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 12,
+          "feas_rate": 0.05106382978723404,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 37,
+            "g2_transonic_cruise_prop": 10,
+            "g3_tofl_vapp_tailstrike": 124,
+            "g4_tailless_trim_stab": 52
+          },
+          "best_source_fuel_kg": 80288.8
+        },
+        "d_w_to_train_min": 0.1409
+      },
+      {
+        "task_id": "ID_15_g3_T2",
+        "split": "Test_ID_24",
+        "stratum": "g3_tofl_vapp_tailstrike|T2_Mid_12_35pct",
+        "M_cr": 1.6097,
+        "R_cr_km": 7096.4,
+        "m_pay_kg": 10426.2,
+        "TOFL_max_m": 3466.0,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 34,
+          "feas_rate": 0.14468085106382977,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 30,
+            "g2_transonic_cruise_prop": 35,
+            "g3_tofl_vapp_tailstrike": 74,
+            "g4_tailless_trim_stab": 62
+          },
+          "best_source_fuel_kg": 71196.2
+        },
+        "d_w_to_train_min": 0.1786
+      },
+      {
+        "task_id": "ID_16_g3_T2",
+        "split": "Test_ID_24",
+        "stratum": "g3_tofl_vapp_tailstrike|T2_Mid_12_35pct",
+        "M_cr": 1.6772,
+        "R_cr_km": 5956.4,
+        "m_pay_kg": 11818.4,
+        "TOFL_max_m": 3109.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 35,
+          "feas_rate": 0.14893617021276595,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 16,
+            "g2_transonic_cruise_prop": 31,
+            "g3_tofl_vapp_tailstrike": 84,
+            "g4_tailless_trim_stab": 69
+          },
+          "best_source_fuel_kg": 63148.8
+        },
+        "d_w_to_train_min": 0.1509
+      },
+      {
+        "task_id": "ID_17_g3_T3",
+        "split": "Test_ID_24",
+        "stratum": "g3_tofl_vapp_tailstrike|T3_Broad_35_65pct",
+        "M_cr": 1.4054,
+        "R_cr_km": 6239.5,
+        "m_pay_kg": 12511.6,
+        "TOFL_max_m": 3379.8,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 48,
+          "feas_rate": 0.20425531914893616,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 20,
+            "g2_transonic_cruise_prop": 21,
+            "g3_tofl_vapp_tailstrike": 78,
+            "g4_tailless_trim_stab": 68
+          },
+          "best_source_fuel_kg": 62325.8
+        },
+        "d_w_to_train_min": 0.1652
+      },
+      {
+        "task_id": "ID_18_g3_T3",
+        "split": "Test_ID_24",
+        "stratum": "g3_tofl_vapp_tailstrike|T3_Broad_35_65pct",
+        "M_cr": 1.4215,
+        "R_cr_km": 6715.8,
+        "m_pay_kg": 10084.1,
+        "TOFL_max_m": 3438.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 47,
+          "feas_rate": 0.2,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 20,
+            "g2_transonic_cruise_prop": 23,
+            "g3_tofl_vapp_tailstrike": 80,
+            "g4_tailless_trim_stab": 65
+          },
+          "best_source_fuel_kg": 65382.5
+        },
+        "d_w_to_train_min": 0.1824
+      },
+      {
+        "task_id": "ID_19_g4_T1",
+        "split": "Test_ID_24",
+        "stratum": "g4_tailless_trim_stab|T1_Tight_2_12pct",
+        "M_cr": 1.6383,
+        "R_cr_km": 5286.7,
+        "m_pay_kg": 15045.3,
+        "TOFL_max_m": 3199.2,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 28,
+          "feas_rate": 0.11914893617021277,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 42,
+            "g2_transonic_cruise_prop": 37,
+            "g3_tofl_vapp_tailstrike": 56,
+            "g4_tailless_trim_stab": 72
+          },
+          "best_source_fuel_kg": 59762.6
+        },
+        "d_w_to_train_min": 0.14
+      },
+      {
+        "task_id": "ID_20_g4_T1",
+        "split": "Test_ID_24",
+        "stratum": "g4_tailless_trim_stab|T1_Tight_2_12pct",
+        "M_cr": 1.6883,
+        "R_cr_km": 4641.7,
+        "m_pay_kg": 14853.8,
+        "TOFL_max_m": 2943.7,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 27,
+          "feas_rate": 0.1148936170212766,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 35,
+            "g2_transonic_cruise_prop": 39,
+            "g3_tofl_vapp_tailstrike": 64,
+            "g4_tailless_trim_stab": 70
+          },
+          "best_source_fuel_kg": 54116.6
+        },
+        "d_w_to_train_min": 0.1655
+      },
+      {
+        "task_id": "ID_21_g4_T2",
+        "split": "Test_ID_24",
+        "stratum": "g4_tailless_trim_stab|T2_Mid_12_35pct",
+        "M_cr": 1.7065,
+        "R_cr_km": 4710.9,
+        "m_pay_kg": 11489.7,
+        "TOFL_max_m": 3552.5,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 57,
+          "feas_rate": 0.2425531914893617,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 15,
+            "g2_transonic_cruise_prop": 68,
+            "g3_tofl_vapp_tailstrike": 17,
+            "g4_tailless_trim_stab": 78
+          },
+          "best_source_fuel_kg": 43066.4
+        },
+        "d_w_to_train_min": 0.1568
+      },
+      {
+        "task_id": "ID_22_g4_T2",
+        "split": "Test_ID_24",
+        "stratum": "g4_tailless_trim_stab|T2_Mid_12_35pct",
+        "M_cr": 1.534,
+        "R_cr_km": 4857.5,
+        "m_pay_kg": 9631.1,
+        "TOFL_max_m": 3057.1,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 51,
+          "feas_rate": 0.2170212765957447,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 11,
+            "g2_transonic_cruise_prop": 41,
+            "g3_tofl_vapp_tailstrike": 52,
+            "g4_tailless_trim_stab": 80
+          },
+          "best_source_fuel_kg": 46392.5
+        },
+        "d_w_to_train_min": 0.1453
+      },
+      {
+        "task_id": "ID_23_g4_T3",
+        "split": "Test_ID_24",
+        "stratum": "g4_tailless_trim_stab|T3_Broad_35_65pct",
+        "M_cr": 1.4614,
+        "R_cr_km": 5161.9,
+        "m_pay_kg": 9502.7,
+        "TOFL_max_m": 3505.7,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 74,
+          "feas_rate": 0.3148936170212766,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 19,
+            "g2_transonic_cruise_prop": 39,
+            "g3_tofl_vapp_tailstrike": 20,
+            "g4_tailless_trim_stab": 83
+          },
+          "best_source_fuel_kg": 46019.9
+        },
+        "d_w_to_train_min": 0.1681
+      },
+      {
+        "task_id": "ID_24_g4_T3",
+        "split": "Test_ID_24",
+        "stratum": "g4_tailless_trim_stab|T3_Broad_35_65pct",
+        "M_cr": 1.4065,
+        "R_cr_km": 4998.3,
+        "m_pay_kg": 10846.9,
+        "TOFL_max_m": 3480.2,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 74,
+          "feas_rate": 0.3148936170212766,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 20,
+            "g2_transonic_cruise_prop": 35,
+            "g3_tofl_vapp_tailstrike": 26,
+            "g4_tailless_trim_stab": 80
+          },
+          "best_source_fuel_kg": 45496.1
+        },
+        "d_w_to_train_min": 0.1501
+      }
+    ],
+    "Test_OOD_16": [
+      {
+        "task_id": "OOD_A_LowMach_01",
+        "split": "Test_OOD_16",
+        "stratum": "OOD_A_LowMach",
+        "M_cr": 1.1825,
+        "R_cr_km": 5126.1,
+        "m_pay_kg": 13415.2,
+        "TOFL_max_m": 3209.6,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 60,
+          "feas_rate": 0.2553191489361702,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 25,
+            "g2_transonic_cruise_prop": 26,
+            "g3_tofl_vapp_tailstrike": 65,
+            "g4_tailless_trim_stab": 59
+          },
+          "best_source_fuel_kg": 51444.6
+        },
+        "d_w_to_train_min": 0.2031
+      },
+      {
+        "task_id": "OOD_A_LowMach_02",
+        "split": "Test_OOD_16",
+        "stratum": "OOD_A_LowMach",
+        "M_cr": 1.1881,
+        "R_cr_km": 5448.4,
+        "m_pay_kg": 10464.4,
+        "TOFL_max_m": 3422.9,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 80,
+          "feas_rate": 0.3404255319148936,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 20,
+            "g2_transonic_cruise_prop": 27,
+            "g3_tofl_vapp_tailstrike": 43,
+            "g4_tailless_trim_stab": 65
+          },
+          "best_source_fuel_kg": 52660.8
+        },
+        "d_w_to_train_min": 0.2072
+      },
+      {
+        "task_id": "OOD_A_LowMach_03",
+        "split": "Test_OOD_16",
+        "stratum": "OOD_A_LowMach",
+        "M_cr": 1.2082,
+        "R_cr_km": 5868.6,
+        "m_pay_kg": 11888.7,
+        "TOFL_max_m": 3014.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 44,
+          "feas_rate": 0.18723404255319148,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 15,
+            "g2_transonic_cruise_prop": 19,
+            "g3_tofl_vapp_tailstrike": 100,
+            "g4_tailless_trim_stab": 57
+          },
+          "best_source_fuel_kg": 63304.0
+        },
+        "d_w_to_train_min": 0.1764
+      },
+      {
+        "task_id": "OOD_A_LowMach_04",
+        "split": "Test_OOD_16",
+        "stratum": "OOD_A_LowMach",
+        "M_cr": 1.2346,
+        "R_cr_km": 4768.4,
+        "m_pay_kg": 12113.0,
+        "TOFL_max_m": 3310.8,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 78,
+          "feas_rate": 0.33191489361702126,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 19,
+            "g2_transonic_cruise_prop": 27,
+            "g3_tofl_vapp_tailstrike": 45,
+            "g4_tailless_trim_stab": 66
+          },
+          "best_source_fuel_kg": 46096.1
+        },
+        "d_w_to_train_min": 0.1816
+      },
+      {
+        "task_id": "OOD_B_HighMach_01",
+        "split": "Test_OOD_16",
+        "stratum": "OOD_B_HighMach",
+        "M_cr": 2.3072,
+        "R_cr_km": 5531.4,
+        "m_pay_kg": 11017.4,
+        "TOFL_max_m": 3570.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 46,
+          "feas_rate": 0.19574468085106383,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 18,
+            "g2_transonic_cruise_prop": 89,
+            "g3_tofl_vapp_tailstrike": 31,
+            "g4_tailless_trim_stab": 51
+          },
+          "best_source_fuel_kg": 53317.9
+        },
+        "d_w_to_train_min": 0.1535
+      },
+      {
+        "task_id": "OOD_B_HighMach_02",
+        "split": "Test_OOD_16",
+        "stratum": "OOD_B_HighMach",
+        "M_cr": 2.4087,
+        "R_cr_km": 5090.1,
+        "m_pay_kg": 13773.6,
+        "TOFL_max_m": 3543.4,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 39,
+          "feas_rate": 0.16595744680851063,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 30,
+            "g2_transonic_cruise_prop": 92,
+            "g3_tofl_vapp_tailstrike": 33,
+            "g4_tailless_trim_stab": 41
+          },
+          "best_source_fuel_kg": 55611.1
+        },
+        "d_w_to_train_min": 0.2358
+      },
+      {
+        "task_id": "OOD_B_HighMach_03",
+        "split": "Test_OOD_16",
+        "stratum": "OOD_B_HighMach",
+        "M_cr": 2.3932,
+        "R_cr_km": 6808.4,
+        "m_pay_kg": 10635.3,
+        "TOFL_max_m": 3169.5,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 14,
+          "feas_rate": 0.059574468085106386,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 69,
+            "g2_transonic_cruise_prop": 46,
+            "g3_tofl_vapp_tailstrike": 85,
+            "g4_tailless_trim_stab": 21
+          },
+          "best_source_fuel_kg": 83635.8
+        },
+        "d_w_to_train_min": 0.1988
+      },
+      {
+        "task_id": "OOD_B_HighMach_04",
+        "split": "Test_OOD_16",
+        "stratum": "OOD_B_HighMach",
+        "M_cr": 2.3484,
+        "R_cr_km": 6707.4,
+        "m_pay_kg": 14144.5,
+        "TOFL_max_m": 3043.5,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 5,
+          "feas_rate": 0.02127659574468085,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 73,
+            "g2_transonic_cruise_prop": 32,
+            "g3_tofl_vapp_tailstrike": 107,
+            "g4_tailless_trim_stab": 18
+          },
+          "best_source_fuel_kg": 106812.5
+        },
+        "d_w_to_train_min": 0.1689
+      },
+      {
+        "task_id": "OOD_C_NonMach_01",
+        "split": "Test_OOD_16",
+        "stratum": "OOD_C_NonMach",
+        "M_cr": 1.6112,
+        "R_cr_km": 7932.9,
+        "m_pay_kg": 10277.3,
+        "TOFL_max_m": 3525.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 10,
+          "feas_rate": 0.0425531914893617,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 77,
+            "g2_transonic_cruise_prop": 26,
+            "g3_tofl_vapp_tailstrike": 89,
+            "g4_tailless_trim_stab": 33
+          },
+          "best_source_fuel_kg": 85046.6
+        },
+        "d_w_to_train_min": 0.2873
+      },
+      {
+        "task_id": "OOD_C_NonMach_02",
+        "split": "Test_OOD_16",
+        "stratum": "OOD_C_NonMach",
+        "M_cr": 1.8122,
+        "R_cr_km": 5812.6,
+        "m_pay_kg": 16892.8,
+        "TOFL_max_m": 3184.0,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 12,
+          "feas_rate": 0.05106382978723404,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 62,
+            "g2_transonic_cruise_prop": 38,
+            "g3_tofl_vapp_tailstrike": 72,
+            "g4_tailless_trim_stab": 51
+          },
+          "best_source_fuel_kg": 77074.9
+        },
+        "d_w_to_train_min": 0.1406
+      },
+      {
+        "task_id": "OOD_C_NonMach_03",
+        "split": "Test_OOD_16",
+        "stratum": "OOD_C_NonMach",
+        "M_cr": 1.7676,
+        "R_cr_km": 7678.8,
+        "m_pay_kg": 11804.9,
+        "TOFL_max_m": 3536.2,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 8,
+          "feas_rate": 0.03404255319148936,
+          "dominant_constraint": "g1_tank_cabin_closure",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 86,
+            "g2_transonic_cruise_prop": 39,
+            "g3_tofl_vapp_tailstrike": 79,
+            "g4_tailless_trim_stab": 23
+          },
+          "best_source_fuel_kg": 92816.8
+        },
+        "d_w_to_train_min": 0.2169
+      },
+      {
+        "task_id": "OOD_C_NonMach_04",
+        "split": "Test_OOD_16",
+        "stratum": "OOD_C_NonMach",
+        "M_cr": 1.6375,
+        "R_cr_km": 5516.7,
+        "m_pay_kg": 11901.0,
+        "TOFL_max_m": 2530.3,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 7,
+          "feas_rate": 0.029787234042553193,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 5,
+            "g2_transonic_cruise_prop": 9,
+            "g3_tofl_vapp_tailstrike": 166,
+            "g4_tailless_trim_stab": 48
+          },
+          "best_source_fuel_kg": 63773.7
+        },
+        "d_w_to_train_min": 0.2115
+      },
+      {
+        "task_id": "OOD_D_Corner_01",
+        "split": "Test_OOD_16",
+        "stratum": "OOD_D_Corner",
+        "M_cr": 2.395,
+        "R_cr_km": 7458.9,
+        "m_pay_kg": 10218.9,
+        "TOFL_max_m": 3317.2,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 4,
+          "feas_rate": 0.01702127659574468,
+          "dominant_constraint": "g1_tank_cabin_closure",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 120,
+            "g2_transonic_cruise_prop": 40,
+            "g3_tofl_vapp_tailstrike": 56,
+            "g4_tailless_trim_stab": 15
+          },
+          "best_source_fuel_kg": 93595.1
+        },
+        "d_w_to_train_min": 0.2055
+      },
+      {
+        "task_id": "OOD_D_Corner_02",
+        "split": "Test_OOD_16",
+        "stratum": "OOD_D_Corner",
+        "M_cr": 1.2847,
+        "R_cr_km": 5482.2,
+        "m_pay_kg": 10139.3,
+        "TOFL_max_m": 2529.7,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 10,
+          "feas_rate": 0.0425531914893617,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 5,
+            "g2_transonic_cruise_prop": 13,
+            "g3_tofl_vapp_tailstrike": 165,
+            "g4_tailless_trim_stab": 42
+          },
+          "best_source_fuel_kg": 61803.7
+        },
+        "d_w_to_train_min": 0.2171
+      },
+      {
+        "task_id": "OOD_D_Corner_03",
+        "split": "Test_OOD_16",
+        "stratum": "OOD_D_Corner",
+        "M_cr": 2.3202,
+        "R_cr_km": 7784.5,
+        "m_pay_kg": 11912.7,
+        "TOFL_max_m": 3397.0,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 2,
+          "feas_rate": 0.00851063829787234,
+          "dominant_constraint": "g1_tank_cabin_closure",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 138,
+            "g2_transonic_cruise_prop": 40,
+            "g3_tofl_vapp_tailstrike": 44,
+            "g4_tailless_trim_stab": 11
+          },
+          "best_source_fuel_kg": 102953.0
+        },
+        "d_w_to_train_min": 0.2266
+      },
+      {
+        "task_id": "OOD_D_Corner_04",
+        "split": "Test_OOD_16",
+        "stratum": "OOD_D_Corner",
+        "M_cr": 2.2616,
+        "R_cr_km": 7373.1,
+        "m_pay_kg": 12128.5,
+        "TOFL_max_m": 3258.2,
+        "shift_name": "nominal",
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 3,
+          "feas_rate": 0.01276595744680851,
+          "dominant_constraint": "g1_tank_cabin_closure",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 102,
+            "g2_transonic_cruise_prop": 39,
+            "g3_tofl_vapp_tailstrike": 76,
+            "g4_tailless_trim_stab": 15
+          },
+          "best_source_fuel_kg": 117899.4
+        },
+        "d_w_to_train_min": 0.1641
+      }
+    ],
+    "Test_FastAdapt_12": [
+      {
+        "task_id": "FA_HotHigh_01",
+        "split": "Test_FastAdapt_12",
+        "stratum": "hot_high",
+        "M_cr": 1.7949,
+        "R_cr_km": 6526.4,
+        "m_pay_kg": 12139.5,
+        "TOFL_max_m": 3322.3,
+        "shift_name": "hot_high",
+        "source_stats_nominal": {
+          "n_ok": 235,
+          "n_feas": 32,
+          "feas_rate": 0.13617021276595745,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 21,
+            "g2_transonic_cruise_prop": 48,
+            "g3_tofl_vapp_tailstrike": 77,
+            "g4_tailless_trim_stab": 57
+          },
+          "best_source_fuel_kg": 67135.9
+        },
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 2,
+          "feas_rate": 0.00851063829787234,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 9,
+            "g2_transonic_cruise_prop": 7,
+            "g3_tofl_vapp_tailstrike": 188,
+            "g4_tailless_trim_stab": 29
+          },
+          "best_source_fuel_kg": 93865.3
+        },
+        "d_w_to_train_min": 0.1551
+      },
+      {
+        "task_id": "FA_HotHigh_02",
+        "split": "Test_FastAdapt_12",
+        "stratum": "hot_high",
+        "M_cr": 1.7737,
+        "R_cr_km": 5455.1,
+        "m_pay_kg": 13174.5,
+        "TOFL_max_m": 3421.5,
+        "shift_name": "hot_high",
+        "source_stats_nominal": {
+          "n_ok": 235,
+          "n_feas": 45,
+          "feas_rate": 0.19148936170212766,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 19,
+            "g2_transonic_cruise_prop": 60,
+            "g3_tofl_vapp_tailstrike": 40,
+            "g4_tailless_trim_stab": 71
+          },
+          "best_source_fuel_kg": 53815.8
+        },
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 11,
+          "feas_rate": 0.04680851063829787,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 14,
+            "g2_transonic_cruise_prop": 30,
+            "g3_tofl_vapp_tailstrike": 136,
+            "g4_tailless_trim_stab": 44
+          },
+          "best_source_fuel_kg": 74236.8
+        },
+        "d_w_to_train_min": 0.1495
+      },
+      {
+        "task_id": "FA_HotHigh_03",
+        "split": "Test_FastAdapt_12",
+        "stratum": "hot_high",
+        "M_cr": 1.6104,
+        "R_cr_km": 5768.9,
+        "m_pay_kg": 14802.1,
+        "TOFL_max_m": 3558.7,
+        "shift_name": "hot_high",
+        "source_stats_nominal": {
+          "n_ok": 235,
+          "n_feas": 36,
+          "feas_rate": 0.15319148936170213,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 39,
+            "g2_transonic_cruise_prop": 37,
+            "g3_tofl_vapp_tailstrike": 52,
+            "g4_tailless_trim_stab": 71
+          },
+          "best_source_fuel_kg": 65932.0
+        },
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 6,
+          "feas_rate": 0.02553191489361702,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 25,
+            "g2_transonic_cruise_prop": 15,
+            "g3_tofl_vapp_tailstrike": 142,
+            "g4_tailless_trim_stab": 47
+          },
+          "best_source_fuel_kg": 99342.0
+        },
+        "d_w_to_train_min": 0.1439
+      },
+      {
+        "task_id": "FA_HotHigh_04",
+        "split": "Test_FastAdapt_12",
+        "stratum": "hot_high",
+        "M_cr": 2.1257,
+        "R_cr_km": 6536.6,
+        "m_pay_kg": 10696.0,
+        "TOFL_max_m": 3592.2,
+        "shift_name": "hot_high",
+        "source_stats_nominal": {
+          "n_ok": 235,
+          "n_feas": 37,
+          "feas_rate": 0.1574468085106383,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 31,
+            "g2_transonic_cruise_prop": 80,
+            "g3_tofl_vapp_tailstrike": 41,
+            "g4_tailless_trim_stab": 46
+          },
+          "best_source_fuel_kg": 64342.8
+        },
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 3,
+          "feas_rate": 0.01276595744680851,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 16,
+            "g2_transonic_cruise_prop": 24,
+            "g3_tofl_vapp_tailstrike": 162,
+            "g4_tailless_trim_stab": 30
+          },
+          "best_source_fuel_kg": 97686.2
+        },
+        "d_w_to_train_min": 0.1707
+      },
+      {
+        "task_id": "FA_TSFC8_01",
+        "split": "Test_FastAdapt_12",
+        "stratum": "tsfc_plus8",
+        "M_cr": 1.9996,
+        "R_cr_km": 5733.5,
+        "m_pay_kg": 11039.4,
+        "TOFL_max_m": 2818.6,
+        "shift_name": "tsfc_plus8",
+        "source_stats_nominal": {
+          "n_ok": 235,
+          "n_feas": 24,
+          "feas_rate": 0.10212765957446808,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 14,
+            "g2_transonic_cruise_prop": 42,
+            "g3_tofl_vapp_tailstrike": 102,
+            "g4_tailless_trim_stab": 53
+          },
+          "best_source_fuel_kg": 61028.4
+        },
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 17,
+          "feas_rate": 0.07234042553191489,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 15,
+            "g2_transonic_cruise_prop": 35,
+            "g3_tofl_vapp_tailstrike": 122,
+            "g4_tailless_trim_stab": 46
+          },
+          "best_source_fuel_kg": 68754.8
+        },
+        "d_w_to_train_min": 0.1412
+      },
+      {
+        "task_id": "FA_TSFC8_02",
+        "split": "Test_FastAdapt_12",
+        "stratum": "tsfc_plus8",
+        "M_cr": 1.6926,
+        "R_cr_km": 4598.2,
+        "m_pay_kg": 11013.1,
+        "TOFL_max_m": 2725.2,
+        "shift_name": "tsfc_plus8",
+        "source_stats_nominal": {
+          "n_ok": 235,
+          "n_feas": 30,
+          "feas_rate": 0.1276595744680851,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 11,
+            "g2_transonic_cruise_prop": 39,
+            "g3_tofl_vapp_tailstrike": 85,
+            "g4_tailless_trim_stab": 70
+          },
+          "best_source_fuel_kg": 44989.8
+        },
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 26,
+          "feas_rate": 0.11063829787234042,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 11,
+            "g2_transonic_cruise_prop": 29,
+            "g3_tofl_vapp_tailstrike": 101,
+            "g4_tailless_trim_stab": 68
+          },
+          "best_source_fuel_kg": 49384.0
+        },
+        "d_w_to_train_min": 0.1531
+      },
+      {
+        "task_id": "FA_TSFC8_03",
+        "split": "Test_FastAdapt_12",
+        "stratum": "tsfc_plus8",
+        "M_cr": 2.0822,
+        "R_cr_km": 7073.6,
+        "m_pay_kg": 10271.1,
+        "TOFL_max_m": 3585.7,
+        "shift_name": "tsfc_plus8",
+        "source_stats_nominal": {
+          "n_ok": 235,
+          "n_feas": 25,
+          "feas_rate": 0.10638297872340426,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 61,
+            "g2_transonic_cruise_prop": 67,
+            "g3_tofl_vapp_tailstrike": 45,
+            "g4_tailless_trim_stab": 37
+          },
+          "best_source_fuel_kg": 71068.7
+        },
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 8,
+          "feas_rate": 0.03404255319148936,
+          "dominant_constraint": "g1_tank_cabin_closure",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 105,
+            "g2_transonic_cruise_prop": 53,
+            "g3_tofl_vapp_tailstrike": 49,
+            "g4_tailless_trim_stab": 20
+          },
+          "best_source_fuel_kg": 80741.4
+        },
+        "d_w_to_train_min": 0.1557
+      },
+      {
+        "task_id": "FA_TSFC8_04",
+        "split": "Test_FastAdapt_12",
+        "stratum": "tsfc_plus8",
+        "M_cr": 1.859,
+        "R_cr_km": 6828.3,
+        "m_pay_kg": 9533.9,
+        "TOFL_max_m": 3214.1,
+        "shift_name": "tsfc_plus8",
+        "source_stats_nominal": {
+          "n_ok": 235,
+          "n_feas": 30,
+          "feas_rate": 0.1276595744680851,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 24,
+            "g2_transonic_cruise_prop": 44,
+            "g3_tofl_vapp_tailstrike": 84,
+            "g4_tailless_trim_stab": 53
+          },
+          "best_source_fuel_kg": 68024.8
+        },
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 15,
+          "feas_rate": 0.06382978723404255,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 54,
+            "g2_transonic_cruise_prop": 41,
+            "g3_tofl_vapp_tailstrike": 84,
+            "g4_tailless_trim_stab": 41
+          },
+          "best_source_fuel_kg": 85056.3
+        },
+        "d_w_to_train_min": 0.1453
+      },
+      {
+        "task_id": "FA_CGHalf_01",
+        "split": "Test_FastAdapt_12",
+        "stratum": "cg_half_trim",
+        "M_cr": 2.0956,
+        "R_cr_km": 5641.8,
+        "m_pay_kg": 13231.8,
+        "TOFL_max_m": 2961.7,
+        "shift_name": "cg_half_trim",
+        "source_stats_nominal": {
+          "n_ok": 235,
+          "n_feas": 26,
+          "feas_rate": 0.11063829787234042,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 20,
+            "g2_transonic_cruise_prop": 55,
+            "g3_tofl_vapp_tailstrike": 86,
+            "g4_tailless_trim_stab": 48
+          },
+          "best_source_fuel_kg": 63904.7
+        },
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 7,
+          "feas_rate": 0.029787234042553193,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 9,
+            "g2_transonic_cruise_prop": 40,
+            "g3_tofl_vapp_tailstrike": 64,
+            "g4_tailless_trim_stab": 115
+          },
+          "best_source_fuel_kg": 68900.2
+        },
+        "d_w_to_train_min": 0.1684
+      },
+      {
+        "task_id": "FA_CGHalf_02",
+        "split": "Test_FastAdapt_12",
+        "stratum": "cg_half_trim",
+        "M_cr": 1.448,
+        "R_cr_km": 4880.4,
+        "m_pay_kg": 9623.6,
+        "TOFL_max_m": 2757.1,
+        "shift_name": "cg_half_trim",
+        "source_stats_nominal": {
+          "n_ok": 235,
+          "n_feas": 34,
+          "feas_rate": 0.14468085106382977,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 11,
+            "g2_transonic_cruise_prop": 28,
+            "g3_tofl_vapp_tailstrike": 91,
+            "g4_tailless_trim_stab": 71
+          },
+          "best_source_fuel_kg": 46954.5
+        },
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 17,
+          "feas_rate": 0.07234042553191489,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 7,
+            "g2_transonic_cruise_prop": 24,
+            "g3_tofl_vapp_tailstrike": 60,
+            "g4_tailless_trim_stab": 127
+          },
+          "best_source_fuel_kg": 52677.1
+        },
+        "d_w_to_train_min": 0.1798
+      },
+      {
+        "task_id": "FA_CGHalf_03",
+        "split": "Test_FastAdapt_12",
+        "stratum": "cg_half_trim",
+        "M_cr": 1.9923,
+        "R_cr_km": 4521.7,
+        "m_pay_kg": 11867.2,
+        "TOFL_max_m": 2878.6,
+        "shift_name": "cg_half_trim",
+        "source_stats_nominal": {
+          "n_ok": 235,
+          "n_feas": 35,
+          "feas_rate": 0.14893617021276595,
+          "dominant_constraint": "g2_transonic_cruise_prop",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 11,
+            "g2_transonic_cruise_prop": 69,
+            "g3_tofl_vapp_tailstrike": 55,
+            "g4_tailless_trim_stab": 65
+          },
+          "best_source_fuel_kg": 46077.4
+        },
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 14,
+          "feas_rate": 0.059574468085106386,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 6,
+            "g2_transonic_cruise_prop": 51,
+            "g3_tofl_vapp_tailstrike": 36,
+            "g4_tailless_trim_stab": 128
+          },
+          "best_source_fuel_kg": 49898.8
+        },
+        "d_w_to_train_min": 0.1502
+      },
+      {
+        "task_id": "FA_CGHalf_04",
+        "split": "Test_FastAdapt_12",
+        "stratum": "cg_half_trim",
+        "M_cr": 1.8873,
+        "R_cr_km": 5629.3,
+        "m_pay_kg": 12555.2,
+        "TOFL_max_m": 2978.8,
+        "shift_name": "cg_half_trim",
+        "source_stats_nominal": {
+          "n_ok": 235,
+          "n_feas": 29,
+          "feas_rate": 0.12340425531914893,
+          "dominant_constraint": "g3_tofl_vapp_tailstrike",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 15,
+            "g2_transonic_cruise_prop": 50,
+            "g3_tofl_vapp_tailstrike": 77,
+            "g4_tailless_trim_stab": 64
+          },
+          "best_source_fuel_kg": 60795.8
+        },
+        "source_stats": {
+          "n_ok": 235,
+          "n_feas": 10,
+          "feas_rate": 0.0425531914893617,
+          "dominant_constraint": "g4_tailless_trim_stab",
+          "dom_counts": {
+            "g1_tank_cabin_closure": 6,
+            "g2_transonic_cruise_prop": 34,
+            "g3_tofl_vapp_tailstrike": 56,
+            "g4_tailless_trim_stab": 129
+          },
+          "best_source_fuel_kg": 66828.3
+        },
+        "d_w_to_train_min": 0.1581
+      }
+    ]
+  }
+}
