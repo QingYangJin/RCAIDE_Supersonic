@@ -1,0 +1,401 @@
+{
+  "schema": "concorde_stage33_l3_rans_audit_v1",
+  "generated_at": "2026-12-26T12:24:38+0800",
+  "elapsed_min": 6.41,
+  "total_core_hours": 1.211,
+  "solver_recipe": "SU2 8.5.0 SOLVER=RANS, KIND_TURB_MODEL=SA, MARKER_HEATFLUX=(airframe,0.0) adiabatic no-slip, HLLC+MUSCL+VENKAT(0.05)+CFL_ADAPT",
+  "cases": [
+    {
+      "case_id": "C_BASE_M202",
+      "role": "C_BASE_000",
+      "task_id": "P3_ID_M202_ConcordeNom",
+      "mach": 2.02,
+      "altitude_m": 17283.6,
+      "aoa_deg": 4.5,
+      "mesh": {
+        "nodes": 49139,
+        "volume_tets": 262327,
+        "markers": {
+          "airframe": 19802,
+          "symmetry": 4640,
+          "farfield": 482
+        },
+        "airframe_half_area_m2": 549.2621881219814,
+        "min_abs_tet_vol_m3": 3.2740687895863318e-06,
+        "zero_vol_tets": 0,
+        "pos_vol_frac": 1.0,
+        "mixed_sign": false,
+        "elapsed_s": 6.35,
+        "mesh_tier": 0,
+        "lc_effective_m": 0.28,
+        "te_gap_m": 0.001,
+        "mesh_type": "unstructured_nearwall_refined_tet",
+        "has_prism_layers": false,
+        "est_first_cell_height_m": 0.2286
+      },
+      "euler_plus_cf": {
+        "returncode": 0,
+        "elapsed_s": 72.35,
+        "core_s": 868.2,
+        "iterations": 600,
+        "rms_last": -4.03224944,
+        "CL": 0.14203451031666664,
+        "CD_pressure": 0.014193127559,
+        "CD_friction": 0.005077,
+        "CD_total": 0.01927,
+        "LD_total": 7.3706,
+        "CMy": -0.0017556087103333333,
+        "Re": 98505289.12693252,
+        "Cf": 0.0015793483624134174,
+        "passed_window_1e4": true
+      },
+      "sa_rans": {
+        "returncode": 0,
+        "elapsed_s": 18.42,
+        "core_s": 221.04,
+        "iterations": 139,
+        "rms_first": -2.669618836,
+        "rms_last": -4.903148525,
+        "CL": 0.12748687891333332,
+        "CD_total": 0.015948593698000002,
+        "LD_total": 7.9936,
+        "CMy": 0.0062182502771333335,
+        "CL_span_30": 1.3784799999999597e-05,
+        "CD_span_30": 6.087799999977828e-07,
+        "passed_window_1e4": true,
+        "y_plus_flatplate_est": 36391.5,
+        "surface_cp_percentiles": {
+          "p05": -0.1174,
+          "p50": -0.0183,
+          "p95": 0.1133
+        },
+        "surface_cp_csv": "validation/l3_rans_slices/C_BASE_M202_surface_cp.csv",
+        "sym_mach_csv": "validation/l3_rans_slices/C_BASE_M202_sym_mach.csv",
+        "sym_slice_pts": 6498
+      },
+      "diff_rans_vs_euler_pct": {
+        "CL": -10.24,
+        "CD_total": -17.24,
+        "LD_total": 8.45,
+        "CMy": 454.19
+      }
+    },
+    {
+      "case_id": "C_BASE_M238",
+      "role": "C_BASE_000",
+      "task_id": "P3_OOD_M238_HighMach",
+      "mach": 2.38,
+      "altitude_m": 19363.7,
+      "aoa_deg": 4.2,
+      "mesh": {
+        "nodes": 49139,
+        "volume_tets": 262327,
+        "markers": {
+          "airframe": 19802,
+          "symmetry": 4640,
+          "farfield": 482
+        },
+        "airframe_half_area_m2": 549.2621881219814,
+        "min_abs_tet_vol_m3": 3.2740687895863318e-06,
+        "zero_vol_tets": 0,
+        "pos_vol_frac": 1.0,
+        "mixed_sign": false,
+        "elapsed_s": 6.35,
+        "mesh_tier": 0,
+        "lc_effective_m": 0.28,
+        "te_gap_m": 0.001,
+        "mesh_type": "unstructured_nearwall_refined_tet",
+        "has_prism_layers": false,
+        "est_first_cell_height_m": 0.2286
+      },
+      "euler_plus_cf": {
+        "returncode": 0,
+        "elapsed_s": 73.69,
+        "core_s": 884.28,
+        "iterations": 600,
+        "rms_last": -2.383343073,
+        "CL": 0.11042276324666664,
+        "CD_pressure": 0.011583000206,
+        "CD_friction": 0.004762,
+        "CD_total": 0.016345,
+        "LD_total": 6.7559,
+        "CMy": -0.0007331507778866667,
+        "Re": 83605329.42706034,
+        "Cf": 0.001481186916413468,
+        "passed_window_1e4": true
+      },
+      "sa_rans": {
+        "returncode": 0,
+        "elapsed_s": 17.64,
+        "core_s": 211.68,
+        "iterations": 135,
+        "rms_first": -2.688863709,
+        "rms_last": -4.804578194,
+        "CL": 0.10104771298666668,
+        "CD_total": 0.013476343485333334,
+        "LD_total": 7.4982,
+        "CMy": 0.0055777801308,
+        "CL_span_30": 5.1410999999945695e-06,
+        "CD_span_30": 2.4151999999943996e-07,
+        "passed_window_1e4": true,
+        "y_plus_flatplate_est": 29911.8,
+        "surface_cp_percentiles": {
+          "p05": -0.084,
+          "p50": -0.0097,
+          "p95": 0.1133
+        },
+        "surface_cp_csv": "validation/l3_rans_slices/C_BASE_M238_surface_cp.csv",
+        "sym_mach_csv": "validation/l3_rans_slices/C_BASE_M238_sym_mach.csv",
+        "sym_slice_pts": 6498
+      },
+      "diff_rans_vs_euler_pct": {
+        "CL": -8.49,
+        "CD_total": -17.55,
+        "LD_total": 10.99,
+        "CMy": 860.8
+      }
+    },
+    {
+      "case_id": "CHAMP_M202_Nom",
+      "role": "champion_WarmStart_CEI",
+      "task_id": "P3_ID_M202_ConcordeNom",
+      "mach": 2.02,
+      "altitude_m": 17283.6,
+      "aoa_deg": 3.559,
+      "mesh": {
+        "nodes": 52019,
+        "volume_tets": 279633,
+        "markers": {
+          "airframe": 20579,
+          "symmetry": 4367,
+          "farfield": 482
+        },
+        "airframe_half_area_m2": 551.7389336418921,
+        "min_abs_tet_vol_m3": 2.1331280244024787e-06,
+        "zero_vol_tets": 0,
+        "pos_vol_frac": 1.0,
+        "mixed_sign": false,
+        "elapsed_s": 5.62,
+        "mesh_tier": 0,
+        "lc_effective_m": 0.28,
+        "te_gap_m": 0.001,
+        "mesh_type": "unstructured_nearwall_refined_tet",
+        "has_prism_layers": false,
+        "est_first_cell_height_m": 0.2286
+      },
+      "euler_plus_cf": {
+        "returncode": 0,
+        "elapsed_s": 13.37,
+        "core_s": 160.44,
+        "iterations": 91,
+        "rms_last": -2.06193869,
+        "CL": 0.12602922426666666,
+        "CD_pressure": 0.011668333412666664,
+        "CD_friction": 0.004737,
+        "CD_total": 0.016405,
+        "LD_total": 7.6824,
+        "CMy": 0.0007058977105366665,
+        "Re": 114346552.85236299,
+        "Cf": 0.0015468076579296256,
+        "passed_window_1e4": true
+      },
+      "sa_rans": {
+        "returncode": 0,
+        "elapsed_s": 16.97,
+        "core_s": 203.64,
+        "iterations": 121,
+        "rms_first": -2.702647729,
+        "rms_last": -3.937773482,
+        "CL": 0.10696337939333332,
+        "CD_total": 0.012872188026999997,
+        "LD_total": 8.3097,
+        "CMy": 0.006501009165233333,
+        "CL_span_30": 8.63209999998893e-06,
+        "CD_span_30": 2.7682800000008306e-06,
+        "passed_window_1e4": true,
+        "y_plus_flatplate_est": 36014.7,
+        "surface_cp_percentiles": {
+          "p05": -0.1179,
+          "p50": -0.0211,
+          "p95": 0.0961
+        },
+        "surface_cp_csv": "validation/l3_rans_slices/CHAMP_M202_Nom_surface_cp.csv",
+        "sym_mach_csv": "validation/l3_rans_slices/CHAMP_M202_Nom_sym_mach.csv",
+        "sym_slice_pts": 5996
+      },
+      "diff_rans_vs_euler_pct": {
+        "CL": -15.13,
+        "CD_total": -21.53,
+        "LD_total": 8.16,
+        "CMy": 820.96
+      }
+    },
+    {
+      "case_id": "CHAMP_M202_Adapt",
+      "role": "champion_MSCA_v2_Adapted",
+      "task_id": "P3_ADAPT_M202_HiddenShift",
+      "mach": 2.02,
+      "altitude_m": 17283.6,
+      "aoa_deg": 4.155,
+      "mesh": {
+        "nodes": 71141,
+        "volume_tets": 392773,
+        "markers": {
+          "airframe": 23860,
+          "symmetry": 4284,
+          "farfield": 482
+        },
+        "airframe_half_area_m2": 608.8991224219529,
+        "min_abs_tet_vol_m3": 4.175045488982819e-06,
+        "zero_vol_tets": 0,
+        "pos_vol_frac": 1.0,
+        "mixed_sign": false,
+        "elapsed_s": 7.52,
+        "mesh_tier": 0,
+        "lc_effective_m": 0.28,
+        "te_gap_m": 0.001,
+        "mesh_type": "unstructured_nearwall_refined_tet",
+        "has_prism_layers": false,
+        "est_first_cell_height_m": 0.2286
+      },
+      "euler_plus_cf": {
+        "returncode": 0,
+        "elapsed_s": 42.84,
+        "core_s": 514.08,
+        "iterations": 243,
+        "rms_last": -3.340426081,
+        "CL": 0.12113185288666667,
+        "CD_pressure": 0.012804962410666665,
+        "CD_friction": 0.004678,
+        "CD_total": 0.017483,
+        "LD_total": 6.9287,
+        "CMy": 0.009762050297633332,
+        "Re": 104749494.22560729,
+        "Cf": 0.0015658226613909062,
+        "passed_window_1e4": true
+      },
+      "sa_rans": {
+        "returncode": 0,
+        "elapsed_s": 24.81,
+        "core_s": 297.72,
+        "iterations": 124,
+        "rms_first": -2.729938924,
+        "rms_last": -3.975558325,
+        "CL": 0.10595883987666667,
+        "CD_total": 0.014707155085666668,
+        "LD_total": 7.2046,
+        "CMy": 0.015398549711999998,
+        "CL_span_30": 4.177299999991169e-06,
+        "CD_span_30": 1.7562400000011025e-06,
+        "passed_window_1e4": true,
+        "y_plus_flatplate_est": 36235.4,
+        "surface_cp_percentiles": {
+          "p05": -0.0947,
+          "p50": -0.0347,
+          "p95": 0.1207
+        },
+        "surface_cp_csv": "validation/l3_rans_slices/CHAMP_M202_Adapt_surface_cp.csv",
+        "sym_mach_csv": "validation/l3_rans_slices/CHAMP_M202_Adapt_sym_mach.csv",
+        "sym_slice_pts": 5942
+      },
+      "diff_rans_vs_euler_pct": {
+        "CL": -12.53,
+        "CD_total": -15.88,
+        "LD_total": 3.98,
+        "CMy": 57.74
+      }
+    },
+    {
+      "case_id": "CHAMP_M238_OOD",
+      "role": "champion_LogCEI",
+      "task_id": "P3_OOD_M238_HighMach",
+      "mach": 2.38,
+      "altitude_m": 19363.7,
+      "aoa_deg": 5.456,
+      "mesh": {
+        "nodes": 87773,
+        "volume_tets": 467566,
+        "markers": {
+          "airframe": 28566,
+          "symmetry": 4800,
+          "farfield": 484
+        },
+        "airframe_half_area_m2": 767.6995638070309,
+        "min_abs_tet_vol_m3": 1.3185425352282104e-06,
+        "zero_vol_tets": 0,
+        "pos_vol_frac": 1.0,
+        "mixed_sign": false,
+        "elapsed_s": 28.38,
+        "mesh_tier": 1,
+        "lc_effective_m": 0.28,
+        "te_gap_m": 0.001,
+        "mesh_type": "unstructured_nearwall_refined_tet",
+        "has_prism_layers": false,
+        "est_first_cell_height_m": 0.2286
+      },
+      "euler_plus_cf": {
+        "returncode": 0,
+        "elapsed_s": 21.86,
+        "core_s": 262.32,
+        "iterations": 91,
+        "rms_last": -7.9063022,
+        "CL": 0.13377091442666666,
+        "CD_pressure": 0.016713729284999996,
+        "CD_friction": 0.004156,
+        "CD_total": 0.02087,
+        "LD_total": 6.4098,
+        "CMy": 0.0041370101386666676,
+        "Re": 109319787.9554972,
+        "Cf": 0.001426453409111661,
+        "passed_window_1e4": true
+      },
+      "sa_rans": {
+        "returncode": 0,
+        "elapsed_s": 29.38,
+        "core_s": 352.56,
+        "iterations": 121,
+        "rms_first": -2.646390314,
+        "rms_last": -4.703152864,
+        "CL": 0.12190094456666668,
+        "CD_total": 0.018323768648,
+        "LD_total": 6.6526,
+        "CMy": 0.009458606426166666,
+        "CL_span_30": 3.966600000002152e-06,
+        "CD_span_30": 3.157659999999257e-06,
+        "passed_window_1e4": true,
+        "y_plus_flatplate_est": 29353.9,
+        "surface_cp_percentiles": {
+          "p05": -0.0962,
+          "p50": -0.0163,
+          "p95": 0.1347
+        },
+        "surface_cp_csv": "validation/l3_rans_slices/CHAMP_M238_OOD_surface_cp.csv",
+        "sym_mach_csv": "validation/l3_rans_slices/CHAMP_M238_OOD_sym_mach.csv",
+        "sym_slice_pts": 7988
+      },
+      "diff_rans_vs_euler_pct": {
+        "CL": -8.87,
+        "CD_total": -12.2,
+        "LD_total": 3.79,
+        "CMy": 128.63
+      }
+    }
+  ],
+  "ranking_consistency": {
+    "Ma2.02_Nom": {
+      "delta_LD_euler": 0.3118,
+      "delta_LD_rans": 0.3161,
+      "ld_direction_consistent": true
+    },
+    "Ma2.02_Adapt": {
+      "delta_LD_euler": -0.4419,
+      "delta_LD_rans": -0.789,
+      "ld_direction_consistent": true
+    },
+    "Ma2.38_OOD": {
+      "delta_LD_euler": -0.3461,
+      "delta_LD_rans": -0.8456,
+      "ld_direction_consistent": true
+    }
+  }
+}
