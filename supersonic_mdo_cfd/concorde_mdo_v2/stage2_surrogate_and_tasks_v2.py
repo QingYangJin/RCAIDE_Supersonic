@@ -112,10 +112,45 @@ def encode_concorde_task_5d(tau_5d: np.ndarray) -> np.ndarray:
 
 
 # ---------------------------------------------------------------------------
-# 16D ARD Matérn-5/2 GP with Smoothness Regularization
+# 16D ARD Matérn-5/2 GP with Ridge Physics + TE-Gap Mean Function
 # ---------------------------------------------------------------------------
+PHYS_FEAT_NAMES_8D = (
+    "AR", "half_span_m", "lam_le_min_deg", "lam_le_max_deg",
+    "wing_vol_full_m3", "fuse_vol_m3", "mac_m", "x_le_mac_m",
+)
+
+
+def extract_phys_features_8d(pf: dict[str, Any]) -> np.ndarray:
+    """8 exact analytical geometry features deterministically derived from ConcordeDesign19D."""
+    return np.array([
+        float(pf["AR"]),
+        float(pf["half_span_m"]),
+        float(pf["lam_le_min_deg"]),
+        float(pf["lam_le_max_deg"]),
+        float(pf["wing_vol_full_m3"]),
+        float(pf["fuse_vol_m3"]),
+        float(pf["mac_m"]),
+        float(pf["x_le_mac_m"]),
+    ], dtype=np.float64)
+
+
+def extract_te_covariates_2d(te_gap: float) -> np.ndarray:
+    """2D trailing-edge mesh-tier nuisance covariates: [te_gap/0.002, I(te_gap>0)]."""
+    tg = max(0.0, float(te_gap))
+    return np.array([tg / 0.0020, 1.0 if tg > 1e-6 else 0.0], dtype=np.float64)
+
+
+def build_ridge_features(u16: np.ndarray, phys8: np.ndarray, te2: np.ndarray | None = None) -> np.ndarray:
+    u16 = np.atleast_2d(np.asarray(u16, dtype=np.float64))
+    phys8 = np.atleast_2d(np.asarray(phys8, dtype=np.float64))
+    if te2 is None:
+        return np.hstack([u16, phys8])
+    te2 = np.atleast_2d(np.asarray(te2, dtype=np.float64))
+    return np.hstack([u16, phys8, te2])
+
+
 class ARDMatern52GP16D:
-    """Exact 16D ARD Matérn-5/2 Gaussian Process with log-lengthscale smoothness regularization."""
+    """Exact 16D ARD Matérn-5/2 GP with GCV-tuned Ridge linear trend (16D + 8D exact physics [+ 2D TE-gap])."""
 
     def __init__(self, reg_ls: float = 0.06, reg_os: float = 0.04, n_iters: int = 120, lr: float = 0.08):
         self.reg_ls = float(reg_ls)
@@ -130,6 +165,14 @@ class ARDMatern52GP16D:
         self.noise = 1e-3
         self.L = None
         self.alpha: np.ndarray | None = None
+        # Optional Ridge trend parameters
+        self.use_ridge = False
+        self.use_te = False
+        self.m_mean: np.ndarray | None = None
+        self.m_std: np.ndarray | None = None
+        self.ridge_beta: np.ndarray | None = None
+        self.ridge_b0: float = 0.0
+        self.ridge_alpha: float = 1.0
 
     @staticmethod
     def _kernel_np(x1: np.ndarray, x2: np.ndarray, ls: np.ndarray, os_val: float) -> np.ndarray:
@@ -138,18 +181,66 @@ class ARDMatern52GP16D:
         r = SQRT5 * cdist(z1, z2, metric="euclidean")
         return float(os_val) * (1.0 + r + (r * r) / 3.0) * np.exp(-r)
 
-    def fit(self, X: np.ndarray, y: np.ndarray) -> "ARDMatern52GP16D":
+    def _fit_ridge_gcv(self, M: np.ndarray, y: np.ndarray) -> np.ndarray:
+        """Fit closed-form SVD Ridge with GCV alpha selection strictly inside the training fold."""
+        n, p = M.shape
+        self.m_mean = np.mean(M, axis=0)
+        sd = np.std(M, axis=0)
+        self.m_std = np.where(sd > 1e-9, sd, 1.0)
+        Z = (M - self.m_mean[None, :]) / self.m_std[None, :]
+        b0 = float(np.mean(y))
+        yc = y - b0
+
+        U, s, Vt = np.linalg.svd(Z, full_matrices=False)
+        Uty = U.T @ yc
+        s2 = s * s
+        best_gcv = float("inf")
+        best_a = 10.0
+        for a in (0.1, 0.3, 1.0, 3.0, 10.0, 30.0, 100.0):
+            filt = s2 / (s2 + a)
+            yhat_c = U @ (filt * Uty)
+            rss = float(np.sum((yc - yhat_c) ** 2))
+            dof = float(np.sum(filt)) + 1.0
+            denom = max(1.0 - dof / max(n, 1), 0.05)
+            gcv = (rss / max(n, 1)) / (denom * denom)
+            if gcv < best_gcv:
+                best_gcv = gcv
+                best_a = a
+
+        self.ridge_alpha = float(best_a)
+        self.ridge_b0 = b0
+        self.ridge_beta = Vt.T @ ((s / (s2 + best_a)) * Uty)
+        self.use_ridge = True
+        return b0 + Z @ self.ridge_beta
+
+    def _predict_ridge(self, M_q: np.ndarray | None) -> np.ndarray:
+        if not self.use_ridge or M_q is None:
+            return np.zeros(1, dtype=np.float64)
+        Mq = np.atleast_2d(np.asarray(M_q, dtype=np.float64))
+        Zq = (Mq - self.m_mean[None, :]) / self.m_std[None, :]
+        return self.ridge_b0 + Zq @ self.ridge_beta
+
+    def fit(self, X: np.ndarray, y: np.ndarray, M_lin: np.ndarray | None = None, use_te: bool = False) -> "ARDMatern52GP16D":
         torch.set_num_threads(1)
         X = np.asarray(X, dtype=np.float64)
         y = np.asarray(y, dtype=np.float64)
         mask = np.isfinite(y)
         X, y = X[mask], y[mask]
+        self.use_te = bool(use_te)
+        if M_lin is not None:
+            M_lin = np.asarray(M_lin, dtype=np.float64)[mask]
+            y_lin = self._fit_ridge_gcv(M_lin, y)
+            y_res = y - y_lin
+        else:
+            self.use_ridge = False
+            y_res = y
+
         n, d = X.shape
         self.X = X.copy()
-        self.y_mean = float(np.mean(y))
-        sd = float(np.std(y))
+        self.y_mean = float(np.mean(y_res))
+        sd = float(np.std(y_res))
         self.y_std = sd if sd > 1e-9 else 1.0
-        yn = (y - self.y_mean) / self.y_std
+        yn = (y_res - self.y_mean) / self.y_std
 
         ls0 = 1.5 * math.sqrt(d / 16.0)
         log_ls0 = math.log(ls0)
@@ -170,7 +261,7 @@ class ARDMatern52GP16D:
             opt.zero_grad()
             ls_c = torch.exp(torch.clamp(log_ls, math.log(0.15), math.log(25.0)))
             os_c = torch.exp(torch.clamp(log_os, math.log(0.05), math.log(25.0)))
-            sn_c = torch.exp(torch.clamp(log_sn, math.log(1e-5), math.log(0.35)))
+            sn_c = torch.exp(torch.clamp(log_sn, math.log(1e-5), math.log(0.50)))
 
             Z = Xt / ls_c[None, :]
             sq_dist = torch.cdist(Z, Z, p=2.0).pow(2)
@@ -216,10 +307,12 @@ class ARDMatern52GP16D:
                 continue
         self.alpha = cho_solve(self.L, yn, check_finite=False)
 
-    def predict(self, X_q: np.ndarray, return_std: bool = False):
+    def predict(self, X_q: np.ndarray, M_lin_q: np.ndarray | None = None, return_std: bool = False):
         X_q = np.atleast_2d(np.asarray(X_q, dtype=np.float64))
         Ks = self._kernel_np(self.X, X_q, self.ls, self.os)
         mu = self.y_mean + self.y_std * (Ks.T @ self.alpha)
+        if self.use_ridge and M_lin_q is not None:
+            mu = mu + self._predict_ridge(M_lin_q)
         if not return_std:
             return mu
         v = cho_solve(self.L, Ks, check_finite=False)
@@ -227,11 +320,21 @@ class ARDMatern52GP16D:
         return mu, self.y_std * np.sqrt(var_n)
 
     def to_state_dict(self) -> dict[str, Any]:
-        return dict(
+        sd = dict(
             y_mean=self.y_mean, y_std=self.y_std,
             ls=self.ls.tolist(), os=self.os, noise=self.noise,
             alpha=self.alpha.tolist(),
+            use_ridge=self.use_ridge, use_te=self.use_te,
         )
+        if self.use_ridge:
+            sd.update(
+                m_mean=self.m_mean.tolist(),
+                m_std=self.m_std.tolist(),
+                ridge_beta=self.ridge_beta.tolist(),
+                ridge_b0=self.ridge_b0,
+                ridge_alpha=self.ridge_alpha,
+            )
+        return sd
 
     @classmethod
     def from_state_dict(cls, X_train: np.ndarray, sd: dict[str, Any]) -> "ARDMatern52GP16D":
@@ -243,17 +346,29 @@ class ARDMatern52GP16D:
         obj.os = float(sd["os"])
         obj.noise = float(sd["noise"])
         obj.alpha = np.asarray(sd["alpha"], dtype=np.float64)
+        obj.use_ridge = bool(sd.get("use_ridge", False))
+        obj.use_te = bool(sd.get("use_te", False))
+        if obj.use_ridge:
+            obj.m_mean = np.asarray(sd["m_mean"], dtype=np.float64)
+            obj.m_std = np.asarray(sd["m_std"], dtype=np.float64)
+            obj.ridge_beta = np.asarray(sd["ridge_beta"], dtype=np.float64)
+            obj.ridge_b0 = float(sd["ridge_b0"])
+            obj.ridge_alpha = float(sd.get("ridge_alpha", 1.0))
         n = len(obj.X)
         K = obj._kernel_np(obj.X, obj.X, obj.ls, obj.os) + (obj.noise + 1e-6) * np.eye(n)
         obj.L = cho_factor(K, lower=True, check_finite=False)
         return obj
 
 
-def extract_source_targets_v2(eval_records: list[dict[str, Any]]) -> tuple[np.ndarray, dict[str, np.ndarray], list[dict[str, Any]]]:
-    """Extract 16D unit equal-area geometry matrix + 33 aero targets + 12 Mach-plane volume boom targets."""
+def extract_source_targets_v2(
+    eval_records: list[dict[str, Any]],
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict[str, np.ndarray], list[dict[str, Any]]]:
+    """Extract 16D unit geom + 8D exact analytical physics + 2D TE-gap covariates + 33 aero + 12 boom targets."""
     ok_recs = [ev for ev in eval_records if ev.get("status") == "OK"]
     n = len(ok_recs)
     U_geom = np.empty((n, 16), dtype=np.float64)
+    P_phys = np.empty((n, 8), dtype=np.float64)
+    TE_cov = np.empty((n, 2), dtype=np.float64)
     targets: dict[str, np.ndarray] = {}
     for mk in MULTI_AOA_MACHS:
         for tn in TARGET_NAMES_MULTI:
@@ -268,6 +383,9 @@ def extract_source_targets_v2(eval_records: list[dict[str, Any]]) -> tuple[np.nd
         d19 = ConcordeDesign19D.from_dict_compat(ev["l0"]["design_19d"])
         U_geom[i] = d19.to_unit()[:16]
         pf = compute_concorde_v2_planform(d19)
+        P_phys[i] = extract_phys_features_8d(pf)
+        te_gap = float(((ev.get("mesh") or {}).get("boolean") or {}).get("te_gap", 0.0))
+        TE_cov[i] = extract_te_covariates_2d(te_gap)
         mac_m = float(pf["mac_m"])
         x_le_mac = float(pf["x_le_mac_m"])
 
@@ -302,30 +420,42 @@ def extract_source_targets_v2(eval_records: list[dict[str, Any]]) -> tuple[np.nd
                 targets[f"AV{mk}_max"][i] = float(fd["A_V_max_m2"])
                 targets[f"AV{mk}_nslope"][i] = float(fd["nose_slope_max_m"])
 
-    return U_geom, targets, ok_recs
+    return U_geom, P_phys, TE_cov, targets, ok_recs
 
 
 class ConcordeV2Surrogate16D:
-    """Fast 16D ARD GP aerodynamic + Mach-plane boom surrogate for mission_concorde_5d.py."""
+    """Fast 16D Ridge(+8D exact physics + TE-gap de-bias) + ARD Matérn-5/2 GP surrogate (canonical sharp-TE eval)."""
 
-    def __init__(self, X_train: np.ndarray, models: dict[str, ARDMatern52GP16D]):
+    def __init__(self, X_train: np.ndarray, models: dict[str, ARDMatern52GP16D], eval_te_gap: float = 0.0):
         self.X_train = np.asarray(X_train, dtype=np.float64)
         self.models = models
+        self.eval_te_gap = float(eval_te_gap)
 
-    def predict_eval_record(self, d19: ConcordeDesign19D, design_id: str = "surr") -> dict[str, Any]:
+    def predict_eval_record(self, d19: ConcordeDesign19D, design_id: str = "surr", te_gap: float | None = None) -> dict[str, Any]:
         l0 = evaluate_l0_gate_v2(d19, verify_manifold=False)
         if not l0.passed:
             return dict(design_id=design_id, status="L0_FAIL", l0=l0.to_dict(), cases=[], mach_derivatives={})
 
         u16 = d19.to_unit()[:16].reshape(1, 16)
         pf = compute_concorde_v2_planform(d19)
+        p8 = extract_phys_features_8d(pf).reshape(1, 8)
+        tg = self.eval_te_gap if te_gap is None else float(te_gap)
+        te2 = extract_te_covariates_2d(tg).reshape(1, 2)
+        m_no_te = build_ridge_features(u16, p8, None)
+        m_with_te = build_ridge_features(u16, p8, te2)
+
         sref = float(pf["S_ref_full_m2"])
         mac_m = float(pf["mac_m"])
         x_le_mac = float(pf["x_le_mac_m"])
         x_ref_mom = float(pf["x_ref_mom_m"])
         wet_full = float(pf["est_full_wetted_area_m2"])
 
-        preds = {k: float(m.predict(u16)[0]) for k, m in self.models.items()}
+        preds = {}
+        for k, m in self.models.items():
+            if m.use_ridge:
+                preds[k] = float(m.predict(u16, m_with_te if m.use_te else m_no_te)[0])
+            else:
+                preds[k] = float(m.predict(u16)[0])
         mach_derivs: dict[str, dict[str, Any]] = {}
         alt_map = {
             "0.25": 0.0,
@@ -386,8 +516,10 @@ class ConcordeV2Surrogate16D:
 
     def save(self, path: Path) -> None:
         payload = dict(
-            schema="concorde_v2_aero_boom_gp_16d_v1",
+            schema="concorde_v2_aero_boom_gp_16d_v2_ridge_te",
             generated_at=now_iso(),
+            eval_te_gap=self.eval_te_gap,
+            phys_feat_names=list(PHYS_FEAT_NAMES_8D),
             X_train=self.X_train.tolist(),
             models={k: m.to_state_dict() for k, m in self.models.items()},
         )
@@ -399,20 +531,38 @@ class ConcordeV2Surrogate16D:
         raw = json.loads(Path(path).read_text(encoding="utf-8"))
         X = np.asarray(raw["X_train"], dtype=np.float64)
         models = {k: ARDMatern52GP16D.from_state_dict(X, sd) for k, sd in raw["models"].items()}
-        return cls(X, models)
+        return cls(X, models, eval_te_gap=float(raw.get("eval_te_gap", 0.0)))
 
 
 def _worker_fit_one_target(args_t):
-    k, U_geom, y_all, folds = args_t
+    k, U_geom, P_phys, TE_cov, y_all, folds = args_t
     n = len(y_all)
-    oof = np.full(n, np.nan, dtype=np.float64)
+    use_te = not k.startswith("AV")
+    M_full = build_ridge_features(U_geom, P_phys, TE_cov if use_te else None)
+    M_no_te = build_ridge_features(U_geom, P_phys, None)
+
+    oof_ctrl = np.full(n, np.nan, dtype=np.float64)
+    oof_raw = np.full(n, np.nan, dtype=np.float64)
     for fi in range(len(folds)):
         val_idx = folds[fi]
         tr_idx = np.concatenate([folds[j] for j in range(len(folds)) if j != fi])
-        gp = ARDMatern52GP16D(reg_ls=0.06, reg_os=0.04, n_iters=100, lr=0.08).fit(U_geom[tr_idx], y_all[tr_idx])
-        oof[val_idx] = gp.predict(U_geom[val_idx])
-    gp_full = ARDMatern52GP16D(reg_ls=0.06, reg_os=0.04, n_iters=140, lr=0.08).fit(U_geom, y_all)
-    return k, oof, gp_full.to_state_dict()
+        gp = ARDMatern52GP16D(reg_ls=0.06, reg_os=0.04, n_iters=100, lr=0.08).fit(
+            U_geom[tr_idx], y_all[tr_idx], M_lin=M_full[tr_idx], use_te=use_te
+        )
+        oof_ctrl[val_idx] = gp.predict(U_geom[val_idx], M_lin_q=M_full[val_idx])
+        if use_te:
+            # Marginal geometry-only OOF prediction (ignoring unknown validation Gmsh TE fallback tier)
+            gp_raw = ARDMatern52GP16D(reg_ls=0.06, reg_os=0.04, n_iters=90, lr=0.08).fit(
+                U_geom[tr_idx], y_all[tr_idx], M_lin=M_no_te[tr_idx], use_te=False
+            )
+            oof_raw[val_idx] = gp_raw.predict(U_geom[val_idx], M_lin_q=M_no_te[val_idx])
+        else:
+            oof_raw[val_idx] = oof_ctrl[val_idx]
+
+    gp_full = ARDMatern52GP16D(reg_ls=0.06, reg_os=0.04, n_iters=140, lr=0.08).fit(
+        U_geom, y_all, M_lin=M_full, use_te=use_te
+    )
+    return k, oof_ctrl, oof_raw, gp_full.to_state_dict()
 
 
 def fit_and_audit_surrogate_cv_v2(
@@ -422,83 +572,95 @@ def fit_and_audit_surrogate_cv_v2(
     workers: int = 12,
 ) -> tuple[ConcordeV2Surrogate16D, dict[str, Any]]:
     t0 = time.perf_counter()
-    U_geom, targets, ok_recs = extract_source_targets_v2(eval_records)
+    U_geom, P_phys, TE_cov, targets, ok_recs = extract_source_targets_v2(eval_records)
     n = len(ok_recs)
     rng = np.random.default_rng(seed)
     folds = np.array_split(rng.permutation(n), n_folds)
 
-    oof_preds: dict[str, np.ndarray] = {}
+    oof_ctrl_preds: dict[str, np.ndarray] = {}
+    oof_raw_preds: dict[str, np.ndarray] = {}
     full_models: dict[str, ARDMatern52GP16D] = {}
     per_target_cv: dict[str, dict[str, Any]] = {}
 
-    work = [(k, U_geom, y_all, folds) for k, y_all in targets.items()]
+    work = [(k, U_geom, P_phys, TE_cov, y_all, folds) for k, y_all in targets.items()]
     with ProcessPoolExecutor(max_workers=min(workers, len(work))) as ex:
-        for k, oof, sd in ex.map(_worker_fit_one_target, work):
-            oof_preds[k] = oof
+        for k, oof_c, oof_r, sd in ex.map(_worker_fit_one_target, work):
+            oof_ctrl_preds[k] = oof_c
+            oof_raw_preds[k] = oof_r
             full_models[k] = ARDMatern52GP16D.from_state_dict(U_geom, sd)
 
     for k, y_all in targets.items():
-        m = np.isfinite(y_all) & np.isfinite(oof_preds[k])
-        yt, yp = y_all[m], oof_preds[k][m]
+        m = np.isfinite(y_all) & np.isfinite(oof_ctrl_preds[k])
+        yt, yp = y_all[m], oof_ctrl_preds[k][m]
+        yp_raw = oof_raw_preds[k][m]
         r2 = 1.0 - float(np.sum((yt - yp) ** 2)) / max(float(np.sum((yt - np.mean(yt)) ** 2)), 1e-12)
+        r2_raw = 1.0 - float(np.sum((yt - yp_raw) ** 2)) / max(float(np.sum((yt - np.mean(yt)) ** 2)), 1e-12)
         rmse = float(np.sqrt(np.mean((yt - yp) ** 2)))
         mae = float(np.mean(np.abs(yt - yp)))
         rho, _ = spearmanr(yt, yp)
         row = dict(
-            n=int(np.sum(m)), r2=round(r2, 4), rmse=round(rmse, 5), mae=round(mae, 5),
+            n=int(np.sum(m)), r2=round(r2, 4), raw_no_te_r2=round(r2_raw, 4),
+            rmse=round(rmse, 5), mae=round(mae, 5),
             spearman_rho=round(float(rho), 4) if np.isfinite(rho) else 0.0,
+            ridge_alpha=round(float(full_models[k].ridge_alpha), 3),
             min_ard_ls=round(float(np.min(full_models[k].ls)), 3),
             median_ard_ls=round(float(np.median(full_models[k].ls)), 3),
         )
         if (k.startswith("M") and k.endswith("log_CD0_p")) or k == "log_CDp_085":
-            ct, cp = np.exp(yt), np.exp(yp)
+            ct, cp, cp_raw = np.exp(yt), np.exp(yp), np.exp(yp_raw)
             r2_lin = 1.0 - float(np.sum((ct - cp) ** 2)) / max(float(np.sum((ct - np.mean(ct)) ** 2)), 1e-12)
             row["phys_cd_r2"] = round(r2_lin, 4)
             row["phys_cd_rmse_counts"] = round(float(np.sqrt(np.mean((ct - cp) ** 2))) * 1e4, 2)
+            row["raw_phys_cd_rmse_counts"] = round(float(np.sqrt(np.mean((ct - cp_raw) ** 2))) * 1e4, 2)
         per_target_cv[k] = row
 
-    # End-to-end OOF Mission + Sonic Boom + 5-Constraint Feasibility CV
-    oof_evals = []
-    alt_map = {"0.25": 0.0, "1.15": 10500.0, "1.50": iso_q_altitude_concorde_m(1.50),
-               "1.95": iso_q_altitude_concorde_m(1.95), "2.40": iso_q_altitude_concorde_m(2.40)}
-    for i, ev in enumerate(ok_recs):
-        d19 = ConcordeDesign19D.from_dict_compat(ev["l0"]["design_19d"])
-        pf = compute_concorde_v2_planform(d19)
-        sref, mac_m, x_le_mac, x_ref_mom = pf["S_ref_full_m2"], pf["mac_m"], pf["x_le_mac_m"], pf["x_ref_mom_m"]
-        wet_full = float(ev["l0"]["geometry_metrics"].get("manifold_full_surface_area_m2", pf["est_full_wetted_area_m2"]))
-        md = {}
-        for mk in MULTI_AOA_MACHS:
-            t_k, _, rho = su2v.isa_atmosphere(alt_map[mk])
-            cdf, _, _ = su2v.skin_friction_cd(float(mk), t_k, rho, wet_full, sref, mac_m, form_factor=1.05)
-            cl0 = float(oof_preds[f"M{mk}_CL0"][i])
-            cla = max(0.010, float(oof_preds[f"M{mk}_CL_alpha"][i]))
-            cd0_p = math.exp(float(np.clip(oof_preds[f"M{mk}_log_CD0_p"][i], math.log(3e-4), math.log(0.15))))
-            k_ind = math.exp(float(np.clip(oof_preds[f"M{mk}_log_k_ind"][i], math.log(0.02), math.log(1.8))))
-            x_ac_mac = float(np.clip(oof_preds[f"M{mk}_x_ac_mac"][i], 0.15, 0.85))
-            cmy_ac = float(oof_preds[f"M{mk}_CMy_ac"][i])
-            x_ac_m = x_le_mac + x_ac_mac * mac_m
-            dcmy_dcl = (x_ref_mom - x_ac_m) / max(mac_m, 1.0)
-            md[mk] = dict(
-                valid=True, CL0=cl0, CL_alpha_per_deg=cla,
-                CMy0=cmy_ac + dcmy_dcl * cl0, CMy_alpha_per_deg=dcmy_dcl * cla,
-                dCMy_dCL=dcmy_dcl, x_ac_m=x_ac_m,
-                CD0_pressure=cd0_p, CD0_total=cd0_p + float(cdf), k_induced_total=k_ind,
-            )
-        t95, _, rho95 = su2v.isa_atmosphere(9500.0)
-        cdf085, _, _ = su2v.skin_friction_cd(0.85, t95, rho95, wet_full, sref, mac_m, form_factor=1.05)
-        cdp085 = math.exp(float(np.clip(oof_preds["log_CDp_085"][i], math.log(1e-4), math.log(0.10))))
-        surr_av = {
-            mk: dict(A_V_max_m2=max(8.0, float(oof_preds[f"AV{mk}_max"][i])),
-                     nose_slope_max_m=max(0.25, float(oof_preds[f"AV{mk}_nslope"][i])))
-            for mk in AV_MACH_STRS
-        }
-        oof_evals.append(dict(
-            design_id=ev["design_id"], status="OK", l0=ev["l0"], mach_derivatives=md,
-            mach_plane_av=dict(surrogate_av_features=surr_av),
-            cases=[dict(mach=0.85, altitude_m=9500.0, aoa_deg=3.0, status="OK",
-                        CL=float(oof_preds["CL_085"][i]), CD_pressure=cdp085, CD_friction=float(cdf085),
-                        CD_total=cdp085 + float(cdf085), CMy=float(oof_preds["CMy_085"][i]))],
-        ))
+    def _build_oof_evals(oof_map: dict[str, np.ndarray]) -> list[dict[str, Any]]:
+        out = []
+        alt_map = {"0.25": 0.0, "1.15": 10500.0, "1.50": iso_q_altitude_concorde_m(1.50),
+                   "1.95": iso_q_altitude_concorde_m(1.95), "2.40": iso_q_altitude_concorde_m(2.40)}
+        for i, ev in enumerate(ok_recs):
+            d19 = ConcordeDesign19D.from_dict_compat(ev["l0"]["design_19d"])
+            pf = compute_concorde_v2_planform(d19)
+            sref, mac_m, x_le_mac, x_ref_mom = pf["S_ref_full_m2"], pf["mac_m"], pf["x_le_mac_m"], pf["x_ref_mom_m"]
+            wet_full = float(ev["l0"]["geometry_metrics"].get("manifold_full_surface_area_m2", pf["est_full_wetted_area_m2"]))
+            md = {}
+            for mk in MULTI_AOA_MACHS:
+                t_k, _, rho = su2v.isa_atmosphere(alt_map[mk])
+                cdf, _, _ = su2v.skin_friction_cd(float(mk), t_k, rho, wet_full, sref, mac_m, form_factor=1.05)
+                cl0 = float(oof_map[f"M{mk}_CL0"][i])
+                cla = max(0.010, float(oof_map[f"M{mk}_CL_alpha"][i]))
+                cd0_p = math.exp(float(np.clip(oof_map[f"M{mk}_log_CD0_p"][i], math.log(3e-4), math.log(0.15))))
+                k_ind = math.exp(float(np.clip(oof_map[f"M{mk}_log_k_ind"][i], math.log(0.02), math.log(1.8))))
+                x_ac_mac = float(np.clip(oof_map[f"M{mk}_x_ac_mac"][i], 0.15, 0.85))
+                cmy_ac = float(oof_map[f"M{mk}_CMy_ac"][i])
+                x_ac_m = x_le_mac + x_ac_mac * mac_m
+                dcmy_dcl = (x_ref_mom - x_ac_m) / max(mac_m, 1.0)
+                md[mk] = dict(
+                    valid=True, CL0=cl0, CL_alpha_per_deg=cla,
+                    CMy0=cmy_ac + dcmy_dcl * cl0, CMy_alpha_per_deg=dcmy_dcl * cla,
+                    dCMy_dCL=dcmy_dcl, x_ac_m=x_ac_m,
+                    CD0_pressure=cd0_p, CD0_total=cd0_p + float(cdf), k_induced_total=k_ind,
+                )
+            t95, _, rho95 = su2v.isa_atmosphere(9500.0)
+            cdf085, _, _ = su2v.skin_friction_cd(0.85, t95, rho95, wet_full, sref, mac_m, form_factor=1.05)
+            cdp085 = math.exp(float(np.clip(oof_map["log_CDp_085"][i], math.log(1e-4), math.log(0.10))))
+            surr_av = {
+                mk: dict(A_V_max_m2=max(8.0, float(oof_map[f"AV{mk}_max"][i])),
+                         nose_slope_max_m=max(0.25, float(oof_map[f"AV{mk}_nslope"][i])))
+                for mk in AV_MACH_STRS
+            }
+            out.append(dict(
+                design_id=ev["design_id"], status="OK", l0=ev["l0"], mach_derivatives=md,
+                mach_plane_av=dict(surrogate_av_features=surr_av),
+                cases=[dict(mach=0.85, altitude_m=9500.0, aoa_deg=3.0, status="OK",
+                            CL=float(oof_map["CL_085"][i]), CD_pressure=cdp085, CD_friction=float(cdf085),
+                            CD_total=cdp085 + float(cdf085), CMy=float(oof_map["CMy_085"][i]))],
+            ))
+        return out
+
+    oof_evals_ctrl = _build_oof_evals(oof_ctrl_preds)
+    oof_evals_raw = _build_oof_evals(oof_raw_preds)
+    fast_true = _fast_av_eval_records(ok_recs)
 
     audit_tasks = [
         ConcordeV2TLARTask("CV_M150_Short",   1.50, 5000.0, 10500.0, 2750.0, 112.0),
@@ -506,52 +668,66 @@ def fit_and_audit_surrogate_cv_v2(
         ConcordeV2TLARTask("CV_M202_LowBoom", 2.02, 5800.0, 10500.0, 3400.0,  80.0),
         ConcordeV2TLARTask("CV_M238_High",    2.38, 6600.0, 10500.0, 3550.0,  95.0),
     ]
-    oof_mission_cv = {}
-    for tk in audit_tasks:
-        f_t, f_p, b_t, b_p, feas_t, feas_p = [], [], [], [], [], []
-        for ev_t, ev_p in zip(ok_recs, oof_evals):
-            rt = evaluate_concorde_v2_mission(ev_t, tk)
-            rp = evaluate_concorde_v2_mission(ev_p, tk)
-            feas_t.append(rt.is_feasible)
-            feas_p.append(rp.is_feasible)
-            if rt.fuel_burn_kg is not None and rp.fuel_burn_kg is not None and rt.closure_converged and rp.closure_converged:
-                f_t.append(rt.fuel_burn_kg); f_p.append(rp.fuel_burn_kg)
-                b_t.append(rt.boom_dp_max_pa); b_p.append(rp.boom_dp_max_pa)
-        ft, fp = np.asarray(f_t), np.asarray(f_p)
-        bt, bp = np.asarray(b_t), np.asarray(b_p)
-        r2_f = 1.0 - float(np.sum((ft - fp) ** 2)) / max(float(np.sum((ft - np.mean(ft)) ** 2)), 1e-12)
-        r2_b = 1.0 - float(np.sum((bt - bp) ** 2)) / max(float(np.sum((bt - np.mean(bt)) ** 2)), 1e-12)
-        oof_mission_cv[tk.task_id] = dict(
-            n_closed=len(ft),
-            fuel_r2=round(r2_f, 4),
-            fuel_rmse_kg=round(float(np.sqrt(np.mean((ft - fp) ** 2))), 1),
-            fuel_mape_pct=round(float(np.mean(np.abs(ft - fp) / np.maximum(ft, 1.0)) * 100.0), 2),
-            fuel_spearman_rho=round(float(spearmanr(ft, fp)[0]), 4),
-            boom_r2=round(r2_b, 4),
-            boom_rmse_pa=round(float(np.sqrt(np.mean((bt - bp) ** 2))), 3),
-            boom_mae_pa=round(float(np.mean(np.abs(bt - bp))), 3),
-            boom_spearman_rho=round(float(spearmanr(bt, bp)[0]), 4),
-            feasibility_match_acc=round(float(np.mean(np.asarray(feas_t) == np.asarray(feas_p))), 4),
-        )
+
+    def _audit_mission_oof(oof_evals: list[dict[str, Any]]) -> dict[str, Any]:
+        out = {}
+        for tk in audit_tasks:
+            f_t, f_p, b_t, b_p, feas_t, feas_p = [], [], [], [], [], []
+            for ev_t, ev_p in zip(fast_true, oof_evals):
+                rt = evaluate_concorde_v2_mission(ev_t, tk)
+                rp = evaluate_concorde_v2_mission(ev_p, tk)
+                feas_t.append(rt.is_feasible)
+                feas_p.append(rp.is_feasible)
+                if rt.fuel_burn_kg is not None and rp.fuel_burn_kg is not None and rt.closure_converged and rp.closure_converged:
+                    f_t.append(rt.fuel_burn_kg); f_p.append(rp.fuel_burn_kg)
+                    b_t.append(rt.boom_dp_max_pa); b_p.append(rp.boom_dp_max_pa)
+            ft, fp = np.asarray(f_t), np.asarray(f_p)
+            bt, bp = np.asarray(b_t), np.asarray(b_p)
+            r2_f = 1.0 - float(np.sum((ft - fp) ** 2)) / max(float(np.sum((ft - np.mean(ft)) ** 2)), 1e-12)
+            r2_b = 1.0 - float(np.sum((bt - bp) ** 2)) / max(float(np.sum((bt - np.mean(bt)) ** 2)), 1e-12)
+            out[tk.task_id] = dict(
+                n_closed=len(ft),
+                fuel_r2=round(r2_f, 4),
+                fuel_rmse_kg=round(float(np.sqrt(np.mean((ft - fp) ** 2))), 1),
+                fuel_mape_pct=round(float(np.mean(np.abs(ft - fp) / np.maximum(ft, 1.0)) * 100.0), 2),
+                fuel_spearman_rho=round(float(spearmanr(ft, fp)[0]), 4),
+                boom_r2=round(r2_b, 4),
+                boom_rmse_pa=round(float(np.sqrt(np.mean((bt - bp) ** 2))), 3),
+                boom_mae_pa=round(float(np.mean(np.abs(bt - bp))), 3),
+                boom_spearman_rho=round(float(spearmanr(bt, bp)[0]), 4),
+                feasibility_match_acc=round(float(np.mean(np.asarray(feas_t) == np.asarray(feas_p))), 4),
+            )
+        return out
+
+    oof_mission_cv = _audit_mission_oof(oof_evals_ctrl)
+    oof_mission_cv_raw = _audit_mission_oof(oof_evals_raw)
 
     aero_r2s = [v["r2"] for k, v in per_target_cv.items() if not k.startswith("AV")]
+    aero_r2s_raw = [v["raw_no_te_r2"] for k, v in per_target_cv.items() if not k.startswith("AV")]
     av_r2s = [v["r2"] for k, v in per_target_cv.items() if k.startswith("AV")]
+    n_sharp = int(np.sum(TE_cov[:, 1] < 0.5))
     audit = dict(
-        schema="concorde_v2_stage2_surrogate_cv_v1",
+        schema="concorde_v2_stage2_surrogate_cv_v2_ridge_te",
         generated_at=now_iso(),
         n_source_designs=n,
+        n_sharp_te_designs=n_sharp,
+        n_blunt_te_fallback_designs=n - n_sharp,
         n_folds=n_folds,
         elapsed_s=round(time.perf_counter() - t0, 2),
+        surrogate_architecture="GCV-Ridge(16D_unit + 8D_exact_physics + 2D_te_gap_nuisance) + 16D_ARD_Matern52_GP_residual (evaluated at canonical sharp te_gap=0.0)",
         n_aero_targets=len(aero_r2s),
         n_av_boom_targets=len(av_r2s),
         mean_r2_aero=round(float(np.mean(aero_r2s)), 4),
         median_r2_aero=round(float(np.median(aero_r2s)), 4),
+        mean_r2_aero_raw_no_te=round(float(np.mean(aero_r2s_raw)), 4),
+        median_r2_aero_raw_no_te=round(float(np.median(aero_r2s_raw)), 4),
         mean_r2_av_boom=round(float(np.mean(av_r2s)), 4),
         median_r2_av_boom=round(float(np.median(av_r2s)), 4),
         per_target_cv=per_target_cv,
         end_to_end_mission_cv=oof_mission_cv,
+        end_to_end_mission_cv_raw_no_te=oof_mission_cv_raw,
     )
-    return ConcordeV2Surrogate16D(U_geom, full_models), audit
+    return ConcordeV2Surrogate16D(U_geom, full_models, eval_te_gap=0.0), audit
 
 
 # ---------------------------------------------------------------------------
@@ -584,13 +760,44 @@ def _characterize_task_5d(eval_records: list[dict[str, Any]], tau_5d: np.ndarray
     )
 
 
+def _fast_av_eval_records(eval_records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Strip 101-station curve arrays in favor of exact precomputed av_features -> 40x faster identical mission eval!"""
+    out = []
+    for ev in eval_records:
+        if ev.get("status") != "OK":
+            continue
+        av_f = (ev.get("mach_plane_av") or {}).get("av_features")
+        if av_f:
+            out.append(dict(
+                design_id=ev["design_id"], status="OK", l0=ev["l0"],
+                cases=ev.get("cases", []), mach_derivatives=ev.get("mach_derivatives", {}),
+                mach_plane_av=dict(surrogate_av_features=av_f),
+            ))
+        else:
+            out.append(ev)
+    return out
+
+
+_W_OK_RECS: list[dict[str, Any]] = []
+
+
+def _init_char_worker(ok_recs: list[dict[str, Any]]) -> None:
+    global _W_OK_RECS
+    _W_OK_RECS = ok_recs
+
+
+def _worker_char_batch(pts: np.ndarray) -> list[dict[str, Any]]:
+    return [_characterize_task_5d(_W_OK_RECS, pt) for pt in pts]
+
+
 def build_172_task_suite_5d(
     eval_records: list[dict[str, Any]],
     min_sep_dw: float = 0.14,
     seed: int = 20261226,
+    workers: int = 16,
 ) -> dict[str, Any]:
     t0 = time.perf_counter()
-    ok_recs = [ev for ev in eval_records if ev.get("status") == "OK"]
+    ok_recs = _fast_av_eval_records(eval_records)
     rng = np.random.default_rng(seed)
 
     lo, hi = CORE_5D_BOUNDS[:, 0], CORE_5D_BOUNDS[:, 1]
@@ -614,8 +821,12 @@ def build_172_task_suite_5d(
         extra.append(lo + u * (hi - lo))
     core_pool = np.vstack([core_pool, np.asarray(extra)])
 
-    print(f"[STAGE 2.2] Characterizing {len(core_pool)} core 5D TLAR candidates on {len(ok_recs)} real SU2 designs...", flush=True)
-    core_meta = [_characterize_task_5d(ok_recs, pt) for pt in core_pool]
+    print(f"[STAGE 2.2] Characterizing {len(core_pool)} core 5D TLAR candidates on {len(ok_recs)} real SU2 designs (workers={workers})...", flush=True)
+    chunks = np.array_split(core_pool, min(workers, 16))
+    core_meta: list[dict[str, Any]] = []
+    with ProcessPoolExecutor(max_workers=min(workers, 16), initializer=_init_char_worker, initargs=(ok_recs,)) as ex:
+        for res_chunk in ex.map(_worker_char_batch, chunks):
+            core_meta.extend(res_chunk)
 
     def _far_enough(pt: np.ndarray, others: list[np.ndarray], thr: float) -> bool:
         if not others:
@@ -862,26 +1073,30 @@ def main() -> None:
     ap.add_argument("--val-dir", type=Path, default=HERE / "validation")
     ap.add_argument("--n-folds", type=int, default=5)
     ap.add_argument("--workers", type=int, default=12)
+    ap.add_argument("--skip-cv", action="store_true", help="Skip Stage 2.1 if already saved on disk")
     args = ap.parse_args()
 
     eval_files = sorted(args.eval_dir.glob("CON240_*.json"))
     assert len(eval_files) >= 50, f"Expected Stage 1 evals in {args.eval_dir}, found {len(eval_files)}"
     eval_records = [json.loads(p.read_text(encoding="utf-8")) for p in eval_files]
 
-    print(f"[STAGE 2.1] Fitting 16D ARD Matérn-5/2 GP aero+boom surrogate on {len(eval_records)} equal-area configs ({args.n_folds}-fold CV)...", flush=True)
-    surr, cv_audit = fit_and_audit_surrogate_cv_v2(eval_records, n_folds=args.n_folds, workers=args.workers)
-    surr.save(args.val_dir / "stage2_aero_boom_gp_16d.json")
-    (args.val_dir / "stage2_surrogate_cv_audit_v2.json").write_text(json.dumps(cv_audit, indent=2), encoding="utf-8")
+    if not args.skip_cv or not (args.val_dir / "stage2_aero_boom_gp_16d.json").is_file():
+        print(f"[STAGE 2.1] Fitting 16D ARD Matérn-5/2 GP aero+boom surrogate on {len(eval_records)} equal-area configs ({args.n_folds}-fold CV)...", flush=True)
+        surr, cv_audit = fit_and_audit_surrogate_cv_v2(eval_records, n_folds=args.n_folds, workers=args.workers)
+        surr.save(args.val_dir / "stage2_aero_boom_gp_16d.json")
+        (args.val_dir / "stage2_surrogate_cv_audit_v2.json").write_text(json.dumps(cv_audit, indent=2), encoding="utf-8")
 
-    print("\n=== STAGE 2.1 16D AERO + BOOM GP 5-FOLD CV SUMMARY ===", flush=True)
-    print(f"  Aero ({cv_audit['n_aero_targets']} tgts): mean R^2={cv_audit['mean_r2_aero']} | median R^2={cv_audit['median_r2_aero']}", flush=True)
-    print(f"  Boom AV ({cv_audit['n_av_boom_targets']} tgts): mean R^2={cv_audit['mean_r2_av_boom']} | median R^2={cv_audit['median_r2_av_boom']}", flush=True)
-    print("  End-to-end mission & boom CV:", json.dumps(cv_audit["end_to_end_mission_cv"], indent=2), flush=True)
+        print("\n=== STAGE 2.1 16D AERO + BOOM GP 5-FOLD CV SUMMARY ===", flush=True)
+        print(f"  Aero ({cv_audit['n_aero_targets']} tgts): mean R^2={cv_audit['mean_r2_aero']} | median R^2={cv_audit['median_r2_aero']}", flush=True)
+        print(f"  Boom AV ({cv_audit['n_av_boom_targets']} tgts): mean R^2={cv_audit['mean_r2_av_boom']} | median R^2={cv_audit['median_r2_av_boom']}", flush=True)
+        print("  End-to-end mission & boom CV:", json.dumps(cv_audit["end_to_end_mission_cv"], indent=2), flush=True)
+    else:
+        print("[STAGE 2.1] Reusing existing stage2_aero_boom_gp_16d.json on disk (--skip-cv).", flush=True)
 
     print("\n[STAGE 2.2] Constructing strict 5D-isolated 172-task 5-layer suite (d_w >= 0.14)...", flush=True)
-    suite = build_172_task_suite_5d(eval_records, min_sep_dw=0.14)
+    suite = build_172_task_suite_5d(eval_records, min_sep_dw=0.14, workers=args.workers)
     (args.val_dir / "tasks_172_concorde_v2.json").write_text(json.dumps(suite, indent=2), encoding="utf-8")
-    print(f"  Total tasks = {suite['total_tasks']} | Counts = {suite['counts']}", flush=True)
+    print(f"  Total tasks = {suite['total_tasks']} | Counts = {suite['counts']} | wall={suite['elapsed_s']}s", flush=True)
     print("  Isolation audit:", json.dumps(suite["isolation_audit"], indent=2), flush=True)
 
 
