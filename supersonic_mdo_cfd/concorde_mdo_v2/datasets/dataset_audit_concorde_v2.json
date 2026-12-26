@@ -1,0 +1,102 @@
+{
+  "schema": "concorde_v2_source_240_audit_v1",
+  "generated_at": "2026-12-27T05:22:18+0800",
+  "S_ref_fixed_m2": 358.25,
+  "n_designs": 240,
+  "n_designs_mesh_ok": 239,
+  "mesh_success_rate": 0.9958,
+  "n_designs_all_ok": 239,
+  "n_designs_mesh_fail": 1,
+  "n_cases_total": 2629,
+  "n_cases_ok": 2629,
+  "strict_convergence_rate": 1.0,
+  "fallback_count": 0,
+  "case_status_counts": {
+    "OK": 2629
+  },
+  "by_mach": {
+    "0.25": {
+      "total": 478,
+      "ok": 478,
+      "diverged": 0,
+      "unconverged": 0,
+      "fallbacks": 0,
+      "pass_rate": 1.0,
+      "mean_elapsed_s": 26.73
+    },
+    "0.85": {
+      "total": 239,
+      "ok": 239,
+      "diverged": 0,
+      "unconverged": 0,
+      "fallbacks": 0,
+      "pass_rate": 1.0,
+      "mean_elapsed_s": 64.23
+    },
+    "1.15": {
+      "total": 478,
+      "ok": 478,
+      "diverged": 0,
+      "unconverged": 0,
+      "fallbacks": 0,
+      "pass_rate": 1.0,
+      "mean_elapsed_s": 36.88
+    },
+    "1.50": {
+      "total": 478,
+      "ok": 478,
+      "diverged": 0,
+      "unconverged": 0,
+      "fallbacks": 0,
+      "pass_rate": 1.0,
+      "mean_elapsed_s": 39.36
+    },
+    "1.95": {
+      "total": 478,
+      "ok": 478,
+      "diverged": 0,
+      "unconverged": 0,
+      "fallbacks": 0,
+      "pass_rate": 1.0,
+      "mean_elapsed_s": 40.61
+    },
+    "2.40": {
+      "total": 478,
+      "ok": 478,
+      "diverged": 0,
+      "unconverged": 0,
+      "fallbacks": 0,
+      "pass_rate": 1.0,
+      "mean_elapsed_s": 41.27
+    }
+  },
+  "av_machs": [
+    1.15,
+    1.35,
+    1.5,
+    1.8,
+    2.02,
+    2.4
+  ],
+  "n_av_feature_rows": 240,
+  "compute_cost": {
+    "l0_s": 36.54,
+    "boolean_s": 90.45,
+    "gmsh_s": 7367.54,
+    "gmsh_core_s": 7367.54,
+    "su2_wall_s": 101729.86,
+    "su2_core_s": 406919.44,
+    "total_core_hours": 115.954,
+    "cache_hits": 76,
+    "new_su2_runs": 2553,
+    "ledger_new_su2_runs": 2574,
+    "ledger_su2_core_hours": 113.872
+  },
+  "files": {
+    "parquet": "datasets/source_240_concorde_v2.parquet",
+    "csv": "datasets/source_240_concorde_v2.csv",
+    "av_parquet": "datasets/source_240_av_features_v2.parquet"
+  },
+  "min_free_ram_gib": 9.603,
+  "wall_time_s": 19694.76
+}

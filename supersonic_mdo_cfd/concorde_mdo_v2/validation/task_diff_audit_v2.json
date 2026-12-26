@@ -1,0 +1,2329 @@
+{
+  "schema": "concorde_v2_task_diff_audit_v1",
+  "generated_at": "2026-12-27T05:22:30+0800",
+  "n_tasks": 12,
+  "task_ids": [
+    "T01_M130_ShortField",
+    "T02_M150_ShortField",
+    "T03_M150_LowBoom",
+    "T04_M180_Balanced",
+    "T05_M180_LongHeavy",
+    "T06_M202_Nom",
+    "T07_M202_LowBoom80",
+    "T08_M202_ShortField",
+    "T09_M202_HeavyLong",
+    "T10_M220_FastBoom88",
+    "T11_M238_HighMach",
+    "T12_M240_ExtremeFast"
+  ],
+  "per_task": {
+    "T01_M130_ShortField": {
+      "task": {
+        "task_id": "T01_M130_ShortField",
+        "M_cr": 1.3,
+        "R_cr_km": 4600.0,
+        "m_pay_kg": 10000.0,
+        "TOFL_max_m": 2650.0,
+        "boom_max_pa": 115.0,
+        "V_app_max_ms": 85.0,
+        "split": "audit",
+        "shift_name": "nominal"
+      },
+      "n_ok": 239,
+      "n_feasible": 8,
+      "feasible_rate": 0.0335,
+      "best_design_id": "CON240_196",
+      "best_fuel_kg": 41156.79,
+      "best_mtow_kg": 126964.53,
+      "best_boom_pa": 103.78,
+      "best_AR": 1.755244213120086,
+      "dominant_infeasible_counts": {
+        "g1_tank_payload_closure": 0,
+        "g2_transonic_cruise_prop": 0,
+        "g3_tofl_vapp_tailstrike": 143,
+        "g4_tailless_stab_ctrl": 66,
+        "g5_sonic_boom": 22,
+        "UPSTREAM_NUM_FAIL": 1
+      },
+      "top_dominant_constraint": "g3_tofl_vapp_tailstrike"
+    },
+    "T02_M150_ShortField": {
+      "task": {
+        "task_id": "T02_M150_ShortField",
+        "M_cr": 1.5,
+        "R_cr_km": 5000.0,
+        "m_pay_kg": 10500.0,
+        "TOFL_max_m": 2750.0,
+        "boom_max_pa": 112.0,
+        "V_app_max_ms": 85.0,
+        "split": "audit",
+        "shift_name": "nominal"
+      },
+      "n_ok": 239,
+      "n_feasible": 21,
+      "feasible_rate": 0.0879,
+      "best_design_id": "CON240_196",
+      "best_fuel_kg": 44231.54,
+      "best_mtow_kg": 131873.86,
+      "best_boom_pa": 95.87,
+      "best_AR": 1.755244213120086,
+      "dominant_infeasible_counts": {
+        "g1_tank_payload_closure": 0,
+        "g2_transonic_cruise_prop": 1,
+        "g3_tofl_vapp_tailstrike": 128,
+        "g4_tailless_stab_ctrl": 82,
+        "g5_sonic_boom": 7,
+        "UPSTREAM_NUM_FAIL": 1
+      },
+      "top_dominant_constraint": "g3_tofl_vapp_tailstrike"
+    },
+    "T03_M150_LowBoom": {
+      "task": {
+        "task_id": "T03_M150_LowBoom",
+        "M_cr": 1.5,
+        "R_cr_km": 5200.0,
+        "m_pay_kg": 10000.0,
+        "TOFL_max_m": 3300.0,
+        "boom_max_pa": 86.0,
+        "V_app_max_ms": 85.0,
+        "split": "audit",
+        "shift_name": "nominal"
+      },
+      "n_ok": 239,
+      "n_feasible": 1,
+      "feasible_rate": 0.0042,
+      "best_design_id": "CON240_100",
+      "best_fuel_kg": 44809.22,
+      "best_mtow_kg": 128495.65,
+      "best_boom_pa": 84.99,
+      "best_AR": 1.5445070900937747,
+      "dominant_infeasible_counts": {
+        "g1_tank_payload_closure": 0,
+        "g2_transonic_cruise_prop": 3,
+        "g3_tofl_vapp_tailstrike": 7,
+        "g4_tailless_stab_ctrl": 61,
+        "g5_sonic_boom": 167,
+        "UPSTREAM_NUM_FAIL": 1
+      },
+      "top_dominant_constraint": "g5_sonic_boom"
+    },
+    "T04_M180_Balanced": {
+      "task": {
+        "task_id": "T04_M180_Balanced",
+        "M_cr": 1.8,
+        "R_cr_km": 5800.0,
+        "m_pay_kg": 11000.0,
+        "TOFL_max_m": 3250.0,
+        "boom_max_pa": 95.0,
+        "V_app_max_ms": 85.0,
+        "split": "audit",
+        "shift_name": "nominal"
+      },
+      "n_ok": 239,
+      "n_feasible": 49,
+      "feasible_rate": 0.205,
+      "best_design_id": "CON240_038",
+      "best_fuel_kg": 50458.79,
+      "best_mtow_kg": 138431.64,
+      "best_boom_pa": 89.29,
+      "best_AR": 1.5886468329553147,
+      "dominant_infeasible_counts": {
+        "g1_tank_payload_closure": 0,
+        "g2_transonic_cruise_prop": 34,
+        "g3_tofl_vapp_tailstrike": 51,
+        "g4_tailless_stab_ctrl": 62,
+        "g5_sonic_boom": 43,
+        "UPSTREAM_NUM_FAIL": 1
+      },
+      "top_dominant_constraint": "g4_tailless_stab_ctrl"
+    },
+    "T05_M180_LongHeavy": {
+      "task": {
+        "task_id": "T05_M180_LongHeavy",
+        "M_cr": 1.8,
+        "R_cr_km": 7200.0,
+        "m_pay_kg": 12800.0,
+        "TOFL_max_m": 3500.0,
+        "boom_max_pa": 105.0,
+        "V_app_max_ms": 85.0,
+        "split": "audit",
+        "shift_name": "nominal"
+      },
+      "n_ok": 239,
+      "n_feasible": 1,
+      "feasible_rate": 0.0042,
+      "best_design_id": "CON240_120",
+      "best_fuel_kg": 78775.28,
+      "best_mtow_kg": 179966.46,
+      "best_boom_pa": 104.97,
+      "best_AR": 1.7071580141320803,
+      "dominant_infeasible_counts": {
+        "g1_tank_payload_closure": 83,
+        "g2_transonic_cruise_prop": 17,
+        "g3_tofl_vapp_tailstrike": 107,
+        "g4_tailless_stab_ctrl": 30,
+        "g5_sonic_boom": 1,
+        "UPSTREAM_NUM_FAIL": 1
+      },
+      "top_dominant_constraint": "g3_tofl_vapp_tailstrike"
+    },
+    "T06_M202_Nom": {
+      "task": {
+        "task_id": "T06_M202_Nom",
+        "M_cr": 2.02,
+        "R_cr_km": 6200.0,
+        "m_pay_kg": 11000.0,
+        "TOFL_max_m": 3500.0,
+        "boom_max_pa": 105.0,
+        "V_app_max_ms": 85.0,
+        "split": "audit",
+        "shift_name": "nominal"
+      },
+      "n_ok": 239,
+      "n_feasible": 70,
+      "feasible_rate": 0.2929,
+      "best_design_id": "CON240_038",
+      "best_fuel_kg": 55852.1,
+      "best_mtow_kg": 145368.41,
+      "best_boom_pa": 82.63,
+      "best_AR": 1.5886468329553147,
+      "dominant_infeasible_counts": {
+        "g1_tank_payload_closure": 6,
+        "g2_transonic_cruise_prop": 57,
+        "g3_tofl_vapp_tailstrike": 55,
+        "g4_tailless_stab_ctrl": 51,
+        "g5_sonic_boom": 0,
+        "UPSTREAM_NUM_FAIL": 1
+      },
+      "top_dominant_constraint": "g2_transonic_cruise_prop"
+    },
+    "T07_M202_LowBoom80": {
+      "task": {
+        "task_id": "T07_M202_LowBoom80",
+        "M_cr": 2.02,
+        "R_cr_km": 5800.0,
+        "m_pay_kg": 10500.0,
+        "TOFL_max_m": 3400.0,
+        "boom_max_pa": 80.0,
+        "V_app_max_ms": 85.0,
+        "split": "audit",
+        "shift_name": "nominal"
+      },
+      "n_ok": 239,
+      "n_feasible": 10,
+      "feasible_rate": 0.0418,
+      "best_design_id": "CON240_041",
+      "best_fuel_kg": 53586.68,
+      "best_mtow_kg": 143043.89,
+      "best_boom_pa": 76.94,
+      "best_AR": 1.4812383662403201,
+      "dominant_infeasible_counts": {
+        "g1_tank_payload_closure": 0,
+        "g2_transonic_cruise_prop": 51,
+        "g3_tofl_vapp_tailstrike": 18,
+        "g4_tailless_stab_ctrl": 45,
+        "g5_sonic_boom": 115,
+        "UPSTREAM_NUM_FAIL": 1
+      },
+      "top_dominant_constraint": "g5_sonic_boom"
+    },
+    "T08_M202_ShortField": {
+      "task": {
+        "task_id": "T08_M202_ShortField",
+        "M_cr": 2.02,
+        "R_cr_km": 5200.0,
+        "m_pay_kg": 10000.0,
+        "TOFL_max_m": 2800.0,
+        "boom_max_pa": 105.0,
+        "V_app_max_ms": 85.0,
+        "split": "audit",
+        "shift_name": "nominal"
+      },
+      "n_ok": 239,
+      "n_feasible": 40,
+      "feasible_rate": 0.1674,
+      "best_design_id": "CON240_038",
+      "best_fuel_kg": 43313.39,
+      "best_mtow_kg": 127438.33,
+      "best_boom_pa": 78.95,
+      "best_AR": 1.5886468329553147,
+      "dominant_infeasible_counts": {
+        "g1_tank_payload_closure": 0,
+        "g2_transonic_cruise_prop": 15,
+        "g3_tofl_vapp_tailstrike": 146,
+        "g4_tailless_stab_ctrl": 38,
+        "g5_sonic_boom": 0,
+        "UPSTREAM_NUM_FAIL": 1
+      },
+      "top_dominant_constraint": "g3_tofl_vapp_tailstrike"
+    },
+    "T09_M202_HeavyLong": {
+      "task": {
+        "task_id": "T09_M202_HeavyLong",
+        "M_cr": 2.02,
+        "R_cr_km": 7400.0,
+        "m_pay_kg": 12800.0,
+        "TOFL_max_m": 3550.0,
+        "boom_max_pa": 108.0,
+        "V_app_max_ms": 85.0,
+        "split": "audit",
+        "shift_name": "nominal"
+      },
+      "n_ok": 239,
+      "n_feasible": 0,
+      "feasible_rate": 0.0,
+      "best_design_id": null,
+      "best_fuel_kg": null,
+      "best_mtow_kg": null,
+      "best_boom_pa": null,
+      "best_AR": null,
+      "dominant_infeasible_counts": {
+        "g1_tank_payload_closure": 131,
+        "g2_transonic_cruise_prop": 9,
+        "g3_tofl_vapp_tailstrike": 83,
+        "g4_tailless_stab_ctrl": 16,
+        "g5_sonic_boom": 0,
+        "UPSTREAM_NUM_FAIL": 1
+      },
+      "top_dominant_constraint": "g1_tank_payload_closure"
+    },
+    "T10_M220_FastBoom88": {
+      "task": {
+        "task_id": "T10_M220_FastBoom88",
+        "M_cr": 2.2,
+        "R_cr_km": 6400.0,
+        "m_pay_kg": 10500.0,
+        "TOFL_max_m": 3450.0,
+        "boom_max_pa": 88.0,
+        "V_app_max_ms": 85.0,
+        "split": "audit",
+        "shift_name": "nominal"
+      },
+      "n_ok": 239,
+      "n_feasible": 28,
+      "feasible_rate": 0.1172,
+      "best_design_id": "CON240_038",
+      "best_fuel_kg": 60205.97,
+      "best_mtow_kg": 150895.59,
+      "best_boom_pa": 78.07,
+      "best_AR": 1.5886468329553147,
+      "dominant_infeasible_counts": {
+        "g1_tank_payload_closure": 18,
+        "g2_transonic_cruise_prop": 60,
+        "g3_tofl_vapp_tailstrike": 73,
+        "g4_tailless_stab_ctrl": 53,
+        "g5_sonic_boom": 7,
+        "UPSTREAM_NUM_FAIL": 1
+      },
+      "top_dominant_constraint": "g3_tofl_vapp_tailstrike"
+    },
+    "T11_M238_HighMach": {
+      "task": {
+        "task_id": "T11_M238_HighMach",
+        "M_cr": 2.38,
+        "R_cr_km": 6600.0,
+        "m_pay_kg": 10500.0,
+        "TOFL_max_m": 3550.0,
+        "boom_max_pa": 95.0,
+        "V_app_max_ms": 85.0,
+        "split": "audit",
+        "shift_name": "nominal"
+      },
+      "n_ok": 239,
+      "n_feasible": 13,
+      "feasible_rate": 0.0544,
+      "best_design_id": "CON240_038",
+      "best_fuel_kg": 67705.79,
+      "best_mtow_kg": 162193.31,
+      "best_boom_pa": 75.23,
+      "best_AR": 1.5886468329553147,
+      "dominant_infeasible_counts": {
+        "g1_tank_payload_closure": 62,
+        "g2_transonic_cruise_prop": 34,
+        "g3_tofl_vapp_tailstrike": 78,
+        "g4_tailless_stab_ctrl": 52,
+        "g5_sonic_boom": 0,
+        "UPSTREAM_NUM_FAIL": 1
+      },
+      "top_dominant_constraint": "g3_tofl_vapp_tailstrike"
+    },
+    "T12_M240_ExtremeFast": {
+      "task": {
+        "task_id": "T12_M240_ExtremeFast",
+        "M_cr": 2.4,
+        "R_cr_km": 6200.0,
+        "m_pay_kg": 9500.0,
+        "TOFL_max_m": 3450.0,
+        "boom_max_pa": 92.0,
+        "V_app_max_ms": 85.0,
+        "split": "audit",
+        "shift_name": "nominal"
+      },
+      "n_ok": 239,
+      "n_feasible": 27,
+      "feasible_rate": 0.113,
+      "best_design_id": "CON240_038",
+      "best_fuel_kg": 59734.34,
+      "best_mtow_kg": 150393.44,
+      "best_boom_pa": 72.66,
+      "best_AR": 1.5886468329553147,
+      "dominant_infeasible_counts": {
+        "g1_tank_payload_closure": 15,
+        "g2_transonic_cruise_prop": 53,
+        "g3_tofl_vapp_tailstrike": 62,
+        "g4_tailless_stab_ctrl": 82,
+        "g5_sonic_boom": 0,
+        "UPSTREAM_NUM_FAIL": 1
+      },
+      "top_dominant_constraint": "g4_tailless_stab_ctrl"
+    }
+  },
+  "top_designs": {
+    "T01_M130_ShortField": [
+      {
+        "design_id": "CON240_196",
+        "fuel_burn_kg": 41156.79,
+        "MTOW_kg": 126964.53,
+        "LD_cr": 9.1252,
+        "TOFL_m": 2627.4,
+        "SM_low": 0.03,
+        "SM_cr": 0.0687,
+        "Cn_beta_cr_per_deg": 0.00191,
+        "boom_dp_max_pa": 103.78,
+        "AR": 1.755244213120086,
+        "half_span_m": 12.538104315899545,
+        "design_19d": {
+          "f_nose": 0.2580176299996674,
+          "nose_exp": 0.9802830300759524,
+          "k_area_waist": 0.12603021865710617,
+          "sweep_in_deg": 75.62730111088604,
+          "sweep_mid_deg": 42.07840683683753,
+          "sweep_tip_deg": 72.12367463763803,
+          "eta_infl": 0.6788556847348809,
+          "te_sweep_deg": -5.9621048476547,
+          "tc_root": 0.033152589136734606,
+          "tc_tip_ratio": 0.6435253288596868,
+          "cst_camber_in": -0.001481429550796747,
+          "cst_camber_out": 0.000536647806875408,
+          "cst_thick_pos": 0.5468910816311836,
+          "twist_washout_deg": -1.1581173646263778,
+          "S_vtail_ratio": 0.10768276132177562,
+          "vtail_sweep_deg": 54.63437859341502,
+          "TW_sl_reheat": 0.4417317676357925,
+          "BPR_cycle": 0.06200352190062404,
+          "q_cr_kpa": 19.82269593141973
+        }
+      },
+      {
+        "design_id": "CON240_011",
+        "fuel_burn_kg": 43732.46,
+        "MTOW_kg": 134577.29,
+        "LD_cr": 9.093,
+        "TOFL_m": 2569.3,
+        "SM_low": 0.0098,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.002632,
+        "boom_dp_max_pa": 96.24,
+        "AR": 1.6469642271793317,
+        "half_span_m": 12.145214431948261,
+        "design_19d": {
+          "f_nose": 0.28,
+          "nose_exp": 1.16,
+          "k_area_waist": 0.19,
+          "sweep_in_deg": 80.0,
+          "sweep_mid_deg": 53.0,
+          "sweep_tip_deg": 76.0,
+          "eta_infl": 0.55,
+          "te_sweep_deg": -5.8,
+          "tc_root": 0.028,
+          "tc_tip_ratio": 0.73,
+          "cst_camber_in": -0.001,
+          "cst_camber_out": 0.005,
+          "cst_thick_pos": 0.52,
+          "twist_washout_deg": -2.2,
+          "S_vtail_ratio": 0.126,
+          "vtail_sweep_deg": 63.0,
+          "TW_sl_reheat": 0.455,
+          "BPR_cycle": 0.06,
+          "q_cr_kpa": 18.5
+        }
+      },
+      {
+        "design_id": "CON240_083",
+        "fuel_burn_kg": 43869.84,
+        "MTOW_kg": 130754.62,
+        "LD_cr": 8.5839,
+        "TOFL_m": 2550.6,
+        "SM_low": 0.03,
+        "SM_cr": 0.06,
+        "Cn_beta_cr_per_deg": 0.001693,
+        "boom_dp_max_pa": 102.37,
+        "AR": 1.673068044448411,
+        "half_span_m": 12.241084785637213,
+        "design_19d": {
+          "f_nose": 0.2526908763311803,
+          "nose_exp": 1.1810340469703078,
+          "k_area_waist": 0.06328851860016585,
+          "sweep_in_deg": 75.84611973166466,
+          "sweep_mid_deg": 49.65240088105202,
+          "sweep_tip_deg": 73.48967472277582,
+          "eta_infl": 0.7287100574374199,
+          "te_sweep_deg": -1.8495030365884304,
+          "tc_root": 0.032863584160804746,
+          "tc_tip_ratio": 0.6710596749559045,
+          "cst_camber_in": 0.010815501440316438,
+          "cst_camber_out": 0.006476839319802823,
+          "cst_thick_pos": 0.5247831949591637,
+          "twist_washout_deg": -1.8640352902002633,
+          "S_vtail_ratio": 0.09005594794172794,
+          "vtail_sweep_deg": 66.6249143537134,
+          "TW_sl_reheat": 0.45910427011549476,
+          "BPR_cycle": 0.26880996068939567,
+          "q_cr_kpa": 19.105482167564332
+        }
+      }
+    ],
+    "T02_M150_ShortField": [
+      {
+        "design_id": "CON240_196",
+        "fuel_burn_kg": 44231.54,
+        "MTOW_kg": 131873.86,
+        "LD_cr": 8.6831,
+        "TOFL_m": 2636.6,
+        "SM_low": 0.03,
+        "SM_cr": 0.0765,
+        "Cn_beta_cr_per_deg": 0.001709,
+        "boom_dp_max_pa": 95.87,
+        "AR": 1.755244213120086,
+        "half_span_m": 12.538104315899545,
+        "design_19d": {
+          "f_nose": 0.2580176299996674,
+          "nose_exp": 0.9802830300759524,
+          "k_area_waist": 0.12603021865710617,
+          "sweep_in_deg": 75.62730111088604,
+          "sweep_mid_deg": 42.07840683683753,
+          "sweep_tip_deg": 72.12367463763803,
+          "eta_infl": 0.6788556847348809,
+          "te_sweep_deg": -5.9621048476547,
+          "tc_root": 0.033152589136734606,
+          "tc_tip_ratio": 0.6435253288596868,
+          "cst_camber_in": -0.001481429550796747,
+          "cst_camber_out": 0.000536647806875408,
+          "cst_thick_pos": 0.5468910816311836,
+          "twist_washout_deg": -1.1581173646263778,
+          "S_vtail_ratio": 0.10768276132177562,
+          "vtail_sweep_deg": 54.63437859341502,
+          "TW_sl_reheat": 0.4417317676357925,
+          "BPR_cycle": 0.06200352190062404,
+          "q_cr_kpa": 19.82269593141973
+        }
+      },
+      {
+        "design_id": "CON240_174",
+        "fuel_burn_kg": 45389.45,
+        "MTOW_kg": 133797.41,
+        "LD_cr": 8.526,
+        "TOFL_m": 2669.8,
+        "SM_low": 0.03,
+        "SM_cr": 0.0663,
+        "Cn_beta_cr_per_deg": 0.001769,
+        "boom_dp_max_pa": 94.54,
+        "AR": 1.7037627444651016,
+        "half_span_m": 12.352864072745433,
+        "design_19d": {
+          "f_nose": 0.26614035019651056,
+          "nose_exp": 1.105012637656182,
+          "k_area_waist": 0.07762674970552326,
+          "sweep_in_deg": 78.15622193040326,
+          "sweep_mid_deg": 51.38895111903548,
+          "sweep_tip_deg": 65.33802305720747,
+          "eta_infl": 0.4787505313754082,
+          "te_sweep_deg": -2.9324047677218914,
+          "tc_root": 0.03318082585465163,
+          "tc_tip_ratio": 0.7135784217622131,
+          "cst_camber_in": -0.002019959900528193,
+          "cst_camber_out": 0.010388062824495137,
+          "cst_thick_pos": 0.4804764008522034,
+          "twist_washout_deg": -3.860934231430292,
+          "S_vtail_ratio": 0.10826542567461729,
+          "vtail_sweep_deg": 60.954171584919095,
+          "TW_sl_reheat": 0.43914331944659357,
+          "BPR_cycle": 0.08459196672774852,
+          "q_cr_kpa": 19.208717693574727
+        }
+      },
+      {
+        "design_id": "CON240_172",
+        "fuel_burn_kg": 45742.53,
+        "MTOW_kg": 138822.19,
+        "LD_cr": 8.8996,
+        "TOFL_m": 2522.9,
+        "SM_low": 0.0215,
+        "SM_cr": 0.0612,
+        "Cn_beta_cr_per_deg": 0.001791,
+        "boom_dp_max_pa": 108.33,
+        "AR": 1.8327998581674176,
+        "half_span_m": 12.812109010556014,
+        "design_19d": {
+          "f_nose": 0.2799596674367785,
+          "nose_exp": 0.901687671849504,
+          "k_area_waist": 0.01674938205629587,
+          "sweep_in_deg": 78.35436029545963,
+          "sweep_mid_deg": 47.31691024079919,
+          "sweep_tip_deg": 69.80863302852958,
+          "eta_infl": 0.6318615851178766,
+          "te_sweep_deg": -7.846182765439153,
+          "tc_root": 0.025380563493818047,
+          "tc_tip_ratio": 0.7363883214071393,
+          "cst_camber_in": 0.0156509980969131,
+          "cst_camber_out": 0.015660003661178055,
+          "cst_thick_pos": 0.448880591839552,
+          "twist_washout_deg": -2.6740140658803284,
+          "S_vtail_ratio": 0.11659390955232085,
+          "vtail_sweep_deg": 58.982204239815474,
+          "TW_sl_reheat": 0.45964329501613976,
+          "BPR_cycle": 0.14731812365353109,
+          "q_cr_kpa": 24.06001255940646
+        }
+      }
+    ],
+    "T03_M150_LowBoom": [
+      {
+        "design_id": "CON240_100",
+        "fuel_burn_kg": 44809.22,
+        "MTOW_kg": 128495.65,
+        "LD_cr": 8.5382,
+        "TOFL_m": 3265.5,
+        "SM_low": 0.025,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.001611,
+        "boom_dp_max_pa": 84.99,
+        "AR": 1.5445070900937747,
+        "half_span_m": 11.761373910267139,
+        "design_19d": {
+          "f_nose": 0.2808587781712413,
+          "nose_exp": 1.1400568540673703,
+          "k_area_waist": 0.12309673465788365,
+          "sweep_in_deg": 73.52990486426279,
+          "sweep_mid_deg": 48.483930107206106,
+          "sweep_tip_deg": 65.32337104342878,
+          "eta_infl": 0.5143955073878169,
+          "te_sweep_deg": -2.766030713915825,
+          "tc_root": 0.02855791747104377,
+          "tc_tip_ratio": 0.7876958918292075,
+          "cst_camber_in": -0.0027615025788545605,
+          "cst_camber_out": 0.006260361000895503,
+          "cst_thick_pos": 0.4670840995013714,
+          "twist_washout_deg": -1.754433042369783,
+          "S_vtail_ratio": 0.0952167063439265,
+          "vtail_sweep_deg": 57.67159130424261,
+          "TW_sl_reheat": 0.3666339565068483,
+          "BPR_cycle": 0.0729362016543746,
+          "q_cr_kpa": 17.290835502557456
+        }
+      }
+    ],
+    "T04_M180_Balanced": [
+      {
+        "design_id": "CON240_038",
+        "fuel_burn_kg": 50458.79,
+        "MTOW_kg": 138431.64,
+        "LD_cr": 8.0726,
+        "TOFL_m": 2787.0,
+        "SM_low": 0.0158,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.001496,
+        "boom_dp_max_pa": 89.29,
+        "AR": 1.5886468329553147,
+        "half_span_m": 11.928251421632012,
+        "design_19d": {
+          "f_nose": 0.2776989791169763,
+          "nose_exp": 0.9306498689576983,
+          "k_area_waist": 0.1383630042336881,
+          "sweep_in_deg": 75.05066177854314,
+          "sweep_mid_deg": 44.504327315837145,
+          "sweep_tip_deg": 77.80275231972337,
+          "eta_infl": 0.7189653057605028,
+          "te_sweep_deg": -7.497879205271602,
+          "tc_root": 0.03337649160530418,
+          "tc_tip_ratio": 0.6685087749734521,
+          "cst_camber_in": 0.011100949447602034,
+          "cst_camber_out": -0.008573546283878386,
+          "cst_thick_pos": 0.4906200215220452,
+          "twist_washout_deg": -3.906486895401031,
+          "S_vtail_ratio": 0.10241950230207295,
+          "vtail_sweep_deg": 54.386474654078484,
+          "TW_sl_reheat": 0.4241186333447695,
+          "BPR_cycle": 0.12028412879444658,
+          "q_cr_kpa": 22.571781016886234
+        }
+      },
+      {
+        "design_id": "CON240_177",
+        "fuel_burn_kg": 53801.01,
+        "MTOW_kg": 140755.1,
+        "LD_cr": 7.513,
+        "TOFL_m": 3198.2,
+        "SM_low": 0.03,
+        "SM_cr": 0.0577,
+        "Cn_beta_cr_per_deg": 0.001206,
+        "boom_dp_max_pa": 83.57,
+        "AR": 1.567832321088165,
+        "half_span_m": 11.849851571168983,
+        "design_19d": {
+          "f_nose": 0.2539705783687532,
+          "nose_exp": 0.9954193486832081,
+          "k_area_waist": 0.042397529967129234,
+          "sweep_in_deg": 76.90235644066706,
+          "sweep_mid_deg": 52.049965139478445,
+          "sweep_tip_deg": 68.29189460445195,
+          "eta_infl": 0.46867655351758003,
+          "te_sweep_deg": -2.5662335511296988,
+          "tc_root": 0.03358085394371301,
+          "tc_tip_ratio": 0.7513669686391949,
+          "cst_camber_in": 0.0011277425773441787,
+          "cst_camber_out": 0.022948198355734348,
+          "cst_thick_pos": 0.47795594900846483,
+          "twist_washout_deg": -2.9008533605374396,
+          "S_vtail_ratio": 0.08929229805711657,
+          "vtail_sweep_deg": 60.09274161607027,
+          "TW_sl_reheat": 0.37927080307155847,
+          "BPR_cycle": 0.16510737254284322,
+          "q_cr_kpa": 18.269460768438876
+        }
+      },
+      {
+        "design_id": "CON240_234",
+        "fuel_burn_kg": 53970.73,
+        "MTOW_kg": 140719.33,
+        "LD_cr": 7.4551,
+        "TOFL_m": 3187.8,
+        "SM_low": 0.017,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.001333,
+        "boom_dp_max_pa": 93.49,
+        "AR": 1.4949936333074385,
+        "half_span_m": 11.571316575136734,
+        "design_19d": {
+          "f_nose": 0.19080390106886624,
+          "nose_exp": 0.968387678824365,
+          "k_area_waist": 0.013385881502181292,
+          "sweep_in_deg": 76.75491837505251,
+          "sweep_mid_deg": 54.07977080717683,
+          "sweep_tip_deg": 76.40868380572647,
+          "eta_infl": 0.6227889791131019,
+          "te_sweep_deg": -7.545264991000295,
+          "tc_root": 0.031807701010257004,
+          "tc_tip_ratio": 0.819109519617632,
+          "cst_camber_in": 0.006635177697986364,
+          "cst_camber_out": 0.01998138064518571,
+          "cst_thick_pos": 0.5568314695358276,
+          "twist_washout_deg": -2.6154012861661613,
+          "S_vtail_ratio": 0.09102276577148587,
+          "vtail_sweep_deg": 64.02045115083456,
+          "TW_sl_reheat": 0.37693494718521836,
+          "BPR_cycle": 0.06465022144839168,
+          "q_cr_kpa": 20.386204592883587
+        }
+      }
+    ],
+    "T05_M180_LongHeavy": [
+      {
+        "design_id": "CON240_120",
+        "fuel_burn_kg": 78775.28,
+        "MTOW_kg": 179966.46,
+        "LD_cr": 7.6298,
+        "TOFL_m": 2919.8,
+        "SM_low": 0.0292,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.001672,
+        "boom_dp_max_pa": 104.97,
+        "AR": 1.7071580141320803,
+        "half_span_m": 12.365166381496238,
+        "design_19d": {
+          "f_nose": 0.25290093129500746,
+          "nose_exp": 0.9086907354649156,
+          "k_area_waist": 0.13212029488757251,
+          "sweep_in_deg": 79.12715849699453,
+          "sweep_mid_deg": 57.80184955149889,
+          "sweep_tip_deg": 66.24943284131587,
+          "eta_infl": 0.5289221129193902,
+          "te_sweep_deg": -3.023943569511175,
+          "tc_root": 0.038384225205518305,
+          "tc_tip_ratio": 0.6161383205559104,
+          "cst_camber_in": 0.00673197527602315,
+          "cst_camber_out": 0.0024153902055695665,
+          "cst_thick_pos": 0.5549600987136365,
+          "twist_washout_deg": -3.494164813309908,
+          "S_vtail_ratio": 0.11823418195359409,
+          "vtail_sweep_deg": 57.020616518333554,
+          "TW_sl_reheat": 0.41584310442209244,
+          "BPR_cycle": 0.10085210152901708,
+          "q_cr_kpa": 24.82887441199273
+        }
+      }
+    ],
+    "T06_M202_Nom": [
+      {
+        "design_id": "CON240_038",
+        "fuel_burn_kg": 55852.1,
+        "MTOW_kg": 145368.41,
+        "LD_cr": 7.5286,
+        "TOFL_m": 2802.2,
+        "SM_low": 0.013,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.001277,
+        "boom_dp_max_pa": 82.63,
+        "AR": 1.5886468329553147,
+        "half_span_m": 11.928251421632012,
+        "design_19d": {
+          "f_nose": 0.2776989791169763,
+          "nose_exp": 0.9306498689576983,
+          "k_area_waist": 0.1383630042336881,
+          "sweep_in_deg": 75.05066177854314,
+          "sweep_mid_deg": 44.504327315837145,
+          "sweep_tip_deg": 77.80275231972337,
+          "eta_infl": 0.7189653057605028,
+          "te_sweep_deg": -7.497879205271602,
+          "tc_root": 0.03337649160530418,
+          "tc_tip_ratio": 0.6685087749734521,
+          "cst_camber_in": 0.011100949447602034,
+          "cst_camber_out": -0.008573546283878386,
+          "cst_thick_pos": 0.4906200215220452,
+          "twist_washout_deg": -3.906486895401031,
+          "S_vtail_ratio": 0.10241950230207295,
+          "vtail_sweep_deg": 54.386474654078484,
+          "TW_sl_reheat": 0.4241186333447695,
+          "BPR_cycle": 0.12028412879444658,
+          "q_cr_kpa": 22.571781016886234
+        }
+      },
+      {
+        "design_id": "CON240_076",
+        "fuel_burn_kg": 58250.43,
+        "MTOW_kg": 147944.88,
+        "LD_cr": 7.2668,
+        "TOFL_m": 3294.5,
+        "SM_low": 0.0197,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.00173,
+        "boom_dp_max_pa": 83.82,
+        "AR": 1.5878267169823495,
+        "half_span_m": 11.925172130431747,
+        "design_19d": {
+          "f_nose": 0.26769739972427486,
+          "nose_exp": 0.9118487901054322,
+          "k_area_waist": 0.055646599624305966,
+          "sweep_in_deg": 79.73268294520676,
+          "sweep_mid_deg": 48.78156312555075,
+          "sweep_tip_deg": 79.80336697585881,
+          "eta_infl": 0.556438136920333,
+          "te_sweep_deg": -2.393430093303323,
+          "tc_root": 0.031858119051903486,
+          "tc_tip_ratio": 0.6505172694101929,
+          "cst_camber_in": 0.008402115877717733,
+          "cst_camber_out": 0.00954177137464285,
+          "cst_thick_pos": 0.5333563566207886,
+          "twist_washout_deg": -4.469672920648009,
+          "S_vtail_ratio": 0.12745281565003097,
+          "vtail_sweep_deg": 60.75073337927461,
+          "TW_sl_reheat": 0.3701904188096523,
+          "BPR_cycle": 0.1871945639140904,
+          "q_cr_kpa": 22.16214731708169
+        }
+      },
+      {
+        "design_id": "CON240_113",
+        "fuel_burn_kg": 58907.43,
+        "MTOW_kg": 147193.54,
+        "LD_cr": 7.0732,
+        "TOFL_m": 3389.4,
+        "SM_low": 0.0087,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.001928,
+        "boom_dp_max_pa": 83.97,
+        "AR": 1.50183431568075,
+        "half_span_m": 11.597759951691842,
+        "design_19d": {
+          "f_nose": 0.22910497929900883,
+          "nose_exp": 0.7283447151537984,
+          "k_area_waist": 0.05646462926641107,
+          "sweep_in_deg": 75.99720249837264,
+          "sweep_mid_deg": 59.15918596833944,
+          "sweep_tip_deg": 71.03253019135445,
+          "eta_infl": 0.6442781618610025,
+          "te_sweep_deg": -5.7396365739405155,
+          "tc_root": 0.03535681566689164,
+          "tc_tip_ratio": 0.7766936518251896,
+          "cst_camber_in": 0.016113815009593965,
+          "cst_camber_out": 0.019251952208578588,
+          "cst_thick_pos": 0.5411490479111671,
+          "twist_washout_deg": -3.6691932091489434,
+          "S_vtail_ratio": 0.12357289172243327,
+          "vtail_sweep_deg": 66.24546653404832,
+          "TW_sl_reheat": 0.3590283040329814,
+          "BPR_cycle": 0.10905342949554324,
+          "q_cr_kpa": 20.45774589665234
+        }
+      }
+    ],
+    "T07_M202_LowBoom80": [
+      {
+        "design_id": "CON240_041",
+        "fuel_burn_kg": 53586.68,
+        "MTOW_kg": 143043.89,
+        "LD_cr": 7.3171,
+        "TOFL_m": 2989.0,
+        "SM_low": 0.0086,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.001334,
+        "boom_dp_max_pa": 76.94,
+        "AR": 1.4812383662403201,
+        "half_span_m": 11.51796037403983,
+        "design_19d": {
+          "f_nose": 0.26661556946113707,
+          "nose_exp": 0.9969621320720762,
+          "k_area_waist": 0.199509753100574,
+          "sweep_in_deg": 73.25881342217326,
+          "sweep_mid_deg": 44.20151258632541,
+          "sweep_tip_deg": 73.33133808989078,
+          "eta_infl": 0.5658264815434814,
+          "te_sweep_deg": -3.202693112194538,
+          "tc_root": 0.025180663317441943,
+          "tc_tip_ratio": 0.7814105154480785,
+          "cst_camber_in": -0.0009780814982950688,
+          "cst_camber_out": -0.004959299298934638,
+          "cst_thick_pos": 0.45877847865223886,
+          "twist_washout_deg": -2.7690782211720943,
+          "S_vtail_ratio": 0.09993707569781692,
+          "vtail_sweep_deg": 55.921369245275855,
+          "TW_sl_reheat": 0.40361819047480824,
+          "BPR_cycle": 0.11420993171632289,
+          "q_cr_kpa": 20.67361239157617
+        }
+      },
+      {
+        "design_id": "CON240_177",
+        "fuel_burn_kg": 54572.36,
+        "MTOW_kg": 140847.88,
+        "LD_cr": 6.9793,
+        "TOFL_m": 3198.4,
+        "SM_low": 0.0293,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.001075,
+        "boom_dp_max_pa": 76.4,
+        "AR": 1.567832321088165,
+        "half_span_m": 11.849851571168983,
+        "design_19d": {
+          "f_nose": 0.2539705783687532,
+          "nose_exp": 0.9954193486832081,
+          "k_area_waist": 0.042397529967129234,
+          "sweep_in_deg": 76.90235644066706,
+          "sweep_mid_deg": 52.049965139478445,
+          "sweep_tip_deg": 68.29189460445195,
+          "eta_infl": 0.46867655351758003,
+          "te_sweep_deg": -2.5662335511296988,
+          "tc_root": 0.03358085394371301,
+          "tc_tip_ratio": 0.7513669686391949,
+          "cst_camber_in": 0.0011277425773441787,
+          "cst_camber_out": 0.022948198355734348,
+          "cst_thick_pos": 0.47795594900846483,
+          "twist_washout_deg": -2.9008533605374396,
+          "S_vtail_ratio": 0.08929229805711657,
+          "vtail_sweep_deg": 60.09274161607027,
+          "TW_sl_reheat": 0.37927080307155847,
+          "BPR_cycle": 0.16510737254284322,
+          "q_cr_kpa": 18.269460768438876
+        }
+      },
+      {
+        "design_id": "CON240_196",
+        "fuel_burn_kg": 57023.29,
+        "MTOW_kg": 148497.64,
+        "LD_cr": 7.0338,
+        "TOFL_m": 2668.2,
+        "SM_low": 0.03,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.001235,
+        "boom_dp_max_pa": 79.4,
+        "AR": 1.755244213120086,
+        "half_span_m": 12.538104315899545,
+        "design_19d": {
+          "f_nose": 0.2580176299996674,
+          "nose_exp": 0.9802830300759524,
+          "k_area_waist": 0.12603021865710617,
+          "sweep_in_deg": 75.62730111088604,
+          "sweep_mid_deg": 42.07840683683753,
+          "sweep_tip_deg": 72.12367463763803,
+          "eta_infl": 0.6788556847348809,
+          "te_sweep_deg": -5.9621048476547,
+          "tc_root": 0.033152589136734606,
+          "tc_tip_ratio": 0.6435253288596868,
+          "cst_camber_in": -0.001481429550796747,
+          "cst_camber_out": 0.000536647806875408,
+          "cst_thick_pos": 0.5468910816311836,
+          "twist_washout_deg": -1.1581173646263778,
+          "S_vtail_ratio": 0.10768276132177562,
+          "vtail_sweep_deg": 54.63437859341502,
+          "TW_sl_reheat": 0.4417317676357925,
+          "BPR_cycle": 0.06200352190062404,
+          "q_cr_kpa": 19.82269593141973
+        }
+      }
+    ],
+    "T08_M202_ShortField": [
+      {
+        "design_id": "CON240_038",
+        "fuel_burn_kg": 43313.39,
+        "MTOW_kg": 127438.33,
+        "LD_cr": 7.5717,
+        "TOFL_m": 2763.5,
+        "SM_low": 0.0153,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.001277,
+        "boom_dp_max_pa": 78.95,
+        "AR": 1.5886468329553147,
+        "half_span_m": 11.928251421632012,
+        "design_19d": {
+          "f_nose": 0.2776989791169763,
+          "nose_exp": 0.9306498689576983,
+          "k_area_waist": 0.1383630042336881,
+          "sweep_in_deg": 75.05066177854314,
+          "sweep_mid_deg": 44.504327315837145,
+          "sweep_tip_deg": 77.80275231972337,
+          "eta_infl": 0.7189653057605028,
+          "te_sweep_deg": -7.497879205271602,
+          "tc_root": 0.03337649160530418,
+          "tc_tip_ratio": 0.6685087749734521,
+          "cst_camber_in": 0.011100949447602034,
+          "cst_camber_out": -0.008573546283878386,
+          "cst_thick_pos": 0.4906200215220452,
+          "twist_washout_deg": -3.906486895401031,
+          "S_vtail_ratio": 0.10241950230207295,
+          "vtail_sweep_deg": 54.386474654078484,
+          "TW_sl_reheat": 0.4241186333447695,
+          "BPR_cycle": 0.12028412879444658,
+          "q_cr_kpa": 22.571781016886234
+        }
+      },
+      {
+        "design_id": "CON240_196",
+        "fuel_burn_kg": 47712.14,
+        "MTOW_kg": 135498.3,
+        "LD_cr": 7.1799,
+        "TOFL_m": 2643.4,
+        "SM_low": 0.03,
+        "SM_cr": 0.0556,
+        "Cn_beta_cr_per_deg": 0.001237,
+        "boom_dp_max_pa": 76.88,
+        "AR": 1.755244213120086,
+        "half_span_m": 12.538104315899545,
+        "design_19d": {
+          "f_nose": 0.2580176299996674,
+          "nose_exp": 0.9802830300759524,
+          "k_area_waist": 0.12603021865710617,
+          "sweep_in_deg": 75.62730111088604,
+          "sweep_mid_deg": 42.07840683683753,
+          "sweep_tip_deg": 72.12367463763803,
+          "eta_infl": 0.6788556847348809,
+          "te_sweep_deg": -5.9621048476547,
+          "tc_root": 0.033152589136734606,
+          "tc_tip_ratio": 0.6435253288596868,
+          "cst_camber_in": -0.001481429550796747,
+          "cst_camber_out": 0.000536647806875408,
+          "cst_thick_pos": 0.5468910816311836,
+          "twist_washout_deg": -1.1581173646263778,
+          "S_vtail_ratio": 0.10768276132177562,
+          "vtail_sweep_deg": 54.63437859341502,
+          "TW_sl_reheat": 0.4417317676357925,
+          "BPR_cycle": 0.06200352190062404,
+          "q_cr_kpa": 19.82269593141973
+        }
+      },
+      {
+        "design_id": "CON240_174",
+        "fuel_burn_kg": 47832.02,
+        "MTOW_kg": 136071.54,
+        "LD_cr": 7.2119,
+        "TOFL_m": 2674.3,
+        "SM_low": 0.0285,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.001342,
+        "boom_dp_max_pa": 75.84,
+        "AR": 1.7037627444651016,
+        "half_span_m": 12.352864072745433,
+        "design_19d": {
+          "f_nose": 0.26614035019651056,
+          "nose_exp": 1.105012637656182,
+          "k_area_waist": 0.07762674970552326,
+          "sweep_in_deg": 78.15622193040326,
+          "sweep_mid_deg": 51.38895111903548,
+          "sweep_tip_deg": 65.33802305720747,
+          "eta_infl": 0.4787505313754082,
+          "te_sweep_deg": -2.9324047677218914,
+          "tc_root": 0.03318082585465163,
+          "tc_tip_ratio": 0.7135784217622131,
+          "cst_camber_in": -0.002019959900528193,
+          "cst_camber_out": 0.010388062824495137,
+          "cst_thick_pos": 0.4804764008522034,
+          "twist_washout_deg": -3.860934231430292,
+          "S_vtail_ratio": 0.10826542567461729,
+          "vtail_sweep_deg": 60.954171584919095,
+          "TW_sl_reheat": 0.43914331944659357,
+          "BPR_cycle": 0.08459196672774852,
+          "q_cr_kpa": 19.208717693574727
+        }
+      }
+    ],
+    "T09_M202_HeavyLong": [],
+    "T10_M220_FastBoom88": [
+      {
+        "design_id": "CON240_038",
+        "fuel_burn_kg": 60205.97,
+        "MTOW_kg": 150895.59,
+        "LD_cr": 7.0675,
+        "TOFL_m": 2814.3,
+        "SM_low": 0.009,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.001134,
+        "boom_dp_max_pa": 78.07,
+        "AR": 1.5886468329553147,
+        "half_span_m": 11.928251421632012,
+        "design_19d": {
+          "f_nose": 0.2776989791169763,
+          "nose_exp": 0.9306498689576983,
+          "k_area_waist": 0.1383630042336881,
+          "sweep_in_deg": 75.05066177854314,
+          "sweep_mid_deg": 44.504327315837145,
+          "sweep_tip_deg": 77.80275231972337,
+          "eta_infl": 0.7189653057605028,
+          "te_sweep_deg": -7.497879205271602,
+          "tc_root": 0.03337649160530418,
+          "tc_tip_ratio": 0.6685087749734521,
+          "cst_camber_in": 0.011100949447602034,
+          "cst_camber_out": -0.008573546283878386,
+          "cst_thick_pos": 0.4906200215220452,
+          "twist_washout_deg": -3.906486895401031,
+          "S_vtail_ratio": 0.10241950230207295,
+          "vtail_sweep_deg": 54.386474654078484,
+          "TW_sl_reheat": 0.4241186333447695,
+          "BPR_cycle": 0.12028412879444658,
+          "q_cr_kpa": 22.571781016886234
+        }
+      },
+      {
+        "design_id": "CON240_157",
+        "fuel_burn_kg": 62154.16,
+        "MTOW_kg": 151816.77,
+        "LD_cr": 6.7441,
+        "TOFL_m": 3237.4,
+        "SM_low": 0.03,
+        "SM_cr": 0.0571,
+        "Cn_beta_cr_per_deg": 0.001503,
+        "boom_dp_max_pa": 81.71,
+        "AR": 1.6088471569174203,
+        "half_span_m": 12.003848278400255,
+        "design_19d": {
+          "f_nose": 0.24536682568490503,
+          "nose_exp": 0.7854815218131989,
+          "k_area_waist": 0.21884583054110407,
+          "sweep_in_deg": 78.86758610513061,
+          "sweep_mid_deg": 52.35671290010214,
+          "sweep_tip_deg": 76.66459782514721,
+          "eta_infl": 0.580831335671246,
+          "te_sweep_deg": -2.504874099045992,
+          "tc_root": 0.037876206925138836,
+          "tc_tip_ratio": 0.7029907439369708,
+          "cst_camber_in": 0.01752854672819376,
+          "cst_camber_out": -0.008769590705633164,
+          "cst_thick_pos": 0.5216837270557881,
+          "twist_washout_deg": -0.9941342761740088,
+          "S_vtail_ratio": 0.12225897404365242,
+          "vtail_sweep_deg": 58.77039422467351,
+          "TW_sl_reheat": 0.37407517921179534,
+          "BPR_cycle": 0.051918789045885205,
+          "q_cr_kpa": 23.698878621682525
+        }
+      },
+      {
+        "design_id": "CON240_076",
+        "fuel_burn_kg": 62482.06,
+        "MTOW_kg": 153279.45,
+        "LD_cr": 6.859,
+        "TOFL_m": 3311.4,
+        "SM_low": 0.016,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.001598,
+        "boom_dp_max_pa": 79.09,
+        "AR": 1.5878267169823495,
+        "half_span_m": 11.925172130431747,
+        "design_19d": {
+          "f_nose": 0.26769739972427486,
+          "nose_exp": 0.9118487901054322,
+          "k_area_waist": 0.055646599624305966,
+          "sweep_in_deg": 79.73268294520676,
+          "sweep_mid_deg": 48.78156312555075,
+          "sweep_tip_deg": 79.80336697585881,
+          "eta_infl": 0.556438136920333,
+          "te_sweep_deg": -2.393430093303323,
+          "tc_root": 0.031858119051903486,
+          "tc_tip_ratio": 0.6505172694101929,
+          "cst_camber_in": 0.008402115877717733,
+          "cst_camber_out": 0.00954177137464285,
+          "cst_thick_pos": 0.5333563566207886,
+          "twist_washout_deg": -4.469672920648009,
+          "S_vtail_ratio": 0.12745281565003097,
+          "vtail_sweep_deg": 60.75073337927461,
+          "TW_sl_reheat": 0.3701904188096523,
+          "BPR_cycle": 0.1871945639140904,
+          "q_cr_kpa": 22.16214731708169
+        }
+      }
+    ],
+    "T11_M238_HighMach": [
+      {
+        "design_id": "CON240_038",
+        "fuel_burn_kg": 67705.79,
+        "MTOW_kg": 162193.31,
+        "LD_cr": 6.5688,
+        "TOFL_m": 2839.7,
+        "SM_low": 0.0062,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.001013,
+        "boom_dp_max_pa": 75.23,
+        "AR": 1.5886468329553147,
+        "half_span_m": 11.928251421632012,
+        "design_19d": {
+          "f_nose": 0.2776989791169763,
+          "nose_exp": 0.9306498689576983,
+          "k_area_waist": 0.1383630042336881,
+          "sweep_in_deg": 75.05066177854314,
+          "sweep_mid_deg": 44.504327315837145,
+          "sweep_tip_deg": 77.80275231972337,
+          "eta_infl": 0.7189653057605028,
+          "te_sweep_deg": -7.497879205271602,
+          "tc_root": 0.03337649160530418,
+          "tc_tip_ratio": 0.6685087749734521,
+          "cst_camber_in": 0.011100949447602034,
+          "cst_camber_out": -0.008573546283878386,
+          "cst_thick_pos": 0.4906200215220452,
+          "twist_washout_deg": -3.906486895401031,
+          "S_vtail_ratio": 0.10241950230207295,
+          "vtail_sweep_deg": 54.386474654078484,
+          "TW_sl_reheat": 0.4241186333447695,
+          "BPR_cycle": 0.12028412879444658,
+          "q_cr_kpa": 22.571781016886234
+        }
+      },
+      {
+        "design_id": "CON240_157",
+        "fuel_burn_kg": 68207.5,
+        "MTOW_kg": 161136.37,
+        "LD_cr": 6.3789,
+        "TOFL_m": 3265.0,
+        "SM_low": 0.03,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.001353,
+        "boom_dp_max_pa": 78.92,
+        "AR": 1.6088471569174203,
+        "half_span_m": 12.003848278400255,
+        "design_19d": {
+          "f_nose": 0.24536682568490503,
+          "nose_exp": 0.7854815218131989,
+          "k_area_waist": 0.21884583054110407,
+          "sweep_in_deg": 78.86758610513061,
+          "sweep_mid_deg": 52.35671290010214,
+          "sweep_tip_deg": 76.66459782514721,
+          "eta_infl": 0.580831335671246,
+          "te_sweep_deg": -2.504874099045992,
+          "tc_root": 0.037876206925138836,
+          "tc_tip_ratio": 0.7029907439369708,
+          "cst_camber_in": 0.01752854672819376,
+          "cst_camber_out": -0.008769590705633164,
+          "cst_thick_pos": 0.5216837270557881,
+          "twist_washout_deg": -0.9941342761740088,
+          "S_vtail_ratio": 0.12225897404365242,
+          "vtail_sweep_deg": 58.77039422467351,
+          "TW_sl_reheat": 0.37407517921179534,
+          "BPR_cycle": 0.051918789045885205,
+          "q_cr_kpa": 23.698878621682525
+        }
+      },
+      {
+        "design_id": "CON240_203",
+        "fuel_burn_kg": 68235.25,
+        "MTOW_kg": 160463.77,
+        "LD_cr": 6.3243,
+        "TOFL_m": 3498.0,
+        "SM_low": 0.03,
+        "SM_cr": 0.0754,
+        "Cn_beta_cr_per_deg": 0.001389,
+        "boom_dp_max_pa": 81.97,
+        "AR": 1.93600727011824,
+        "half_span_m": 13.167902305576717,
+        "design_19d": {
+          "f_nose": 0.23189014099538324,
+          "nose_exp": 1.2121852561365813,
+          "k_area_waist": 0.06417914582416415,
+          "sweep_in_deg": 78.77489196322858,
+          "sweep_mid_deg": 43.318459790199995,
+          "sweep_tip_deg": 67.34842209331691,
+          "eta_infl": 0.5643188885226846,
+          "te_sweep_deg": -3.09016147069633,
+          "tc_root": 0.03809895829297602,
+          "tc_tip_ratio": 0.7337598783429712,
+          "cst_camber_in": 0.0026435693427920345,
+          "cst_camber_out": 0.01654647753573954,
+          "cst_thick_pos": 0.5582802598178387,
+          "twist_washout_deg": -1.5398216326721013,
+          "S_vtail_ratio": 0.12568596477620303,
+          "vtail_sweep_deg": 66.42959454096854,
+          "TW_sl_reheat": 0.3498139254190028,
+          "BPR_cycle": 0.06988582336343825,
+          "q_cr_kpa": 25.31893817242235
+        }
+      }
+    ],
+    "T12_M240_ExtremeFast": [
+      {
+        "design_id": "CON240_038",
+        "fuel_burn_kg": 59734.34,
+        "MTOW_kg": 150393.44,
+        "LD_cr": 6.6528,
+        "TOFL_m": 2813.2,
+        "SM_low": 0.0058,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.001001,
+        "boom_dp_max_pa": 72.66,
+        "AR": 1.5886468329553147,
+        "half_span_m": 11.928251421632012,
+        "design_19d": {
+          "f_nose": 0.2776989791169763,
+          "nose_exp": 0.9306498689576983,
+          "k_area_waist": 0.1383630042336881,
+          "sweep_in_deg": 75.05066177854314,
+          "sweep_mid_deg": 44.504327315837145,
+          "sweep_tip_deg": 77.80275231972337,
+          "eta_infl": 0.7189653057605028,
+          "te_sweep_deg": -7.497879205271602,
+          "tc_root": 0.03337649160530418,
+          "tc_tip_ratio": 0.6685087749734521,
+          "cst_camber_in": 0.011100949447602034,
+          "cst_camber_out": -0.008573546283878386,
+          "cst_thick_pos": 0.4906200215220452,
+          "twist_washout_deg": -3.906486895401031,
+          "S_vtail_ratio": 0.10241950230207295,
+          "vtail_sweep_deg": 54.386474654078484,
+          "TW_sl_reheat": 0.4241186333447695,
+          "BPR_cycle": 0.12028412879444658,
+          "q_cr_kpa": 22.571781016886234
+        }
+      },
+      {
+        "design_id": "CON240_157",
+        "fuel_burn_kg": 60554.74,
+        "MTOW_kg": 149940.78,
+        "LD_cr": 6.4289,
+        "TOFL_m": 3231.9,
+        "SM_low": 0.03,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.001338,
+        "boom_dp_max_pa": 76.37,
+        "AR": 1.6088471569174203,
+        "half_span_m": 12.003848278400255,
+        "design_19d": {
+          "f_nose": 0.24536682568490503,
+          "nose_exp": 0.7854815218131989,
+          "k_area_waist": 0.21884583054110407,
+          "sweep_in_deg": 78.86758610513061,
+          "sweep_mid_deg": 52.35671290010214,
+          "sweep_tip_deg": 76.66459782514721,
+          "eta_infl": 0.580831335671246,
+          "te_sweep_deg": -2.504874099045992,
+          "tc_root": 0.037876206925138836,
+          "tc_tip_ratio": 0.7029907439369708,
+          "cst_camber_in": 0.01752854672819376,
+          "cst_camber_out": -0.008769590705633164,
+          "cst_thick_pos": 0.5216837270557881,
+          "twist_washout_deg": -0.9941342761740088,
+          "S_vtail_ratio": 0.12225897404365242,
+          "vtail_sweep_deg": 58.77039422467351,
+          "TW_sl_reheat": 0.37407517921179534,
+          "BPR_cycle": 0.051918789045885205,
+          "q_cr_kpa": 23.698878621682525
+        }
+      },
+      {
+        "design_id": "CON240_076",
+        "fuel_burn_kg": 61753.3,
+        "MTOW_kg": 152531.33,
+        "LD_cr": 6.4867,
+        "TOFL_m": 3309.0,
+        "SM_low": 0.0128,
+        "SM_cr": 0.055,
+        "Cn_beta_cr_per_deg": 0.001419,
+        "boom_dp_max_pa": 74.26,
+        "AR": 1.5878267169823495,
+        "half_span_m": 11.925172130431747,
+        "design_19d": {
+          "f_nose": 0.26769739972427486,
+          "nose_exp": 0.9118487901054322,
+          "k_area_waist": 0.055646599624305966,
+          "sweep_in_deg": 79.73268294520676,
+          "sweep_mid_deg": 48.78156312555075,
+          "sweep_tip_deg": 79.80336697585881,
+          "eta_infl": 0.556438136920333,
+          "te_sweep_deg": -2.393430093303323,
+          "tc_root": 0.031858119051903486,
+          "tc_tip_ratio": 0.6505172694101929,
+          "cst_camber_in": 0.008402115877717733,
+          "cst_camber_out": 0.00954177137464285,
+          "cst_thick_pos": 0.5333563566207886,
+          "twist_washout_deg": -4.469672920648009,
+          "S_vtail_ratio": 0.12745281565003097,
+          "vtail_sweep_deg": 60.75073337927461,
+          "TW_sl_reheat": 0.3701904188096523,
+          "BPR_cycle": 0.1871945639140904,
+          "q_cr_kpa": 22.16214731708169
+        }
+      }
+    ]
+  },
+  "cross_task_transfer": {
+    "off_diag_pairs": 110,
+    "off_diag_top1_infeas_count": 60,
+    "off_diag_top1_infeas_rate": 0.5455,
+    "off_diag_top1_deg_mean_pct": 3.622,
+    "off_diag_top1_deg_max_pct": 20.079,
+    "top1_infeas_matrix": [
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        null,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        null,
+        0.0,
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        null,
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        null,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        null,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        null,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        1.0,
+        null,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        null,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        null,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        null,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        1.0,
+        0.0,
+        null,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "top1_deg_pct_matrix": [
+      [
+        0.0,
+        0.0,
+        null,
+        11.102,
+        null,
+        16.564,
+        6.413,
+        10.156,
+        null,
+        20.079,
+        null,
+        null
+      ],
+      [
+        0.0,
+        0.0,
+        null,
+        11.102,
+        null,
+        16.564,
+        6.413,
+        10.156,
+        null,
+        20.079,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        0.0,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        0.0,
+        null,
+        0.0,
+        null,
+        0.0,
+        null,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        0.0,
+        7.189,
+        null,
+        null,
+        null,
+        5.387,
+        3.244,
+        4.017
+      ],
+      [
+        null,
+        null,
+        null,
+        0.0,
+        null,
+        0.0,
+        null,
+        0.0,
+        null,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        null,
+        null,
+        null,
+        7.369,
+        null,
+        8.18,
+        0.0,
+        null,
+        null,
+        8.943,
+        null,
+        8.13
+      ],
+      [
+        null,
+        null,
+        null,
+        0.0,
+        null,
+        0.0,
+        null,
+        0.0,
+        null,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null,
+        0.0,
+        null,
+        0.0,
+        null,
+        0.0,
+        null,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        null,
+        null,
+        null,
+        0.0,
+        null,
+        0.0,
+        null,
+        0.0,
+        null,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        null,
+        null,
+        null,
+        0.0,
+        null,
+        0.0,
+        null,
+        0.0,
+        null,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ]
+  },
+  "same_mach_separation": [
+    {
+      "task_a": "T06_M202_Nom",
+      "task_b": "T07_M202_LowBoom80",
+      "best_a": "CON240_038",
+      "best_b": "CON240_041",
+      "AR_a": 1.589,
+      "AR_b": 1.481,
+      "q_cr_a": 22.57,
+      "q_cr_b": 20.67,
+      "f_nose_a": 0.278,
+      "f_nose_b": 0.267,
+      "distinct": true,
+      "unit_l2_dist": 1.2591
+    },
+    {
+      "task_a": "T06_M202_Nom",
+      "task_b": "T08_M202_ShortField",
+      "best_a": "CON240_038",
+      "best_b": "CON240_038",
+      "AR_a": 1.589,
+      "AR_b": 1.589,
+      "q_cr_a": 22.57,
+      "q_cr_b": 22.57,
+      "f_nose_a": 0.278,
+      "f_nose_b": 0.278,
+      "distinct": false,
+      "unit_l2_dist": 0.0
+    },
+    {
+      "task_a": "T07_M202_LowBoom80",
+      "task_b": "T08_M202_ShortField",
+      "best_a": "CON240_041",
+      "best_b": "CON240_038",
+      "AR_a": 1.481,
+      "AR_b": 1.589,
+      "q_cr_a": 20.67,
+      "q_cr_b": 22.57,
+      "f_nose_a": 0.267,
+      "f_nose_b": 0.278,
+      "distinct": true,
+      "unit_l2_dist": 1.2591
+    },
+    {
+      "task_a": "T02_M150_ShortField",
+      "task_b": "T03_M150_LowBoom",
+      "best_a": "CON240_196",
+      "best_b": "CON240_100",
+      "AR_a": 1.755,
+      "AR_b": 1.545,
+      "q_cr_a": 19.82,
+      "q_cr_b": 17.29,
+      "f_nose_a": 0.258,
+      "f_nose_b": 0.281,
+      "distinct": true,
+      "unit_l2_dist": 1.456
+    }
+  ],
+  "unique_best_designs": [
+    "CON240_038",
+    "CON240_041",
+    "CON240_100",
+    "CON240_120",
+    "CON240_196"
+  ],
+  "distinct_top_dominant_constraints": [
+    "g1_tank_payload_closure",
+    "g2_transonic_cruise_prop",
+    "g3_tofl_vapp_tailstrike",
+    "g4_tailless_stab_ctrl",
+    "g5_sonic_boom"
+  ],
+  "all_active_constraints_seen": [
+    "g1_tank_payload_closure",
+    "g2_transonic_cruise_prop",
+    "g3_tofl_vapp_tailstrike",
+    "g4_tailless_stab_ctrl",
+    "g5_sonic_boom"
+  ],
+  "sensitivity_19d": {
+    "T02_M150_ShortField": {
+      "f_nose": {
+        "rho_fuel": -0.0616,
+        "rho_boom": -0.3194
+      },
+      "nose_exp": {
+        "rho_fuel": -0.0585,
+        "rho_boom": -0.2063
+      },
+      "k_area_waist": {
+        "rho_fuel": -0.0575,
+        "rho_boom": -0.1943
+      },
+      "sweep_in_deg": {
+        "rho_fuel": 0.0697,
+        "rho_boom": 0.0878
+      },
+      "sweep_mid_deg": {
+        "rho_fuel": 0.1204,
+        "rho_boom": 0.0141
+      },
+      "sweep_tip_deg": {
+        "rho_fuel": -0.1331,
+        "rho_boom": -0.0072
+      },
+      "eta_infl": {
+        "rho_fuel": 0.1147,
+        "rho_boom": 0.0112
+      },
+      "te_sweep_deg": {
+        "rho_fuel": 0.265,
+        "rho_boom": 0.0228
+      },
+      "tc_root": {
+        "rho_fuel": 0.0717,
+        "rho_boom": 0.2696
+      },
+      "tc_tip_ratio": {
+        "rho_fuel": -0.0363,
+        "rho_boom": -0.0032
+      },
+      "cst_camber_in": {
+        "rho_fuel": -0.1877,
+        "rho_boom": -0.0486
+      },
+      "cst_camber_out": {
+        "rho_fuel": 0.0354,
+        "rho_boom": 0.0939
+      },
+      "cst_thick_pos": {
+        "rho_fuel": -0.1511,
+        "rho_boom": -0.0296
+      },
+      "twist_washout_deg": {
+        "rho_fuel": 0.0846,
+        "rho_boom": 0.0495
+      },
+      "S_vtail_ratio": {
+        "rho_fuel": -0.0528,
+        "rho_boom": -0.014
+      },
+      "vtail_sweep_deg": {
+        "rho_fuel": -0.0379,
+        "rho_boom": 0.0003
+      },
+      "TW_sl_reheat": {
+        "rho_fuel": 0.3517,
+        "rho_boom": 0.0459
+      },
+      "BPR_cycle": {
+        "rho_fuel": 0.6695,
+        "rho_boom": 0.0822
+      },
+      "q_cr_kpa": {
+        "rho_fuel": 0.1754,
+        "rho_boom": 0.8973
+      }
+    },
+    "T06_M202_Nom": {
+      "f_nose": {
+        "rho_fuel": 0.0005,
+        "rho_boom": -0.2803
+      },
+      "nose_exp": {
+        "rho_fuel": -0.0129,
+        "rho_boom": -0.2032
+      },
+      "k_area_waist": {
+        "rho_fuel": -0.0246,
+        "rho_boom": -0.2146
+      },
+      "sweep_in_deg": {
+        "rho_fuel": 0.1613,
+        "rho_boom": 0.1625
+      },
+      "sweep_mid_deg": {
+        "rho_fuel": 0.0627,
+        "rho_boom": 0.0446
+      },
+      "sweep_tip_deg": {
+        "rho_fuel": -0.1936,
+        "rho_boom": -0.0828
+      },
+      "eta_infl": {
+        "rho_fuel": 0.1629,
+        "rho_boom": 0.0203
+      },
+      "te_sweep_deg": {
+        "rho_fuel": 0.2229,
+        "rho_boom": 0.0679
+      },
+      "tc_root": {
+        "rho_fuel": -0.0502,
+        "rho_boom": 0.2332
+      },
+      "tc_tip_ratio": {
+        "rho_fuel": -0.0097,
+        "rho_boom": -0.0105
+      },
+      "cst_camber_in": {
+        "rho_fuel": -0.049,
+        "rho_boom": -0.0585
+      },
+      "cst_camber_out": {
+        "rho_fuel": 0.0508,
+        "rho_boom": 0.1102
+      },
+      "cst_thick_pos": {
+        "rho_fuel": -0.1466,
+        "rho_boom": -0.0787
+      },
+      "twist_washout_deg": {
+        "rho_fuel": 0.1248,
+        "rho_boom": 0.1086
+      },
+      "S_vtail_ratio": {
+        "rho_fuel": -0.0407,
+        "rho_boom": -0.0339
+      },
+      "vtail_sweep_deg": {
+        "rho_fuel": -0.0399,
+        "rho_boom": 0.0087
+      },
+      "TW_sl_reheat": {
+        "rho_fuel": 0.4048,
+        "rho_boom": 0.1927
+      },
+      "BPR_cycle": {
+        "rho_fuel": 0.6235,
+        "rho_boom": 0.2451
+      },
+      "q_cr_kpa": {
+        "rho_fuel": -0.3327,
+        "rho_boom": 0.7982
+      }
+    },
+    "T07_M202_LowBoom80": {
+      "f_nose": {
+        "rho_fuel": -0.0046,
+        "rho_boom": -0.2846
+      },
+      "nose_exp": {
+        "rho_fuel": -0.0244,
+        "rho_boom": -0.1991
+      },
+      "k_area_waist": {
+        "rho_fuel": -0.035,
+        "rho_boom": -0.2117
+      },
+      "sweep_in_deg": {
+        "rho_fuel": 0.1717,
+        "rho_boom": 0.1519
+      },
+      "sweep_mid_deg": {
+        "rho_fuel": 0.0613,
+        "rho_boom": 0.031
+      },
+      "sweep_tip_deg": {
+        "rho_fuel": -0.2013,
+        "rho_boom": -0.0647
+      },
+      "eta_infl": {
+        "rho_fuel": 0.1642,
+        "rho_boom": 0.0255
+      },
+      "te_sweep_deg": {
+        "rho_fuel": 0.2311,
+        "rho_boom": 0.0458
+      },
+      "tc_root": {
+        "rho_fuel": -0.0276,
+        "rho_boom": 0.2425
+      },
+      "tc_tip_ratio": {
+        "rho_fuel": -0.011,
+        "rho_boom": -0.0085
+      },
+      "cst_camber_in": {
+        "rho_fuel": -0.0526,
+        "rho_boom": -0.0491
+      },
+      "cst_camber_out": {
+        "rho_fuel": 0.066,
+        "rho_boom": 0.1153
+      },
+      "cst_thick_pos": {
+        "rho_fuel": -0.1583,
+        "rho_boom": -0.0618
+      },
+      "twist_washout_deg": {
+        "rho_fuel": 0.1173,
+        "rho_boom": 0.0904
+      },
+      "S_vtail_ratio": {
+        "rho_fuel": -0.04,
+        "rho_boom": -0.0245
+      },
+      "vtail_sweep_deg": {
+        "rho_fuel": -0.0397,
+        "rho_boom": 0.0064
+      },
+      "TW_sl_reheat": {
+        "rho_fuel": 0.396,
+        "rho_boom": 0.1397
+      },
+      "BPR_cycle": {
+        "rho_fuel": 0.6637,
+        "rho_boom": 0.1985
+      },
+      "q_cr_kpa": {
+        "rho_fuel": -0.2267,
+        "rho_boom": 0.8474
+      }
+    },
+    "T11_M238_HighMach": {
+      "f_nose": {
+        "rho_fuel": 0.0412,
+        "rho_boom": -0.1572
+      },
+      "nose_exp": {
+        "rho_fuel": 0.0213,
+        "rho_boom": -0.0783
+      },
+      "k_area_waist": {
+        "rho_fuel": 0.0003,
+        "rho_boom": -0.1405
+      },
+      "sweep_in_deg": {
+        "rho_fuel": 0.1424,
+        "rho_boom": 0.2503
+      },
+      "sweep_mid_deg": {
+        "rho_fuel": 0.0561,
+        "rho_boom": 0.0194
+      },
+      "sweep_tip_deg": {
+        "rho_fuel": -0.1793,
+        "rho_boom": -0.2077
+      },
+      "eta_infl": {
+        "rho_fuel": 0.1351,
+        "rho_boom": 0.0883
+      },
+      "te_sweep_deg": {
+        "rho_fuel": 0.1691,
+        "rho_boom": 0.143
+      },
+      "tc_root": {
+        "rho_fuel": -0.1063,
+        "rho_boom": 0.0752
+      },
+      "tc_tip_ratio": {
+        "rho_fuel": -0.0055,
+        "rho_boom": 0.0187
+      },
+      "cst_camber_in": {
+        "rho_fuel": -0.0068,
+        "rho_boom": -0.0296
+      },
+      "cst_camber_out": {
+        "rho_fuel": 0.0267,
+        "rho_boom": 0.0884
+      },
+      "cst_thick_pos": {
+        "rho_fuel": -0.1211,
+        "rho_boom": -0.1196
+      },
+      "twist_washout_deg": {
+        "rho_fuel": 0.1179,
+        "rho_boom": 0.1214
+      },
+      "S_vtail_ratio": {
+        "rho_fuel": -0.0369,
+        "rho_boom": -0.074
+      },
+      "vtail_sweep_deg": {
+        "rho_fuel": -0.0347,
+        "rho_boom": -0.0375
+      },
+      "TW_sl_reheat": {
+        "rho_fuel": 0.403,
+        "rho_boom": 0.4387
+      },
+      "BPR_cycle": {
+        "rho_fuel": 0.5197,
+        "rho_boom": 0.4447
+      },
+      "q_cr_kpa": {
+        "rho_fuel": -0.5684,
+        "rho_boom": 0.1267
+      }
+    }
+  },
+  "stage3_targets_locked": {
+    "P3_ID_M202_Nom": {
+      "preset_task": {
+        "task_id": "P3_ID_M202_Nom",
+        "M_cr": 2.02,
+        "R_cr_km": 6200.0,
+        "m_pay_kg": 11000.0,
+        "TOFL_max_m": 3500.0,
+        "boom_max_pa": 105.0,
+        "V_app_max_ms": 85.0,
+        "split": "stage3",
+        "shift_name": "nominal"
+      },
+      "preset_n_feasible": 70,
+      "preset_feas_rate": 0.2929,
+      "preset_dom_counts": {
+        "g1_tank_payload_closure": 6,
+        "g2_transonic_cruise_prop": 57,
+        "g3_tofl_vapp_tailstrike": 55,
+        "g4_tailless_stab_ctrl": 51,
+        "g5_sonic_boom": 0
+      },
+      "locked_task": {
+        "task_id": "P3_ID_M202_Nom",
+        "M_cr": 2.02,
+        "R_cr_km": 6200.0,
+        "m_pay_kg": 11000.0,
+        "TOFL_max_m": 3500.0,
+        "boom_max_pa": 105.0,
+        "V_app_max_ms": 85.0,
+        "split": "stage3",
+        "shift_name": "nominal"
+      },
+      "locked_n_feasible": 70,
+      "locked_feas_rate": 0.2929,
+      "locked_best_fuel_kg": 55852.1,
+      "adjusted": false,
+      "adjust_reason": "PRESET_FEAS_GE_2PCT"
+    },
+    "P3_ID_M202_LowBoom": {
+      "preset_task": {
+        "task_id": "P3_ID_M202_LowBoom",
+        "M_cr": 2.02,
+        "R_cr_km": 5800.0,
+        "m_pay_kg": 10500.0,
+        "TOFL_max_m": 3400.0,
+        "boom_max_pa": 80.0,
+        "V_app_max_ms": 85.0,
+        "split": "stage3",
+        "shift_name": "nominal"
+      },
+      "preset_n_feasible": 10,
+      "preset_feas_rate": 0.0418,
+      "preset_dom_counts": {
+        "g1_tank_payload_closure": 0,
+        "g2_transonic_cruise_prop": 51,
+        "g3_tofl_vapp_tailstrike": 18,
+        "g4_tailless_stab_ctrl": 45,
+        "g5_sonic_boom": 115
+      },
+      "locked_task": {
+        "task_id": "P3_ID_M202_LowBoom",
+        "M_cr": 2.02,
+        "R_cr_km": 5800.0,
+        "m_pay_kg": 10500.0,
+        "TOFL_max_m": 3400.0,
+        "boom_max_pa": 80.0,
+        "V_app_max_ms": 85.0,
+        "split": "stage3",
+        "shift_name": "nominal"
+      },
+      "locked_n_feasible": 10,
+      "locked_feas_rate": 0.0418,
+      "locked_best_fuel_kg": 53586.68,
+      "adjusted": false,
+      "adjust_reason": "PRESET_FEAS_GE_2PCT"
+    },
+    "P3_ID_M150_ShortField": {
+      "preset_task": {
+        "task_id": "P3_ID_M150_ShortField",
+        "M_cr": 1.5,
+        "R_cr_km": 5000.0,
+        "m_pay_kg": 10500.0,
+        "TOFL_max_m": 2750.0,
+        "boom_max_pa": 112.0,
+        "V_app_max_ms": 85.0,
+        "split": "stage3",
+        "shift_name": "nominal"
+      },
+      "preset_n_feasible": 21,
+      "preset_feas_rate": 0.0879,
+      "preset_dom_counts": {
+        "g1_tank_payload_closure": 0,
+        "g2_transonic_cruise_prop": 1,
+        "g3_tofl_vapp_tailstrike": 128,
+        "g4_tailless_stab_ctrl": 82,
+        "g5_sonic_boom": 7
+      },
+      "locked_task": {
+        "task_id": "P3_ID_M150_ShortField",
+        "M_cr": 1.5,
+        "R_cr_km": 5000.0,
+        "m_pay_kg": 10500.0,
+        "TOFL_max_m": 2750.0,
+        "boom_max_pa": 112.0,
+        "V_app_max_ms": 85.0,
+        "split": "stage3",
+        "shift_name": "nominal"
+      },
+      "locked_n_feasible": 21,
+      "locked_feas_rate": 0.0879,
+      "locked_best_fuel_kg": 44231.54,
+      "adjusted": false,
+      "adjust_reason": "PRESET_FEAS_GE_2PCT"
+    },
+    "P3_OOD_M238_HighMach": {
+      "preset_task": {
+        "task_id": "P3_OOD_M238_HighMach",
+        "M_cr": 2.38,
+        "R_cr_km": 6600.0,
+        "m_pay_kg": 10500.0,
+        "TOFL_max_m": 3550.0,
+        "boom_max_pa": 95.0,
+        "V_app_max_ms": 85.0,
+        "split": "stage3",
+        "shift_name": "nominal"
+      },
+      "preset_n_feasible": 13,
+      "preset_feas_rate": 0.0544,
+      "preset_dom_counts": {
+        "g1_tank_payload_closure": 62,
+        "g2_transonic_cruise_prop": 34,
+        "g3_tofl_vapp_tailstrike": 78,
+        "g4_tailless_stab_ctrl": 52,
+        "g5_sonic_boom": 0
+      },
+      "locked_task": {
+        "task_id": "P3_OOD_M238_HighMach",
+        "M_cr": 2.38,
+        "R_cr_km": 6600.0,
+        "m_pay_kg": 10500.0,
+        "TOFL_max_m": 3550.0,
+        "boom_max_pa": 95.0,
+        "V_app_max_ms": 85.0,
+        "split": "stage3",
+        "shift_name": "nominal"
+      },
+      "locked_n_feasible": 13,
+      "locked_feas_rate": 0.0544,
+      "locked_best_fuel_kg": 67705.79,
+      "adjusted": false,
+      "adjust_reason": "PRESET_FEAS_GE_2PCT"
+    },
+    "P3_ADAPT_M202_HiddenShift": {
+      "preset_task": {
+        "task_id": "P3_ADAPT_M202_HiddenShift",
+        "M_cr": 2.02,
+        "R_cr_km": 6200.0,
+        "m_pay_kg": 11000.0,
+        "TOFL_max_m": 3500.0,
+        "boom_max_pa": 105.0,
+        "V_app_max_ms": 85.0,
+        "split": "stage3",
+        "shift_name": "hot_high_and_cg_half"
+      },
+      "preset_n_feasible": 0,
+      "preset_feas_rate": 0.0,
+      "preset_dom_counts": {
+        "g1_tank_payload_closure": 0,
+        "g2_transonic_cruise_prop": 2,
+        "g3_tofl_vapp_tailstrike": 107,
+        "g4_tailless_stab_ctrl": 130,
+        "g5_sonic_boom": 0
+      },
+      "locked_task": {
+        "task_id": "P3_ADAPT_M202_HiddenShift",
+        "M_cr": 2.02,
+        "R_cr_km": 6200.0,
+        "m_pay_kg": 11000.0,
+        "TOFL_max_m": 3500.0,
+        "boom_max_pa": 105.0,
+        "V_app_max_ms": 85.0,
+        "split": "stage3",
+        "shift_name": "hot_high_and_cg_half"
+      },
+      "locked_n_feasible": 0,
+      "locked_feas_rate": 0.0,
+      "locked_best_fuel_kg": null,
+      "adjusted": false,
+      "adjust_reason": "PAIRED_EXACT_5D_TAU_WITH_P3_ID_M202_Nom"
+    }
+  },
+  "gate1_checks": {
+    "cross_task_infeas_ge_25pct": true,
+    "all_5_constraints_active": true,
+    "same_mach_shape_separated": true
+  }
+}

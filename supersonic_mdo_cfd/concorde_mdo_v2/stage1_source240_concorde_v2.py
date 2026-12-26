@@ -475,6 +475,24 @@ def run_12task_differentiation_and_stage3_lock(eval_records: list[dict[str, Any]
         locked_tk = tk
         adjusted = False
         adjust_reason = "PRESET_FEAS_GE_2PCT"
+        # NEVER independently alter P3_ADAPT_M202_HiddenShift's 5D tau: it MUST share exact identical 5D tau with P3_ID_M202_Nom!
+        if tk.task_id == "P3_ADAPT_M202_HiddenShift":
+            nom_locked = stage3_lock.get("P3_ID_M202_Nom", {}).get("locked_task")
+            if nom_locked is not None:
+                locked_tk = ConcordeV2TLARTask(
+                    tk.task_id, float(nom_locked["M_cr"]), float(nom_locked["R_cr_km"]),
+                    float(nom_locked["m_pay_kg"]), float(nom_locked["TOFL_max_m"]),
+                    float(nom_locked["boom_max_pa"]), tk.V_app_max_ms, tk.split, tk.shift,
+                )
+            adjust_reason = "PAIRED_EXACT_5D_TAU_WITH_P3_ID_M202_Nom"
+            stage3_lock[tk.task_id] = dict(
+                preset_task=tk.to_dict(),
+                preset_n_feasible=n_f_s, preset_feas_rate=round(fr_s, 4), preset_dom_counts=dc_s,
+                locked_task=locked_tk.to_dict(),
+                locked_n_feasible=n_f_s, locked_feas_rate=round(fr_s, 4), locked_best_fuel_kg=bf_s,
+                adjusted=False, adjust_reason=adjust_reason,
+            )
+            continue
         if fr_s < 0.02:
             # Per Issue #38 rule: relax range OR boom limit by 5% depending on dominant constraint!
             top_c = max(dc_s, key=lambda k: dc_s[k])
@@ -755,6 +773,18 @@ def main() -> None:
 
     records.sort(key=lambda r: r["design_id"])
     ds_audit = export_source240_v2_tables(records, ds_dir)
+    # Also compute exact cumulative SU2 ledger totals (accounts cleanly for any resumed partial designs!)
+    ledger_p = run_dir / "source240_su2_ledger.jsonl"
+    if ledger_p.is_file():
+        l_recs = [json.loads(l) for l in ledger_p.read_text(encoding="utf-8").splitlines() if l.strip()]
+        l_su2 = [r for r in l_recs if r.get("event") == "SU2_CASE"]
+        ds_audit["compute_cost"]["ledger_new_su2_runs"] = len(l_su2)
+        ds_audit["compute_cost"]["ledger_su2_core_hours"] = round(sum(float(r.get("core_s", 0.0)) for r in l_su2) / 3600.0, 3)
+        ds_audit["compute_cost"]["total_core_hours"] = round(
+            (ds_audit["compute_cost"]["l0_s"] + ds_audit["compute_cost"]["boolean_s"] + ds_audit["compute_cost"]["gmsh_core_s"]) / 3600.0
+            + ds_audit["compute_cost"]["ledger_su2_core_hours"],
+            3,
+        )
     ds_audit["min_free_ram_gib"] = round(min_free_ram_gib, 3)
     ds_audit["wall_time_s"] = round(time.perf_counter() - t0, 2)
     (ds_dir / "dataset_audit_concorde_v2.json").write_text(json.dumps(ds_audit, indent=2), encoding="utf-8")

@@ -172,7 +172,7 @@ class SU2ConcordeV2Runner:
         if self.mpi_exe is not None and self.ranks > 1:
             cmd = [str(self.mpi_exe), "-n", str(self.ranks), str(self.su2_exe), "-t", "1", "case.cfg"]
         else:
-            cmd = [str(self.su2_exe), "case.cfg"]
+            cmd = [str(self.su2_exe), "-t", "1", "case.cfg"]
 
         kwargs = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
         t0 = time.perf_counter()
