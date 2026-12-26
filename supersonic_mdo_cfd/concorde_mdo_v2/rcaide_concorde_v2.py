@@ -35,7 +35,7 @@ from concorde_mdo_22d.rcaide_concorde_verify import (
     _build_concorde_9seg_mission,
 )
 from concorde_mdo_22d.su2_concorde_runner import now_iso
-from concorde_airframe_v2 import ConcordeDesign20D, Z_WING_ROOT_FIXED, compute_concorde_v2_planform
+from concorde_airframe_v2 import ConcordeDesign19D, Z_WING_ROOT_FIXED, compute_concorde_v2_planform
 from mission_concorde_5d import (
     ConcordeV2TLARTask,
     G0,
@@ -65,7 +65,7 @@ class ConcordeV2SU2Aerodynamics(ConcordeSU2Aerodynamics):
 
 
 def _build_rcaide_v2_vehicle(
-    d20: ConcordeDesign20D,
+    d20: ConcordeDesign19D,
     pf: dict[str, Any],
     design_id: str,
     mtow_kg: float,
@@ -122,12 +122,18 @@ def _build_rcaide_v2_vehicle(
 def verify_concorde_v2_mission_rcaide(
     eval_record: dict[str, Any],
     task: ConcordeV2TLARTask,
-    design_override: ConcordeDesign20D | None = None,
+    design_override: ConcordeDesign19D | None = None,
     close_mtow: bool = True,
 ) -> dict[str, Any]:
     """Run complete 9-segment RCAIDE 1.5.0 mission verification on a Concorde-MDO v2 design."""
     t0 = time.perf_counter()
-    d20 = design_override if design_override is not None else ConcordeDesign20D(**eval_record["l0"]["design_20d"])
+    l0d = eval_record.get("l0") or {}
+    if design_override is not None:
+        d20 = design_override
+    elif "design_19d" in l0d:
+        d20 = ConcordeDesign19D.from_dict_compat(l0d["design_19d"])
+    else:
+        d20 = ConcordeDesign19D.from_dict_compat(l0d["design_20d"])
     pf = compute_concorde_v2_planform(d20)
     gm = eval_record.get("l0", {}).get("geometry_metrics") or {}
     if "manifold_full_surface_area_m2" in gm:

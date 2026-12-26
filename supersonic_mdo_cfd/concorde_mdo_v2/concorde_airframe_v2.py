@@ -1,22 +1,17 @@
 # -*- coding: utf-8 -*-
-"""Concorde-MDO v2: True Fixed-Root 20D Concorde Airframe Generator & Watertight Half-Model Mesher (Issue #37).
+"""Concorde-MDO v2: Strict Equal-Area 19D Fixed-Root Concorde Airframe Generator & Watertight Half-Model Mesher (Issue #38).
 
-Fixes all geometric defects diagnosed in #36:
-  1. Permanently locked "Golden Skeleton" aligned to `digital_hangar/Concorde/Concorde.py`
-     for 100% seamless left-baseline vs right-variant half-model overlays at Y = 0:
-       - L_fuse    = 61.66 m (fixed)
-       - D_fuse    = 2.88 m width x 3.32 m height (fixed double-bubble cabin section)
-       - x_root    = 14.00 m (fixed)
-       - c_root    = 33.80 m -> x_TE_root = 47.80 m (fixed)
-       - c_tip     = 1.15 m  (fixed slender Gothic wingtip chord)
-       - Anhedral  = smooth -5 deg outboard wing anhedral for eta >= 0.48
-  2. C-infinity smooth Gothic S-curve leading edge (angle-space double-sigmoid sweep integral,
-     zero 16-deg kinks, zero reverse-bend, Lambda_LE(eta) in [38, 83] deg everywhere)
-     + strictly straight trailing edge x_TE(eta) = 47.80 + y * tan(Lambda_TE) (zero root bulge).
-  3. 20D high-sensitivity design space: 17D geometry + 2D VCE propulsion + 1D cruise dynamic pressure q_cr_kpa.
+5 Permanent "Golden Skeleton" Invariants aligned to `digital_hangar/Concorde/Concorde.py`:
+  1. L_fuse    = 61.66 m (fixed)
+  2. D_fuse    = 2.88 m width x 3.32 m height (fixed double-bubble cabin section)
+  3. x_root    = 14.00 m (fixed)
+  4. c_root    = 33.80 m -> x_TE_root = 47.80 m (fixed)
+  5. S_ref     ≡ 358.25 m^2 (STRICT equal wing area solved uniquely via 1D bisection for half_span_m, |dS| < 0.05 m^2)
+  + c_tip      = 1.15 m (fixed slender Gothic wingtip chord) & smooth -5 deg outboard anhedral (eta >= 0.48).
 
-Strictly read-only reuse of `ma25_mvp/wing_cst.py`, `ma25_mvp/area_rule.py`, and
-`broad_speed_v52/half_model_mesh.py`.
+Design space: 19D continuous = 16D geometry + 2D VCE propulsion + 1D cruise dynamic pressure q_cr_kpa.
+Eliminates any possibility of optimizer cheating via wing-area inflation while preserving 100% seamless
+left-baseline vs right-variant half-model overlays along Y = 0.
 """
 from __future__ import annotations
 
@@ -60,6 +55,11 @@ X_ROOT_FIXED = 14.00         # Wing root LE [m]
 C_ROOT_FIXED = 33.80         # Wing root chord [m]
 X_TE_ROOT_FIXED = 47.80      # Wing root TE [m] = X_ROOT_FIXED + C_ROOT_FIXED
 C_TIP_FIXED = 1.15           # Slender Gothic tip chord [m]
+S_REF_FIXED = 358.25         # STRICT equal full reference wing area [m^2] (Issue #38 invariant #5!)
+HALF_SPAN_MIN_M = 11.20      # L0 equal-area half-span lower guard (AR >= 1.40)
+HALF_SPAN_MAX_M = 14.60      # L0 equal-area half-span upper guard (AR <= 2.38)
+LAM_LE_MIN_DEG = 42.0        # L0 realized local LE sweep lower guard [deg]
+LAM_LE_MAX_DEG = 82.0        # L0 realized local LE sweep upper guard [deg]
 Z_WING_ROOT_FIXED = -0.80    # Concorde low-wing origin z [m]
 OUTBOARD_ANHEDRAL_DEG = -5.0 # Iconic Concorde -5 deg outboard anhedral (eta >= 0.48)
 
@@ -88,51 +88,105 @@ CONCORDE_PY_BLUEPRINT = dict(
 )
 
 # ---------------------------------------------------------------------------
-# 20D Continuous Design Space (Issue #37 Section 2.3)
+# Strict Equal-Area 19D Continuous Design Space (Issue #38 Section 1.1)
 # Tuple: (name, lower, upper, baseline C_TRUE_000)
 # ---------------------------------------------------------------------------
-VAR_SPECS: tuple[tuple[str, float, float, float], ...] = (
-    # Area-ruled fuselage nose & waist shaping (3D; L_f, D_f, root chord fixed!)
+VAR_SPECS_19D: tuple[tuple[str, float, float, float], ...] = (
+    # Area-ruled fuselage nose & waist shaping (3D; L_f=61.66m, D_f=2.88m, root chord locked!)
     ("f_nose",            0.19,   0.29,   0.21),    # x1
     ("nose_exp",          0.70,   1.25,   0.85),    # x2
     ("k_area_waist",      0.00,   0.22,   0.06),    # x3
-    # C-infinity Gothic S-curve wing planform (6D; root chord 14.0-47.8m locked!)
-    ("half_span_m",      10.80,  16.50,  12.80),    # x4
-    ("sweep_in_deg",     73.00,  81.50,  80.80),    # x5 (calibrated -> S=358.23 m^2, AR=1.830)
-    ("sweep_mid_deg",    42.00,  62.00,  50.00),    # x6
-    ("sweep_tip_deg",    64.00,  81.00,  74.50),    # x7 (enforced >= x6 + 8 deg)
-    ("eta_infl",          0.46,   0.70,   0.58),    # x8
-    ("te_sweep_deg",     -8.50,  +1.50,  -6.20),    # x9 (straight TE -> x_TE(1)=46.41 m)
+    # Equal-area C-infinity Gothic S-curve wing planform (5D; root [14.0,47.8]m & S_ref=358.25 m^2 double-locked!)
+    ("sweep_in_deg",     73.00,  81.50,  80.80),    # x4 (C_TRUE_000 -> b/2=12.800m, S=358.25m^2, AR=1.8295)
+    ("sweep_mid_deg",    42.00,  62.00,  50.00),    # x5
+    ("sweep_tip_deg",    64.00,  81.00,  74.50),    # x6 (enforced >= x5 + 8 deg)
+    ("eta_infl",          0.46,   0.74,   0.58),    # x7
+    ("te_sweep_deg",     -8.50,  +1.50,  -6.20),    # x8 (straight TE -> x_TE(1)=46.41 m)
     # Segmented 5th-order CST airfoil, reflex camber & washout twist (6D)
-    ("tc_root",           0.025,  0.040,  0.030),   # x10
-    ("tc_tip_ratio",      0.60,   0.85,   0.72),    # x11 (tc_tip >= 0.018)
-    ("cst_camber_in",    -0.008, +0.020,  0.006),   # x12
-    ("cst_camber_out",   -0.010, +0.025,  0.012),   # x13
-    ("cst_thick_pos",     0.40,   0.56,   0.48),    # x14
-    ("twist_washout_deg",-4.50,   0.00,  -3.00),    # x15
+    ("tc_root",           0.025,  0.040,  0.030),   # x9
+    ("tc_tip_ratio",      0.60,   0.85,   0.72),    # x10 (tc_tip >= 0.018)
+    ("cst_camber_in",    -0.008, +0.020,  0.006),   # x11
+    ("cst_camber_out",   -0.010, +0.025,  0.012),   # x12
+    ("cst_thick_pos",     0.40,   0.56,   0.48),    # x13
+    ("twist_washout_deg",-4.50,   0.00,  -3.00),    # x14
     # Single swept vertical stabilizer (2D)
-    ("S_vtail_ratio",     0.085,  0.130,  0.095),   # x16
-    ("vtail_sweep_deg",  54.00,  68.00,  60.00),    # x17
+    ("S_vtail_ratio",     0.085,  0.130,  0.095),   # x15
+    ("vtail_sweep_deg",  54.00,  68.00,  60.00),    # x16
     # Variable-cycle propulsion (2D)
-    ("TW_sl_reheat",      0.32,   0.46,   0.373),   # x18
-    ("BPR_cycle",         0.05,   0.60,   0.10),    # x19
+    ("TW_sl_reheat",      0.32,   0.46,   0.373),   # x17
+    ("BPR_cycle",         0.05,   0.60,   0.10),    # x18
     # Cruise dynamic pressure / altitude-boom lever (1D)
-    ("q_cr_kpa",         17.00,  26.00,  24.00),    # x20
+    ("q_cr_kpa",         17.00,  26.00,  24.00),    # x19
 )
 
-VAR_NAMES = tuple(s[0] for s in VAR_SPECS)
-GEOM_VAR_NAMES = VAR_NAMES[:17]
-PROP_OP_VAR_NAMES = VAR_NAMES[17:]
-BOUNDS_20D = np.array([[s[1], s[2]] for s in VAR_SPECS], dtype=np.float64)
-BASELINE_20D = np.array([s[3] for s in VAR_SPECS], dtype=np.float64)
+VAR_SPECS = VAR_SPECS_19D
+VAR_NAMES_19D = tuple(s[0] for s in VAR_SPECS_19D)
+VAR_NAMES = VAR_NAMES_19D
+GEOM_VAR_NAMES_19D = VAR_NAMES_19D[:16]
+GEOM_VAR_NAMES = GEOM_VAR_NAMES_19D
+PROP_OP_VAR_NAMES_19D = VAR_NAMES_19D[16:]
+PROP_OP_VAR_NAMES = PROP_OP_VAR_NAMES_19D
+BOUNDS_19D = np.array([[s[1], s[2]] for s in VAR_SPECS_19D], dtype=np.float64)
+BASELINE_19D = np.array([s[3] for s in VAR_SPECS_19D], dtype=np.float64)
+
+# Precomputed fixed spanwise integration grid (n=201) for < 0.2 ms equal-area 1D bisection
+_ETA_GRID_201 = np.linspace(0.0, 1.0, 201)
+_DETA_201 = float(_ETA_GRID_201[1] - _ETA_GRID_201[0])
+
+
+def solve_equal_area_half_span(
+    sweep_in_deg: float,
+    sweep_mid_deg: float,
+    sweep_tip_deg: float,
+    eta_infl: float,
+    te_sweep_deg: float,
+    s_target: float = S_REF_FIXED,
+) -> tuple[float, np.ndarray, np.ndarray, float]:
+    """Uniquely solve half_span_m via 1D bisection (< 0.25 ms) so S_ref ≡ s_target (358.25 m^2).
+
+    Returns (half_span_m, phi_eta, t_raw, cum0_end) for immediate reuse in planform computation.
+    """
+    eta = _ETA_GRID_201
+    eta1 = 0.45 * float(eta_infl)
+    a1 = 1.0 / (1.0 + np.exp((eta - eta1) / 0.085))
+    w_in = (a1 - a1[-1]) / max(a1[0] - a1[-1], 1e-12)
+
+    eta2 = float(eta_infl) + 0.84 * (1.0 - float(eta_infl))
+    a2 = 1.0 / (1.0 + np.exp(-(eta - eta2) / 0.055))
+    w_tip = (a2 - a2[0]) / max(a2[-1] - a2[0], 1e-12)
+
+    lam_raw_deg = (
+        float(sweep_mid_deg)
+        + (float(sweep_in_deg) - float(sweep_mid_deg)) * w_in
+        + (float(sweep_tip_deg) - float(sweep_mid_deg)) * w_tip
+    )
+    t_raw = np.tan(np.radians(np.clip(lam_raw_deg, 15.0, 85.0)))
+    cum0 = np.concatenate([[0.0], np.cumsum(0.5 * (t_raw[:-1] + t_raw[1:]) * _DETA_201)])
+    cum0_end = max(float(cum0[-1]), 1e-12)
+    phi = cum0 / cum0_end
+
+    # Exact discrete trapezoidal area as a function of b_half:
+    # S_ref(b) = 2*b*A0 + 2*b^2*A1  (monotonically increasing on [5, 25] m!)
+    tan_te = math.tan(math.radians(float(te_sweep_deg)))
+    a0 = float(np.trapezoid(C_ROOT_FIXED * (1.0 - phi) + C_TIP_FIXED * phi, eta))
+    a1_c = tan_te * float(np.trapezoid(eta - phi, eta))
+
+    lo, hi = 5.0, 25.0
+    for _ in range(36):
+        mid = 0.5 * (lo + hi)
+        if 2.0 * mid * (a0 + mid * a1_c) < float(s_target):
+            lo = mid
+        else:
+            hi = mid
+    b_half = 0.5 * (lo + hi)
+    return float(b_half), phi, t_raw, cum0_end
 
 
 @dataclass(frozen=True)
-class ConcordeDesign20D:
+class ConcordeDesign19D:
     f_nose: float = 0.21
     nose_exp: float = 0.85
     k_area_waist: float = 0.06
-    half_span_m: float = 12.80
     sweep_in_deg: float = 80.80
     sweep_mid_deg: float = 50.00
     sweep_tip_deg: float = 74.50
@@ -150,40 +204,58 @@ class ConcordeDesign20D:
     BPR_cycle: float = 0.10
     q_cr_kpa: float = 24.00
 
-    @classmethod
-    def from_vector(cls, x: np.ndarray | list[float]) -> "ConcordeDesign20D":
-        arr = [float(v) for v in x]
-        if len(arr) != 20:
-            raise ValueError(f"Expected 20 variables, got {len(arr)}")
-        return cls(**{name: val for name, val in zip(VAR_NAMES, arr)})
+    @property
+    def half_span_m(self) -> float:
+        """Derived half-span uniquely enforcing S_ref ≡ 358.25 m^2."""
+        bh, _, _, _ = solve_equal_area_half_span(
+            self.sweep_in_deg, self.sweep_mid_deg, self.sweep_tip_deg,
+            self.eta_infl, self.te_sweep_deg, S_REF_FIXED,
+        )
+        return bh
 
     @classmethod
-    def from_unit(cls, u: np.ndarray | list[float]) -> "ConcordeDesign20D":
+    def from_vector(cls, x: np.ndarray | list[float]) -> "ConcordeDesign19D":
+        arr = [float(v) for v in x]
+        if len(arr) != 19:
+            raise ValueError(f"Expected 19 variables, got {len(arr)}")
+        return cls(**{name: val for name, val in zip(VAR_NAMES_19D, arr)})
+
+    @classmethod
+    def from_unit(cls, u: np.ndarray | list[float]) -> "ConcordeDesign19D":
         u_arr = np.clip(np.asarray(u, dtype=np.float64), 0.0, 1.0)
-        x = BOUNDS_20D[:, 0] + u_arr * (BOUNDS_20D[:, 1] - BOUNDS_20D[:, 0])
+        x = BOUNDS_19D[:, 0] + u_arr * (BOUNDS_19D[:, 1] - BOUNDS_19D[:, 0])
         return cls.from_vector(x)
 
+    @classmethod
+    def from_dict_compat(cls, dct: dict[str, Any]) -> "ConcordeDesign19D":
+        """Construct 19D design from either a 19D dict or legacy 20D dict (drops derived half_span_m)."""
+        return cls(**{k: float(dct[k]) for k in VAR_NAMES_19D})
+
     def to_vector(self) -> np.ndarray:
-        return np.array([getattr(self, k) for k in VAR_NAMES], dtype=np.float64)
+        return np.array([getattr(self, k) for k in VAR_NAMES_19D], dtype=np.float64)
 
     def to_unit(self) -> np.ndarray:
         x = self.to_vector()
-        return (x - BOUNDS_20D[:, 0]) / (BOUNDS_20D[:, 1] - BOUNDS_20D[:, 0])
+        return (x - BOUNDS_19D[:, 0]) / (BOUNDS_19D[:, 1] - BOUNDS_19D[:, 0])
 
     def to_dict(self) -> dict[str, float]:
-        return {k: float(getattr(self, k)) for k in VAR_NAMES}
+        return {k: float(getattr(self, k)) for k in VAR_NAMES_19D}
 
     def geom_key(self) -> str:
-        """Content-addressed 17D airframe geometry hash (independent of propulsion & q_cr)."""
-        gvec = self.to_vector()[:17]
-        sig = "concorde_v2_17d_geom|" + ",".join(f"{v:.7f}" for v in gvec)
+        """Content-addressed 16D equal-area airframe geometry hash (independent of propulsion & q_cr)."""
+        gvec = self.to_vector()[:16]
+        sig = "concorde_v2_19d_eqarea_16d_geom|" + ",".join(f"{v:.7f}" for v in gvec)
         return sha256(sig.encode("utf-8")).hexdigest()[:20]
 
     def full_key(self) -> str:
-        """Content-addressed 20D full design hash."""
+        """Content-addressed 19D full design hash."""
         vec = self.to_vector()
-        sig = "concorde_v2_20d_full|" + ",".join(f"{v:.7f}" for v in vec)
+        sig = "concorde_v2_19d_eqarea_full|" + ",".join(f"{v:.7f}" for v in vec)
         return sha256(sig.encode("utf-8")).hexdigest()[:20]
+
+
+# Backward-compatible alias (always resolves to strict equal-area 19D design!)
+ConcordeDesign = ConcordeDesign19D
 
 
 # ---------------------------------------------------------------------------
@@ -229,7 +301,7 @@ def _orient_closed_mesh(vertices: np.ndarray, faces: np.ndarray) -> tuple[np.nda
 # ---------------------------------------------------------------------------
 def fuselage_section_profiles(
     x: np.ndarray,
-    d: ConcordeDesign20D,
+    d: ConcordeDesign19D,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Return (ry(x), rz(x), z_cl(x)) for the fixed-length 61.66 m Concorde double-bubble fuselage.
 
@@ -297,53 +369,33 @@ def fuselage_section_profiles(
 # ---------------------------------------------------------------------------
 # C-Infinity Smooth Gothic S-Curve Planform & Analytical Geometry Metrics
 # ---------------------------------------------------------------------------
-def compute_concorde_v2_planform(d: ConcordeDesign20D) -> dict[str, Any]:
-    """Compute exact C-infinity smooth Gothic S-curve planform, straight TE, fin & volumes."""
+def compute_concorde_v2_planform(d: ConcordeDesign19D) -> dict[str, Any]:
+    """Compute exact equal-area (S_ref ≡ 358.25 m^2) C-infinity Gothic S-curve planform, straight TE, fin & volumes."""
     Lf = L_FUSE_FIXED
     Df = D_FUSE_FIXED
-    b_half = float(d.half_span_m)
     x_root = X_ROOT_FIXED
     c_root = C_ROOT_FIXED
     x_te_root = X_TE_ROOT_FIXED
     c_tip = C_TIP_FIXED
 
-    # Fine spanwise grid (n=201) for exact integral & smoothness audit
-    n_int = 201
-    eta = np.linspace(0.0, 1.0, n_int)
+    # 1. Unique 1D bisection equal-area closure -> half_span_m enforcing S_ref ≡ 358.25 m^2 (< 0.25 ms!)
+    b_half, phi, t_raw, cum0_end = solve_equal_area_half_span(
+        d.sweep_in_deg, d.sweep_mid_deg, d.sweep_tip_deg, d.eta_infl, d.te_sweep_deg, S_REF_FIXED,
+    )
+    eta = _ETA_GRID_201
     ys = eta * b_half
+    dy = float(ys[1] - ys[0])
 
-    # 1. Strictly straight trailing edge (eliminates #36 root diamond bulge!)
+    # 2. Strictly straight trailing edge (eliminates #36 root diamond bulge!)
     x_te_s = x_te_root + ys * math.tan(math.radians(float(d.te_sweep_deg)))
     x_te_tip = float(x_te_s[-1])
     x_le_tip_req = x_te_tip - c_tip
     dx_req = x_le_tip_req - x_root
 
-    # 2. C-infinity double-sigmoid sweep distribution in angle space -> integrate & endpoint-normalize
-    # Calibrated on C_TRUE_000 (b/2=12.80, sw_in=80.8, sw_mid=50.0, sw_tip=74.5, infl=0.58, te=-6.2):
-    #   S_ref = 358.23 m^2 (Concorde.py 358.25), AR = 1.830 (1.83), MAC = 18.32 m (18.40),
-    #   x_LE(0.48) = 34.09 m (33.47 +/- 0.80), x_TE(1.0) = 46.41 m (46.40 +/- 0.50).
-    eta_infl = float(d.eta_infl)
-    eta1 = 0.45 * eta_infl
-    s1_sig = 0.085
-    a1 = 1.0 / (1.0 + np.exp((eta - eta1) / s1_sig))
-    w_in = (a1 - a1[-1]) / max(a1[0] - a1[-1], 1e-12)
-
-    eta2 = eta_infl + 0.84 * (1.0 - eta_infl)
-    s2_sig = 0.055
-    a2 = 1.0 / (1.0 + np.exp(-(eta - eta2) / s2_sig))
-    w_tip = (a2 - a2[0]) / max(a2[-1] - a2[0], 1e-12)
-
-    lam_raw_deg = (
-        float(d.sweep_mid_deg)
-        + (float(d.sweep_in_deg) - float(d.sweep_mid_deg)) * w_in
-        + (float(d.sweep_tip_deg) - float(d.sweep_mid_deg)) * w_tip
-    )
-    t_raw = np.tan(np.radians(np.clip(lam_raw_deg, 15.0, 85.0)))
-    dy = float(ys[1] - ys[0])
-    cum = np.concatenate([[0.0], np.cumsum(0.5 * (t_raw[:-1] + t_raw[1:]) * dy)])
-    kappa = dx_req / max(float(cum[-1]), 1e-6)
+    # 3. C-infinity Gothic S-curve leading edge (endpoint-normalized)
+    kappa = dx_req / max(b_half * cum0_end, 1e-9)
     t_eff = kappa * t_raw
-    x_le_s = x_root + kappa * cum
+    x_le_s = x_root + dx_req * phi
     lam_le_deg_s = np.degrees(np.arctan(t_eff))
     dlam_deta_s = np.gradient(lam_le_deg_s, eta)
 
@@ -532,7 +584,7 @@ def _make_cst_section(tc: float, camber: float, thick_pos: float, te_gap: float 
 # ---------------------------------------------------------------------------
 # Solid 1: Watertight Area-Ruled Double-Bubble Concorde Fuselage
 # ---------------------------------------------------------------------------
-def build_fuselage_manifold(d: ConcordeDesign20D, n_ax: int = 73, n_th: int = 36) -> Manifold:
+def build_fuselage_manifold(d: ConcordeDesign19D, n_ax: int = 73, n_th: int = 36) -> Manifold:
     Lf = L_FUSE_FIXED
     s = np.linspace(0.0, 1.0, n_ax)
     x_ax = Lf * 0.5 * (1.0 - np.cos(math.pi * s))
@@ -578,13 +630,13 @@ def build_fuselage_manifold(d: ConcordeDesign20D, n_ax: int = 73, n_th: int = 36
 # Solid 2: Watertight Symmetric C-Infinity Gothic Main Wing (-5 deg Outboard Anhedral)
 # ---------------------------------------------------------------------------
 def build_wing_manifold(
-    d: ConcordeDesign20D,
+    d: ConcordeDesign19D,
     pf: dict[str, Any],
     n_chord: int = 45,
     n_span_half: int = 37,
     te_gap: float = 0.0,
 ) -> Manifold:
-    b_half = float(d.half_span_m)
+    b_half = float(pf["half_span_m"])
     y_body = float(pf["y_body_m"])
 
     # Dense smooth cosine-clustered half-span grid (captures concave inner strake & convex Gothic tip crisply!)
@@ -667,7 +719,7 @@ def build_wing_manifold(
 # Solid 3: Watertight Concorde Single Swept Vertical Fin (Concorde.py Aligned!)
 # ---------------------------------------------------------------------------
 def build_vtail_manifold(
-    d: ConcordeDesign20D,
+    d: ConcordeDesign19D,
     pf: dict[str, Any],
     n_chord: int = 33,
     n_span: int = 15,
@@ -756,14 +808,14 @@ def build_vtail_manifold(
 # Full Unioned Manifold + Exact Y >= 0 Watertight Half-Model STL Builder
 # ---------------------------------------------------------------------------
 def build_concorde_v2_full_manifold(
-    design: ConcordeDesign20D | None = None,
+    design: ConcordeDesign19D | None = None,
     n_chord: int = 45,
     n_span_half: int = 37,
     te_gap: float = 0.0,
 ) -> tuple[Manifold, dict[str, Any], dict[str, Any]]:
     """Boolean-union fuselage + Gothic wing + single fin -> closed genus-0 watertight manifold."""
     t0 = time.perf_counter()
-    d = design if design is not None else ConcordeDesign20D()
+    d = design if design is not None else ConcordeDesign19D()
     pf = compute_concorde_v2_planform(d)
 
     m_fuse = build_fuselage_manifold(d, n_ax=max(65, n_chord + 20), n_th=36)
@@ -792,7 +844,7 @@ def build_concorde_v2_full_manifold(
 
 def build_concorde_v2_watertight_half_stl(
     out_dir: Path,
-    design: ConcordeDesign20D | None = None,
+    design: ConcordeDesign19D | None = None,
     n_chord: int = 45,
     n_span_half: int = 37,
     te_gap: float = 0.0,
@@ -801,12 +853,12 @@ def build_concorde_v2_watertight_half_stl(
 ) -> tuple[Path, dict[str, Any]]:
     t0 = time.perf_counter()
     out_dir.mkdir(parents=True, exist_ok=True)
-    d = design if design is not None else ConcordeDesign20D()
+    d = design if design is not None else ConcordeDesign19D()
     full, pf, fmeta = build_concorde_v2_full_manifold(d, n_chord=n_chord, n_span_half=n_span_half, te_gap=te_gap)
     if simplify_tol_m > 0.0:
         full = full.simplify(simplify_tol_m)
 
-    clip_box = make_box_manifold(-10.0, L_FUSE_FIXED + 30.0, 0.0, d.half_span_m + 20.0, -20.0, 30.0)
+    clip_box = make_box_manifold(-10.0, L_FUSE_FIXED + 30.0, 0.0, float(pf["half_span_m"]) + 20.0, -20.0, 30.0)
     half = full ^ clip_box
     if half.status() != Error.NoError or len(half.decompose()) != 1 or half.genus() != 0:
         raise RuntimeError(
@@ -1024,7 +1076,7 @@ CONCORDE_V2_GMSH_LADDER: tuple[tuple[int, int, float, float, int, int, float, fl
 
 def build_and_mesh_concorde_v2_robust(
     out_dir: Path,
-    design: ConcordeDesign20D | None = None,
+    design: ConcordeDesign19D | None = None,
     gmsh_exe: Path | None = None,
     lc_airframe: float = 0.36,
     lc_far: float = 40.0,
@@ -1032,7 +1084,7 @@ def build_and_mesh_concorde_v2_robust(
     export_full_stl: bool = False,
 ) -> tuple[Path, dict[str, Any], dict[str, Any]]:
     out_dir.mkdir(parents=True, exist_ok=True)
-    d = design if design is not None else ConcordeDesign20D()
+    d = design if design is not None else ConcordeDesign19D()
     pf = compute_concorde_v2_planform(d)
     gmsh_path = gmsh_exe if gmsh_exe is not None else resolve_gmsh_executable()
     stl_cache: dict[tuple[int, int, float], tuple[Path, dict[str, Any]]] = {}
@@ -1087,12 +1139,11 @@ def build_and_mesh_concorde_v2_robust(
 
 
 if __name__ == "__main__":
-    base = ConcordeDesign20D()
+    base = ConcordeDesign19D()
     pf = compute_concorde_v2_planform(base)
     print(
-        f"C_TRUE_000: S_ref={pf['S_ref_full_m2']:.2f} m^2 (tgt 358.25), AR={pf['AR']:.4f} (tgt 1.83), "
-        f"MAC={pf['mac_m']:.2f} m (tgt 18.4), xLE(0.48)={pf['x_le_eta048_m']:.2f} m (tgt 33.47), "
-        f"xTE(1.0)={pf['x_te_tip_m']:.2f} m (tgt 46.40), lam=[{pf['lam_le_min_deg']:.1f},{pf['lam_le_max_deg']:.1f}] deg, "
-        f"tc_tip={pf['tc_tip']:.4f} ({pf['abs_thick_tip_m']*100:.2f} cm), "
-        f"S_v={pf['S_vtail_m2']:.2f} m^2, usable_fuel={pf['usable_fuel_kg']/1000:.2f} t"
+        f"C_TRUE_000 (19D Equal-Area): b/2={pf['half_span_m']:.4f} m, S_ref={pf['S_ref_full_m2']:.4f} m^2 (tgt 358.25), "
+        f"AR={pf['AR']:.4f} (tgt 1.83), MAC={pf['mac_m']:.2f} m (tgt 18.4), xLE(0.48)={pf['x_le_eta048_m']:.2f} m, "
+        f"xTE(1.0)={pf['x_te_tip_m']:.2f} m, lam=[{pf['lam_le_min_deg']:.1f},{pf['lam_le_max_deg']:.1f}] deg, "
+        f"tc_tip={pf['tc_tip']:.4f}, S_v={pf['S_vtail_m2']:.2f} m^2, usable_fuel={pf['usable_fuel_kg']/1000:.2f} t"
     )

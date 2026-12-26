@@ -46,7 +46,7 @@ from concorde_mdo_22d.su2_concorde_runner import (
     resolve_tool,
 )
 from concorde_airframe_v2 import (
-    ConcordeDesign20D,
+    ConcordeDesign19D,
     L_FUSE_FIXED,
     build_and_mesh_concorde_v2_robust,
     build_concorde_v2_full_manifold,
@@ -57,7 +57,7 @@ _LEDGER_LOCK = threading.Lock()
 _KEY_LOCKS_GUARD = threading.Lock()
 _KEY_LOCKS: dict[str, threading.Lock] = {}
 
-BOOM_AV_MACHS = (1.20, 1.50, 1.80, 2.02, 2.38)
+BOOM_AV_MACHS = (1.15, 1.35, 1.50, 1.80, 2.02, 2.40)
 BOOM_AV_N_STATIONS = 101
 
 
@@ -71,7 +71,7 @@ def _get_key_lock(key: str) -> threading.Lock:
 
 
 def compute_design_mach_plane_av(
-    design: ConcordeDesign20D,
+    design: ConcordeDesign19D,
     machs: tuple[float, ...] = BOOM_AV_MACHS,
     n_stations: int = BOOM_AV_N_STATIONS,
 ) -> dict[str, Any]:
@@ -81,15 +81,24 @@ def compute_design_mach_plane_av(
     verts = np.asarray(fm.vert_properties[:, :3], dtype=np.float64)
     faces = np.asarray(fm.tri_verts, dtype=np.int64)
 
-    # Under-track Mach plane x0 = x + beta * z spans slightly beyond [0, L_f] due to fin & wing anhedral
     stations = np.linspace(-6.0, L_FUSE_FIXED + 14.0, int(n_stations))
+    dx_st = float(stations[1] - stations[0])
+    nose_mask = (stations >= 0.0) & (stations <= 0.35 * L_FUSE_FIXED)
     curves: dict[str, list[float]] = {}
+    av_features: dict[str, dict[str, float]] = {}
     for mv in machs:
         av = mach_plane_areas(verts, faces, stations, mach=float(mv), azimuths_deg=[90.0])[0]
-        curves[f"{float(mv):.2f}"] = [round(float(val), 4) for val in av]
+        mk = f"{float(mv):.2f}"
+        curves[mk] = [round(float(val), 4) for val in av]
+        dav_dx = np.gradient(av, dx_st)
+        av_features[mk] = dict(
+            A_V_max_m2=round(float(np.max(av)), 4),
+            nose_slope_max_m=round(float(np.max(dav_dx[nose_mask])), 4),
+        )
     return dict(
         stations_m=[round(float(s), 4) for s in stations],
         curves_m2=curves,
+        av_features=av_features,
         full_volume_m3=round(float(full.volume()), 3),
         full_surface_area_m2=round(float(full.surface_area()), 3),
     )
@@ -184,7 +193,7 @@ class SU2ConcordeV2Runner:
 
     def evaluate_design(
         self,
-        design: ConcordeDesign20D,
+        design: ConcordeDesign19D,
         design_id: str,
         mach_grid: tuple[dict[str, Any], ...] = SOURCE_240_MACH_GRID,
         lc_override: float | None = None,
