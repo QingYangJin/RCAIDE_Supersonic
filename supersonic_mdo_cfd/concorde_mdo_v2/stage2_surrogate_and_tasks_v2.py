@@ -85,6 +85,7 @@ SHIFT_MAP_V2: dict[str, HiddenShiftConfig] = {
     "hot_high": SHIFT_HOT_HIGH,
     "tsfc_plus8": SHIFT_TSFC_DEG,
     "cg_half_trim": SHIFT_CG_HALF,
+    "hot_high_and_cg_half": SHIFT_P3_COMBINED,
     "p3_hot_high_cg_half": SHIFT_P3_COMBINED,
 }
 

@@ -103,6 +103,9 @@ def load_locked_stage3_5_targets(val_dir: Path) -> list[ConcordeV2TLARTask]:
         rec = locked_map.get(tk.task_id)
         if rec and rec.get("locked_task"):
             lt = rec["locked_task"]
+            sname = str(lt.get("shift_name", "nominal"))
+            if sname not in SHIFT_MAP_V2:
+                raise KeyError(f"Unknown shift_name={sname!r} for {tk.task_id}; known={sorted(SHIFT_MAP_V2)}")
             out.append(ConcordeV2TLARTask(
                 task_id=str(lt["task_id"]),
                 M_cr=float(lt["M_cr"]),
@@ -111,7 +114,7 @@ def load_locked_stage3_5_targets(val_dir: Path) -> list[ConcordeV2TLARTask]:
                 TOFL_max_m=float(lt["TOFL_max_m"]),
                 boom_max_pa=float(lt["boom_max_pa"]),
                 split=str(lt.get("split", "stage3")),
-                shift=SHIFT_MAP_V2.get(str(lt.get("shift_name", "nominal")), SHIFT_NOMINAL),
+                shift=SHIFT_MAP_V2[sname],
             ))
         else:
             out.append(tk)
@@ -340,17 +343,30 @@ def run_stage32_champion_verification_v2(
             continue
         best_arm = None
         best_fuel = math.inf
+        is_strict_feas = True
+        best_step_override = None
         for an, ad in t_data["arms"].items():
             if ad.get("is_feasible_found") and ad.get("best_fuel_kg") is not None:
                 if ad["best_fuel_kg"] < best_fuel:
                     best_fuel = ad["best_fuel_kg"]
                     best_arm = an
         if best_arm is None:
-            reports[tk.task_id] = {"status": "NO_FEASIBLE_CHAMPION"}
-            continue
+            # Honest fallback: audit minimum-violation near-feasible design clearly flagged as infeasible!
+            is_strict_feas = False
+            best_v = math.inf
+            for an, ad in t_data["arms"].items():
+                for st in ad.get("steps", []):
+                    if st.get("cfd_status") == "OK" and st.get("design_19d") and float(st.get("max_violation", 1e9)) < best_v:
+                        best_v = float(st["max_violation"])
+                        best_arm = an
+                        best_step_override = st
+            if best_arm is None or best_step_override is None:
+                reports[tk.task_id] = {"status": "NO_FEASIBLE_CHAMPION"}
+                continue
 
         arm_d = t_data["arms"][best_arm]
-        d19 = ConcordeDesign19D.from_dict_compat(arm_d["best_design_19d"])
+        d19_dict = arm_d["best_design_19d"] if is_strict_feas else best_step_override["design_19d"]
+        d19 = ConcordeDesign19D.from_dict_compat(d19_dict)
         pf = compute_concorde_v2_planform(d19)
 
         full_grid = list(SOURCE_240_MACH_GRID)
@@ -362,7 +378,8 @@ def run_stage32_champion_verification_v2(
                 regime="supersonic",
             ))
 
-        print(f"[STAGE 3.2] Full {sum(len(g['aoas_deg']) for g in full_grid)}-case SU2 + RCAIDE + STL for {tk.task_id} ({best_arm})...", flush=True)
+        tag_s = "STRICT-FEAS" if is_strict_feas else f"NEAR-FEAS(minV={best_step_override['max_violation']:.4f})"
+        print(f"[STAGE 3.2] Full {sum(len(g['aoas_deg']) for g in full_grid)}-case SU2 + RCAIDE + STL for {tk.task_id} ({best_arm}, {tag_s})...", flush=True)
         ev_full = runner.evaluate_design(
             d19, design_id=f"CHAMP_{tk.task_id}_{best_arm}",
             mach_grid=tuple(full_grid), lc_override=lc_prod, cleanup_work=True,
@@ -370,9 +387,13 @@ def run_stage32_champion_verification_v2(
         (eval11_dir / f"{tk.task_id}__{best_arm}_full.json").write_text(json.dumps(ev_full, indent=1), encoding="utf-8")
 
         m_full = evaluate_concorde_v2_mission(ev_full, tk, design_override=d19).to_dict()
-        f_online = float(arm_d["best_fuel_kg"])
+        f_online_raw = arm_d["best_fuel_kg"] if is_strict_feas else best_step_override.get("fuel_burn_kg")
+        f_online = float(f_online_raw) if f_online_raw is not None else None
         f_full = float(m_full["fuel_burn_kg"]) if m_full["fuel_burn_kg"] is not None else None
-        m085_err_pct = round((f_full - f_online) / max(f_online, 1.0) * 100.0, 3) if f_full is not None else None
+        m085_err_pct = (
+            round((f_full - f_online) / max(f_online, 1.0) * 100.0, 3)
+            if (f_full is not None and f_online is not None) else None
+        )
 
         # Exact Whitham A_e(x) curve for Stage 4 fig09!
         boom_curve = compute_whitham_carlson_sonic_boom(
@@ -391,6 +412,9 @@ def run_stage32_champion_verification_v2(
         shutil.rmtree(stl_tmp, ignore_errors=True)
 
         reports[tk.task_id] = dict(
+            status=("STRICT_FEASIBLE_CHAMPION" if is_strict_feas else "NEAR_FEASIBLE_MIN_VIOLATION_AUDITED"),
+            is_strictly_feasible_champion=is_strict_feas,
+            online_min_violation=(0.0 if is_strict_feas else float(best_step_override["max_violation"])),
             winning_arm=best_arm,
             design_19d=d19.to_dict(),
             planform_scalars={k: v for k, v in pf.items() if not isinstance(v, np.ndarray)},
@@ -407,8 +431,8 @@ def run_stage32_champion_verification_v2(
             rcaide_trajectory=rcaide_rep.get("trajectory"),
         )
         print(
-            f"  [CHAMP {tk.task_id}] arm={best_arm} | S={pf['S_ref_full_m2']:.2f}m2 AR={pf['AR']:.2f} | "
-            f"online5={f_online:.1f} vs full11={f_full}kg (M0.85 err={m085_err_pct}%) | "
+            f"  [CHAMP {tk.task_id}] arm={best_arm} ({tag_s}) | S={pf['S_ref_full_m2']:.2f}m2 AR={pf['AR']:.2f} | "
+            f"online5={f_online} vs full11={f_full}kg (M0.85 err={m085_err_pct}%) | "
             f"boom={m_full['boom_dp_max_pa']}Pa | RCAIDE MTOW diff={rcaide_rep.get('comparison',{}).get('mtow_diff_pct')}%",
             flush=True,
         )
