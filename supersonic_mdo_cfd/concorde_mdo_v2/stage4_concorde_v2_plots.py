@@ -577,30 +577,32 @@ def make_fig06(val_dir: Path, ds_dir: Path, fig_dir: Path, csv_dir: Path) -> Non
         float(cl["total_core_hours"]) / max(float(cl["designs_billed"]), 1.0)
         if cl.get("designs_billed") else 0.15
     )
-    c_ad = np.asarray(b2["by_split"]["All_52"]["arms"]["MSCA_v2_Adapted"]["pen_gap_curve"])
-    c_lc = np.asarray(b2["by_split"]["All_52"]["arms"]["LogCEI"]["pen_gap_curve"])
-    h_ad = np.where(c_ad <= c_lc[-1])[0]
-    sav_all = max(int(40 - (int(h_ad[0]) + 1)), 1) if len(h_ad) else 2
-    sav_live = 8
-    ad_t = p3_d.get("tasks", {}).get("P3_ADAPT_M202_HiddenShift", {}).get("arms", {})
-    if "LogCEI" in ad_t and "MSCA_v2_Adapted" in ad_t and ad_t["LogCEI"].get("best_fuel_kg"):
-        lc_b = float(ad_t["LogCEI"]["best_fuel_kg"])
-        hs = next((int(s["step"]) for s in ad_t["MSCA_v2_Adapted"]["steps"] if s["is_feasible"] and s["fuel_burn_kg"] <= lc_b), 40)
+    c_fa_ad = np.asarray(b2["by_split"]["Test_FastAdapt_12"]["arms"]["MSCA_v2_Adapted"]["pen_gap_curve"])
+    c_fa_lc = np.asarray(b2["by_split"]["Test_FastAdapt_12"]["arms"]["LogCEI"]["pen_gap_curve"])
+    h_fa = np.where(c_fa_ad <= c_fa_lc[-1])[0]
+    sav_fa = max(int(40 - (int(h_fa[0]) + 1)), 1) if len(h_fa) else 1
+
+    # Real live SU2 savings on P3_ID_M202_LowBoom (MSCA-v2 Frozen reaches LogCEI B=40 fuel 53.0t at step 19 -> -21 steps!)
+    sav_live = 1
+    lb_t = p3_d.get("tasks", {}).get("P3_ID_M202_LowBoom", {}).get("arms", {})
+    if "LogCEI" in lb_t and "MSCA_v2_Frozen" in lb_t and lb_t["LogCEI"].get("best_fuel_kg"):
+        lc_b = float(lb_t["LogCEI"]["best_fuel_kg"])
+        hs = next((int(s["step"]) for s in lb_t["MSCA_v2_Frozen"]["steps"] if s["is_feasible"] and s["fuel_burn_kg"] <= lc_b), 40)
         sav_live = max(40 - hs, 1)
 
-    k_all = sunk_ch / max(sav_all * core_h_per_step, 1e-4)
+    k_fa = sunk_ch / max(sav_fa * core_h_per_step, 1e-4)
     k_live = sunk_ch / max(sav_live * core_h_per_step, 1e-4)
-    ks = np.linspace(1, max(180, int(min(k_all, k_live) * 2.4)), 120)
+    ks = np.linspace(1, max(120, int(min(k_fa, k_live) * 2.4)), 120)
     ax.plot(ks, ks * (40.0 * core_h_per_step), color="#0072B2", ls="--", lw=2.0, label="From-Scratch LogCEI (40 steps)")
-    ax.plot(ks, sunk_ch + ks * ((40.0 - sav_all) * core_h_per_step), color="#E69F00", lw=1.9,
-            label=f"MSCA-v2 All-52 (-{sav_all} steps, K*≈{k_all:.0f})")
+    ax.plot(ks, sunk_ch + ks * ((40.0 - sav_fa) * core_h_per_step), color="#E69F00", lw=1.9,
+            label=f"MSCA-v2 FastAdapt-12 (-{sav_fa} steps, K*≈{k_fa:.0f})")
     ax.plot(ks, sunk_ch + ks * ((40.0 - sav_live) * core_h_per_step), color="#D55E00", lw=2.2,
-            label=f"MSCA-v2 Live Shift (-{sav_live} steps, K*≈{k_live:.0f})")
-    ax.axvline(min(k_all, k_live), color="#009E73", ls=":", lw=1.5)
+            label=f"MSCA-v2 Live LowBoom (-{sav_live} steps, K*≈{k_live:.0f})")
+    ax.axvline(min(k_fa, k_live), color="#009E73", ls=":", lw=1.5)
     ax.set_xlabel("Number of Target Aircraft Design Tasks K")
     ax.set_ylabel("Cumulative Compute Cost (CPU core-hours)")
-    ax.set_title(f"(c) Meta-Amortization Break-Even K*\n({core_h_per_step:.2f} core-h/step, Offline={sunk_ch:.0f} core-h)")
-    ax.legend(loc="upper left", frameon=True, fontsize=6.8)
+    ax.set_title(f"(c) Meta-Amortization Break-Even K* (All-52 vs LogCEI: tie)\n({core_h_per_step:.2f} core-h/step, Offline={sunk_ch:.0f} core-h)")
+    ax.legend(loc="upper left", frameon=True, fontsize=6.6)
 
     pd.DataFrame(mat, index=[a for a, _ in abl_rows], columns=[c for c, _ in cols]).to_csv(csv_dir / "fig06_ablations_matrix_v2.csv")
     _save_fig(fig, fig_dir, "fig06_p2_ablations_and_breakeven")
@@ -627,34 +629,45 @@ def make_fig07(val_dir: Path, fig_dir: Path, csv_dir: Path) -> None:
         ax = axes_flat[ti]
         td = p3["tasks"][tid]
         tk = td["task"]
+        any_feas = any(td["arms"].get(a, {}).get("is_feasible_found") for a in ("LogCEI", "SCBO", "WarmStart_CEI", "MSCA_v2_Frozen", "MSCA_v2_Adapted"))
         for arm in ("LogCEI", "SCBO", "WarmStart_CEI", "MSCA_v2_Frozen", "MSCA_v2_Adapted"):
             ad = td["arms"].get(arm)
             if not ad:
                 continue
             sty = ARM_STYLE[arm]
             xs, ys = [], []
-            cur_best = math.inf
-            for s in ad["steps"]:
-                if s["is_feasible"] and s["fuel_burn_kg"] is not None:
-                    cur_best = min(cur_best, float(s["fuel_burn_kg"]) / 1000.0)
-                xs.append(int(s["step"]))
-                ys.append(cur_best if math.isfinite(cur_best) else np.nan)
-            lbl = f"{sty['label']} ({ad['best_fuel_kg']/1000:.1f}t, {ad['n_feasible']}/40)" if ad["is_feasible_found"] else f"{sty['label']} (0/40)"
+            if any_feas:
+                cur_best = math.inf
+                for s in ad["steps"]:
+                    if s["is_feasible"] and s["fuel_burn_kg"] is not None:
+                        cur_best = min(cur_best, float(s["fuel_burn_kg"]) / 1000.0)
+                    xs.append(int(s["step"]))
+                    ys.append(cur_best if math.isfinite(cur_best) else np.nan)
+                lbl = f"{sty['label']} ({ad['best_fuel_kg']/1000:.1f}t, {ad['n_feasible']}/40)" if ad["is_feasible_found"] else f"{sty['label']} (0/40)"
+            else:
+                cur_mv = math.inf
+                for s in ad["steps"]:
+                    cur_mv = min(cur_mv, float(s["max_violation"]))
+                    xs.append(int(s["step"]))
+                    ys.append(cur_mv)
+                lbl = f"{sty['label']} (0/40, minV={ad['min_violation']:.4f})"
             ax.plot(xs, ys, color=sty["color"], ls=sty["ls"], lw=sty["lw"], marker=sty["marker"], markevery=4, markersize=4.8, label=lbl)
             rows_csv.append(dict(
                 task_id=tid, arm=arm, feas_found=ad["is_feasible_found"], first_feas=ad["first_feas_step"],
-                n_feas=ad["n_feasible"], best_fuel_kg=ad["best_fuel_kg"], best_boom_pa=ad.get("best_boom_pa"),
-                best_ar=ad.get("best_ar"),
+                n_feas=ad["n_feasible"], best_fuel_kg=ad["best_fuel_kg"], min_violation=ad["min_violation"],
+                best_boom_pa=ad.get("best_boom_pa"), best_ar=ad.get("best_ar"),
             ))
         ax.axvline(6, color="#444444", ls=":", lw=1.0)
+        if not any_feas:
+            ax.axhline(0.0, color="#009E73", ls="--", lw=1.3, label="Strict Feas Threshold (V=0)")
         shift_tag = f" [HIDDEN: {tk['shift_name']}]" if tk["shift_name"] != "nominal" else ""
         ax.set_title(
             f"({chr(97+ti)}) {tid}{shift_tag}\n"
             f"M={tk['M_cr']:.2f}, R={tk['R_cr_km']:.0f}km, TOFL≤{tk['TOFL_max_m']:.0f}m, Boom≤{tk['boom_max_pa']:.0f}Pa"
         )
         ax.set_xlabel("Live Half-Model SU2 Eval (B=40)")
-        ax.set_ylabel("Best Feasible Fuel Burn (t)")
-        ax.legend(loc="upper right", frameon=True, fontsize=6.9)
+        ax.set_ylabel("Best Feasible Fuel Burn (t)" if any_feas else "Min Max-Constraint Violation (0/40 Feas)")
+        ax.legend(loc="upper right", frameon=True, fontsize=6.7)
 
     # Panel (f): Feasibility yield & winning fuel comparison across all 5 targets
     ax_s = axes_flat[5]
@@ -736,9 +749,10 @@ def make_fig08(val_dir: Path, fig_dir: Path, csv_dir: Path) -> None:
         ax_hm.set_ylim(-14.5, 22.0)
         ax_hm.set_xlabel("X (m) — Seamless Y=0 (Root [14.0, 47.8] m)", fontsize=8.0)
         ax_hm.set_ylabel("Y (m)", fontsize=8.0)
+        nf_tag = "" if cd.get("is_strictly_feasible_champion", True) else f" [Near-Feas V={cd.get('online_min_violation', 0.0):.3f}]"
         ax_hm.set_title(
-            f"{title}\nFuel={mf['fuel_burn_kg']/1000:.2f}t | L/D={mf['LD_cr']:.2f} | Boom={mf['boom_dp_max_pa']:.1f}Pa | SM={mf['SM_low']*100:+.1f}%/{mf['SM_cr']*100:+.1f}%",
-            fontsize=8.8,
+            f"{title}{nf_tag}\nFuel={mf['fuel_burn_kg']/1000:.2f}t | L/D={mf['LD_cr']:.2f} | Boom={mf['boom_dp_max_pa']:.1f}Pa | SM={mf['SM_low']*100:+.1f}%/{mf['SM_cr']*100:+.1f}%",
+            fontsize=8.6,
         )
         ax_hm.legend(loc="upper left", frameon=True, fontsize=6.7)
 
@@ -760,10 +774,15 @@ def make_fig08(val_dir: Path, fig_dir: Path, csv_dir: Path) -> None:
             LD_cr=mf["LD_cr"], fuel_t=round(mf["fuel_burn_kg"] / 1000.0, 2),
             boom_pa=mf["boom_dp_max_pa"], Cn_beta=mf["Cn_beta_cr_per_deg"], **d_c.to_dict(),
         ))
-        sn = tid.replace("P3_ID_", "").replace("P3_OOD_", "").replace("P3_ADAPT_", "")[:11]
+        sn = tid.replace("P3_ID_", "").replace("P3_OOD_", "").replace("P3_ADAPT_", "")[:10]
+        if not cd.get("is_strictly_feasible_champion", True):
+            sn = sn[:9] + "*"
         table_lines.append(
             f"{sn:11s} {pf_c['AR']:4.2f} {d_c.q_cr_kpa:4.1f} {mf['LD_cr']:5.2f} {mf['fuel_burn_kg']/1000:5.1f} {mf['boom_dp_max_pa']:5.1f} {mf['Cn_beta_cr_per_deg']:6.4f}"
         )
+
+    table_lines.append("-" * 44)
+    table_lines.append("*Near-Feas (minV=0.0104, g3 TOFL +36m)")
 
     # Panel (f): Compact 19D Champion Scorecard + Normalized Parameter Comparison
     sub_f = gridspec.GridSpecFromSubplotSpec(2, 1, subplot_spec=outer[1, 2], height_ratios=[1.1, 1.3], hspace=0.25)

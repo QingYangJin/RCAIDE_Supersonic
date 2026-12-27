@@ -1,0 +1,499 @@
+{
+  "schema": "concorde_v2_stage33_l3_rans_audit_v1",
+  "generated_at": "2026-12-27T15:34:02+0800",
+  "elapsed_min": 5.04,
+  "total_core_hours": 0.818,
+  "solver_recipe": "SU2 8.5.0 SOLVER=RANS, KIND_TURB_MODEL=SA, MARKER_HEATFLUX=(airframe,0.0) adiabatic no-slip, HLLC+MUSCL+VENKAT(0.05)+CFL_ADAPT",
+  "cases": [
+    {
+      "case_id": "C_TRUE_M202",
+      "role": "C_TRUE_000",
+      "task_id": "P3_ID_M202_Nom",
+      "mach": 2.02,
+      "q_cr_kpa": 24.0,
+      "altitude_m": 17283.6,
+      "aoa_deg": 3.6,
+      "AR": 1.829,
+      "S_ref_full_m2": 358.25,
+      "mesh": {
+        "nodes": 49561,
+        "volume_tets": 254237,
+        "markers": {
+          "airframe": 20452,
+          "symmetry": 4422,
+          "farfield": 478
+        },
+        "airframe_half_area_m2": 555.7404747561571,
+        "min_abs_tet_vol_m3": 2.016964126139564e-07,
+        "zero_vol_tets": 0,
+        "pos_vol_frac": 1.0,
+        "mixed_sign": false,
+        "elapsed_s": 16.76,
+        "mesh_tier": 1,
+        "lc_effective_m": 0.28,
+        "te_gap_m": 0.001,
+        "mesh_type": "unstructured_nearwall_refined_tet",
+        "has_prism_layers": false,
+        "est_first_cell_height_m": 0.2286
+      },
+      "euler_plus_cf": {
+        "returncode": 0,
+        "elapsed_s": 24.07,
+        "core_s": 385.12,
+        "iterations": 267,
+        "rms_last": -6.11707873,
+        "CL": 0.10567701367,
+        "CD_pressure": 0.009871625950533333,
+        "CD_friction": 0.005233,
+        "CD_total": 0.015105,
+        "LD_total": 6.9962,
+        "CMy": -0.004200605577133334,
+        "Re": 103759745.27503386,
+        "Cf": 0.001567901385110074,
+        "passed_window_1e4": true
+      },
+      "sa_rans": {
+        "returncode": 0,
+        "elapsed_s": 13.69,
+        "core_s": 219.04,
+        "iterations": 139,
+        "rms_first": -2.735604584,
+        "rms_last": -4.649381034,
+        "CL": 0.09286282042300001,
+        "CD_total": 0.011747669715333333,
+        "LD_total": 7.9048,
+        "CMy": 0.00038296805949999995,
+        "CL_span_30": 5.4218899999958214e-06,
+        "CD_span_30": 2.0723999999989334e-06,
+        "passed_window_1e4": true,
+        "y_plus_flatplate_est": 36259.4,
+        "surface_cp_percentiles": {
+          "p05": -0.104,
+          "p50": -0.0171,
+          "p95": 0.1214
+        },
+        "surface_cp_csv": "validation/l3_rans_slices_v2/C_TRUE_M202_surface_cp.csv",
+        "sym_mach_csv": "validation/l3_rans_slices_v2/C_TRUE_M202_sym_mach.csv",
+        "sym_slice_pts": 7534
+      },
+      "diff_rans_vs_euler_pct": {
+        "CL": -12.13,
+        "CD_total": -22.23,
+        "LD_total": 12.99,
+        "CMy": 109.12
+      }
+    },
+    {
+      "case_id": "C_TRUE_M238",
+      "role": "C_TRUE_000",
+      "task_id": "P3_OOD_M238_HighMach",
+      "mach": 2.38,
+      "q_cr_kpa": 24.0,
+      "altitude_m": 19363.7,
+      "aoa_deg": 3.4,
+      "AR": 1.829,
+      "S_ref_full_m2": 358.25,
+      "mesh": {
+        "nodes": 49561,
+        "volume_tets": 254237,
+        "markers": {
+          "airframe": 20452,
+          "symmetry": 4422,
+          "farfield": 478
+        },
+        "airframe_half_area_m2": 555.7404747561571,
+        "min_abs_tet_vol_m3": 2.016964126139564e-07,
+        "zero_vol_tets": 0,
+        "pos_vol_frac": 1.0,
+        "mixed_sign": false,
+        "elapsed_s": 16.76,
+        "mesh_tier": 1,
+        "lc_effective_m": 0.28,
+        "te_gap_m": 0.001,
+        "mesh_type": "unstructured_nearwall_refined_tet",
+        "has_prism_layers": false,
+        "est_first_cell_height_m": 0.2286
+      },
+      "euler_plus_cf": {
+        "returncode": 0,
+        "elapsed_s": 22.35,
+        "core_s": 357.6,
+        "iterations": 250,
+        "rms_last": -5.929083597,
+        "CL": 0.08362039069699999,
+        "CD_pressure": 0.008541487990233331,
+        "CD_friction": 0.004908,
+        "CD_total": 0.013449,
+        "LD_total": 6.2175,
+        "CMy": -0.0026878333973666666,
+        "Re": 88064993.88889425,
+        "Cf": 0.0014703553763902712,
+        "passed_window_1e4": true
+      },
+      "sa_rans": {
+        "returncode": 0,
+        "elapsed_s": 13.25,
+        "core_s": 212.0,
+        "iterations": 131,
+        "rms_first": -2.747780173,
+        "rms_last": -4.827624227,
+        "CL": 0.074110762756,
+        "CD_total": 0.010320887722333333,
+        "LD_total": 7.1807,
+        "CMy": 0.00094501681932,
+        "CL_span_30": 9.875000000075795e-07,
+        "CD_span_30": 6.577200000017214e-07,
+        "passed_window_1e4": true,
+        "y_plus_flatplate_est": 29802.1,
+        "surface_cp_percentiles": {
+          "p05": -0.0746,
+          "p50": -0.0103,
+          "p95": 0.1299
+        },
+        "surface_cp_csv": "validation/l3_rans_slices_v2/C_TRUE_M238_surface_cp.csv",
+        "sym_mach_csv": "validation/l3_rans_slices_v2/C_TRUE_M238_sym_mach.csv",
+        "sym_slice_pts": 7534
+      },
+      "diff_rans_vs_euler_pct": {
+        "CL": -11.37,
+        "CD_total": -23.26,
+        "LD_total": 15.49,
+        "CMy": 135.16
+      }
+    },
+    {
+      "case_id": "CHAMP_M202_Nom",
+      "role": "champion_WarmStart_CEI",
+      "task_id": "P3_ID_M202_Nom",
+      "mach": 2.02,
+      "q_cr_kpa": 26.0,
+      "altitude_m": 16776.0,
+      "aoa_deg": 4.108,
+      "AR": 1.41,
+      "S_ref_full_m2": 358.25,
+      "mesh": {
+        "nodes": 46848,
+        "volume_tets": 239566,
+        "markers": {
+          "airframe": 19359,
+          "symmetry": 4475,
+          "farfield": 478
+        },
+        "airframe_half_area_m2": 548.7206227737456,
+        "min_abs_tet_vol_m3": 4.570480109183715e-07,
+        "zero_vol_tets": 0,
+        "pos_vol_frac": 1.0,
+        "mixed_sign": false,
+        "elapsed_s": 13.99,
+        "mesh_tier": 1,
+        "lc_effective_m": 0.28,
+        "te_gap_m": 0.001,
+        "mesh_type": "unstructured_nearwall_refined_tet",
+        "has_prism_layers": false,
+        "est_first_cell_height_m": 0.2286
+      },
+      "euler_plus_cf": {
+        "returncode": 0,
+        "elapsed_s": 24.61,
+        "core_s": 393.76,
+        "iterations": 283,
+        "rms_last": -5.400107097,
+        "CL": 0.11322611977999998,
+        "CD_pressure": 0.009001163109233334,
+        "CD_friction": 0.004934,
+        "CD_total": 0.013936,
+        "LD_total": 8.1249,
+        "CMy": -0.0024011817825333333,
+        "Re": 123994009.1964611,
+        "Cf": 0.0015295214808618946,
+        "passed_window_1e4": true
+      },
+      "sa_rans": {
+        "returncode": 0,
+        "elapsed_s": 22.74,
+        "core_s": 363.84,
+        "iterations": 240,
+        "rms_first": -2.705615075,
+        "rms_last": -5.407251156,
+        "CL": 0.09715861169933332,
+        "CD_total": 0.009958342065266666,
+        "LD_total": 9.7565,
+        "CMy": 0.0023327785182666663,
+        "CL_span_30": 3.6554900000040913e-06,
+        "CD_span_30": 5.2803999999948e-07,
+        "passed_window_1e4": true,
+        "y_plus_flatplate_est": 38797.3,
+        "surface_cp_percentiles": {
+          "p05": -0.1118,
+          "p50": -0.0205,
+          "p95": 0.0746
+        },
+        "surface_cp_csv": "validation/l3_rans_slices_v2/CHAMP_M202_Nom_surface_cp.csv",
+        "sym_mach_csv": "validation/l3_rans_slices_v2/CHAMP_M202_Nom_sym_mach.csv",
+        "sym_slice_pts": 7329
+      },
+      "diff_rans_vs_euler_pct": {
+        "CL": -14.19,
+        "CD_total": -28.54,
+        "LD_total": 20.08,
+        "CMy": 197.15
+      }
+    },
+    {
+      "case_id": "CHAMP_M202_LowBoom",
+      "role": "champion_WarmStart_CEI",
+      "task_id": "P3_ID_M202_LowBoom",
+      "mach": 2.02,
+      "q_cr_kpa": 20.49863644130528,
+      "altitude_m": 18283.7,
+      "aoa_deg": 4.857,
+      "AR": 1.512,
+      "S_ref_full_m2": 358.25,
+      "mesh": {
+        "nodes": 48562,
+        "volume_tets": 249048,
+        "markers": {
+          "airframe": 19852,
+          "symmetry": 4504,
+          "farfield": 478
+        },
+        "airframe_half_area_m2": 551.0157540249876,
+        "min_abs_tet_vol_m3": 3.0047671603904483e-07,
+        "zero_vol_tets": 0,
+        "pos_vol_frac": 1.0,
+        "mixed_sign": false,
+        "elapsed_s": 15.46,
+        "mesh_tier": 1,
+        "lc_effective_m": 0.28,
+        "te_gap_m": 0.001,
+        "mesh_type": "unstructured_nearwall_refined_tet",
+        "has_prism_layers": false,
+        "est_first_cell_height_m": 0.2286
+      },
+      "euler_plus_cf": {
+        "returncode": 0,
+        "elapsed_s": 16.81,
+        "core_s": 268.96,
+        "iterations": 177,
+        "rms_last": -5.863007644,
+        "CL": 0.14012055671333334,
+        "CD_pressure": 0.01264346940466667,
+        "CD_friction": 0.005162,
+        "CD_total": 0.017805,
+        "LD_total": 7.8696,
+        "CMy": 0.0011724524113666667,
+        "Re": 94525830.79642323,
+        "Cf": 0.0015885143551682454,
+        "passed_window_1e4": true
+      },
+      "sa_rans": {
+        "returncode": 0,
+        "elapsed_s": 12.88,
+        "core_s": 206.08,
+        "iterations": 131,
+        "rms_first": -2.656847173,
+        "rms_last": -4.727569999,
+        "CL": 0.12113147329666664,
+        "CD_total": 0.013502088801333334,
+        "LD_total": 8.9713,
+        "CMy": 0.004197207429866667,
+        "CL_span_30": 9.749800000000142e-06,
+        "CD_span_30": 1.2011099999997138e-06,
+        "passed_window_1e4": true,
+        "y_plus_flatplate_est": 31172.4,
+        "surface_cp_percentiles": {
+          "p05": -0.1291,
+          "p50": -0.0289,
+          "p95": 0.0934
+        },
+        "surface_cp_csv": "validation/l3_rans_slices_v2/CHAMP_M202_LowBoom_surface_cp.csv",
+        "sym_mach_csv": "validation/l3_rans_slices_v2/CHAMP_M202_LowBoom_sym_mach.csv",
+        "sym_slice_pts": 7662
+      },
+      "diff_rans_vs_euler_pct": {
+        "CL": -13.55,
+        "CD_total": -24.17,
+        "LD_total": 14.0,
+        "CMy": 257.99
+      }
+    },
+    {
+      "case_id": "CHAMP_M202_Adapt",
+      "role": "champion_WarmStart_CEI",
+      "task_id": "P3_ADAPT_M202_HiddenShift",
+      "mach": 2.02,
+      "q_cr_kpa": 25.73768251486546,
+      "altitude_m": 16840.3,
+      "aoa_deg": 3.38,
+      "AR": 1.542,
+      "S_ref_full_m2": 358.25,
+      "mesh": {
+        "nodes": 29641,
+        "volume_tets": 149439,
+        "markers": {
+          "airframe": 15939,
+          "symmetry": 3685,
+          "farfield": 466
+        },
+        "airframe_half_area_m2": 552.9603189010624,
+        "min_abs_tet_vol_m3": 4.2534071438632985e-06,
+        "zero_vol_tets": 0,
+        "pos_vol_frac": 1.0,
+        "mixed_sign": false,
+        "elapsed_s": 8.12,
+        "mesh_tier": 6,
+        "lc_effective_m": 0.322,
+        "te_gap_m": 0.0025,
+        "mesh_type": "unstructured_nearwall_refined_tet",
+        "has_prism_layers": false,
+        "est_first_cell_height_m": 0.2629
+      },
+      "euler_plus_cf": {
+        "returncode": 0,
+        "elapsed_s": 7.08,
+        "core_s": 113.28,
+        "iterations": 131,
+        "rms_last": -5.150018641,
+        "CL": 0.11778176915666666,
+        "CD_pressure": 0.011466812587,
+        "CD_friction": 0.005165,
+        "CD_total": 0.016631,
+        "LD_total": 7.0819,
+        "CMy": -0.009101639275500001,
+        "Re": 117597490.03181416,
+        "Cf": 0.0015407943780123261,
+        "passed_window_1e4": true
+      },
+      "sa_rans": {
+        "returncode": 0,
+        "elapsed_s": 7.51,
+        "core_s": 120.16,
+        "iterations": 126,
+        "rms_first": -2.531318709,
+        "rms_last": -4.752333729,
+        "CL": 0.10087980001666667,
+        "CD_total": 0.013684667931000002,
+        "LD_total": 7.3717,
+        "CMy": -0.0016760382548333334,
+        "CL_span_30": 1.5163500000012209e-05,
+        "CD_span_30": 1.061440000000094e-06,
+        "passed_window_1e4": true,
+        "y_plus_flatplate_est": 44330.9,
+        "surface_cp_percentiles": {
+          "p05": -0.1263,
+          "p50": -0.0147,
+          "p95": 0.1291
+        },
+        "surface_cp_csv": "validation/l3_rans_slices_v2/CHAMP_M202_Adapt_surface_cp.csv",
+        "sym_mach_csv": "validation/l3_rans_slices_v2/CHAMP_M202_Adapt_sym_mach.csv",
+        "sym_slice_pts": 5132
+      },
+      "diff_rans_vs_euler_pct": {
+        "CL": -14.35,
+        "CD_total": -17.72,
+        "LD_total": 4.09,
+        "CMy": 81.59
+      }
+    },
+    {
+      "case_id": "CHAMP_M238_OOD",
+      "role": "champion_WarmStart_CEI",
+      "task_id": "P3_OOD_M238_HighMach",
+      "mach": 2.38,
+      "q_cr_kpa": 25.9212206785365,
+      "altitude_m": 18875.4,
+      "aoa_deg": 5.263,
+      "AR": 1.622,
+      "S_ref_full_m2": 358.25,
+      "mesh": {
+        "nodes": 35945,
+        "volume_tets": 182199,
+        "markers": {
+          "airframe": 15428,
+          "symmetry": 3770,
+          "farfield": 466
+        },
+        "airframe_half_area_m2": 538.6442707858287,
+        "min_abs_tet_vol_m3": 3.0219767391952957e-07,
+        "zero_vol_tets": 0,
+        "pos_vol_frac": 1.0,
+        "mixed_sign": false,
+        "elapsed_s": 11.53,
+        "mesh_tier": 4,
+        "lc_effective_m": 0.3136,
+        "te_gap_m": 0.002,
+        "mesh_type": "unstructured_nearwall_refined_tet",
+        "has_prism_layers": false,
+        "est_first_cell_height_m": 0.2561
+      },
+      "euler_plus_cf": {
+        "returncode": 0,
+        "elapsed_s": 6.19,
+        "core_s": 99.04,
+        "iterations": 91,
+        "rms_last": -9.403823044,
+        "CL": 0.1241514091266667,
+        "CD_pressure": 0.012613412292333337,
+        "CD_friction": 0.004664,
+        "CD_total": 0.017277,
+        "LD_total": 7.1858,
+        "CMy": -0.0032870566469,
+        "Re": 101772552.12288298,
+        "Cf": 0.0014407758904832159,
+        "passed_window_1e4": true
+      },
+      "sa_rans": {
+        "returncode": 0,
+        "elapsed_s": 8.73,
+        "core_s": 139.68,
+        "iterations": 121,
+        "rms_first": -2.533217783,
+        "rms_last": -4.833149465,
+        "CL": 0.10897658790333332,
+        "CD_total": 0.013488711547666666,
+        "LD_total": 8.0791,
+        "CMy": 0.0012590436335333333,
+        "CL_span_30": 3.3879999999930632e-06,
+        "CD_span_30": 5.010099999990664e-07,
+        "passed_window_1e4": true,
+        "y_plus_flatplate_est": 35695.4,
+        "surface_cp_percentiles": {
+          "p05": -0.094,
+          "p50": -0.0193,
+          "p95": 0.1175
+        },
+        "surface_cp_csv": "validation/l3_rans_slices_v2/CHAMP_M238_OOD_surface_cp.csv",
+        "sym_mach_csv": "validation/l3_rans_slices_v2/CHAMP_M238_OOD_sym_mach.csv",
+        "sym_slice_pts": 5935
+      },
+      "diff_rans_vs_euler_pct": {
+        "CL": -12.22,
+        "CD_total": -21.93,
+        "LD_total": 12.43,
+        "CMy": 138.3
+      }
+    }
+  ],
+  "ranking_consistency": {
+    "Ma2.02_Nom": {
+      "delta_LD_euler": 1.1287,
+      "delta_LD_rans": 1.8517,
+      "ld_direction_consistent": true
+    },
+    "Ma2.02_LowBoom": {
+      "delta_LD_euler": 0.8734,
+      "delta_LD_rans": 1.0665,
+      "ld_direction_consistent": true
+    },
+    "Ma2.02_Adapt": {
+      "delta_LD_euler": 0.0857,
+      "delta_LD_rans": -0.5331,
+      "ld_direction_consistent": false
+    },
+    "Ma2.38_OOD": {
+      "delta_LD_euler": 0.9683,
+      "delta_LD_rans": 0.8984,
+      "ld_direction_consistent": true
+    }
+  }
+}
