@@ -434,9 +434,9 @@ def make_fig04(val_dir: Path, fig_dir: Path, csv_dir: Path) -> None:
     ax.axhline(frz_ref, color="#E69F00", ls="-.", lw=1.6, label=f"MSCA-v2 Frozen (K=0: {frz_ref:.2f}%)")
     ymin_n, ymax_n = min(ys_nt + [lcei_ref, frz_ref]), max(ys_nt + [lcei_ref, frz_ref])
     pad_n = max(1.5, 0.25 * (ymax_n - ymin_n))
-    ax.set_ylim(ymin_n - pad_n, ymax_n + pad_n * 1.4)
+    ax.set_ylim(ymin_n - pad_n * 1.4, ymax_n + pad_n * 0.9)
     for xv, yv, hv in zip(ns, ys_nt, hits_nt):
-        ax.annotate(f"{yv:.2f}%\n({hv:.0f}%)", (xv, yv), textcoords="offset points", xytext=(0, 8), ha="center", fontsize=7.8)
+        ax.annotate(f"{yv:.2f}%\n({hv:.0f}%)", (xv, yv), textcoords="offset points", xytext=(0, -24), ha="center", fontsize=7.6)
     ax.set_xticks(ns)
     ax.set_xlabel("Meta-Training Task Count N_train (from Train_96)")
     ax.set_ylabel("Rep-32 Mean Penalized Gap (%)")
@@ -501,6 +501,7 @@ def make_fig05(val_dir: Path, fig_dir: Path, csv_dir: Path) -> None:
         ax2.spines["top"].set_visible(False)
         ax2.fill_between(ts, 0, pns, color="#555555", alpha=0.14)
         ax2.plot(ts, pns, color="#333333", ls="--", lw=1.2, label="||φ(t)||_2 (right)")
+        ax2.set_ylim(0.0, max(max(pns), 0.5) * 1.32)
         ax2.set_ylabel("Adapted Latent Norm ||φ(t)||_2", color="#333333")
         gmin, gmax = float(np.min(gams)), float(np.max(gams))
         ax.set_ylim(max(0.2, gmin - 0.12), gmax + max(0.30, 0.40 * (gmax - gmin)))
@@ -568,7 +569,7 @@ def make_fig06(val_dir: Path, ds_dir: Path, fig_dir: Path, csv_dir: Path) -> Non
     ax.set_yticklabels([ARM_STYLE[a]["label"] for a in lat_arms], fontsize=7.8)
     ax.set_xlabel("CPU Decision Latency (ms / BO Step)")
     ax.set_xlim(0, max(lats) * 1.30)
-    ax.set_title("(b) Millisecond CPU Decision Latency\n(vs Live SU2 ~60–90 s/step)")
+    ax.set_title("(b) CPU Decision Latency\n(vs Live SU2 ~60–90 s/step)")
 
     ax = fig.add_subplot(gs[0, 2])
     sunk_ch = float(ds_aud["compute_cost"]["total_core_hours"]) + float(b2["train_info"]["elapsed_s"]) * 16.0 / 3600.0
@@ -601,7 +602,7 @@ def make_fig06(val_dir: Path, ds_dir: Path, fig_dir: Path, csv_dir: Path) -> Non
     ax.axvline(min(k_fa, k_live), color="#009E73", ls=":", lw=1.5)
     ax.set_xlabel("Number of Target Aircraft Design Tasks K")
     ax.set_ylabel("Cumulative Compute Cost (CPU core-hours)")
-    ax.set_title(f"(c) Meta-Amortization Break-Even K* (All-52 vs LogCEI: tie)\n({core_h_per_step:.2f} core-h/step, Offline={sunk_ch:.0f} core-h)")
+    ax.set_title(f"(c) Break-Even K* (All-52 vs LogCEI: Tie)\n({core_h_per_step:.2f} core-h/step, Offline={sunk_ch:.0f} core-h)")
     ax.legend(loc="upper left", frameon=True, fontsize=6.6)
 
     pd.DataFrame(mat, index=[a for a, _ in abl_rows], columns=[c for c, _ in cols]).to_csv(csv_dir / "fig06_ablations_matrix_v2.csv")
@@ -700,7 +701,7 @@ def make_fig08(val_dir: Path, fig_dir: Path, csv_dir: Path) -> None:
     vx_b, vz_b = _vtail_side_polygon(d_base, pf_b)
 
     specs = [
-        ("P3_ID_M202_Nom",            "#0072B2", "(a) M2.02 Nominal"),
+        ("P3_ID_M202_Nom",            "#332288", "(a) M2.02 Nominal"),
         ("P3_ID_M202_LowBoom",        "#009E73", "(b) M2.02 LowBoom (≤80 Pa)"),
         ("P3_ID_M150_ShortField",     "#CC79A7", "(c) M1.50 ShortField"),
         ("P3_OOD_M238_HighMach",      "#E69F00", "(d) M2.38 HighMach OOD"),
@@ -727,7 +728,7 @@ def make_fig08(val_dir: Path, fig_dir: Path, csv_dir: Path) -> None:
         vx_c, vz_c = _vtail_side_polygon(d_c, pf_c)
         mf = cd["full_11case_mission"]
 
-        sub = gridspec.GridSpecFromSubplotSpec(2, 1, subplot_spec=outer[idx // 3, idx % 3], height_ratios=[1.65, 0.85], hspace=0.22)
+        sub = gridspec.GridSpecFromSubplotSpec(2, 1, subplot_spec=outer[idx // 3, idx % 3], height_ratios=[1.55, 0.85], hspace=0.14)
         ax_hm = fig.add_subplot(sub[0])
         # Left half Y <= 0: C_TRUE_000
         ax_hm.fill(np.concatenate([pf_b["x_le_s"], pf_b["x_te_s"][::-1]]), np.concatenate([-pf_b["ys"], -pf_b["ys"][::-1]]), color="#56B4E9", alpha=0.28)
@@ -746,7 +747,7 @@ def make_fig08(val_dir: Path, fig_dir: Path, csv_dir: Path) -> None:
         ax_hm.scatter([X_ROOT_FIXED, X_TE_ROOT_FIXED], [0.0, 0.0], color="#111111", s=20, zorder=6)
         ax_hm.set_aspect("equal", adjustable="box")
         ax_hm.set_xlim(-1.5, 63.5)
-        ax_hm.set_ylim(-14.5, 22.0)
+        ax_hm.set_ylim(-14.5, 19.5)
         ax_hm.set_xlabel("X (m) — Seamless Y=0 (Root [14.0, 47.8] m)", fontsize=8.0)
         ax_hm.set_ylabel("Y (m)", fontsize=8.0)
         nf_tag = "" if cd.get("is_strictly_feasible_champion", True) else f" [Near-Feas V={cd.get('online_min_violation', 0.0):.3f}]"
@@ -804,7 +805,7 @@ def make_fig08(val_dir: Path, fig_dir: Path, csv_dir: Path) -> None:
     ax_pr.set_xticks(np.arange(len(k_show)))
     ax_pr.set_xticklabels([k.replace("_deg", "").replace("_ratio", "").replace("_kpa", "") for k in k_show], rotation=35, ha="right", fontsize=7.2)
     ax_pr.set_ylabel("Norm [0,1]", fontsize=8.0)
-    ax_pr.set_ylim(-0.05, 1.10)
+    ax_pr.set_ylim(-0.05, 1.34)
     ax_pr.legend(loc="upper center", ncol=3, frameon=True, fontsize=6.2)
 
     fig.suptitle(
@@ -850,7 +851,7 @@ def make_fig09(val_dir: Path, fig_dir: Path, csv_dir: Path) -> None:
     ax.set_title("(a) RCAIDE 1.5.0 9-Segment Trajectories (LowBoom Climbs Higher!)")
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax_m.get_legend_handles_labels()
-    ax.legend(h1 + h2, l1 + l2, loc="lower right", ncol=2, frameon=True, fontsize=6.6)
+    ax.legend(h1 + h2, l1 + l2, loc="lower center", bbox_to_anchor=(0.40, 0.02), ncol=2, frameon=True, fontsize=6.6)
 
     # Panel (b): L3 SA-RANS vs Euler+Cf Ranking Consistency
     ax = fig.add_subplot(gs[0, 1])
@@ -879,13 +880,13 @@ def make_fig09(val_dir: Path, fig_dir: Path, csv_dir: Path) -> None:
     champ_rc = next((c for c in cases if c["case_id"] == "CHAMP_M202_LowBoom"),
                     next((c for c in cases if c["case_id"] == "CHAMP_M202_Nom"), None))
     if base_rc and champ_rc and base_rc["sa_rans"].get("surface_cp_csv") and champ_rc["sa_rans"].get("surface_cp_csv"):
-        dfb = pd.read_csv(HERE / base_rc["sa_rans"]["surface_cp_csv"])
-        dfc = pd.read_csv(HERE / champ_rc["sa_rans"]["surface_cp_csv"])
+        dfb = pd.read_csv(HERE / base_rc["sa_rans"]["surface_cp_csv"]).sort_values("z", ascending=True)
+        dfc = pd.read_csv(HERE / champ_rc["sa_rans"]["surface_cp_csv"]).sort_values("z", ascending=True)
         cp_b = next(c for c in dfb.columns if "pressure_coefficient" in c.lower())
         cp_c = next(c for c in dfc.columns if "pressure_coefficient" in c.lower())
-        # Plot upper-surface / full top-projected surface Cp seamlessly fused at Y=0!
-        sc = ax_cp.scatter(dfb["x"], -dfb["y"], c=dfb[cp_b], s=3.5, cmap="coolwarm", vmin=-0.16, vmax=0.16, alpha=0.92)
-        ax_cp.scatter(dfc["x"], dfc["y"], c=dfc[cp_c], s=3.5, cmap="coolwarm", vmin=-0.16, vmax=0.16, alpha=0.92)
+        # Painter's algorithm (z ascending -> upper surface cleanly on top!) seamlessly fused at Y=0!
+        sc = ax_cp.scatter(dfb["x"], -dfb["y"], c=dfb[cp_b], s=5.5, cmap="coolwarm", vmin=-0.16, vmax=0.16, alpha=0.95, edgecolors="none")
+        ax_cp.scatter(dfc["x"], dfc["y"], c=dfc[cp_c], s=5.5, cmap="coolwarm", vmin=-0.16, vmax=0.16, alpha=0.95, edgecolors="none")
         ax_cp.axhline(0.0, color="#111111", ls="-.", lw=1.2, zorder=5)
         ax_cp.text(2.0, -12.5, "Left (Y≤0): C_TRUE_000 (M=2.02)", fontsize=8.0, fontweight="bold", color="#003f5c",
                    bbox=dict(boxstyle="round,pad=0.25", fc="white", alpha=0.85))
