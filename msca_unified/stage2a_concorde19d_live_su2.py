@@ -52,6 +52,8 @@ from concorde_v2_policies import L0FilteredCandidateMenu19D, is_l0_valid_unit_19
 from mission_concorde_5d import ConcordeV2TLARTask, compute_whitham_carlson_sonic_boom, evaluate_concorde_v2_mission
 from rcaide_concorde_v2 import verify_concorde_v2_mission_rcaide
 from stage2_surrogate_and_tasks_v2 import encode_concorde_task_5d
+import stage3_l3_rans_concorde_v2 as _s3_rans_ro
+_s3_rans_ro.HERE = HERE
 from stage3_l3_rans_concorde_v2 import _extract_slices_v2, build_concorde_v2_rans_mesh
 from stage3_live_su2_concorde_v2 import get_free_ram_gib, load_locked_stage3_5_targets
 from su2_concorde_v2_runner import (
@@ -343,38 +345,58 @@ def audit_new_champions_and_rans(
         shutil.copy2(stl_tmp / "concorde_v2_full_unioned.stl", stl_dest)
         shutil.rmtree(stl_tmp, ignore_errors=True)
 
-        # L3 SA-RANS viscous verification & surface Cp slice
+        # L3 SA-RANS viscous verification & surface Cp slice (reuse existing RANS work if already converged!)
         a_cr = float(np.clip(m_full.get("alpha_cr_deg") or 3.8, 1.5, 6.5))
         alt_m = iso_q_altitude_concorde_m(tk.M_cr, d19.q_cr_kpa * 1000.0)
         t_k, p_pa, rho = su2v.isa_atmosphere(alt_m)
         cid = f"UNI_CHAMP_{tid}"
-        su2_m, b_info, m_info = build_concorde_v2_rans_mesh(rans_work / f"mesh_{cid}", d19, gmsh_exe, lc_airframe=0.28, threads=1)
+        m_dir = rans_work / f"mesh_{cid}"
+        e_dir = rans_work / f"{cid}_euler"
+        r_dir = rans_work / f"{cid}_rans"
+        su2_m = b_info = m_info = None
+        last_m_exc = None
+        for lc_try in (0.28, 0.30, 0.32, 0.36):
+            try:
+                if (m_dir / "fluid.su2").is_file() and (m_dir / "fluid.su2").stat().st_size == 0:
+                    shutil.rmtree(m_dir, ignore_errors=True)
+                su2_m, b_info, m_info = build_concorde_v2_rans_mesh(m_dir, d19, gmsh_exe, lc_airframe=lc_try, threads=1)
+                m_info["lc_airframe_used"] = lc_try
+                break
+            except Exception as exc:
+                last_m_exc = exc
+                shutil.rmtree(m_dir, ignore_errors=True)
+        if su2_m is None:
+            raise RuntimeError(f"All L3 RANS lc fallbacks failed for {cid}: {last_m_exc}")
         sref_full, sref_half, mac_m, x_ref = float(pf["S_ref_full_m2"]), float(pf["S_ref_half_m2"]), float(pf["mac_m"]), float(pf["x_ref_mom_m"])
         wet_full = float(b_info["full_surface_area_m2"])
 
         # Euler+Cf on same mesh
-        e_dir = rans_work / f"{cid}_euler"; e_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(su2_m, e_dir / "fluid.su2")
-        cfg_e, _ = build_concorde_cfg(tk.M_cr, a_cr, alt_m, "supersonic", sref_half, mac_m, x_ref, restart_sol=False, fallback=False)
-        cfg_e = cfg_e.replace("OUTPUT_FILES= ( RESTART )", "OUTPUT_FILES= ( NONE )")
-        (e_dir / "case.cfg").write_text(cfg_e, encoding="ascii")
-        t0e = time.perf_counter()
-        with (e_dir / "solver.log").open("w") as out, (e_dir / "solver.err").open("w") as err:
-            subprocess.run([str(mpi_exe), "-n", str(rans_ranks), str(su2_exe), "-t", "1", "case.cfg"], cwd=e_dir, stdout=out, stderr=err, timeout=600, **kwargs)
-        el_e = round(time.perf_counter() - t0e, 2)
+        e_dir.mkdir(parents=True, exist_ok=True)
+        el_e = 0.0
+        if not (e_dir / "history.csv").is_file():
+            shutil.copy2(su2_m, e_dir / "fluid.su2")
+            cfg_e, _ = build_concorde_cfg(tk.M_cr, a_cr, alt_m, "supersonic", sref_half, mac_m, x_ref, restart_sol=False, fallback=False)
+            cfg_e = cfg_e.replace("OUTPUT_FILES= ( RESTART )", "OUTPUT_FILES= ( NONE )")
+            (e_dir / "case.cfg").write_text(cfg_e, encoding="ascii")
+            t0e = time.perf_counter()
+            with (e_dir / "solver.log").open("w") as out, (e_dir / "solver.err").open("w") as err:
+                subprocess.run([str(mpi_exe), "-n", str(rans_ranks), str(su2_exe), "-t", "1", "case.cfg"], cwd=e_dir, stdout=out, stderr=err, timeout=600, **kwargs)
+            el_e = round(time.perf_counter() - t0e, 2)
         es = su2v.parse_su2_history(e_dir / "history.csv") if (e_dir / "history.csv").is_file() else {}
         cdf, _, cf_v = su2v.skin_friction_cd(tk.M_cr, t_k, rho, wet_full, sref_full, mac_m, form_factor=1.05)
         cdt_e = (float(es["CD_pressure"]) + cdf) if es.get("CD_pressure") is not None else None
         ldt_e = (float(es["CL"]) / cdt_e) if (es.get("CL") is not None and cdt_e and cdt_e > 0) else None
 
         # SA-RANS on same mesh
-        r_dir = rans_work / f"{cid}_rans"; r_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(su2_m, r_dir / "fluid.su2")
-        (r_dir / "case.cfg").write_text(build_concorde_sa_rans_cfg(tk.M_cr, a_cr, p_pa, t_k, sref_half, mac_m, x_ref, max_iter=500), encoding="ascii")
-        t0r = time.perf_counter()
-        with (r_dir / "solver.log").open("w") as out, (r_dir / "solver.err").open("w") as err:
-            subprocess.run([str(mpi_exe), "-n", str(rans_ranks), str(su2_exe), "-t", "1", "case.cfg"], cwd=r_dir, stdout=out, stderr=err, timeout=1800, **kwargs)
-        el_r = round(time.perf_counter() - t0r, 2)
+        r_dir.mkdir(parents=True, exist_ok=True)
+        el_r = 0.0
+        if not (r_dir / "history.csv").is_file():
+            shutil.copy2(su2_m, r_dir / "fluid.su2")
+            (r_dir / "case.cfg").write_text(build_concorde_sa_rans_cfg(tk.M_cr, a_cr, p_pa, t_k, sref_half, mac_m, x_ref, max_iter=500), encoding="ascii")
+            t0r = time.perf_counter()
+            with (r_dir / "solver.log").open("w") as out, (r_dir / "solver.err").open("w") as err:
+                subprocess.run([str(mpi_exe), "-n", str(rans_ranks), str(su2_exe), "-t", "1", "case.cfg"], cwd=r_dir, stdout=out, stderr=err, timeout=1800, **kwargs)
+            el_r = round(time.perf_counter() - t0r, 2)
         rs = su2v.parse_su2_history(r_dir / "history.csv") if (r_dir / "history.csv").is_file() else {}
         ld_r = (float(rs["CL"]) / float(rs["CD_pressure"])) if (rs.get("CL") is not None and rs.get("CD_pressure") and float(rs["CD_pressure"]) > 0) else None
         sl_info = _extract_slices_v2(r_dir, slice_dir, cid, mach=tk.M_cr, rho_inf=rho, temp_k=t_k, cf_flatplate=cf_v, first_cell_h_m=float(m_info["est_first_cell_height_m"]))
