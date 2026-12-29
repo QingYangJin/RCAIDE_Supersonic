@@ -1,0 +1,165 @@
+{
+  "schema": "msca_unified_wallclock_o1_scaling_v1",
+  "generated_at": "2026-12-29T16:51:04+08:00",
+  "o1_vs_rgpe_scaling": {
+    "frozen_ckpt_sha256": "eb52cd97daf0b1ec94e16338e26bb53f1553d9a01284c190f1abcd6418d57e48",
+    "n_obs_probe": 20,
+    "n_menu_probe": 256,
+    "scaling_by_n_src": [
+      {
+        "n_src": 5,
+        "msca_unified_ms": 44.47,
+        "msca_unified_sd": 1.44,
+        "msca_frozen_ms": 22.18,
+        "rgpe_ms": 19.4,
+        "rgpe_sd": 0.58,
+        "logcei_ms": 19.71
+      },
+      {
+        "n_src": 10,
+        "msca_unified_ms": 43.87,
+        "msca_unified_sd": 2.72,
+        "msca_frozen_ms": 20.48,
+        "rgpe_ms": 19.47,
+        "rgpe_sd": 0.49,
+        "logcei_ms": 19.0
+      },
+      {
+        "n_src": 20,
+        "msca_unified_ms": 41.05,
+        "msca_unified_sd": 2.31,
+        "msca_frozen_ms": 20.63,
+        "rgpe_ms": 21.05,
+        "rgpe_sd": 0.46,
+        "logcei_ms": 18.92
+      },
+      {
+        "n_src": 40,
+        "msca_unified_ms": 46.59,
+        "msca_unified_sd": 2.66,
+        "msca_frozen_ms": 21.66,
+        "rgpe_ms": 25.87,
+        "rgpe_sd": 0.92,
+        "logcei_ms": 20.27
+      },
+      {
+        "n_src": 80,
+        "msca_unified_ms": 48.55,
+        "msca_unified_sd": 0.85,
+        "msca_frozen_ms": 22.54,
+        "rgpe_ms": 34.65,
+        "rgpe_sd": 0.53,
+        "logcei_ms": 20.25
+      },
+      {
+        "n_src": 120,
+        "msca_unified_ms": 43.97,
+        "msca_unified_sd": 7.7,
+        "msca_frozen_ms": 20.31,
+        "rgpe_ms": 39.86,
+        "rgpe_sd": 3.63,
+        "logcei_ms": 18.63
+      },
+      {
+        "n_src": 180,
+        "msca_unified_ms": 43.53,
+        "msca_unified_sd": 0.14,
+        "msca_frozen_ms": 19.76,
+        "rgpe_ms": 48.38,
+        "rgpe_sd": 0.35,
+        "logcei_ms": 18.21
+      },
+      {
+        "n_src": 240,
+        "msca_unified_ms": 45.62,
+        "msca_unified_sd": 0.14,
+        "msca_frozen_ms": 20.01,
+        "rgpe_ms": 59.25,
+        "rgpe_sd": 0.15,
+        "logcei_ms": 18.05
+      }
+    ],
+    "msca_step_component_ms": {
+      "gp_surrogate_fit_and_predict_ms": 18.63,
+      "cavia_8d_inner_adapt_ms": 21.69,
+      "shift_guarded_prior_ms": 0.47,
+      "film_forward_score_ms": 0.29,
+      "total_msca_policy_ms": 41.08
+    }
+  },
+  "live_physics_wallclock": {
+    "concorde19d_5case_su2_wall_s_median": 143.9,
+    "concorde19d_5case_su2_wall_s_mean": 155.67,
+    "concorde19d_5case_su2_core_s_mean": 622.69,
+    "concorde19d_gmsh_core_s_mean": 29.92,
+    "concorde19d_live_msca_select_ms_median": 78.32,
+    "subsonic17d_real_rcaide_eval_s_mean": 387.59
+  },
+  "stage2b_early_feas_summary": {
+    "LogCEI": {
+      "early_feas_rate_15_pct": 47.78,
+      "t15_pen_gap_pct": 35.441,
+      "t48_pen_gap_pct": 6.656
+    },
+    "MSCA_PolicyAnneal": {
+      "early_feas_rate_15_pct": 32.22,
+      "t15_pen_gap_pct": 35.565,
+      "t48_pen_gap_pct": 7.525
+    },
+    "MSCA_Uni_NoAnneal": {
+      "early_feas_rate_15_pct": 43.33,
+      "t15_pen_gap_pct": 18.007,
+      "t48_pen_gap_pct": 4.645
+    },
+    "MSCA_Unified": {
+      "early_feas_rate_15_pct": 52.0,
+      "t15_pen_gap_pct": 21.178,
+      "t48_pen_gap_pct": 5.057
+    },
+    "MSCA_v2_Adapted": {
+      "early_feas_rate_15_pct": 50.0,
+      "t15_pen_gap_pct": 30.888,
+      "t48_pen_gap_pct": 7.882
+    },
+    "MSCA_v2_Frozen": {
+      "early_feas_rate_15_pct": 50.22,
+      "t15_pen_gap_pct": 31.438,
+      "t48_pen_gap_pct": 8.014
+    },
+    "MSCA_v2_NoFiLM": {
+      "early_feas_rate_15_pct": 30.0,
+      "t15_pen_gap_pct": 37.108,
+      "t48_pen_gap_pct": 8.371
+    },
+    "MSCA_v2_ScalarFeas": {
+      "early_feas_rate_15_pct": 32.22,
+      "t15_pen_gap_pct": 40.97,
+      "t48_pen_gap_pct": 9.649
+    },
+    "PSO": {
+      "early_feas_rate_15_pct": 18.0,
+      "t15_pen_gap_pct": 52.237,
+      "t48_pen_gap_pct": 26.587
+    },
+    "Random_Sobol": {
+      "early_feas_rate_15_pct": 18.0,
+      "t15_pen_gap_pct": 55.668,
+      "t48_pen_gap_pct": 32.598
+    },
+    "SCBO": {
+      "early_feas_rate_15_pct": 22.67,
+      "t15_pen_gap_pct": 41.21,
+      "t48_pen_gap_pct": 11.847
+    },
+    "WarmStart_CEI": {
+      "early_feas_rate_15_pct": 61.33,
+      "t15_pen_gap_pct": 14.014,
+      "t48_pen_gap_pct": 3.814
+    },
+    "WarmStart_MSCA": {
+      "early_feas_rate_15_pct": 61.33,
+      "t15_pen_gap_pct": 13.723,
+      "t48_pen_gap_pct": 3.448
+    }
+  }
+}

@@ -1,0 +1,13 @@
+arm,year,venue,transfer_level,complexity_vs_Nsrc,multi_constraint,online_adapt,budget_anneal,shift_guard,track
+Random_Sobol,1967,Quasi-MC,None,O(1),No,No,No,No,Cold-Start
+PSO / DE_Constrained,1995,Evolutionary,None,O(1),Penalty,No,No,No,Cold-Start
+LogCEI,2014,Gardner ICML'14 / Ament NeurIPS'23,None,O(1),Equal-weight sum log PoF,GP refit,N/A,N/A,Cold-Start
+SCBO,2023,Eriksson & Poloczek UAI'21/23,None,O(1),Thompson sampling,Trust region,N/A,N/A,Cold-Start
+LogCEI_DimScaled,2024,Hvarfner ICML'24,None (sqrt(D) ARD GP),O(1),Equal-weight sum log PoF,ARD GP refit,N/A,N/A,Cold-Start
+WarmStart_CEI,2015,Feurer AAAI'15,Init top-k (billed in B),O(1),Equal-weight LogCEI,GP refit,No,No,Warm-Start
+RGPE_Transfer_cEI,2018,Feurer ICML'18,Surrogate GP ensemble,O(N_src),Per-constraint RGPE,Rank-loss weights,No,Weight cutoff,Cold-Start
+MSCA_v2_Adapted,2025,Prior MSCA-v2 (#35/#38),FiLM + 8D CAVIA acq.,O(1),Learned gamma_k,8D CAVIA + rollback,No,No,Cold-Start
+IterDecay_Prior_LogCEI,2026,piBO / ICLR'26 fixed decay,Kernel design prior,O(1),Equal-weight LogCEI,GP refit,Fixed (1-t/B)^p,No,Cold-Start
+MSCA_Unified,2026,Ours (SMO'26),FiLM + CAVIA + piBO prior,O(1),"Bounded gamma_k in [0.25,4]",8D CAVIA + rollback,Feasibility-adaptive lambda_ann(t),Distance+empirical eta_prior,Cold-Start
+MSCA_Unified_DimScaled,2026,Ours + ICML'24 (Zero-Retrain),Unified + sqrt(D) ARD GP,O(1),"Bounded gamma_k in [0.25,4]",8D CAVIA + rollback,Feasibility-adaptive lambda_ann(t),Distance+empirical eta_prior,Cold-Start
+WarmStart_MSCA,2026,Ours (SMO'26),Guarded top-k + Unified MSCA,O(1),"Bounded gamma_k in [0.25,4]",8D CAVIA + rollback,Feasibility-adaptive lambda_ann(t),Early-abort + eta_prior,Warm-Start
