@@ -274,7 +274,8 @@ def build_table05() -> None:
 
 def build_table06() -> None:
     wc = json.loads((VAL_DIR / "wallclock_o1_scaling_benchmark.json").read_text(encoding="utf-8"))
-    aud = json.loads((VAL_DIR / "smo_final_unified_audit.json").read_text(encoding="utf-8"))
+    v2_p = VAL_DIR / "smo_final_unified_audit_v2.json"
+    aud = json.loads((v2_p if v2_p.is_file() else (VAL_DIR / "smo_final_unified_audit.json")).read_text(encoding="utf-8"))
     comp = wc["o1_vs_rgpe_scaling"]["msca_step_component_ms"]
     phys = wc["live_physics_wallclock"]
     led = aud["end_to_end_cost_and_savings_ledger"]
@@ -294,14 +295,16 @@ def build_table06() -> None:
         ))
     for k, lbl in [
         ("new_stage1_plus_1b_cpu_core_h", "New Stage 1 + 1b Offline CPU"),
-        ("new_stage2a_live_su2_core_h", "New Stage 2A Live SU2 Seed-1"),
+        ("new_stage2a_live_su2_core_h", "New Stage 2A Live SU2 Seed-0"),
         ("new_stage2a_l3_rans_core_h", "New Stage 2A L3 SA-RANS"),
         ("new_stage2b_real_rcaide_core_h", "New Stage 2B Real RCAIDE 7x5"),
-        ("total_new_issue39_core_h", "Total New Compute (#39)"),
+        ("new_issue40_stage2a_waves1_4_core_h", "New Issue #40 Stage 2A Waves 1-4 (4 Seeds x 25 Eps)"),
+        ("total_new_issue39_plus_40_core_h", "Total New Compute (#39 + #40)"),
         ("total_reused_and_cache_saved_core_h", "Reused Baselines & Cache Saved"),
         ("overall_compute_savings_pct", "Overall Compute Savings"),
     ]:
-        rows.append(dict(section="Lifecycle_Ledger", item=lbl, value=led[k], unit=("%" if "pct" in k else "CPU core-h"), share_of_step_pct=None))
+        if k in led:
+            rows.append(dict(section="Lifecycle_Ledger", item=lbl, value=led[k], unit=("%" if "pct" in k else "CPU core-h"), share_of_step_pct=None))
     pd.DataFrame(rows).to_csv(TBL_DIR / "table06_wallclock_breakdown_and_ledger.csv", index=False)
 
 

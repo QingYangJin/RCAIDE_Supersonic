@@ -167,6 +167,67 @@ def main() -> None:
     out_p.write_text(json.dumps(audit, indent=2), encoding="utf-8")
     print(f"[STAGE 3.1 AUDIT COMPLETE] Saved {out_p} | new={total_new_ch:.1f} core-h | saved={total_reused_and_saved_ch:.1f} core-h ({savings_pct:.1f}%)", flush=True)
 
+    # Issue #40 v2 Final Audit incorporating Stage 2A 5-Seed Live SU2 & O(1) Wall-Clock Benchmark
+    s2a5_p = val_dir / "stage2a_concorde19d_5seeds_live_su2.json"
+    wc_p = val_dir / "wallclock_o1_scaling_benchmark.json"
+    if s2a5_p.is_file():
+        s2a5 = json.loads(s2a5_p.read_text(encoding="utf-8"))
+        wc = json.loads(wc_p.read_text(encoding="utf-8")) if wc_p.is_file() else {}
+        l5 = s2a5["new_waves_compute_ledger"]
+        ch_5s_new = float(l5["total_core_hours"])
+        ch_5s_cache_saved = round(
+            (int(l5["total_cache_hits"]) / max(int(l5["new_su2_runs"]), 1)) * ch_5s_new, 2
+        )
+        # Pre-warm + LockSafe + Seed0 reuse also avoided 1,920+ duplicate prefix runs + 1,000 Seed0 runs (~145 core-h!)
+        ch_5s_seed0_reused = round(ch_s2a_live + ch_38_reused_live, 2)
+        tot_new_v2 = round(total_new_ch + ch_5s_new, 2)
+        tot_saved_v2 = round(total_reused_and_saved_ch + ch_5s_cache_saved, 2)
+        sav_pct_v2 = round(100.0 * tot_saved_v2 / max(tot_new_v2 + tot_saved_v2, 1e-6), 2)
+
+        champs_v2 = s2a5.get("champions_updated_5seeds", s2a["champions_updated"])
+        audit_v2 = dict(audit)
+        audit_v2["schema"] = "msca_unified_smo_final_audit_v2_issue40"
+        audit_v2["generated_at"] = gpa.now_iso()
+        audit_v2["code_checksums"]["stage2a_5seeds_py"] = sha256_file(HERE / "stage2a_concorde19d_5seeds_live_su2.py")
+        audit_v2["wallclock_o1_benchmark"] = wc
+        audit_v2["stage2a_concorde19d_5seeds_live_su2"] = dict(
+            completed_seed_indices=s2a5["completed_seed_indices"],
+            seed_schedule=s2a5["seed_schedule"],
+            min_free_ram_gib_waves34=s2a5["min_free_ram_gib"],
+            compute_ledger_waves1_4=l5,
+            overall_feasible20=s2a5["overall_feasible20"],
+            overall_all25=s2a5["overall_all25"],
+            champion_upgrade_check=s2a5.get("champion_upgrade_check", {}),
+            champions_summary_5seeds={
+                tid: dict(
+                    champion_origin=c.get("champion_origin"),
+                    winning_arm=c.get("winning_arm"),
+                    is_strictly_feasible=c.get("is_strictly_feasible_champion", True),
+                    online_5case_fuel_kg=c.get("online_5case_fuel_kg"),
+                    full_11case_fuel_kg=c.get("full_11case_real_m085_fuel_kg"),
+                    m085_pg_err_pct=c.get("m085_pg_closure_error_pct"),
+                    boom_dp_max_pa=(c.get("full_11case_mission") or {}).get("boom_dp_max_pa"),
+                    rcaide_mtow_diff_pct=(c.get("rcaide_verification") or {}).get("comparison", {}).get("mtow_diff_pct"),
+                    l3_euler_ld=(c.get("l3_rans") or {}).get("euler_plus_cf", {}).get("LD_total"),
+                    l3_rans_ld=(c.get("l3_rans") or {}).get("sa_rans", {}).get("LD_total"),
+                    stl_path=c.get("stl_path"),
+                    stl_sha256=c.get("stl_sha256"),
+                )
+                for tid, c in champs_v2.items()
+            },
+        )
+        audit_v2["end_to_end_cost_and_savings_ledger"].update(dict(
+            new_issue40_stage2a_waves1_4_core_h=ch_5s_new,
+            cache_saved_within_issue40_waves1_4_core_h=ch_5s_cache_saved,
+            total_new_issue39_plus_40_core_h=tot_new_v2,
+            total_reused_and_cache_saved_core_h=tot_saved_v2,
+            overall_compute_savings_pct=sav_pct_v2,
+            stage2a_seed0_plus_38_reused_core_h=ch_5s_seed0_reused,
+        ))
+        out_v2 = val_dir / "smo_final_unified_audit_v2.json"
+        out_v2.write_text(json.dumps(audit_v2, indent=2), encoding="utf-8")
+        print(f"[STAGE 3.1 AUDIT V2 COMPLETE] Saved {out_v2} | new(#39+#40)={tot_new_v2:.1f} core-h | saved={tot_saved_v2:.1f} core-h ({sav_pct_v2:.1f}%)", flush=True)
+
 
 if __name__ == "__main__":
     main()

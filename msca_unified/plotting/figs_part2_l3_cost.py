@@ -339,92 +339,86 @@ def make_fig08() -> None:
 
 
 # ==============================================================================
-# FIG 09: Stage 2A 19D Concorde 5-Target Live Half-Model SU2 Convergence (7 Arms!)
+# FIG 09: Stage 2A 19D Concorde 5-Target x 5-Seed Live Half-Model SU2 Convergence + Wall-Clock
 # ==============================================================================
 def make_fig09() -> None:
-    p3_arch = json.loads((CONCORDE_V2_DIR / "validation" / "stage3_live_su2_results_v2.json").read_text(encoding="utf-8"))
-    s2a = json.loads((VAL_DIR / "stage2a_concorde19d_live_su2.json").read_text(encoding="utf-8"))
+    s5_p = VAL_DIR / "stage2a_concorde19d_5seeds_live_su2.json"
+    if not s5_p.is_file():
+        print("  [FIG09 SKIP] Waiting for stage2a_concorde19d_5seeds_live_su2.json (Phase 2).", flush=True)
+        return
+    s5 = json.loads(s5_p.read_text(encoding="utf-8"))
     order = ["P3_ID_M202_Nom", "P3_ID_M202_LowBoom", "P3_ID_M150_ShortField", "P3_OOD_M238_HighMach", "P3_ADAPT_M202_HiddenShift"]
-    arms7 = ["SCBO", "LogCEI", "MSCA_v2_Adapted", "MSCA_v2_Frozen", "WarmStart_CEI", "MSCA_Unified", "WarmStart_MSCA"]
+    arms5 = ["SCBO", "LogCEI", "WarmStart_CEI", "MSCA_Unified", "WarmStart_MSCA"]
+    xs = np.arange(1, 41)
 
-    # Merge 5 archived + 2 unified episodes per task
-    merged = {}
     rows_csv = []
     for tid in order:
-        am = dict(p3_arch["tasks"][tid]["arms"])
-        for ua in ("MSCA_Unified", "WarmStart_MSCA"):
-            am[ua] = s2a["new_episodes"][tid][ua]
-        merged[tid] = dict(task=p3_arch["tasks"][tid]["task"], arms=am)
-        for a in arms7:
-            ad = am[a]
-            rows_csv.append(dict(task_id=tid, arm=a, feas=ad["is_feasible_found"], n_feas=ad["n_feasible"],
-                                 first_feas=ad["first_feas_step"], best_fuel_kg=ad["best_fuel_kg"],
-                                 best_boom_pa=ad.get("best_boom_pa"), min_viol=ad["min_violation"]))
-    pd.DataFrame(rows_csv).to_csv(CSV_DIR / "fig09_l3_live_su2_5targets_convergence.csv", index=False)
+        for a in arms5:
+            ad = s5["by_target_5seeds"][tid]["arms"][a]
+            rows_csv.append(dict(
+                task_id=tid, arm=a, n_seeds=ad["n_seeds"], feas_hit=ad["feas_hit_count"],
+                first_feas_mean=ad["first_feas_mean"], early_feas15_pct=ad["early_feas_rate_15_mean_pct"],
+                final_fuel_mean_kg=ad["final_best_fuel_mean_kg"], final_fuel_sd_kg=ad["final_best_fuel_sd_kg"],
+                final_pen_gap_mean_pct=ad["final_pen_gap_mean_pct"], final_pen_gap_sd_pct=ad["final_pen_gap_sd_pct"],
+                min_viol_mean=ad["min_viol_mean"],
+            ))
+    pd.DataFrame(rows_csv).to_csv(CSV_DIR / "fig09_l3_live_su2_5targets_x_5seeds_convergence.csv", index=False)
 
     for lang in ("en", "zh"):
         set_lang_rc(lang)
-        fig, axes = plt.subplots(2, 3, figsize=(16.5, 9.5), constrained_layout=True)
+        fig, axes = plt.subplots(2, 3, figsize=(16.8, 9.8), constrained_layout=True)
         flat = axes.ravel()
         for ti, tid in enumerate(order):
             ax = flat[ti]
-            tk = merged[tid]["task"]
-            am = merged[tid]["arms"]
-            any_feas = any(am[a]["is_feasible_found"] for a in arms7)
-            for a in arms7:
+            tk = s5["by_target_5seeds"][tid]["task"]
+            am = s5["by_target_5seeds"][tid]["arms"]
+            is_hs = (tid == "P3_ADAPT_M202_HiddenShift")
+            for a in arms5:
                 ad = am[a]; sty = arm_style(a, lang)
-                xs, ys = [], []
-                if any_feas:
-                    cb = math.inf
-                    for s in ad["steps"]:
-                        if s["is_feasible"] and s["fuel_burn_kg"] is not None:
-                            cb = min(cb, float(s["fuel_burn_kg"]) / 1000.0)
-                        xs.append(int(s["step"])); ys.append(cb if math.isfinite(cb) else np.nan)
-                    lbl = f"{sty['label']} ({ad['best_fuel_kg']/1000:.2f}t)" if ad["is_feasible_found"] else f"{sty['label']} (0/40)"
+                if not is_hs:
+                    mu = np.asarray(ad["pen_gap_curve_mean"], dtype=float)
+                    se = np.asarray(ad["pen_gap_curve_se"], dtype=float)
+                    lbl = f"{sty['label']} ({ad['final_pen_gap_mean_pct']:.1f}%, {ad['feas_hit_count']}/5)"
                 else:
-                    cmv = math.inf
-                    for s in ad["steps"]:
-                        cmv = min(cmv, float(s["max_violation"]))
-                        xs.append(int(s["step"])); ys.append(cmv)
-                    lbl = f"{sty['label']} (minV={ad['min_violation']:.4f})"
-                ax.plot(xs, ys, color=sty["color"], ls=sty["ls"], lw=sty["lw"], marker=sty["marker"], markevery=4, markersize=4.4, label=lbl)
+                    mu = np.asarray(ad["min_viol_curve_mean"], dtype=float)
+                    se = np.asarray(ad["min_viol_curve_se"], dtype=float)
+                    lbl = f"{sty['label']} (minV={ad['min_viol_mean']:.4f})"
+                ax.plot(xs, mu, color=sty["color"], ls=sty["ls"], lw=sty["lw"], marker=sty["marker"], markevery=5, markersize=4.4, label=lbl)
+                ax.fill_between(xs, mu - se, mu + se, color=sty["color"], alpha=0.12)
             ax.axvline(6, color="#444", ls=":", lw=1.0)
-            if not any_feas:
+            ax.axvline(15, color="#D55E00", ls="--", lw=0.85, alpha=0.55)
+            if is_hs:
                 ax.axhline(0.0, color="#009E73", ls="--", lw=1.2)
             ax.set_xlim(1, 40)
-            ax.set_xlabel(T(lang, "Live Half-Model SU2 Eval (B = 40)", "实时半模 SU2 仿真评估步数 (B = 40)"))
-            ax.set_ylabel(T(lang, "Best Feasible Fuel Burn (t) ↓" if any_feas else "Min Constraint Violation ↓",
-                            "最优可行任务燃耗 (t) ↓" if any_feas else "最小约束违约度 ↓"))
+            ax.set_xlabel(T(lang, "Live Half-Model SU2 Eval Step (B = 40)", "实时半模 SU2 仿真评估步数 (B = 40)"))
+            ax.set_ylabel(T(lang, "Penalized Fuel Gap (%) ± SE ↓" if not is_hs else "Min Constraint Violation ± SE ↓",
+                            "惩罚燃耗缺口 (%) ± SE ↓" if not is_hs else "最小约束违约度 ± SE ↓"))
             short_name = tid.replace("P3_", "")
             ax.set_title(
-                f"({chr(97+ti)}) {short_name}\nM={tk['M_cr']:.2f}, R={tk['R_cr_km']:.0f}km, TOFL≤{tk['TOFL_max_m']:.0f}m, Boom≤{tk['boom_max_pa']:.0f}Pa",
-                fontsize=9.2,
+                f"({chr(97+ti)}) {short_name} (5 Seeds)\nM={tk['M_cr']:.2f}, R={tk['R_cr_km']:.0f}km, TOFL≤{tk['TOFL_max_m']:.0f}m, Boom≤{tk['boom_max_pa']:.0f}Pa",
+                fontsize=9.1,
             )
-            ax.legend(loc=("lower left" if tid == "P3_ID_M202_LowBoom" else "upper right"), frameon=True, fontsize=6.2)
+            ax.legend(loc="upper right", frameon=True, fontsize=6.2)
 
-        # Panel (f): Fuel Savings of MSCA_Unified & WarmStart_MSCA vs LogCEI & WarmStart_CEI across 4 Feasible Live SU2 Targets
+        # Panel (f): Overall 4-Feasible-Targets x 5-Seeds (N=20 Paired Live SU2 Eps) by Real Wall-Clock Minutes!
         ax_f = flat[5]
         feas_tids = order[:4]
-        x = np.arange(len(feas_tids)); w = 0.25
-        sav_vs_lc = [(merged[t]["arms"]["MSCA_Unified"]["best_fuel_kg"] - merged[t]["arms"]["LogCEI"]["best_fuel_kg"]) / merged[t]["arms"]["LogCEI"]["best_fuel_kg"] * 100.0 for t in feas_tids]
-        sav_vs_ws = [(merged[t]["arms"]["MSCA_Unified"]["best_fuel_kg"] - merged[t]["arms"]["WarmStart_CEI"]["best_fuel_kg"]) / merged[t]["arms"]["WarmStart_CEI"]["best_fuel_kg"] * 100.0 for t in feas_tids]
-        sav_best = [(min(merged[t]["arms"]["MSCA_Unified"]["best_fuel_kg"], merged[t]["arms"]["WarmStart_MSCA"]["best_fuel_kg"]) - merged[t]["arms"]["WarmStart_CEI"]["best_fuel_kg"]) / merged[t]["arms"]["WarmStart_CEI"]["best_fuel_kg"] * 100.0 for t in feas_tids]
-        b1 = ax_f.bar(x - w, sav_vs_lc, width=w, color="#0072B2", label=T(lang, "MSCA-Unified vs LogCEI (%)", "MSCA-Unified 相对 LogCEI (%)"))
-        b2 = ax_f.bar(x,     sav_vs_ws, width=w, color="#D55E00", label=T(lang, "MSCA-Unified vs WarmStart-CEI (%)", "MSCA-Unified 相对 WarmStart-CEI (%)"))
-        b3 = ax_f.bar(x + w, sav_best,  width=w, color="#009E73", label=T(lang, "Best Unified vs WarmStart-CEI (%)", "最佳统一臂相对 WarmStart-CEI (%)"))
-        ax_f.axhline(0.0, color="#111111", lw=1.0)
-        for rect in list(b1) + list(b2) + list(b3):
-            h = rect.get_height()
-            ax_f.text(rect.get_x() + rect.get_width() / 2, h - (1.2 if h < 0 else -0.4), f"{h:+.1f}%", ha="center", va=("top" if h < 0 else "bottom"), fontsize=6.6, fontweight="bold")
-        ax_f.set_xticks(x)
-        ax_f.set_xticklabels(["M2.02\nNom", "M2.02\nLowBoom", "M1.50\nShortFld", "M2.38\nOOD"], fontsize=8.0)
-        ax_f.set_ylabel(T(lang, "Live SU2 Fuel Reduction (%) (Negative = Better)", "实机 SU2 燃耗变化 (%)（越负越省油）"))
-        ax_f.set_ylim(-27.5, 6.5)
-        ax_f.set_title(T(lang, "(f) Live SU2 4/4 Champion Sweep: Fuel Savings (%)", "(f) 实机 SU2 四战全胜：相对基线净省油比例 (%)"))
-        ax_f.legend(loc="lower right", frameon=True, fontsize=6.6)
+        for a in arms5:
+            sty = arm_style(a, lang)
+            pg_all = np.mean([s5["by_target_5seeds"][t]["arms"][a]["pen_gap_curve_mean"] for t in feas_tids], axis=0)
+            pg_se = np.sqrt(np.mean([np.square(s5["by_target_5seeds"][t]["arms"][a]["pen_gap_curve_se"]) for t in feas_tids], axis=0))
+            t_min = np.mean([s5["by_target_5seeds"][t]["arms"][a]["wall_s_curve_mean"] for t in feas_tids], axis=0) / 60.0
+            ov = s5["overall_feasible20"]["arms"][a]
+            ax_f.plot(t_min, pg_all, color=sty["color"], ls=sty["ls"], lw=sty["lw"], marker=sty["marker"], markevery=5, markersize=4.4,
+                      label=f"{sty['label']} ({ov['final_pen_gap_mean_pct']:.1f}%)")
+            ax_f.fill_between(t_min, pg_all - pg_se, pg_all + pg_se, color=sty["color"], alpha=0.11)
+        ax_f.set_xlabel(T(lang, "Cumulative Real 5-Case SU2 Wall-Clock Time (min / ep)", "单局累计真实 5 工况 SU2 墙钟耗时 (分钟)"))
+        ax_f.set_ylabel(T(lang, "4-Target × 5-Seed Mean Pen. Gap (%) ↓", "4 可行靶点 × 5 种子平均缺口 (%) ↓"))
+        ax_f.set_title(T(lang, "(f) Overall Live SU2 Wall-Clock Convergence (N=20 Feas. Eps/Arm)", "(f) 实机 SU2 按真实墙钟时间收敛总览（4 可行靶点 × 5 种子）"), fontsize=9.1)
+        ax_f.legend(loc="upper right", frameon=True, fontsize=6.4)
 
-        save_bilingual(fig, lang, "fig09_l3_live_su2_5targets_convergence")
-    print("  [FIG09 DONE] fig09_l3_live_su2_5targets_convergence (en + zh)", flush=True)
+        save_bilingual(fig, lang, "fig09_l3_live_su2_5targets_x_5seeds_convergence")
+    print("  [FIG09 DONE] fig09_l3_live_su2_5targets_x_5seeds_convergence (en + zh)", flush=True)
 
 
 # ==============================================================================
@@ -485,18 +479,34 @@ def make_fig10() -> None:
                 ax.plot([], [], color="#D55E00", lw=6, label=T(lang, "Final t=40", "终局 t=40"))
                 ax.legend(loc="upper right", frameon=True, fontsize=7.0)
 
-        # Panel (f): Early Feasible Evaluation Rate (Steps 1-15, %) across all 4 feasible targets (N=20 episodes/arm)
+        # Panel (f): Early Feasible Evaluation Rate (Steps 1-15, %) + Paired Win-Rate Summary Callout
         ax_f = flat[5]
         ef_vals = [float(s5["overall_feasible20"]["arms"][a]["early_feas_rate_15_mean_pct"]) for a in arms5]
         cols_f = [arm_style(a, lang)["color"] for a in arms5]
         xf = np.arange(len(arms5))
         bars = ax_f.bar(xf, ef_vals, color=cols_f, width=0.58)
         for rect, v in zip(bars, ef_vals):
-            ax_f.text(rect.get_x() + rect.get_width() / 2, v + 1.2, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
+            ax_f.text(rect.get_x() + rect.get_width() / 2, v + 1.0, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.7, fontweight="bold")
+        p20 = s5["overall_feasible20"]["paired"]["MSCA_Unified"]
+        p25 = s5["overall_all25"]["paired"]["MSCA_Unified"]
+        ax_f.text(
+            0.03, 0.96,
+            T(lang,
+              f"Paired Holm-Wilcoxon (MSCA-Uni):\n"
+              f"Feas20 vs LogCEI: {p20['LogCEI']['win']}W/{p20['LogCEI']['loss']}L (p_H={p20['LogCEI']['p_holm']:.4g})\n"
+              f"Feas20 vs SCBO: {p20['SCBO']['win']}W/{p20['SCBO']['loss']}L (p_H={p20['SCBO']['p_holm']:.4g})\n"
+              f"All25 vs LogCEI: {p25['LogCEI']['win']}W/{p25['LogCEI']['loss']}L (p_H={p25['LogCEI']['p_holm']:.4g})",
+              f"配对 Holm-Wilcoxon（MSCA-Uni）：\n"
+              f"可行20局 vs LogCEI：{p20['LogCEI']['win']}胜/{p20['LogCEI']['loss']}负 (p_H={p20['LogCEI']['p_holm']:.4g})\n"
+              f"可行20局 vs SCBO：{p20['SCBO']['win']}胜/{p20['SCBO']['loss']}负 (p_H={p20['SCBO']['p_holm']:.4g})\n"
+              f"全25局 vs LogCEI：{p25['LogCEI']['win']}胜/{p25['LogCEI']['loss']}负 (p_H={p25['LogCEI']['p_holm']:.4g})"),
+            transform=ax_f.transAxes, ha="left", va="top", fontsize=6.5, fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.25", fc="#FEF9E7", ec="#D55E00", alpha=0.92),
+        )
         ax_f.set_xticks(xf); ax_f.set_xticklabels([short_a[a] for a in arms5], fontsize=8.0)
-        ax_f.set_ylim(0, max(ef_vals + [50]) * 1.24)
+        ax_f.set_ylim(0, max(ef_vals + [50]) * 1.48)
         ax_f.set_ylabel(T(lang, "Early Feasible Rate (Steps 1–15, %) ↑", "前 15 步可行评估命中率 (%) ↑"))
-        ax_f.set_title(T(lang, "(f) Live SU2 Early Feas. Rate 1–15 (4 Feas. Targets × 5 Seeds = 20 Eps)", "(f) 实机 SU2 前 15 步可行命中率（4 可行靶点 × 5 种子 = 20 局）"), fontsize=9.2)
+        ax_f.set_title(T(lang, "(f) Live SU2 Early Feas. Rate 1–15 & Paired Win Rates (N=20 / N=25)", "(f) 实机 SU2 前 15 步可行命中率与 25 局配对胜率汇总"), fontsize=9.1)
 
         save_bilingual(fig, lang, "fig10_l3_live_su2_5seeds_early_and_final_boxplots")
     print("  [FIG10 DONE] fig10_l3_live_su2_5seeds_early_and_final_boxplots (en + zh)", flush=True)
@@ -506,8 +516,9 @@ def make_fig10() -> None:
 # FIG 11: Flagship 19D Equal-Area Seamless Y=0 Left-Baseline vs Right-Unified-Champion Overlay
 # ==============================================================================
 def make_fig11() -> None:
+    s5_p = VAL_DIR / "stage2a_concorde19d_5seeds_live_su2.json"
     s2a = json.loads((VAL_DIR / "stage2a_concorde19d_live_su2.json").read_text(encoding="utf-8"))
-    ch = s2a["champions_updated"]
+    ch = json.loads(s5_p.read_text(encoding="utf-8")).get("champions_updated_5seeds", s2a["champions_updated"]) if s5_p.is_file() else s2a["champions_updated"]
     d_base = ConcordeDesign19D()
     pf_b = compute_concorde_v2_planform(d_base)
     xf = np.linspace(0.0, L_FUSE_FIXED, 200)
@@ -586,13 +597,17 @@ def make_fig11() -> None:
             ax_sd.set_title(f"Nose={d_c.f_nose:.2f}, Waist={d_c.k_area_waist:.2f}, S_v={pf_c['S_vtail_m2']:.1f}m², q={d_c.q_cr_kpa:.1f}kPa", fontsize=7.8)
 
             sn = tid.replace("P3_ID_", "").replace("P3_OOD_", "").replace("P3_ADAPT_", "")[:9]
-            wa_s = "MSCA-U" if cd["winning_arm"] == "MSCA_Unified" else ("WS-MSCA" if cd["winning_arm"] == "WarmStart_MSCA" else "WS-CEI*")
+            wa_s = "MSCA-U" if cd["winning_arm"] == "MSCA_Unified" else ("WS-MSCA" if cd["winning_arm"] == "WarmStart_MSCA" else cd["winning_arm"][:7])
             rn_ld = (cd.get("l3_rans") or {}).get("sa_rans", {}).get("LD_total")
             rn_s = f"{rn_ld:4.2f}" if rn_ld else "  -- "
             table_lines.append(f"{sn:10s} {wa_s:8s} {pf_c['AR']:4.2f} {d_c.q_cr_kpa:4.1f} {mf['fuel_burn_kg']/1000:5.2f}t {mf['boom_dp_max_pa']:5.1f} {rn_s}")
 
         table_lines.append("-" * 46)
-        table_lines.append(T(lang, "*HiddenShift near-feas (minV=0.0104)", "*隐含偏移边界近可行 (minV=0.0104)"))
+        hs_strict = ch["P3_ADAPT_M202_HiddenShift"].get("is_strictly_feasible_champion", False)
+        table_lines.append(
+            T(lang, "All 5/5 targets strictly feasible (5-seed)", "全 5/5 靶点严格可行（5 种子全场最优）")
+            if hs_strict else T(lang, "*HiddenShift near-feas (minV=0.0104)", "*隐含偏移边界近可行 (minV=0.0104)")
+        )
 
         sub_f = gridspec.GridSpecFromSubplotSpec(2, 1, subplot_spec=outer[1, 2], height_ratios=[1.15, 1.25], hspace=0.24)
         ax_tb = fig.add_subplot(sub_f[0]); ax_tb.axis("off")
@@ -632,10 +647,17 @@ def make_fig12() -> None:
     s0_aud = json.loads((CONCORDE_V2_DIR / "validation" / "stage0_concorde_v2_audit.json").read_text(encoding="utf-8"))
     rans38 = json.loads((CONCORDE_V2_DIR / "validation" / "stage3_l3_rans_audit_v2.json").read_text(encoding="utf-8"))
     s2a = json.loads((VAL_DIR / "stage2a_concorde19d_live_su2.json").read_text(encoding="utf-8"))
-    ch = s2a["champions_updated"]
+    s5_p = VAL_DIR / "stage2a_concorde19d_5seeds_live_su2.json"
+    if s5_p.is_file():
+        s5 = json.loads(s5_p.read_text(encoding="utf-8"))
+        ch = s5.get("champions_updated_5seeds", s2a["champions_updated"])
+        # Build merged latest L3 RANS list across all 5 targets (one per target!)
+        new_rans = [ch[tid]["l3_rans"] for tid in ("P3_ID_M202_Nom", "P3_ID_M202_LowBoom", "P3_ID_M150_ShortField", "P3_OOD_M238_HighMach", "P3_ADAPT_M202_HiddenShift") if ch.get(tid, {}).get("l3_rans")]
+    else:
+        ch = s2a["champions_updated"]
+        new_rans = s2a.get("new_l3_rans_cases", [])
 
     base_rc = next(c for c in rans38["cases"] if c["case_id"] == "C_TRUE_M202")
-    new_rans = s2a.get("new_l3_rans_cases", [])
     all_rans = [base_rc] + new_rans
     pd.DataFrame([
         dict(case_id=c["case_id"], mach=c["mach"], LD_euler=c["euler_plus_cf"]["LD_total"], LD_rans=c["sa_rans"]["LD_total"])
@@ -702,7 +724,8 @@ def make_fig12() -> None:
         bp_base = float(bm_b["dp_max_pa"])
         ax_cp.text(1.5, -12.8, T(lang, f"Left (Y≤0): C_TRUE_000 (M=2.02, {bp_base:.1f} Pa)", f"左半 (Y≤0)：基准协和 (M=2.02, {bp_base:.1f} Pa)"),
                    fontsize=7.6, fontweight="bold", color="#003f5c", bbox=dict(boxstyle="round,pad=0.25", fc="white", alpha=0.88))
-        ax_cp.text(1.5, 12.2, T(lang, "Right (Y≥0): MSCA-Unified LowBoom (47.8t, 77.8 Pa)", "右半 (Y≥0)：MSCA-Unified 低声爆冠军 (47.8t, 77.8 Pa)"),
+        ax_cp.text(1.5, 12.2, T(lang, f"Right (Y≥0): MSCA-Unified LowBoom ({ch['P3_ID_M202_LowBoom']['full_11case_real_m085_fuel_kg']/1000:.1f}t, {ch['P3_ID_M202_LowBoom']['full_11case_mission']['boom_dp_max_pa']:.1f} Pa)",
+                                f"右半 (Y≥0)：MSCA-Unified 低声爆冠军 ({ch['P3_ID_M202_LowBoom']['full_11case_real_m085_fuel_kg']/1000:.1f}t, {ch['P3_ID_M202_LowBoom']['full_11case_mission']['boom_dp_max_pa']:.1f} Pa)"),
                    fontsize=7.6, fontweight="bold", color="#006b4e", bbox=dict(boxstyle="round,pad=0.25", fc="white", alpha=0.88))
         ax_cp.set_aspect("equal", adjustable="box")
         ax_cp.set_xlim(-1.0, 63.0); ax_cp.set_ylim(-15.2, 15.6)
@@ -739,7 +762,8 @@ def make_fig12() -> None:
 # FIG 13: Wall-Clock Breakdown (Tfaily Table 5 Style), O(1) vs O(N_src) Scaling & Break-Even K*
 # ==============================================================================
 def make_fig13() -> None:
-    aud = json.loads((VAL_DIR / "smo_final_unified_audit.json").read_text(encoding="utf-8"))
+    v2_p = VAL_DIR / "smo_final_unified_audit_v2.json"
+    aud = json.loads((v2_p if v2_p.is_file() else (VAL_DIR / "smo_final_unified_audit.json")).read_text(encoding="utf-8"))
     wc = json.loads((VAL_DIR / "wallclock_o1_scaling_benchmark.json").read_text(encoding="utf-8"))
     led = aud["end_to_end_cost_and_savings_ledger"]
     comp = wc["o1_vs_rgpe_scaling"]["msca_step_component_ms"]
@@ -844,10 +868,11 @@ def make_fig13() -> None:
         ax_c.plot(ks, sunk_ch + ks * (40.0 - sav_ood) * ch_step, color="#009E73", ls="-.", lw=2.0,
                   label=T(lang, f"MSCA-Unified OOD (-16 steps, K*≈{k_star_ood:.0f})", f"MSCA-Unified OOD（省 16 步, K*≈{k_star_ood:.0f}）"))
         ax_c.axvline(k_star_nom, color="#D55E00", ls=":", lw=1.3)
+        tot_new_disp = float(led.get("total_new_issue39_plus_40_core_h", led["total_new_issue39_core_h"]))
         ax_c.text(0.97, 0.06,
                   T(lang,
-                    f"Lifecycle Cache/Reuse Ledger:\nNew Compute: {led['total_new_issue39_core_h']:.1f} core-h\nReused & Saved: {led['total_reused_and_cache_saved_core_h']:.1f} core-h\nNet Savings: {led['overall_compute_savings_pct']:.1f}%",
-                    f"全链路缓存复用总账：\n本轮新增：{led['total_new_issue39_core_h']:.1f} 核时\n复用净省：{led['total_reused_and_cache_saved_core_h']:.1f} 核时\n总计节省：{led['overall_compute_savings_pct']:.1f}%"),
+                    f"Lifecycle Cache/Reuse Ledger:\nNew Compute: {tot_new_disp:.1f} core-h\nReused & Saved: {led['total_reused_and_cache_saved_core_h']:.1f} core-h\nNet Savings: {led['overall_compute_savings_pct']:.1f}%",
+                    f"全链路缓存复用总账：\n本轮新增：{tot_new_disp:.1f} 核时\n复用净省：{led['total_reused_and_cache_saved_core_h']:.1f} 核时\n总计节省：{led['overall_compute_savings_pct']:.1f}%"),
                   transform=ax_c.transAxes, ha="right", va="bottom", fontsize=7.0, fontweight="bold",
                   bbox=dict(boxstyle="round,pad=0.3", fc="#E8F8F5", ec="#009E73", alpha=0.92))
         ax_c.set_xlabel(T(lang, "Number of Deployed Aircraft Design Tasks K", "系列化部署的新飞机设计任务数 K"))
