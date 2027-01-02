@@ -49,7 +49,13 @@ from msca_core import (
     inner_adapt_phi,
     outer_meta_loss_task,
 )
-from policies_unified import MSCAUnifiedPolicy, WarmStartMSCAPolicy
+from policies_unified import (
+    IterDecayPriorPolicy,
+    MSCAUnifiedPolicy,
+    ShiftGuardEqualWPolicy,
+    WarmStartMSCAPolicy,
+    WarmStartShiftGuardPolicy,
+)
 
 
 def _synth_problem(n: int = 18, dim: int = 17, n_c: int = 4, seed: int = 42):
@@ -461,6 +467,110 @@ class TestMSCAUnified(unittest.TestCase):
             )
             self.assertTrue(torch.isfinite(phi_a).all())
             self.assertIn("reason", ainfo)
+
+    def test_13_shiftguard_equalw_and_iterdecay_exact_initial_match_and_degeneration(self):
+        """Issue #41: ShiftGuardEqualWPolicy & IterDecayPriorPolicy match bitwise at t=n_0 (no prior viol)
+        and both degenerate strictly to LogCEI at the terminal step t=B-1."""
+        U, Y, G, V = _synth_problem(12, 19, 5, seed=131)
+        bank = _synth_source_bank(12, 5, 19, seed=131)
+        # Put initial obs far from source bank so n_pri=0 -> eta_emp=1.0, and tau_feat == bank[0]["tau_feat"] -> eta_dist=1.0!
+        U_init = np.clip(0.85 + 0.1 * np.random.default_rng(131).uniform(0, 1, size=(6, 19)), 0.0, 1.0)
+        Y_init = np.full(6, np.nan)
+        G_init = np.full((6, 5), 0.12)
+        V_init = np.full(6, 0.12)
+        tau = bank[0]["tau_feat"].copy()
+        menu = gpa.CandidateMenu(dim=19, n_global=32, n_local=32, seed=131).generate(U_init, Y_init, V_init, step=6, budget=40)
+
+        w_pri = 0.957717
+        sg = ShiftGuardEqualWPolicy(bank, w_prior=w_pri, n_sat=4, p_ann=1.5, sigma_x=0.18, m_nearest=8, fit_hypers=False)
+        it = IterDecayPriorPolicy(bank, w_prior=w_pri, n_init=6, p_decay=1.5, sigma_x=0.18, m_nearest=8, fit_hypers=False)
+
+        # At t=n_0=6 (first opt step, zero prior obs -> eta_prior=1, lam_ann=1 == lam_iter=1): IDENTICAL selection & w_prior_eff!
+        u_sg, i_sg = sg.select(U_init, Y_init, G_init, V_init, menu, tau, step=6, budget=40)
+        u_it, i_it = it.select(U_init, Y_init, G_init, V_init, menu, tau, step=6, budget=40)
+        self.assertAlmostEqual(i_sg["w_prior_eff"], i_it["w_prior_eff"], places=4)
+        self.assertAlmostEqual(i_sg["w_prior_eff"], w_pri, places=4)
+        np.testing.assert_array_equal(u_sg, u_it)
+        self.assertEqual(i_sg["gammas"], [1.0, 1.0, 1.0, 1.0, 1.0])
+        self.assertEqual(i_it["gammas"], [1.0, 1.0, 1.0, 1.0, 1.0])
+
+        # At final step t=B-1=39 with n_feas >= 4 -> BOTH degenerate strictly to LogCEI (w_prior_eff == 0)!
+        U_end = np.vstack([U_init, np.random.default_rng(132).uniform(0, 1, size=(33, 19))])
+        Y_end = np.concatenate([np.linspace(50000.0, 52000.0, 6), np.full(33, 51000.0)])
+        G_end = np.full((39, 5), -0.05)
+        V_end = np.zeros(39)
+        atoms_end = compute_shared_scale_atoms(U_end, Y_end, G_end, V_end, menu, budget=40, fit_hypers=False)
+        idx_logcei = int(np.argmax(atoms_end["cei_raw_score"]))
+        _, i_sg_end = sg.select(U_end, Y_end, G_end, V_end, menu, tau, step=39, budget=40)
+        _, i_it_end = it.select(U_end, Y_end, G_end, V_end, menu, tau, step=39, budget=40)
+        self.assertEqual(i_sg_end["w_prior_eff"], 0.0)
+        self.assertEqual(i_it_end["w_prior_eff"], 0.0)
+        self.assertEqual(i_sg_end["selected_idx"], idx_logcei)
+        self.assertEqual(i_it_end["selected_idx"], idx_logcei)
+
+    def test_14_warmstart_shiftguard_skips_mesh_fail_and_aborts_real_shift(self):
+        """Issue #41 LowBoom MESH_FAIL fix: WarmStartShiftGuardPolicy MUST skip solver crashes (valid=False)
+        without triggering false shift-abort, yet MUST abort immediately on genuine converged physical shift!"""
+        bank = _synth_source_bank(10, 5, 19, seed=141)
+        tau = bank[0]["tau_feat"].copy()
+        ws = WarmStartShiftGuardPolicy(
+            source_bank=bank, w_prior=0.957717, top_k=3, n_init=6, use_shift_abort=True,
+            sigma_x=0.18, m_nearest=8, fit_hypers=False,
+        )
+        rng = np.random.default_rng(141)
+        U_init = rng.uniform(0.7, 0.95, size=(6, 19))
+        Y_init = np.full(6, np.nan)
+        G_init = np.full((6, 5), 0.06)
+        V_init = np.full(6, 0.06)
+        valid_init = np.ones(6, dtype=bool)
+        menu = gpa.CandidateMenu(dim=19, n_global=32, n_local=32, seed=141).generate(U_init, Y_init, V_init, step=6, budget=40)
+
+        # Step 6: propose warm-start rank #1
+        u1, info1 = ws.select(U_init, Y_init, G_init, V_init, menu, tau, step=6, budget=40, valid_obs_mask=valid_init)
+        self.assertEqual(info1["phase"], "warm_start")
+        self.assertEqual(info1["warm_rank"], 1)
+
+        # Case A (LowBoom MESH_FAIL): u1 crashes with V=1.0 and valid_obs_mask=False -> MUST NOT abort, MUST try rank #2!
+        U_7 = np.vstack([U_init, u1])
+        Y_7 = np.concatenate([Y_init, [np.nan]])
+        G_7 = np.vstack([G_init, np.ones((1, 5))])
+        V_7 = np.concatenate([V_init, [1.0]])
+        valid_7_crash = np.concatenate([valid_init, [False]])
+        u2, info2 = ws.select(U_7, Y_7, G_7, V_7, menu, tau, step=7, budget=40, valid_obs_mask=valid_7_crash)
+        self.assertEqual(info2["phase"], "warm_start")
+        self.assertEqual(info2["warm_rank"], 2)
+        self.assertFalse(info2["warm_abort_info"]["aborted"])
+        self.assertEqual(info2["warm_abort_info"]["reason"], "ws_solver_crash_only_skip")
+        self.assertGreater(float(np.linalg.norm(u2 - u1)), 1e-6)
+
+        # Case B (HotHigh genuine physical shift): u1 CONVERGES (valid=True) with real violation V=0.30 > init minV=0.06
+        # -> MUST abort warm-start immediately and hand control to ShiftGuardEqualWPolicy!
+        V_7_real = np.concatenate([V_init, [0.30]])
+        valid_7_ok = np.concatenate([valid_init, [True]])
+        _, info2_shift = ws.select(U_7, Y_7, G_7, V_7_real, menu, tau, step=7, budget=40, valid_obs_mask=valid_7_ok)
+        self.assertEqual(info2_shift["phase"], "shift_guard_equal_w")
+        self.assertTrue(info2_shift["warm_abort_info"]["aborted"])
+        self.assertEqual(info2_shift["warm_abort_info"]["reason"], "ws_viol_not_better_than_init")
+
+    def test_15_equal_group_output_ties_gammas_preserving_state_input(self):
+        """Issue #41 Task 2: constraint_mode='equal_group' preserves full state input s_glob[4:] while tying
+        all output discipline weights gamma_1=...=gamma_{K_c}=gamma_bar."""
+        torch.manual_seed(151)
+        m = MSCAUnifiedModule(tau_dim=6, n_constraints=4, constraint_mode="equal_group", init_w_prior=0.5)
+        with torch.no_grad():
+            for p in m.parameters():
+                p.add_(torch.randn_like(p) * 0.4)
+        m.eval()
+        U, Y, G, V = _synth_problem(12, 17, 4, seed=151)
+        tau = np.zeros(6, dtype=np.float64)
+        menu = gpa.CandidateMenu(dim=17, n_global=32, n_local=32, seed=151).generate(U, Y, V, step=12, budget=48)
+        atoms = compute_shared_scale_atoms(U, Y, G, V, menu, budget=48, fit_hypers=False)
+        with torch.no_grad():
+            _, w, _, _ = m.score_from_atoms(atoms, tau, s_tilde=0.0)
+        gammas = w[3:].numpy()
+        np.testing.assert_allclose(gammas, np.full_like(gammas, gammas[0]), atol=1e-6)
+        self.assertGreater(float(gammas[0]), 0.24)
+        self.assertLess(float(gammas[0]), 4.01)
 
 
 if __name__ == "__main__":

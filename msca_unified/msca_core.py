@@ -312,7 +312,7 @@ class MSCAUnifiedModule(nn.Module):
         super().__init__()
         if task_mode not in ("normal", "constant", "shuffled"):
             raise ValueError(f"Unknown task_mode: {task_mode}")
-        if constraint_mode not in ("four_class", "scalar_feas"):
+        if constraint_mode not in ("four_class", "scalar_feas", "equal_group"):
             raise ValueError(f"Unknown constraint_mode: {constraint_mode}")
 
         self.tau_dim = int(tau_dim)
@@ -486,6 +486,10 @@ class MSCAUnifiedModule(nn.Module):
         w_exp = 1.5 * lam_ann * torch.sigmoid(delta_raw[1] - 4.0)
         w_evr = torch.exp(self.c_max * torch.tanh(delta_eff[2]))
         gammas = torch.exp(self.c_max * torch.tanh(delta_eff[3:]))
+        if self.constraint_mode == "equal_group":
+            # Keep full per-constraint state input s_glob[4:] intact; tie ONLY output gammas via geometric mean
+            g_mean = torch.exp(torch.mean(torch.log(torch.clamp(gammas, min=1e-6))))
+            gammas = g_mean.expand_as(gammas)
         weights = torch.cat([w_ei.unsqueeze(0), w_exp.unsqueeze(0), w_evr.unsqueeze(0), gammas], dim=0)
         return weights, delta_eff, delta_raw, lam_ann
 
